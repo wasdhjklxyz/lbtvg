@@ -9,6 +9,8 @@
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0064c3e0
 static void NuMtxRotateYInline(f32 *m, i32 a);
+// FUNCTION: LEGOBATMAN 0x0064c4b0
+static void NuMtxRotateZInline(f32 *m, i32 a);
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0064c200
@@ -19,6 +21,8 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x0064c2f0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+// FUNCTION: LEGOBATMAN 0x0064c310
+static void NuMtxRotateXInline(f32 *m, i32 a);
 
 // STUB: LEGOBATMAN 0x0064ce30
 // heavy x87 (two rumble channels kept on the FPU stack); not attempted
@@ -202,4 +206,10 @@ void Unk_InlineUser_gamestatus_lsw_unk(f32 *v, f32 a, i32 i) {
 // matched.
 void Unk_InlineUser_2_gamestatus_lsw_unk(f32 *v, f32 a, i32 i) {
   NuMtxRotateYInline(v + 16, i);
+}
+
+// Keeps the header-static copies above alive.
+void Unk_InlineUser_Hs_0064c310(f32 *v, i32 i) {
+  NuMtxRotateXInline(v + 16, i);
+  NuMtxRotateZInline(v + 16, i);
 }

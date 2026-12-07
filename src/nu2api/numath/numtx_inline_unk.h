@@ -6,6 +6,26 @@
 
 #include "nutrig_unk.h"
 
+// saga NuMtxRotateXInline (angle in esi, matrix in edx). The first row is
+// written -(B) + A: that flips the x87 operand order of the second row.
+static void NuMtxRotateXInline(f32 *m, i32 a) {
+  f32 cosx = NuCosApprox(a);
+  f32 sinx = NuSinApprox(a);
+  f32 m01 = m[1];
+  f32 m11 = m[5];
+  f32 m21 = m[9];
+  f32 m31 = m[13];
+
+  m[1] = -(m[2] * sinx) + m01 * cosx;
+  m[2] = m01 * sinx + m[2] * cosx;
+  m[5] = m11 * cosx - m[6] * sinx;
+  m[6] = m11 * sinx + m[6] * cosx;
+  m[9] = m21 * cosx - m[10] * sinx;
+  m[10] = m21 * sinx + m[10] * cosx;
+  m[13] = m31 * cosx - m[14] * sinx;
+  m[14] = m31 * sinx + m[14] * cosx;
+}
+
 static void NuMtxRotateYInline(f32 *m, i32 a) {
   f32 cosx = NuCosApprox(a);
   f32 sinx = NuSinApprox(a);
@@ -22,6 +42,26 @@ static void NuMtxRotateYInline(f32 *m, i32 a) {
   m[10] = m[10] * cosx - m20 * sinx;
   m[12] = m30 * cosx + m[14] * sinx;
   m[14] = m[14] * cosx - m30 * sinx;
+}
+
+// saga NuMtxRotateZInline (angle in esi, matrix in edx); first row -(B) + A
+// as in X.
+static void NuMtxRotateZInline(f32 *m, i32 a) {
+  f32 cosx = NuCosApprox(a);
+  f32 sinx = NuSinApprox(a);
+  f32 m00 = m[0];
+  f32 m10 = m[4];
+  f32 m20 = m[8];
+  f32 m30 = m[12];
+
+  m[0] = -(m[1] * sinx) + m00 * cosx;
+  m[1] = m00 * sinx + m[1] * cosx;
+  m[4] = m10 * cosx - m[5] * sinx;
+  m[5] = m10 * sinx + m[5] * cosx;
+  m[8] = m20 * cosx - m[9] * sinx;
+  m[9] = m20 * sinx + m[9] * cosx;
+  m[12] = m30 * cosx - m[13] * sinx;
+  m[13] = m30 * sinx + m[13] * cosx;
 }
 
 static void NuMtxCopyInline(f32 *dst, f32 *src) {

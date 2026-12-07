@@ -25,6 +25,7 @@ i32 Grabber_IsActiveGrabber(GameObject_s *object) {
 
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -34,6 +35,8 @@ static f32 NuCosApprox(i32 angle);
 static void NuVec4Copy(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x00600860
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+// FUNCTION: LEGOBATMAN 0x00600910
+static void NuMtxRotateXInline(f32 *m, i32 a);
 
 typedef struct nufpar_s {
   u8 pad0[0x910];
@@ -229,4 +232,9 @@ void Unk_InlineUser_grabber_unk(f32 *v, f32 a, i32 i) {
 // matched.
 void Unk_InlineUser_2_grabber_unk(f32 *v, f32 a, i32 i) {
   v[0] = NuSinApprox(i);
+}
+
+// Keeps the header-static copies above alive.
+void Unk_InlineUser_Hs_00600910(f32 *v, i32 i) {
+  NuMtxRotateXInline(v + 16, i);
 }

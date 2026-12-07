@@ -9,6 +9,8 @@
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x004e5760
 static void NuMtxRotateYInline(f32 *m, i32 a);
+// FUNCTION: LEGOBATMAN 0x004e5860
+static void NuMtxRotateZInline(f32 *m, i32 a);
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x004e5520
@@ -17,6 +19,8 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x004e5630
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+// FUNCTION: LEGOBATMAN 0x004e5660
+static void NuMtxRotateXInline(f32 *m, i32 a);
 
 #if 0
 #include "../nu2api/nu3d/nuspecial.h"
@@ -81,4 +85,10 @@ void Unk_InlineUser_shop_unk(f32 *v, f32 a, i32 i) {
 // matched.
 void Unk_InlineUser_2_shop_unk(f32 *v, f32 a, i32 i) {
   NuMtxRotateYInline(v + 16, i);
+}
+
+// Keeps the header-static copies above alive.
+void Unk_InlineUser_Hs_004e5660(f32 *v, i32 i) {
+  NuMtxRotateXInline(v + 16, i);
+  NuMtxRotateZInline(v + 16, i);
 }

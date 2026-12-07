@@ -12,6 +12,10 @@
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x005e7c80
 static void NuMtxSetRotationYInline(f32 *m, i32 a);
+// FUNCTION: LEGOBATMAN 0x005e7d20
+static void NuMtxRotateXInline(f32 *m, i32 a);
+// FUNCTION: LEGOBATMAN 0x005e7df0
+static void NuMtxRotateZInline(f32 *m, i32 a);
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x005e7b10
@@ -833,4 +837,10 @@ void Unk_InlineUser_bolts_unk(f32 *v, f32 a, i32 i) {
 // matched.
 void Unk_InlineUser_2_bolts_unk(f32 *v, f32 a, i32 i) {
   NuMtxSetRotationYInline(v + 64, i);
+}
+
+// Keeps the header-static copies above alive.
+void Unk_InlineUser_Hs_005e7d20(f32 *v, i32 i) {
+  NuMtxRotateXInline(v + 16, i);
+  NuMtxRotateZInline(v + 16, i);
 }

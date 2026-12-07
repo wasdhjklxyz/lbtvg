@@ -12,6 +12,8 @@ static void NuMtxSetRotationYInline(f32 *m, i32 a);
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00633710
 static void NuMtxRotateYInline(f32 *m, i32 a);
+// FUNCTION: LEGOBATMAN 0x006337e0
+static void NuMtxRotateZInline(f32 *m, i32 a);
 
 // FUNCTION: LEGOBATMAN 0x006334f0
 static f32 NuSinApprox(i32 angle);
@@ -600,4 +602,9 @@ ADDGIZMOTYPE *GizmoPickups_RegisterGizmo(i32 type_id) {
   addtype.fns[27] = NULL;
   pickup_gizmotype_id = type_id;
   return &addtype;
+}
+
+// Keeps the header-static copies above alive.
+void Unk_InlineUser_Hs_006337e0(f32 *v, i32 i) {
+  NuMtxRotateZInline(v + 16, i);
 }

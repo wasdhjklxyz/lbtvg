@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x005fcc40
@@ -18,6 +19,8 @@ static f32 NuCosApprox(i32 angle);
 static void NuVec4Copy(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x005fcec0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+// FUNCTION: LEGOBATMAN 0x005fcf70
+static void NuMtxRotateXInline(f32 *m, i32 a);
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.
@@ -524,3 +527,8 @@ ADDGIZMOTYPE *ZipUps_RegisterGizmo(i32 type_id) {
 
 // Keeps the NuASin copy above alive.
 i32 Unk_InlineUser_NuASin_005fcc90(f32 a) { return NuASin(a); }
+
+// Keeps the header-static copies above alive.
+void Unk_InlineUser_Hs_005fcf70(f32 *v, i32 i) {
+  NuMtxRotateXInline(v + 16, i);
+}

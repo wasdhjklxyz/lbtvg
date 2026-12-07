@@ -12,12 +12,16 @@
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0041d3c0
 static void NuMtxSetRotationYInline(f32 *m, i32 a);
+// FUNCTION: LEGOBATMAN 0x0041d480
+static void NuMtxRotateXInline(f32 *m, i32 a);
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0041d340
 static void NuMtxCopyInline(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x0041d580
 static void NuMtxRotateYInline(f32 *m, i32 a);
+// FUNCTION: LEGOBATMAN 0x0041d680
+static void NuMtxRotateZInline(f32 *m, i32 a);
 
 // FUNCTION: LEGOBATMAN 0x0041d1c0
 static f32 NuFabs(f32 f);
@@ -258,4 +262,10 @@ void ResetPlayerAI(GameObject_s *obj) {
   obj->b3cc = 0xff;
   AISysGetCharacterPathPos(g_unk00960894->aiSys2bf8, obj, obj->process290, 0xff,
                            1);
+}
+
+// Keeps the header-static copies above alive.
+void Unk_InlineUser_Hs_0041d480(f32 *v, i32 i) {
+  NuMtxRotateXInline(v + 16, i);
+  NuMtxRotateZInline(v + 16, i);
 }
