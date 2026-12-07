@@ -292,8 +292,11 @@ i32 Game_Exit(i32 last_area) {
 struct AREADATA_s {
   u8 pad0[0x7c];
   u32 flags; // 0x7c
-  u8 pad80[0x98 - 0x80];
+  u8 pad80[0x8c - 0x80];
+  u16 challenge_trial_time; // 0x8c
+  u8 pad8e[0x98 - 0x8e];
   i32 i98[2]; // 0x98, indexed by FreePlay (TrueHeroBarActive)
+  u8 pada0[0xbc - 0xa0];
 };
 
 typedef struct AREASAVE_s {
@@ -427,6 +430,115 @@ void InitChallenge(i32 area) {
   ResetTimer(&ChallengeTimer, 0.0f);
   Cheats_TurnOff(0);
   g_unk00aca434 = 0;
+}
+
+i32 qrand(void);
+void ResetGameMessages(void);
+
+// GLOBAL: LEGOBATMAN 0x009cb33c
+extern i32 netclient;
+// GLOBAL: LEGOBATMAN 0x00ab088c
+extern i32 BonusWinFlag;
+// GLOBAL: LEGOBATMAN 0x009630c0
+extern i32 g_unk009630c0;
+
+// from saga legoapi/world/missions.cpp
+// FUNCTION: LEGOBATMAN 0x005bdfe0
+void EndChallenge(i32 mode, i32 b) {
+  if (netclient == 0 || b == 0) {
+    ChallengeMode = mode;
+    SetBonusWinner(qrand() / 0x8000);
+    if (Player[BonusWinner] == NULL || !(Player[BonusWinner]->b1fc & 0x80))
+      BonusWinner = BonusWinner == 0;
+    BonusWinFlag = 0;
+    NewMenuBatte(g_unk009630c0, -1, -1);
+    ResetGameMessages();
+    if (mode == 3)
+      GameAudio_PlaySfx(0x39, NULL, 0, 0);
+  }
+}
+
+typedef struct MENU_s {
+  f32 menu_time; // 0x00
+} MENU_s;
+
+void CompleteLevel(WORLDINFO_s *world);
+void PlaySfx(char *name, nuvec_s *position);
+
+// from saga legoapi/menus/screens/gamemenuall.cpp
+// FUNCTION: LEGOBATMAN 0x005be0a0
+void MenuUpdateEndChallenge(MENU_s *menu) {
+  if (menu->menu_time >= 5.0f) {
+    CompleteLevel(g_unk00960894);
+  } else if (menu->menu_time >= 1.5f && BonusWinFlag == 0) {
+    PlaySfx("Victory", NULL);
+    BonusWinFlag = 1;
+  }
+}
+
+f32 NuFmod(f32 a, f32 b);
+void Text_MakeTime(float time, i32 show_hours, i32 show_minutes,
+                   i32 show_centiseconds, char *text);
+extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
+                       f32 y_scale, f32 z_scale, u32 alignment, u8 red,
+                       u8 green, u8 blue);
+extern "C" void SmartText(char *text, f32 x, f32 y, f32 z, f32 x_scale,
+                          f32 y_scale, f32 z_scale, u32 alignment, u8 red,
+                          u8 green, u8 blue, f32 max_width, i32 max_lines);
+void DrawMiniKitCount(f32 time, f32 scale, i32 count, i32 max);
+
+// GLOBAL: LEGOBATMAN 0x00ad72c8
+extern i32 MenuStopDraw;
+// GLOBAL: LEGOBATMAN 0x00a96020
+extern TIMER GameTimer;
+// GLOBAL: LEGOBATMAN 0x00aca554
+extern AREADATA_s *ADataList;
+// GLOBAL: LEGOBATMAN 0x00943808
+extern f32 STATSPOSY;
+// GLOBAL: LEGOBATMAN 0x00a95880
+extern i16 *g_unk00a95880;
+// GLOBAL: LEGOBATMAN 0x00a957f8
+extern char **TTab;
+// GLOBAL: LEGOBATMAN 0x00ad6974
+extern i32 menu_flash;
+// GLOBAL: LEGOBATMAN 0x00aca438
+extern i32 g_unk00aca438;
+// GLOBAL: LEGOBATMAN 0x00ad10c8
+extern f32 MiniKitScale;
+// GLOBAL: LEGOBATMAN 0x00ad10dc
+extern f32 minikittime;
+
+struct TIMER_s {
+  f32 time_elapsed;
+};
+
+// from saga legoapi/menus/screens/gamemenuall.cpp
+// FUNCTION: LEGOBATMAN 0x005be100
+void MenuDrawEndChallenge(MENU_s *menu) {
+  if (MenuStopDraw != 0)
+    return;
+  if (ChallengeMode == 2) {
+    if (NuFmod(GameTimer.time_elapsed, 0.3f) < 0.2f) {
+      char text[64];
+      f32 remaining =
+          (f32)(i32)ADataList[g_unk00960894->i124].challenge_trial_time -
+          ChallengeTimer.time_elapsed;
+      if (remaining < 0.0f)
+        remaining = 0.0f;
+      Text_MakeTime(remaining, 0, 1, 1, text);
+      Text3D(text, 0.0f, STATSPOSY, 1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 191, 0);
+    }
+  } else if (g_unk00a95880 != NULL) {
+    i32 red = 255;
+    i32 green = 63;
+    if (menu_flash != 0) {
+      red = 191;
+      green = 31;
+    }
+    SmartText(TTab[*g_unk00a95880], 0.0f, STATSPOSY, 1.0f, 1.0f, 1.0f, 1.0f, 0,
+              red, green, 0, 1.7f, 1);
+  }
+  DrawMiniKitCount(minikittime, MiniKitScale, g_unk00aca438, 10);
 }
 
 typedef struct nufpar_s {
