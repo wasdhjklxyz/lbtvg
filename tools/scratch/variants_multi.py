@@ -3,6 +3,7 @@
 # holds edits separated by "\n%%%%\n"; an edit is "old\n----\nnew" (old must
 # occur exactly once in FILE). Runs match.py on ADDR for each variant, prints
 # bytes/diff lines, and restores FILE afterwards.
+import os
 import re
 import subprocess
 import sys
@@ -26,7 +27,8 @@ try:
             continue
         open(p, 'w').write(s)
         r = subprocess.run(["python3", "tools/match.py", addr],
-                           capture_output=True, text=True).stdout
+                           capture_output=True, text=True,
+                           env={**os.environ, "FORCE_COLOR": "1"}).stdout
         m = re.search(r"(\d+)/(\d+) bytes matched", r)
         nd = len([l for l in r.splitlines()
                   if re.search(r"\x1b\[31m\x1b\[1m[!<>]", l)])

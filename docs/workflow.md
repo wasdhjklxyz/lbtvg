@@ -622,3 +622,14 @@ term order inside sums (NuMtxMul/MulR), pointer tie-breaks (Action_BigJump).
 - **`fucompp` equality**: the left operand is loaded first (EvalAnim2).
 - **`do { p--; a = p->x; n--; if (a) ... } while (n != 0)`** puts the
   decrement before the test (SaveSceneObjectAnimTFactors).
+- **`(1.0f / p) * 65536.0f * FT`**: the parentheses stop VC8 folding
+  `1/p*C` into `C/p` (FloorTarget_Update).
+- **A u64 sum into a new local** (`sum = *total + amount`), not
+  `amount += *total` (IncreaseScore).
+- **`&save[i]` indexing** matched where `save++` did not (GizSpinner_ResetAll).
+- **A vector copy local at function scope** fixed store interleaving
+  (GizSpinner_Find).
+- **`y + (qrand() * k + c)`** matched; `qrand() * k + c + y` did not
+  (GizSpinner_PushFail).
+- **x87 pair compare**: flipping to `anim->frame < t + tol` fixed the load
+  order (GizSpinner_WithinOutput, still a stub for an unrelated `mov eax, ecx`).
