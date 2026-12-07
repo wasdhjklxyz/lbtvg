@@ -670,3 +670,22 @@ term order inside sums (NuMtxMul/MulR), pointer tie-breaks (Action_BigJump).
   tail last (PlayerToggle_UpdateHint).
 - **`return *found ? true : false;`** matched where `!= NULL` didn't
   (FindFurthestPlayerFromVec).
+- **Check `tools/reloccheck.py FILE` before committing**: match.py masks
+  relocations, reloccheck verifies them (globals, callees, struct offsets in
+  addends, `__real@` constants, strings, jump tables). A BAD line means the
+  function is not matched yet.
+- **The global is a file static**: many single-store scheduling, base/index
+  swap and `add eax, off` diffs vanish once one global is `static`. The Mac
+  nm marks those as local `b`/`d` (curr_dat, LEVELOBJECTMAX,
+  pCurrentLoadDataMap, the traffic parse globals); fixed 8 stubs in run 37.
+- **A static's parameter order picks the stack arg**: the first parameter
+  went on the stack, later ones in registers (GizmoPickups_FixDrawDistance);
+  order also decides eax vs edx (GizForce).
+- **An arg in `ebx` proves the TU does not include common.h** (see the ebx
+  rule): the oa* SDK client is its own TU, and its globals are the Mac's
+  statics (FuncTable, InitFlag, PluginPath).
+- **`G = 1; return 1;`** shares one `mov eax, 1` when the store comes before
+  the struct copy (oaInit).
+- **Float constants follow the source's grouping**: `x * 65536 / -360`
+  compiled to -65536/360; parenthesising the product restored +65536 and
+  -360 (CC_headlight_angle, caught by reloccheck).
