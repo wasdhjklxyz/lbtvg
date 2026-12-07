@@ -11,6 +11,10 @@
 static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x00600070
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+// FUNCTION: LEGOBATMAN 0x00600090
+static void NuPrimPushCoordSystemInline(i32 cs);
+// FUNCTION: LEGOBATMAN 0x006000a0
+static void NuPrimPopCoordSystemInline(void);
 
 struct WORLDINFO_s;
 struct nuvec_s;
@@ -378,4 +382,10 @@ InteractiveDisplayManager::IsDisplayOfClassRegistered(char const *name) {
 // matched.
 void Unk_InlineUser_unk_006000c0(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
+}
+
+// Keeps the header-static copies above alive.
+void Unk_InlineUser_Hs_00600090(f32 *v, i32 i) {
+  NuPrimPushCoordSystemInline(i);
+  NuPrimPopCoordSystemInline();
 }

@@ -14,6 +14,10 @@ static f32 NuCosApprox(i32 angle);
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // FUNCTION: LEGOBATMAN 0x005a3b70
 static void NuPrim2DAddCLR(u32 c);
+// FUNCTION: LEGOBATMAN 0x005a3be0
+static void NuPrimPushCoordSystemInline(i32 cs);
+// FUNCTION: LEGOBATMAN 0x005a3bf0
+static void NuPrimPopCoordSystemInline(void);
 
 #include "fade_unk.h"
 
@@ -179,3 +183,9 @@ void Unk_InlineUser_screen_unk(f32 *v, f32 a, i32 i) {
 
 // Keeps the header-static copies above alive.
 void Unk_InlineUser_Hs_005a3b70(f32 *v, i32 i) { NuPrim2DAddCLR((u32)i); }
+
+// Keeps the header-static copies above alive.
+void Unk_InlineUser_Hs_005a3be0(f32 *v, i32 i) {
+  NuPrimPushCoordSystemInline(i);
+  NuPrimPopCoordSystemInline();
+}

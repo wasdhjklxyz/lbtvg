@@ -44,6 +44,8 @@ static void NuVecMtxTransformInline(f32 *out, f32 *v, f32 *m);
 static void NuMtxSetTransInline(f32 *m, f32 *v);
 // FUNCTION: LEGOBATMAN 0x00795c70
 static void NuPrim2DAddCLR(u32 c);
+// FUNCTION: LEGOBATMAN 0x00795ce0
+static void NuPrim2DAddXYZInline(f32 x, f32 y, f32 z);
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.
@@ -69,3 +71,8 @@ void Unk_InlineUser_00795900(f32 *v, f32 a, i32 i) {
 
 // Keeps the header-static copies above alive.
 void Unk_InlineUser_Hs_00795c70(f32 *v, i32 i) { NuPrim2DAddCLR((u32)i); }
+
+// Keeps the header-static copies above alive.
+void Unk_InlineUser_Hs_00795ce0(f32 *v, i32 i) {
+  NuPrim2DAddXYZInline(v[0], v[1], v[2]);
+}

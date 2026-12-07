@@ -9,6 +9,10 @@
 static void NuMtxCopyInline(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x006c8f90
 static void NuPrim2DAddCLR(u32 c);
+// FUNCTION: LEGOBATMAN 0x006c9000
+static void NuPrimPushCoordSystemInline(i32 cs);
+// FUNCTION: LEGOBATMAN 0x006c9010
+static void NuPrimPopCoordSystemInline(void);
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.
@@ -18,3 +22,9 @@ void Unk_InlineUser_006c8f30(f32 *v, f32 a, i32 i) {
 
 // Keeps the header-static copies above alive.
 void Unk_InlineUser_Hs_006c8f90(f32 *v, i32 i) { NuPrim2DAddCLR((u32)i); }
+
+// Keeps the header-static copies above alive.
+void Unk_InlineUser_Hs_006c9000(f32 *v, i32 i) {
+  NuPrimPushCoordSystemInline(i);
+  NuPrimPopCoordSystemInline();
+}

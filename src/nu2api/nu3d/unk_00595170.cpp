@@ -10,6 +10,8 @@
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // FUNCTION: LEGOBATMAN 0x005950a0
 static void NuPrim2DAddCLR(u32 c);
+// FUNCTION: LEGOBATMAN 0x00595110
+static void NuPrim2DAddUVInline(f32 u, f32 v);
 
 void NuHeapDestroy(void *heap);
 void *NuHeapAllocAligned(void *heap, i32 size, i32 align);
@@ -60,3 +62,8 @@ void Unk_InlineUser_unk_00595170(f32 *v, f32 a, i32 i) {
 
 // Keeps the header-static copies above alive.
 void Unk_InlineUser_Hs_005950a0(f32 *v, i32 i) { NuPrim2DAddCLR((u32)i); }
+
+// Keeps the header-static copies above alive.
+void Unk_InlineUser_Hs_00595110(f32 *v, i32 i) {
+  NuPrim2DAddUVInline(v[0], v[1]);
+}

@@ -26,6 +26,14 @@ static void NuMtxCopyInline(f32 *dst, f32 *src);
 static void NuVecMtxTransformInline(f32 *out, f32 *v, f32 *m);
 // FUNCTION: LEGOBATMAN 0x006fda90
 static void NuPrim2DAddCLR(u32 c);
+// FUNCTION: LEGOBATMAN 0x006fdb00
+static void NuPrim2DAddUVInline(f32 u, f32 v);
+// FUNCTION: LEGOBATMAN 0x006fdb20
+static void NuPrim2DAddXYZInline(f32 x, f32 y, f32 z);
+// FUNCTION: LEGOBATMAN 0x006fdb60
+static void NuPrimPushCoordSystemInline(i32 cs);
+// FUNCTION: LEGOBATMAN 0x006fdb70
+static void NuPrimPopCoordSystemInline(void);
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x006fcf30
@@ -217,3 +225,11 @@ void Unk_InlineUser_Hs_006fd440(f32 *v, i32 i) { NuVec4ZeroW1Inline(v + 12); }
 
 // Keeps the header-static copies above alive.
 void Unk_InlineUser_Hs_006fda90(f32 *v, i32 i) { NuPrim2DAddCLR((u32)i); }
+
+// Keeps the header-static copies above alive.
+void Unk_InlineUser_Hs_006fdb00(f32 *v, i32 i) {
+  NuPrim2DAddUVInline(v[0], v[1]);
+  NuPrim2DAddXYZInline(v[0], v[1], v[2]);
+  NuPrimPushCoordSystemInline(i);
+  NuPrimPopCoordSystemInline();
+}

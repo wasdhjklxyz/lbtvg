@@ -19,6 +19,10 @@ static f32 NuVecMagInline(f32 *v);
 static void NuMtxCopyInline(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x005c3e00
 static void NuPrim2DAddCLR(u32 c);
+// FUNCTION: LEGOBATMAN 0x005c3e70
+static void NuPrim2DAddUVInline(f32 u, f32 v);
+// FUNCTION: LEGOBATMAN 0x005c3e90
+static void NuPrim2DAddXYZInline(f32 x, f32 y, f32 z);
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x005bba70
@@ -2130,3 +2134,9 @@ void Unk_InlineUser_3_players_unk(f32 *v, f32 a, i32 i) {
 
 // Keeps the header-static copies above alive.
 void Unk_InlineUser_Hs_005c3e00(f32 *v, i32 i) { NuPrim2DAddCLR((u32)i); }
+
+// Keeps the header-static copies above alive.
+void Unk_InlineUser_Hs_005c3e70(f32 *v, i32 i) {
+  NuPrim2DAddUVInline(v[0], v[1]);
+  NuPrim2DAddXYZInline(v[0], v[1], v[2]);
+}
