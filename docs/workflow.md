@@ -732,3 +732,28 @@ term order inside sums (NuMtxMul/MulR), pointer tie-breaks (Action_BigJump).
   matched, so each remaining copy is an annotation in its own TU. A
   prototype used from C and C++ TUs wants `struct tag` parameter types
   (NuVecNorm).
+- **A static is aliasable once the TU takes its address anywhere**:
+  `TerrPoly = &TerrPolyInfo` in one function made two others reload around
+  byte stores; they only matched with that function in the file (terrain.c).
+- **`(-a * b) + (-c * d) + K` keeps one `fchs` per term only with the
+  parentheses**; without them the negation folds into `fsubr` (FullDeflect).
+- **An inlined `NuFdiv(1.0f, r)` looks like a ternary through a stack temp**
+  (`fldz; fld st0; fucomp st2; jnp`); call the header static, don't write
+  the ternary (NewScanHandel).
+- **Inlined find-index loop** (`cmp eax, -1; jne` after it): `found = -1;
+  for (...) if (...) { found = i; break; } if (found == -1) return X;`.
+- **`index > -1` is `cmp -1; jle`; `index >= 0` is `test; jl`.**
+- **A separate `if (p == NULL) return -1;` ahead of an `||` chain** puts
+  that epilogue first even when the chain shares its tail.
+- **Dead parameter slots hold locals**: when the original's frame is smaller
+  than ours, it is reusing an unused parameter's stack slot for a local
+  (RotateVec, FullDeflectSize). Still open; reuse the parameter as the
+  variable if it is dead.
+- **Function starts the tools miss**: after a jump table (no int3 gap,
+  0x563210) and after a function ending flush on a 16-byte boundary
+  (0x578d70); rng.py can also report a mid-function start (0x566a40).
+  Check the disassembly before trusting a start.
+- **Prototype linkage**: a function the Mac shows unmangled (`_NuFsqrt`) is
+  C; declare it `extern "C"` in C++ headers, not a C++ prototype. Moving
+  code between C and C++ TUs surfaces these in reloccheck's mismatch line;
+  don't let that count grow.
