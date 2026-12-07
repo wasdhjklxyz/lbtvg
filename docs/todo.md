@@ -280,7 +280,7 @@ from a weak Mac pairing (order/gapfill): check the code agrees; fix it in
 - [ ] `0067b270` 575 B `PCSaveSlot(int, void*, int, unsigned int)`  **saga** `gameframework/saveload.cpp`
 - [ ] `005b0690` 619 B `GetNearestSplinePos(nuvec_s*, SPLINEPOS_s*, nugspline_s*, int, short, short)`  **hint** name (order) · **saga** `legoapi/render/fx/edsplines.cpp`
 - [ ] `005b2600` 641 B `DrawRopeCurved(nuvec_s*, nuvtx_tc1_s*, int, int, numtl_s*)`  **stub** · **saga** `legoapi/actions/combat/rope.cpp`
-- [ ] `005c3310` 670 B `LoseHitPoints(GameObject_s*, int)`  **hint** name (gapfill)
+- [ ] `005c3310` 670 B `LoseHitPoints(GameObject_s*, int)`  **stub** · **hint** name (gapfill)
 - [ ] `005a5510` 681 B `DrawPauseScreenWipe()`  **saga** `legoapi/render/core/screen.cpp`
 - [ ] `0059fb60` 796 B `PlayFootStepSfx(GameObject_s*)`  **hint** name (order) · **saga** `legoapi/audio/sfx.cpp`
 - [ ] `006716d0` 829 B `DrawSpinScreen(int, float)`

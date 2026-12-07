@@ -1482,6 +1482,154 @@ void LoseHP_EndDelay(GAMEMESSAGE_s *message) {
     NewBuzzFrames(g_unk00a96388[player].pad, 1, 0);
 }
 
+// Mac: struct HEARTPOS (0x18 bytes: the heart LoseHitPoints sends flying).
+typedef struct HEARTPOS_s {
+  u32 pad00[3];
+  f32 scale; // 0x0c
+  u32 pad10;
+  i32 index; // 0x14, 16-byte entry in WORLD->p2b04
+} HEARTPOS;
+
+typedef struct ADDGAMEMSG_s {
+  char *text;       // 0x00
+  void *position;   // 0x04
+  void *target;     // 0x08
+  f32 scale;        // 0x0c
+  f32 target_scale; // 0x10
+  u8 red;           // 0x14
+  u8 green;         // 0x15
+  u8 blue;          // 0x16
+  u8 alpha;         // 0x17
+  u32 flags;        // 0x18
+  f32 duration;     // 0x1c
+  f32 delay;        // 0x20
+  u32 pad24;
+  void *p28; // 0x28
+  u32 pad2c[3];
+  void (*end_fn)(GAMEMESSAGE_s *); // 0x38
+  u32 pad3c[4];
+  i8 player; // 0x4c
+  u8 b4d;
+  u16 w4e;
+} ADDGAMEMSG;
+
+// GLOBAL: LEGOBATMAN 0x00960c98
+extern ADDGAMEMSG AddGameMsg_Default;
+// GLOBAL: LEGOBATMAN 0x009cca6c
+extern f32 g_unk009cca6c;
+// GLOBAL: LEGOBATMAN 0x00943808
+extern f32 STATSPOSY;
+// GLOBAL: LEGOBATMAN 0x0094380c
+extern f32 g_unk0094380c;
+// GLOBAL: LEGOBATMAN 0x009606a4
+extern f32 PANEL_HITPOINTSX;
+// GLOBAL: LEGOBATMAN 0x009606a8
+extern f32 PANEL_HEARTY;
+// GLOBAL: LEGOBATMAN 0x009606ac
+extern f32 HEARTSIZE;
+// GLOBAL: LEGOBATMAN 0x009606b8
+extern f32 BOSSHEARTY;
+// GLOBAL: LEGOBATMAN 0x009606bc
+extern f32 BOSSHEARTSIZE;
+// GLOBAL: LEGOBATMAN 0x00960710
+extern f32 LOSEHEARTMSGTIME;
+// GLOBAL: LEGOBATMAN 0x00960714
+extern f32 LOSEHEARTMSGSCALE2;
+// GLOBAL: LEGOBATMAN 0x00ab39c4
+extern GameObject_s *drawbosshitpoints;
+// GLOBAL: LEGOBATMAN 0x00ab093c
+extern i32 Paused;
+// GLOBAL: LEGOBATMAN 0x00960894
+extern WORLDINFO_s *WORLD;
+// GLOBAL: LEGOBATMAN 0x00960308
+extern i32 pause_i_pad;
+
+void *AddGameMsg(ADDGAMEMSG *message);
+i32 CanDrawCoins(WORLDINFO_s *world);
+i32 DrawHitPoints(GameObject_s *obj, f32 x, f32 y, f32 size, f32 a, i32 type,
+                  f32 scale, i32 b, HEARTPOS *pos);
+
+// Close: frame slots differ (bob shares y's slot, not scale's) and the
+// target_scale fmul takes [esi+0xc] as fld instead of memory operand.
+// STUB: LEGOBATMAN 0x005c3310
+void LoseHitPoints(GameObject_s *obj, i32 count) {
+  ADDGAMEMSG msg;
+  HEARTPOS heart;
+  HEARTPOS *pos;
+  f32 bob, x, y, size, scale, delay;
+  i32 coins, type, player;
+
+  if (count < 1)
+    return;
+  delay = 0.0f;
+  msg = AddGameMsg_Default;
+  bob = g_unk0094380c + (STATSPOSY - g_unk0094380c) *
+                            NuSinApprox((i32)(g_unk009cca6c * 16384.0f));
+  coins = CanDrawCoins(WORLD);
+  heart.index = -1;
+  if (obj == Player[0] && (obj->flags1fc & 0x80)) {
+    player = 0;
+    x = -PANEL_HITPOINTSX;
+    pos = &heart;
+    type = 2;
+    if (coins)
+      y = bob;
+    else
+      y = PANEL_HEARTY + bob;
+    size = HEARTSIZE;
+    scale = 1.0f;
+    if (Paused && pause_i_pad != player)
+      scale = 0.5f;
+  } else if (obj == Player[1] && (obj->flags1fc & 0x80)) {
+    player = 1;
+    x = PANEL_HITPOINTSX;
+    pos = &heart;
+    type = 8;
+    if (coins)
+      y = bob;
+    else
+      y = PANEL_HEARTY + bob;
+    size = HEARTSIZE;
+    scale = 1.0f;
+    if (Paused && pause_i_pad != player)
+      scale = 0.5f;
+  } else if ((obj->flags140c & 0x80000000) && obj == drawbosshitpoints) {
+    x = 0.0f;
+    pos = &heart;
+    type = 0;
+    y = BOSSHEARTY;
+    size = BOSSHEARTSIZE;
+    scale = 1.0f;
+    player = -1;
+  } else {
+    pos = NULL;
+  }
+  for (; count > 0; count--) {
+    if (obj->current_hp <= 0)
+      return;
+    if (pos != NULL) {
+      if (DrawHitPoints(obj, x, y, size, 1.0f, type, scale, 1, pos) == 2) {
+        void *gm;
+        msg.position = pos;
+        msg.p28 = (u8 *)WORLD->p2b04 + pos->index * 16;
+        msg.scale = pos->scale;
+        msg.target_scale = pos->scale * LOSEHEARTMSGSCALE2;
+        msg.flags = 0x1c020;
+        msg.alpha = 0x80;
+        msg.duration = LOSEHEARTMSGTIME;
+        msg.end_fn = LoseHP_EndDelay;
+        msg.delay = delay;
+        msg.player = player;
+        gm = AddGameMsg(&msg);
+        if (gm != NULL && delay == 0.0f)
+          LoseHP_EndDelay((GAMEMESSAGE_s *)gm);
+        delay += 0.1f;
+      }
+    }
+    obj->current_hp--;
+  }
+}
+
 // Gates the lever check on a GCDATA flag (+0x13c bit 4).
 typedef struct GCDATA_s {
   u8 pad0[0x13c];
