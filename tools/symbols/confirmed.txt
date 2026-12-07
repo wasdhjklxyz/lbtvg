@@ -3684,3 +3684,6 @@
 005b4560 GizSpinner_GetState  Mac GizSpinner file order after GetNumOutputs; 0 if the anim set is reset, else (state == 2) + 1
 005b4590 GizSpinner_LookAtPos  (GameObject_s *, nuvec_s *): gizmo-type check on +0x9db, spinner flag 0x80, GameAnimSet_GetAveragePos(parts, pos, 2, 1, 1) as the Mac body
 005b50b0 GizSpinner_GetSpinnerPos  (GIZSPINNER_s *, nuvec_s *) copies position +0x5c, as the Mac body
+005b3ce0 GizSpinner_FindBySpecialName  (world, name): spinner whose special's name NuStrCmp-matches, as the Mac body
+005b6a70 Spinners_UpdateHint  players' GizSpinner_FindNearest within 1.5 (2.25 squared) of a pushable spinner, as the Mac body
+005b6af0 GizSpinner_HasBoltHit  bolt_hit slot of Spinner_RegisterGizmo; Mac body is an 8-byte return 0

@@ -52,16 +52,17 @@ void Unk_InlineUser_2_unk_005b2ce0(f32 *v, f32 a, i32 i) {
 
 #include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_unk.h"
+#include "../nu2api/nu3d/nuspecial.h"
 #include "gameobject_unk.h"
 #include <stddef.h>
 #include <string.h>
 
 typedef struct SPINNER_s {
   u8 pad0[0x40];
-  char name[0x10]; // 0x40
-  u8 pad50[0x5c - 0x50];
-  nuvec_s position; // 0x5c
-  void *parts;      // 0x68
+  char name[0x10];      // 0x40
+  nuhspecial_s special; // 0x50
+  nuvec_s position;     // 0x5c
+  void *parts;          // 0x68
   u8 pad6c[0x70 - 0x6c];
   f32 f70; // 0x70
   u8 pad74[0x7c - 0x74];
@@ -137,6 +138,23 @@ void *GizSpinner_ReserveBufferSpace(void *world_ptr) {
     world->buf104.addr = (world->buf104.addr + 3) & ~3;
   }
   return world->spinners;
+}
+
+char *NuSpecialGetName(nuhspecial_s *sp);
+i32 NuStrCmp(const char *a, const char *b);
+
+// FUNCTION: LEGOBATMAN 0x005b3ce0
+SPINNER *GizSpinner_FindBySpecialName(void *world_ptr, char *name) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  if (world == NULL || name == NULL)
+    return NULL;
+  for (i32 i = 0; i < world->current_level->max_spinners; i++) {
+    SPINNER *spinner = &world->spinners[i];
+    if (spinner != NULL && spinner->add_gizmo &&
+        NuStrCmp(NuSpecialGetName(&spinner->special), name) == 0)
+      return spinner;
+  }
+  return NULL;
 }
 
 // FUNCTION: LEGOBATMAN 0x005b3fb0
@@ -285,7 +303,42 @@ i32 GizSpinner_GetOutput(GIZMO *gizmo, i32 output, i32 b);
 i32 GizSpinner_UsingSpecial(void);
 void GizSpinner_BoltHitPlat(void);
 void GizSpinner_GetBestBoltTarget(void);
-void GizSpinner_HasBoltHit(void);
+struct BOLT_s;
+i32 GizSpinner_HasBoltHit(void *world, void *a, void *b, nuvec_s *position,
+                          i32 c, f32 d, nuvec_s *e, nuvec_s *f, BOLT_s *bolt,
+                          u32 g, u8 *h);
+
+// GLOBAL: LEGOBATMAN 0x00ab3960
+extern GameObject_s *Player[8];
+
+WORLDINFO_s *WorldInfo_CurrentlyActive(void);
+SPINNER *GizSpinner_FindNearest(nuvec_s *position, WORLDINFO_s *world,
+                                f32 *distance);
+struct HINT_s;
+
+// FUNCTION: LEGOBATMAN 0x005b6a70
+i32 Spinners_UpdateHint(HINT_s *hint) {
+  f32 distance;
+  WORLDINFO_s *world = WorldInfo_CurrentlyActive();
+  if (world->spinner_count < 1)
+    return 0;
+  for (i32 i = 0; i < 8; i++) {
+    if (Player[i] != NULL && (Player[i]->b1fc & 0x80)) {
+      SPINNER *spinner =
+          GizSpinner_FindNearest(&Player[i]->position, world, &distance);
+      if (spinner != NULL && (spinner->flags84 & 8) && distance < 2.25f)
+        return 1;
+    }
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x005b6af0
+i32 GizSpinner_HasBoltHit(void *world, void *a, void *b, nuvec_s *position,
+                          i32 c, f32 d, nuvec_s *e, nuvec_s *f, BOLT_s *bolt,
+                          u32 g, u8 *h) {
+  return 0;
+}
 
 // GLOBAL: LEGOBATMAN 0x0095fe74
 i32 spinner_gizmotype_id = -1;

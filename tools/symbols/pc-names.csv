@@ -1766,6 +1766,7 @@ pc_addr,mac_addr,mac_name,demangled,method,round
 005b2bb0,00355d22,__Z25FindReflectionNoPlatformsP7nuvec_s,FindReflectionNoPlatforms(nuvec_s*),confirmed,0
 005b2c20,00356840,__Z18InitSplinePositionP11SPLINEPOS_sP11nugspline_sfi,"InitSplinePosition(SPLINEPOS_s*, nugspline_s*, float, int)",confirmed,0
 005b39b0,002d5d8a,__Z29GizSpinner_ReserveBufferSpacePv,GizSpinner_ReserveBufferSpace(void*),confirmed,0
+005b3ce0,002d6166,__Z28GizSpinner_FindBySpecialNamePvPc,"GizSpinner_FindBySpecialName(void*, char*)",confirmed,0
 005b3fb0,002d6458,__Z20GizSpinner_PanelDrawPvS_f,"GizSpinner_PanelDraw(void*, void*, float)",confirmed,0
 005b3fc0,002d645e,__Z23GizSpinner_GetMaxGizmosPv,GizSpinner_GetMaxGizmos(void*),confirmed,0
 005b3fe0,002d6474,__Z20GizSpinner_AddGizmosP10GIZMOSYS_siPvS1_,"GizSpinner_AddGizmos(GIZMOSYS_s*, int, void*, void*)",confirmed,0
@@ -1780,6 +1781,8 @@ pc_addr,mac_addr,mac_name,demangled,method,round
 005b4e20,002d6d32,__Z17GizSpinner_GetPosP7GIZMO_s,GizSpinner_GetPos(GIZMO_s*),confirmed,0
 005b5090,002d6d4c,__Z24GizSpinner_SetVisibilityP12GIZSPINNER_si,"GizSpinner_SetVisibility(GIZSPINNER_s*, int)",confirmed,0
 005b50b0,002d61f4,__Z24GizSpinner_GetSpinnerPosP12GIZSPINNER_sP7nuvec_s,"GizSpinner_GetSpinnerPos(GIZSPINNER_s*, nuvec_s*)",confirmed,0
+005b6a70,002d82de,__Z19Spinners_UpdateHintP6HINT_s,Spinners_UpdateHint(HINT_s*),confirmed,0
+005b6af0,002d82d6,__Z21GizSpinner_HasBoltHitPvS_S_P7nuvec_sifS1_S1_P6BOLT_sjPh,"GizSpinner_HasBoltHit(void*, void*, void*, nuvec_s*, int, float, nuvec_s*, nuvec_s*, BOLT_s*, unsigned int, unsigned char*)",confirmed,0
 005b6b00,002d738e,__Z21Spinner_RegisterGizmoi,Spinner_RegisterGizmo(int),confirmed,0
 005b6d20,002d1116,__Z27Gizobstacle_ReadAnimSetDataP13GAMEANIMOBJ_sh,"Gizobstacle_ReadAnimSetData(GAMEANIMOBJ_s*, unsigned char)",confirmed,0
 005b6d60,002d1158,__Z17GizObstacles_LoadPvS_,"GizObstacles_Load(void*, void*)",confirmed,0
