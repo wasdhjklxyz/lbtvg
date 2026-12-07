@@ -1,0 +1,80 @@
+# contributing
+
+Help is welcome: humans, AI agents, or both. The goal right now is getting to
+100% matched; naming and struct cleanup come after.
+
+## 1. set up
+
+You need your own copy of the game (Steam app 21000). Nothing from the game is
+in this repo and nothing ever will be. Full details are in `docs/setup.md`;
+the minimum to match functions is:
+
+```
+git clone --recurse-submodules https://github.com/wasdhjklxyz/lbtvg
+cd lbtvg
+nix develop          # or the manual path in docs/setup.md
+make hooks           # once per clone
+# copy LEGOBatman.exe from your install into orig/
+make verify          # sha1 must match orig/checksum.sha1
+make vc8 dxsdk       # compiler + DirectX SDK, fetched from Microsoft
+make match           # should end with 0 differ
+```
+
+Ghidra (`make ghidra-import`, 30-60 min) is optional: `make new` and
+`make match` don't need it, but it is the easiest way to read the original.
+
+## 2. claim something
+
+Comment on the pinned tracking issue with what you're taking: a source file,
+a subsystem, or an address range (`docs/todo.md` and the
+[progress map](https://wasdhjklxyz.github.io/lbtvg/) show what's open). Claims
+with no PR or update after two weeks are up for grabs again.
+
+## 3. match
+
+`docs/workflow.md` is the whole loop. The short version:
+
+```
+make new                 # random small todo that saga has a body for
+make new FUNC=0x5b2ce0   # or a specific one
+make match FUNC=0x5b2ce0 # until it says matched
+```
+
+- **matched** = a `// FUNCTION: LEGOBATMAN 0x...` annotation and `make match`
+  shows no DIFF for it. That's the only definition.
+- **close but not exact?** Mark it `// STUB:` and send it anyway. Stubs show
+  up on the map with a fuzzy %, and someone can finish it later.
+- Read "VC8 habits" in `docs/workflow.md` before fighting the compiler: most
+  diffs have been seen before.
+
+## 4. send a PR
+
+- Commit through the hooks (`make hooks`). They format, re-check every
+  matched function you touched (the whole tree if a header changed), and
+  refresh `tools/symbols/sizes.tsv` / `fuzzy.tsv`. Don't use `--no-verify`.
+- Don't commit `README.md`'s badge, `docs/todo.md` or `site/data.json`. CI
+  regenerates them after merge, so PRs never conflict on them.
+- Smaller PRs merge faster: one file or subsystem is ideal.
+- Paste the last line of `make match` in the PR. Matches are verified locally
+  before merging (CI can't: no exe, no compiler).
+
+## shared headers
+
+Struct layouts and globals live in shared headers (`*_unk.h` etc.), and a
+wrong field can break functions you never touched. Edit them freely, but
+always run a full `make match` after (the hook does this when a header is
+staged). If a function is blocked on a type nobody has worked out yet, open an
+issue with the `blocked` label naming the type and the functions waiting on
+it.
+
+## AI agents
+
+Fully allowed. Agents should read `CLAUDE.md`, `docs/setup.md` and
+`docs/workflow.md` first, run everything inside `nix develop`, and never write
+to `orig/`. The same rule applies to everyone: it counts if it matches.
+
+## never commit
+
+Game files, exes or DLLs, disassembly dumps, the Ghidra project, or anything
+from leaked or confidential sources. `orig/*.exe`, `ghidra/`, `toolchain/`
+and `build/` are gitignored for a reason.
