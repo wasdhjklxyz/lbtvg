@@ -101,8 +101,7 @@ void NuStrCat(char *dst, const char *src);
 char *NuIToA(i32 value, char *buffer, i32 radix);
 extern "C" void NuSpecialSetVisibility(nuhspecial_s *sp, i32 visible);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
-void *GameBufferAllocProgressUnk005bbaf0(VARIPTR *buf, VARIPTR *buf_end,
-                                         i32 size);
+void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 void PushBlocks_ResetUnk00608d30(void *world, void *progress);
 void PushBlock_ActivateUnk00608c40(WORLDINFO_s *world, PUSHBLOCK *block,
                                    i32 index);
@@ -228,8 +227,7 @@ i32 PushBlock_GetNumOutputs(GIZMO *gizmo) {
 
 // FUNCTION: LEGOBATMAN 0x0060bd70
 void *PushBlocks_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
-  return GameBufferAllocProgressUnk005bbaf0(buf, buf_end,
-                                            sizeof(PUSHBLOCKPROGRESS));
+  return GizmoBufferAlloc(buf, buf_end, sizeof(PUSHBLOCKPROGRESS));
 }
 
 // STUB: LEGOBATMAN 0x0060bd90

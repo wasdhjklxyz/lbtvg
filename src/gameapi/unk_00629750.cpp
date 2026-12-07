@@ -78,8 +78,7 @@ extern char *SecurityDoor_OutputName;
 i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
-void *GameBufferAllocProgressUnk005bbaf0(VARIPTR *buf, VARIPTR *buf_end,
-                                         i32 size);
+void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 extern "C" void PlatOnOff(i32 index, i32 enabled);
 
 // STUB: LEGOBATMAN 0x00629e70
@@ -221,8 +220,7 @@ i32 SecurityDoor_GetNumOutputs(GIZMO *gizmo) { return 1; }
 
 // FUNCTION: LEGOBATMAN 0x0062b330
 void *SecurityDoors_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
-  return GameBufferAllocProgressUnk005bbaf0(buf, buf_end,
-                                            sizeof(SECURITYDOORPROGRESS));
+  return GizmoBufferAlloc(buf, buf_end, sizeof(SECURITYDOORPROGRESS));
 }
 
 // FUNCTION: LEGOBATMAN 0x0062b350

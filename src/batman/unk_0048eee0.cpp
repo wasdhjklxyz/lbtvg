@@ -206,12 +206,11 @@ char *GizPanel_GetOutputName(GIZMO *gizmo, i32 output_index) {
 // FUNCTION: LEGOBATMAN 0x00490800
 i32 GizPanel_GetNumOutputs(GIZMO *gizmo) { return 1; }
 
-void *GameBufferAllocProgressUnk005bbaf0(VARIPTR *buf, VARIPTR *buf_end,
-                                         i32 size);
+void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 // FUNCTION: LEGOBATMAN 0x00490810
 void *GizPanels_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
-  return GameBufferAllocProgressUnk005bbaf0(buf, buf_end, 0xc);
+  return GizmoBufferAlloc(buf, buf_end, 0xc);
 }
 
 // FUNCTION: LEGOBATMAN 0x00490830

@@ -1857,6 +1857,15 @@ pc_addr,mac_addr,mac_name,demangled,method,round
 005bb4f0,00303ca2,__Z20Levers_RegisterGizmoi,Levers_RegisterGizmo(int),confirmed,0
 005bb620,00303e3e,__Z14Lever_MoveCodeP11WORLDINFO_sP12GameObject_s,"Lever_MoveCode(WORLDINFO_s*, GameObject_s*)",confirmed,0
 005bba90,002c350a,__Z17GizmoFileReadNamePc,GizmoFileReadName(char*),confirmed,0
+005bbaf0,002c355a,__Z16GizmoBufferAllocP9variptr_uS0_i,"GizmoBufferAlloc(variptr_u*, variptr_u*, int)",confirmed,0
+005bbfd0,002c396c,__Z19AddLevelSfxGizmoSysP10GIZMOSYS_sPvPiS2_i,"AddLevelSfxGizmoSys(GIZMOSYS_s*, void*, int*, int*, int)",confirmed,0
+005bc040,002c39f0,__Z26GizmoSysClearLevelProgressPvi,"GizmoSysClearLevelProgress(void*, int)",confirmed,0
+005bc0a0,002c3a7c,__Z21GizmoSysStoreProgressP10GIZMOSYS_sPvi,"GizmoSysStoreProgress(GIZMOSYS_s*, void*, int)",confirmed,0
+005bc130,002c3b42,__Z13GizmoSysResetP10GIZMOSYS_sPvi,"GizmoSysReset(GIZMOSYS_s*, void*, int)",confirmed,0
+005bc1b0,002c3bf0,__Z19GizmoSysEarlyUpdateP10GIZMOSYS_sPvf,"GizmoSysEarlyUpdate(GIZMOSYS_s*, void*, float)",confirmed,0
+005bc220,002c3c66,__Z18GizmoSysLateUpdateP10GIZMOSYS_sPvf,"GizmoSysLateUpdate(GIZMOSYS_s*, void*, float)",confirmed,0
+005bc290,002c3cdc,__Z12GizmoSysDrawP10GIZMOSYS_sPvf,"GizmoSysDraw(GIZMOSYS_s*, void*, float)",confirmed,0
+005bc300,002c3d52,__Z17GizmoSysPanelDrawP10GIZMOSYS_sPvf,"GizmoSysPanelDraw(GIZMOSYS_s*, void*, float)",confirmed,0
 005bc370,002c3dc8,__Z20GizmoGetTypeIDByNameP10GIZMOSYS_sPc,"GizmoGetTypeIDByName(GIZMOSYS_s*, char*)",confirmed,0
 005bc570,002c447a,__Z15GizmoFindByNameP10GIZMOSYS_siPc,"GizmoFindByName(GIZMOSYS_s*, int, char*)",confirmed,0
 005bd2d0,002c40ea,__Z12LoadGizmoSysP10GIZMOSYS_sPvPc,"LoadGizmoSys(GIZMOSYS_s*, void*, char*)",strings,0

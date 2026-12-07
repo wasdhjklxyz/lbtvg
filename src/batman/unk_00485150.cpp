@@ -71,8 +71,7 @@ extern i32 g_unk009c5a60; // saga: come_from_an_editor
 i32 NuStrLen(const char *s);
 i32 NuStrICmp(const char *a, const char *b);
 void AddGizmo(GIZMOSYS *gizmo_sys, i32 type_id, void *a, void *object);
-void *GameBufferAllocProgressUnk005bbaf0(VARIPTR *buf, VARIPTR *buf_end,
-                                         i32 size);
+void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 void GameAnimSet_SetVisibility(void *anim_set, i32 visible);
 
 char EdFileReadChar();
@@ -224,8 +223,7 @@ i32 GizmoBombGen_GetNumOutputs(GIZMO *gizmo) { return 1; }
 
 // FUNCTION: LEGOBATMAN 0x00485d40
 void *GizBombGens_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
-  return GameBufferAllocProgressUnk005bbaf0(buf, buf_end,
-                                            sizeof(GIZBOMBGENPROGRESS));
+  return GizmoBufferAlloc(buf, buf_end, sizeof(GIZBOMBGENPROGRESS));
 }
 
 // FUNCTION: LEGOBATMAN 0x00485d60

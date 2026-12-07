@@ -6,6 +6,8 @@
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "worldinfo_unk.h"
+#include <stddef.h>
+#include <string.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x005c39c0
@@ -99,10 +101,40 @@ i32 GizmoFileReadName(char *name) {
   return 0;
 }
 
+// from saga legoapi/gizmo/base/gizmo.cpp
+// FUNCTION: LEGOBATMAN 0x005bbaf0
+void *GizmoBufferAlloc(variptr_u *buffer, variptr_u *buffer_end, i32 size) {
+  void *ptr = NULL;
+  if (buffer != NULL && buffer_end != NULL &&
+      buffer->addr + size < buffer_end->addr) {
+    ptr = (void *)((buffer->addr + 15) & ~15);
+    buffer->addr = ((buffer->addr + 15) & ~15) + size;
+    memset(ptr, 0, size);
+  }
+  return ptr;
+}
+
+typedef void (*GIZMOUPDATEFN)(void *world, void *data, f32 delta_time);
+
+// Callbacks start at 0x2c (ADDGIZMOTYPE's slot order, no unknown_fn).
 typedef struct GIZMOTYPE_s {
-  char name[0x44];                         // 0x00
+  char name[0x20];                         // 0x00
+  char prefix[8];                          // 0x20
+  u32 unk28;                               // 0x28
+  void *fns2c[2];                          // 0x2c get_max_gizmos, add_gizmos
+  GIZMOUPDATEFN early_update_fn;           // 0x34
+  GIZMOUPDATEFN late_update_fn;            // 0x38
+  GIZMOUPDATEFN draw_fn;                   // 0x3c
+  GIZMOUPDATEFN panel_draw_fn;             // 0x40
   char *(*get_gizmo_name_fn)(void *gizmo); // 0x44
-  u32 pad48[(0xa0 - 0x48) / 4];
+  u32 pad48[(0x7c - 0x48) / 4];
+  void (*clear_progress_fn)(void *world, void *progress);             // 0x7c
+  void (*store_progress_fn)(void *world, void *data, void *progress); // 0x80
+  void (*reset_fn)(void *world, void *data, void *progress);          // 0x84
+  void *fns88[4]; // 0x88 reserve_buffer_space, load, 0x90, 0x94
+  void (*add_level_sfx_fn)(void *world, void *data, i32 *sfx_ids,
+                           i32 *sfx_count, i32 max_sfx_count); // 0x98
+  void **buffer;                                               // 0x9c
 } GIZMOTYPE;
 
 typedef struct GIZMOTYPES_s {
@@ -113,6 +145,136 @@ typedef struct GIZMOTYPES_s {
 
 // GLOBAL: LEGOBATMAN 0x00ab07f4
 extern GIZMOTYPES *gizmotypes;
+
+typedef struct GIZMO_s {
+  u32 data[2];
+} GIZMO;
+
+typedef struct GIZMOSET_s {
+  u32 pad0;
+  i32 count; // 0x04
+  u32 pad8;
+  GIZMO *gizmos; // 0x0c
+  void *data;    // 0x10
+} GIZMOSET;
+
+struct GIZMOSYS_s {
+  GIZMOSET *sets; // 0x00
+};
+
+// from saga legoapi/audio/sfx.cpp
+// FUNCTION: LEGOBATMAN 0x005bbfd0
+void AddLevelSfxGizmoSys(GIZMOSYS_s *gizmo_sys, void *world, i32 *sfx_ids,
+                         i32 *sfx_count, i32 max_sfx_count) {
+  if (gizmotypes == NULL || gizmo_sys == NULL)
+    return;
+  GIZMOTYPE *type = gizmotypes->types;
+  GIZMOSET *set = gizmo_sys->sets;
+  for (i32 i = 0; i < gizmotypes->count; i++, set++, type++) {
+    if (type->add_level_sfx_fn != NULL)
+      type->add_level_sfx_fn(world, set->data, sfx_ids, sfx_count,
+                             max_sfx_count);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x005bc040
+void GizmoSysClearLevelProgress(void *world, i32 progress_index) {
+  if (gizmotypes == NULL)
+    return;
+  GIZMOTYPE *type = gizmotypes->types;
+  for (i32 i = 0; i < gizmotypes->count; i++, type++) {
+    if (type->clear_progress_fn != NULL)
+      type->clear_progress_fn(world, type->buffer != NULL &&
+                                             progress_index >= 0 &&
+                                             progress_index < gizmotypes->unk4
+                                         ? type->buffer[progress_index]
+                                         : NULL);
+  }
+}
+
+// from saga legoapi/gizmo/base/gizflow.cpp
+// FUNCTION: LEGOBATMAN 0x005bc0a0
+void GizmoSysStoreProgress(GIZMOSYS_s *gizmo_sys, void *world,
+                           i32 progress_index) {
+  GizmoSysClearLevelProgress(world, progress_index);
+  if (gizmotypes == NULL || gizmo_sys == NULL)
+    return;
+  GIZMOTYPE *type = gizmotypes->types;
+  GIZMOSET *set = gizmo_sys->sets;
+  for (i32 i = 0; i < gizmotypes->count; i++, set++, type++) {
+    if (type->store_progress_fn != NULL) {
+      if (type->buffer != NULL && progress_index >= 0)
+        type->store_progress_fn(world, set->data, type->buffer[progress_index]);
+      else
+        type->store_progress_fn(world, set->data, NULL);
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x005bc130
+void GizmoSysReset(GIZMOSYS_s *gizmo_sys, void *world, i32 progress_index) {
+  if (gizmotypes == NULL || gizmo_sys == NULL)
+    return;
+  GIZMOTYPE *type = gizmotypes->types;
+  GIZMOSET *set = gizmo_sys->sets;
+  for (i32 i = 0; i < gizmotypes->count; i++, set++, type++) {
+    if (type->reset_fn != NULL) {
+      if (type->buffer != NULL && progress_index >= 0)
+        type->reset_fn(world, set->data, type->buffer[progress_index]);
+      else
+        type->reset_fn(world, set->data, NULL);
+    }
+  }
+}
+
+// from saga legoapi/gizmo/base/gizmo.cpp
+// FUNCTION: LEGOBATMAN 0x005bc1b0
+void GizmoSysEarlyUpdate(GIZMOSYS_s *gizmo_sys, void *world, f32 delta_time) {
+  if (gizmotypes == NULL || gizmo_sys == NULL)
+    return;
+  GIZMOTYPE *type = gizmotypes->types;
+  GIZMOSET *set = gizmo_sys->sets;
+  for (i32 i = 0; i < gizmotypes->count; i++, set++, type++) {
+    if (type->early_update_fn != NULL)
+      type->early_update_fn(world, set->data, delta_time);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x005bc220
+void GizmoSysLateUpdate(GIZMOSYS_s *gizmo_sys, void *world, f32 delta_time) {
+  if (gizmotypes == NULL || gizmo_sys == NULL)
+    return;
+  GIZMOTYPE *type = gizmotypes->types;
+  GIZMOSET *set = gizmo_sys->sets;
+  for (i32 i = 0; i < gizmotypes->count; i++, set++, type++) {
+    if (type->late_update_fn != NULL)
+      type->late_update_fn(world, set->data, delta_time);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x005bc290
+void GizmoSysDraw(GIZMOSYS_s *gizmo_sys, void *world, f32 delta_time) {
+  if (gizmotypes == NULL || gizmo_sys == NULL)
+    return;
+  GIZMOTYPE *type = gizmotypes->types;
+  GIZMOSET *set = gizmo_sys->sets;
+  for (i32 i = 0; i < gizmotypes->count; i++, set++, type++) {
+    if (type->draw_fn != NULL)
+      type->draw_fn(world, set->data, delta_time);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x005bc300
+void GizmoSysPanelDraw(GIZMOSYS_s *gizmo_sys, void *world, f32 delta_time) {
+  if (gizmotypes == NULL || gizmo_sys == NULL)
+    return;
+  GIZMOTYPE *type = gizmotypes->types;
+  GIZMOSET *set = gizmo_sys->sets;
+  for (i32 i = 0; i < gizmotypes->count; i++, set++, type++) {
+    if (type->panel_draw_fn != NULL)
+      type->panel_draw_fn(world, set->data, delta_time);
+  }
+}
 
 i32 NuStrCmp(const char *a, const char *b);
 
@@ -128,22 +290,6 @@ i32 GizmoGetTypeIDByName(GIZMOSYS_s *gizmo_sys, char *name) {
 
   return -1;
 }
-
-typedef struct GIZMO_s {
-  u32 data[2];
-} GIZMO;
-
-typedef struct GIZMOSET_s {
-  u32 pad0;
-  i32 count; // 0x04
-  u32 pad8;
-  GIZMO *gizmos; // 0x0c
-  u32 pad10;
-} GIZMOSET;
-
-struct GIZMOSYS_s {
-  GIZMOSET *sets; // 0x00
-};
 
 int NuStrICmp(const char *a, const char *b);
 

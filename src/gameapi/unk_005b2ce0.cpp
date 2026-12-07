@@ -136,8 +136,7 @@ void NuStrCat(char *dst, const char *src);
 char *NuIToA(i32 value, char *buffer, i32 radix);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
-void *GameBufferAllocProgressUnk005bbaf0(VARIPTR *buf, VARIPTR *buf_end,
-                                         i32 size);
+void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 void *Unk00603df0(variptr_u *buf, variptr_u *buf_end, i32 a, i32 count);
 void *Unk00603bc0(variptr_u *buf, variptr_u *buf_end, void *pool,
                   struct GAMEANIMSYS_s *anim_sys);
@@ -441,8 +440,7 @@ void GizSpinner_StoreProgressData(void *world_ptr, void *unused,
 
 // FUNCTION: LEGOBATMAN 0x005b4c10
 void *GizSpinner_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
-  return GameBufferAllocProgressUnk005bbaf0(buf, buf_end,
-                                            sizeof(SPINNERPROGRESS));
+  return GizmoBufferAlloc(buf, buf_end, sizeof(SPINNERPROGRESS));
 }
 
 // FUNCTION: LEGOBATMAN 0x005b4c30

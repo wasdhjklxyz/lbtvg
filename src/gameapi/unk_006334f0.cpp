@@ -75,8 +75,7 @@ extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
 extern char *GizmoPickup_OutputName;
 
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
-void *GameBufferAllocProgressUnk005bbaf0(VARIPTR *buf, VARIPTR *buf_end,
-                                         i32 size);
+void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 // FUNCTION: LEGOBATMAN 0x00634480
 i32 GizmoPickups_GetMaxGizmos(void *world_ptr) {
@@ -205,8 +204,7 @@ void GizmoPickup_Activate(GIZMO *gizmo, i32 active) {
 
 // FUNCTION: LEGOBATMAN 0x006346a0
 void *GizmoPickups_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
-  return GameBufferAllocProgressUnk005bbaf0(buf, buf_end,
-                                            sizeof(GIZMOPICKUPPROGRESS));
+  return GizmoBufferAlloc(buf, buf_end, sizeof(GIZMOPICKUPPROGRESS));
 }
 
 // FUNCTION: LEGOBATMAN 0x006346c0

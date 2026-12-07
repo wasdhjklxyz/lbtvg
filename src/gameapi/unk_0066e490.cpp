@@ -67,8 +67,7 @@ extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
 
 i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
-void *GameBufferAllocProgressUnk005bbaf0(VARIPTR *buf, VARIPTR *buf_end,
-                                         i32 size);
+void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 // GLOBAL: LEGOBATMAN 0x00967ff4
 i32 plug_gizmotype_id = -1;
@@ -265,7 +264,7 @@ char *Plug_GetOutputName(GIZMO *gizmo, i32 output_index) {
 
 // FUNCTION: LEGOBATMAN 0x0066eda0
 void *Plugs_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
-  return GameBufferAllocProgressUnk005bbaf0(buf, buf_end, sizeof(PLUGPROGRESS));
+  return GizmoBufferAlloc(buf, buf_end, sizeof(PLUGPROGRESS));
 }
 
 // STUB: LEGOBATMAN 0x0066edc0

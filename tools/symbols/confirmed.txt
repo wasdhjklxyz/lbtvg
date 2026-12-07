@@ -3707,3 +3707,12 @@
 005b50e0 GizSpinner_UsingSpecial Spinner_RegisterGizmo using_special slot (fns[15]); Mac body NuSpecialFind then GizmoFindByName per part
 005b2600 DrawRopeCurved Mac body matches: midpoint bezier per segment, NuRndrLine3d with SolidMtl3D, count < 3 early-out
 005b2890 DrawRopeCurvedDC Mac body matches: copies up to 32 points + start into vec4s, NuRndrCurve with 0x80|shade colour, u8 last param
+005bbaf0 GizmoBufferAlloc        saga body (align 16, memset); Mac order after DefaultGizmo_*; called by every *_AllocateProgressData
+005bbfd0 AddLevelSfxGizmoSys     loops gizmo types calling fns slot add_level_sfx (0x98) with 5 args, as saga sfx.cpp
+005bc040 GizmoSysClearLevelProgress loops types calling clear_progress (0x7c) with type->buffer[index]; called first by GizmoSysStoreProgress
+005bc0a0 GizmoSysStoreProgress   calls GizmoSysClearLevelProgress then store_progress (0x80) per type, saga gizflow.cpp body
+005bc130 GizmoSysReset           reset (0x84) per type with buffer[index] or NULL, saga body
+005bc1b0 GizmoSysEarlyUpdate     early_update slot (0x34) loop, saga body
+005bc220 GizmoSysLateUpdate      late_update slot (0x38) loop, saga body
+005bc290 GizmoSysDraw            draw slot (0x3c) loop, saga body
+005bc300 GizmoSysPanelDraw       panel_draw slot (0x40) loop, saga body

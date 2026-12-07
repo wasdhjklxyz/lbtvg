@@ -47,8 +47,7 @@ typedef struct GIZMO_s {
 i32 NuStrLen(const char *s);
 i32 NuStrICmp(const char *a, const char *b);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
-void *GameBufferAllocProgressUnk005bbaf0(VARIPTR *buf, VARIPTR *buf_end,
-                                         i32 size);
+void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 void GameAnimSet_JumpToStart(void *anim_set);
 void GameAnimSet_Play(void *anim_set, f32 speed, i32 a);
 void GameAnimSet_Stop(void *anim_set);
@@ -266,8 +265,7 @@ void GizSpecial_Reset(void *world_ptr, void *unused, void *progress_ptr) {
 
 // FUNCTION: LEGOBATMAN 0x00662fc0
 void *GizSpecial_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
-  return GameBufferAllocProgressUnk005bbaf0(buf, buf_end,
-                                            sizeof(GIZSPECIALPROGRESS));
+  return GizmoBufferAlloc(buf, buf_end, sizeof(GIZSPECIALPROGRESS));
 }
 
 // FUNCTION: LEGOBATMAN 0x00662fe0

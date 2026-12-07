@@ -73,8 +73,7 @@ typedef struct ADDGIZMOTYPE_s {
 extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
 
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
-void *GameBufferAllocProgressUnk005bbaf0(VARIPTR *buf, VARIPTR *buf_end,
-                                         i32 size);
+void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 // GLOBAL: LEGOBATMAN 0x00967e74
 static char *Teleport_Prefix = "TLT_";
@@ -168,8 +167,7 @@ void *Teleports_ReserveBufferSpace(void *world_ptr) {
 
 // FUNCTION: LEGOBATMAN 0x0066c690
 void *Teleports_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
-  return GameBufferAllocProgressUnk005bbaf0(buf, buf_end,
-                                            sizeof(TELEPORTPROGRESS));
+  return GizmoBufferAlloc(buf, buf_end, sizeof(TELEPORTPROGRESS));
 }
 
 // FUNCTION: LEGOBATMAN 0x0066c6b0

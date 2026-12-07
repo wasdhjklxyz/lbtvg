@@ -87,8 +87,7 @@ extern GameObject_s *g_unk00ab3960[8];
 
 i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
-void *GameBufferAllocProgressUnk005bbaf0(VARIPTR *buf, VARIPTR *buf_end,
-                                         i32 size);
+void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 i16 Unk00573e30(numtx_s *mtx, i32 sfx);
 void Unk00574270(i32 handle);
 
@@ -273,8 +272,7 @@ i32 Whipper_GetNumOutputs(GIZMO *gizmo) { return 1; }
 
 // FUNCTION: LEGOBATMAN 0x00606140
 void *Whippers_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
-  return GameBufferAllocProgressUnk005bbaf0(buf, buf_end,
-                                            sizeof(WHIPPERPROGRESS));
+  return GizmoBufferAlloc(buf, buf_end, sizeof(WHIPPERPROGRESS));
 }
 
 // FUNCTION: LEGOBATMAN 0x00606160

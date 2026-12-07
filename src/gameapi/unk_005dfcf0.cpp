@@ -94,8 +94,7 @@ extern GameObject_s *g_unk00ab3960[8];
 i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
-void *GameBufferAllocProgressUnk005bbaf0(VARIPTR *buf, VARIPTR *buf_end,
-                                         i32 size);
+void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 void NuMtxSetRotationY(numtx_s *m, i32 a);
 void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 int NuSpecialExistsFn(nuhspecial_s *sp);
@@ -427,8 +426,7 @@ i32 Ledge_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
 
 // FUNCTION: LEGOBATMAN 0x005e0640
 void *Ledges_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
-  return GameBufferAllocProgressUnk005bbaf0(buf, buf_end,
-                                            sizeof(LEDGEPROGRESS));
+  return GizmoBufferAlloc(buf, buf_end, sizeof(LEDGEPROGRESS));
 }
 
 // FUNCTION: LEGOBATMAN 0x005e0660

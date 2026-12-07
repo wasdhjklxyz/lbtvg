@@ -99,8 +99,7 @@ extern char *Lever_OutputName;
 
 i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
-void *GameBufferAllocProgressUnk005bbaf0(VARIPTR *buf, VARIPTR *buf_end,
-                                         i32 size);
+void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 extern "C" void PlatOnOff(i32 index, i32 enabled);
 
 // GLOBAL: LEGOBATMAN 0x00963200
@@ -571,8 +570,7 @@ i32 Lever_GetNumOutputs(GIZMO *gizmo) { return 3; }
 
 // FUNCTION: LEGOBATMAN 0x005bad60
 void *Levers_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
-  return GameBufferAllocProgressUnk005bbaf0(buf, buf_end,
-                                            sizeof(LEVERPROGRESS));
+  return GizmoBufferAlloc(buf, buf_end, sizeof(LEVERPROGRESS));
 }
 
 // FUNCTION: LEGOBATMAN 0x005bad80

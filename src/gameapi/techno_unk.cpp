@@ -202,8 +202,7 @@ extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
 
 i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
-void *GameBufferAllocProgressUnk005bbaf0(VARIPTR *buf, VARIPTR *buf_end,
-                                         i32 size);
+void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 i32 Grapple_OccupiedUnk005a9640(GRAPPLE *grapple, i32 a, i32 b);
 void Grapples_Update(void *world, void *unused, f32 dt);
 void Grapples_Draw(void *world, void *unused, f32 dt);
@@ -500,8 +499,7 @@ i32 Grapple_GetNumOutputs(GIZMO *gizmo) { return 3; }
 
 // FUNCTION: LEGOBATMAN 0x005aadb0
 void *Grapples_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
-  return GameBufferAllocProgressUnk005bbaf0(buf, buf_end,
-                                            sizeof(GRAPPLEPROGRESS));
+  return GizmoBufferAlloc(buf, buf_end, sizeof(GRAPPLEPROGRESS));
 }
 
 // FUNCTION: LEGOBATMAN 0x005aadd0

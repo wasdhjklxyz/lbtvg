@@ -167,8 +167,7 @@ extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
 
 i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
-void *GameBufferAllocProgressUnk005bbaf0(VARIPTR *buf, VARIPTR *buf_end,
-                                         i32 size);
+void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 // FUNCTION: LEGOBATMAN 0x00666400
 i32 GizFlock_GetMaxGizmos(void *world_ptr) {
@@ -235,8 +234,7 @@ nuvec_s *GizFlock_GetPos(GIZMO *gizmo) {
 
 // FUNCTION: LEGOBATMAN 0x00667300
 void *GizFlock_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
-  return GameBufferAllocProgressUnk005bbaf0(buf, buf_end,
-                                            sizeof(GIZFLOCKPROGRESS));
+  return GizmoBufferAlloc(buf, buf_end, sizeof(GIZFLOCKPROGRESS));
 }
 
 // FUNCTION: LEGOBATMAN 0x00667320

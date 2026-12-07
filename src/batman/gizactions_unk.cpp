@@ -379,8 +379,7 @@ extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
 
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
-void *GameBufferAllocProgressUnk005bbaf0(VARIPTR *buf, VARIPTR *buf_end,
-                                         i32 size);
+void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 void Unk00604f10(void *parts, i32 visible);
 void *Unk00603df0(variptr_u *buf, variptr_u *buf_end, i32 a, i32 count);
 void *Unk00603bc0(variptr_u *buf, variptr_u *buf_end, void *pool,
@@ -661,8 +660,7 @@ i32 GizmoForce_GetNumOutputs(GIZMO_s *gizmo) { return 8; }
 
 // FUNCTION: LEGOBATMAN 0x00487a80
 void *GizForces_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
-  return GameBufferAllocProgressUnk005bbaf0(buf, buf_end,
-                                            sizeof(GIZFORCEPROGRESS));
+  return GizmoBufferAlloc(buf, buf_end, sizeof(GIZFORCEPROGRESS));
 }
 
 // FUNCTION: LEGOBATMAN 0x00487aa0

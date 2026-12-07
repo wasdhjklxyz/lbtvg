@@ -91,8 +91,7 @@ typedef struct GIZMO_s {
 } GIZMO;
 
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
-void *GameBufferAllocProgressUnk005bbaf0(VARIPTR *buf, VARIPTR *buf_end,
-                                         i32 size);
+void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 void Unk00604f10(void *parts, i32 visible);
 i16 Unk005de820(void *world, i32 id);
 extern "C" int sprintf(char *buf, const char *fmt, ...);
@@ -391,8 +390,7 @@ i32 GizTurret_GetNumOutputs(GIZMO *gizmo) { return 3; }
 
 // FUNCTION: LEGOBATMAN 0x00661bc0
 void *GizTurrets_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
-  return GameBufferAllocProgressUnk005bbaf0(buf, buf_end,
-                                            sizeof(GIZTURRETPROGRESS));
+  return GizmoBufferAlloc(buf, buf_end, sizeof(GIZTURRETPROGRESS));
 }
 
 // FUNCTION: LEGOBATMAN 0x00661be0

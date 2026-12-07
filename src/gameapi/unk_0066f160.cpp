@@ -53,8 +53,7 @@ extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
 extern char *g_unk009680d4; // "portal_"
 
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
-void *GameBufferAllocProgressUnk005bbaf0(VARIPTR *buf, VARIPTR *buf_end,
-                                         i32 size);
+void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 void NuPortalSetActiveDirect(NUPORTAL *portal, i32 active);
 void PortalDoors_Reset(WORLDINFO_s *world);
 int sprintf(char *buf, const char *fmt, ...);
@@ -157,8 +156,7 @@ void Portals_Reset(void *world_info, void *unused, void *progress_ptr) {
 
 // FUNCTION: LEGOBATMAN 0x0066f3a0
 void *Portals_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
-  return GameBufferAllocProgressUnk005bbaf0(buf, buf_end,
-                                            sizeof(GIZPORTALPROGRESS));
+  return GizmoBufferAlloc(buf, buf_end, sizeof(GIZPORTALPROGRESS));
 }
 
 // FUNCTION: LEGOBATMAN 0x0066f3c0

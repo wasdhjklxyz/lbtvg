@@ -120,8 +120,7 @@ extern void (*GizBuildIt_FinishFn)(GIZBUILDIT *buildit);
 i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
-void *GameBufferAllocProgressUnk005bbaf0(VARIPTR *buf, VARIPTR *buf_end,
-                                         i32 size);
+void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 i32 Player_HasFastBuild(GameObject_s *player);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 void Unk00604f10(void *parts, i32 visible);
@@ -289,8 +288,7 @@ i32 GizmoBuildit_GetNumOutputs(GIZMO *gizmo) { return 1; }
 
 // FUNCTION: LEGOBATMAN 0x005ccd10
 void *GizBuildIts_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
-  return GameBufferAllocProgressUnk005bbaf0(buf, buf_end,
-                                            sizeof(GIZBUILDITPROGRESS));
+  return GizmoBufferAlloc(buf, buf_end, sizeof(GIZBUILDITPROGRESS));
 }
 
 // FUNCTION: LEGOBATMAN 0x005ccd30

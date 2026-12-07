@@ -38,8 +38,7 @@ typedef struct GIZMO_s {
 
 i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
-void *GameBufferAllocProgressUnk005bbaf0(VARIPTR *buf, VARIPTR *buf_end,
-                                         i32 size);
+void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 // GLOBAL: LEGOBATMAN 0x009617e4
 static char *Tube_OutputName = "Active";
@@ -205,7 +204,7 @@ i32 Tube_GetNumOutputs(GIZMO *gizmo) { return 1; }
 
 // FUNCTION: LEGOBATMAN 0x005e53f0
 void *Tubes_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
-  return GameBufferAllocProgressUnk005bbaf0(buf, buf_end, sizeof(TUBEPROGRESS));
+  return GizmoBufferAlloc(buf, buf_end, sizeof(TUBEPROGRESS));
 }
 
 // FUNCTION: LEGOBATMAN 0x005e5410

@@ -226,8 +226,7 @@ int NuStrICmp(const char *a, const char *b);
 i32 NuAtan2D(f32 dx, f32 dy);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
-void *GameBufferAllocProgressUnk005bbaf0(VARIPTR *buf, VARIPTR *buf_end,
-                                         i32 size);
+void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 void AddLevelSfxFromId(i32 sfx_id, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx);
 void Unk00604f10(void *parts, i32 visible);
 void Unk00604b40(GAMEANIMSET_s *parts);
@@ -509,8 +508,7 @@ i32 GizmoDig_GetNumOutputs(GIZMO *gizmo) { return 3; }
 
 // FUNCTION: LEGOBATMAN 0x0063c560
 void *GizDigs_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
-  return GameBufferAllocProgressUnk005bbaf0(buf, buf_end,
-                                            sizeof(GIZDIGPROGRESS));
+  return GizmoBufferAlloc(buf, buf_end, sizeof(GIZDIGPROGRESS));
 }
 
 // FUNCTION: LEGOBATMAN 0x0063c580

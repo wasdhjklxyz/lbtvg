@@ -122,8 +122,7 @@ typedef struct GIZMO_s {
 extern numtx_s numtx_identity;
 
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
-void *GameBufferAllocProgressUnk005bbaf0(variptr_u *buf, variptr_u *buf_end,
-                                         i32 size);
+void *GizmoBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void PlatOnOff(i32 id, i32 on);
 
@@ -264,7 +263,7 @@ nuvec_s *GizmoBlowup_GetPos(GIZMO *gizmo) {
 
 // FUNCTION: LEGOBATMAN 0x005d8d50
 void *Blowup_AllocateProgressData(variptr_u *buffer, variptr_u *buffer_end) {
-  return GameBufferAllocProgressUnk005bbaf0(buffer, buffer_end, 0x180);
+  return GizmoBufferAlloc(buffer, buffer_end, 0x180);
 }
 
 typedef struct BLOWUPPROGRESS_s {

@@ -54,16 +54,14 @@ typedef struct GIZMO_s {
 } GIZMO;
 
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
-void *GameBufferAllocProgressUnk005bbaf0(VARIPTR *buf, VARIPTR *buf_end,
-                                         i32 size);
+void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 // GLOBAL: LEGOBATMAN 0x00968a80
 static char *Puzzle_OutputName[1] = {"Solved"};
 
 // FUNCTION: LEGOBATMAN 0x006781b0
 void *Puzzle_AllocateProgress(VARIPTR *buf, VARIPTR *buf_end) {
-  return GameBufferAllocProgressUnk005bbaf0(buf, buf_end,
-                                            sizeof(PUZZLEPROGRESS));
+  return GizmoBufferAlloc(buf, buf_end, sizeof(PUZZLEPROGRESS));
 }
 
 // FUNCTION: LEGOBATMAN 0x006781d0

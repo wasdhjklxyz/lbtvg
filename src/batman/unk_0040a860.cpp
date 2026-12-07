@@ -64,8 +64,7 @@ typedef struct GIZMO_s {
   void *object;
 } GIZMO;
 
-void *GameBufferAllocProgressUnk005bbaf0(VARIPTR *buf, VARIPTR *buf_end,
-                                         i32 size);
+void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 typedef struct GIZMOSYS_s GIZMOSYS;
 i32 NuStrLen(const char *s);
@@ -516,8 +515,7 @@ i32 Attracto_GetNumOutputs(GIZMO *gizmo) { return 1; }
 
 // FUNCTION: LEGOBATMAN 0x0040bdc0
 void *Attractos_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
-  return GameBufferAllocProgressUnk005bbaf0(buf, buf_end,
-                                            sizeof(ATTRACTOPROGRESS));
+  return GizmoBufferAlloc(buf, buf_end, sizeof(ATTRACTOPROGRESS));
 }
 
 // FUNCTION: LEGOBATMAN 0x0040bde0
