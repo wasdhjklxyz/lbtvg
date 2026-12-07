@@ -64,8 +64,8 @@ typedef struct GIZOBSTACLE_s {
   u32 flags90;       // 0x90
   i32 i94;           // 0x94
   u8 pad98[0x9c - 0x98];
-  i32 i9c;     // 0x9c
-  i32 ia0;     // 0xa0
+  u32 i9c;     // 0x9c
+  u32 ia0;     // 0xa0
   nuvec_s va4; // 0xa4
   f32 fb0;     // 0xb0
   i16 sb4;     // 0xb4
@@ -389,7 +389,8 @@ nuvec_s *GizmoObstacle_GetPos(GIZMO *gizmo) {
 typedef struct OBSTACLEANIMOBJ_s {
   struct OBSTACLEANIMOBJ_s *next; // 0x00
   nuhspecial_s special;           // 0x04
-  u8 pad10[0x24 - 0x10];
+  struct OBSTACLEANIM_s *anim;    // 0x10
+  u8 pad14[0x24 - 0x14];
   i16 *object_data; // 0x24
 } OBSTACLEANIMOBJ;
 
@@ -575,7 +576,52 @@ char *GizmoObstacle_GetGizmoName(GIZMO *gizmo) {
   return gizmo != NULL ? ((GIZOBSTACLE *)gizmo->object)->name : NULL;
 }
 
-i32 GizmoObstacle_GetOutput(GIZMO *gizmo, i32 output, i32 b);
+struct OBSTACLEANIM_s {
+  u8 pad0[0x4c];
+  f32 frame; // 0x4c
+};
+
+// FUNCTION: LEGOBATMAN 0x005b8c50
+i32 GizmoObstacle_GetOutput(GIZMO *gizmo, i32 output, i32 force) {
+  GIZOBSTACLE *obstacle = (GIZOBSTACLE *)gizmo->object;
+  if (obstacle == NULL)
+    return 0;
+  if ((obstacle->visible && obstacle->active) || force) {
+    switch (output) {
+    case 0:
+      if (obstacle->parts != NULL && obstacle->parts->state == 2)
+        return 1;
+      break;
+    case 1:
+      if (obstacle->parts != NULL && obstacle->parts->state != 0)
+        return 1;
+      break;
+    case 2:
+      if (obstacle->parts != NULL && (obstacle->flags & 0x400))
+        return 1;
+      break;
+    case 3:
+      if (obstacle->parts != NULL && obstacle->parts->state == 0)
+        return 1;
+      break;
+    case 4:
+      if (obstacle->parts != NULL && obstacle->parts->state == 1)
+        return 1;
+      break;
+    case 5:
+      if (obstacle->b18)
+        return 1;
+    case 6: {
+      OBSTACLEANIMOBJ *obj = (OBSTACLEANIMOBJ *)obstacle->parts->object_data;
+      if (obj != NULL && obj->anim != NULL &&
+          obj->anim->frame >= (f32)obstacle->i9c &&
+          obj->anim->frame <= (f32)obstacle->ia0)
+        return 1;
+    } break;
+    }
+  }
+  return 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x005b8d90
 char *GizmoObstacle_GetOutputName(GIZMO *gizmo, i32 output) {

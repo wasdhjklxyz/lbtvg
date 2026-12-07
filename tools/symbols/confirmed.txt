@@ -3698,3 +3698,4 @@
 005b7800 GizObstacle_StopLooping  Mac body: bit 20 = arg, SetRepeating(parts, !arg)
 005b9070 GizObstacles_Hit  Mac T (void *, GIZOBSTACLE_s *, nuvec_s *, int, int): bit 17 / blow-up + JumpToEnd + hide, NewBuzz 0.1 for the player
 005b91a0 GizObstacles_BoltHitPlat  bolt_hit_plat slot of GizObstacles_RegisterGizmo; finds the obstacle part with the bolt's plat id and calls GizObstacles_Hit
+005b8c50 GizmoObstacle_GetOutput  get_output slot of GizObstacles_RegisterGizmo; Mac body (7-case switch on anim state / flags / frame window)

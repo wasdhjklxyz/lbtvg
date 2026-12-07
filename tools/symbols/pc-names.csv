@@ -1808,6 +1808,7 @@ pc_addr,mac_addr,mac_name,demangled,method,round
 005b8bc0,002d2be8,__Z25GizObstacles_GetMaxGizmosPv,GizObstacles_GetMaxGizmos(void*),confirmed,0
 005b8be0,002d2c04,__Z22GizObstacles_AddGizmosP10GIZMOSYS_siPvS1_,"GizObstacles_AddGizmos(GIZMOSYS_s*, int, void*, void*)",confirmed,0
 005b8c40,002d2c6a,__Z26GizmoObstacle_GetGizmoNameP7GIZMO_s,GizmoObstacle_GetGizmoName(GIZMO_s*),confirmed,0
+005b8c50,002d2c7a,__Z23GizmoObstacle_GetOutputP7GIZMO_sii,"GizmoObstacle_GetOutput(GIZMO_s*, int, int)",confirmed,0
 005b8d90,002d2dba,__Z27GizmoObstacle_GetOutputNameP7GIZMO_si,"GizmoObstacle_GetOutputName(GIZMO_s*, int)",confirmed,0
 005b8df0,002d2e2c,__Z27GizmoObstacle_GetNumOutputsP7GIZMO_s,GizmoObstacle_GetNumOutputs(GIZMO_s*),confirmed,0
 005b8e00,002d2e36,__Z33GizObstacles_AllocateProgressDataP9variptr_uS0_,"GizObstacles_AllocateProgressData(variptr_u*, variptr_u*)",confirmed,0
