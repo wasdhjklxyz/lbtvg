@@ -395,8 +395,7 @@ static void downheap(int i) {
   heap[i] = k;
 }
 
-// STUB: LEGOBATMAN 0x006d71b0
-// Open arg puzzle: our cl passes n in ebx, the original on the stack.
+// FUNCTION: LEGOBATMAN 0x006d71b0
 static void make_code(int n, unsigned char len[], unsigned short code[]) {
   int i;
   unsigned short start[18];
@@ -408,8 +407,7 @@ static void make_code(int n, unsigned char len[], unsigned short code[]) {
     code[i] = start[len[i]]++;
 }
 
-// STUB: LEGOBATMAN 0x006d7270
-// Registers follow make_code's ebx-vs-stack n (see above); body matches.
+// FUNCTION: LEGOBATMAN 0x006d7270
 int ImplodeMakeTree(int nparm, unsigned short freqparm[],
                     unsigned char lenparm[], unsigned short codeparm[]) {
   int i, j, k, avail;

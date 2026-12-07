@@ -136,9 +136,7 @@ extern "C" NUGSCN *NuGScnRead(VARIPTR *buf, VARIPTR buf_end, char *path);
 i32 NuSpecialFind(NUGSCN *scene, NUHSPECIAL *out, char *name, i32 flags);
 
 // Static here (scene in ecx); the Mac name.
-// STUB: LEGOBATMAN 0x0061f2d0
-// body right; our cl passes buf in ebx as well as scene in ecx (custom
-// convention puzzle, see AIScriptCopyString).
+// FUNCTION: LEGOBATMAN 0x0061f2d0
 static void CharScene_Load(i32 id, CHARSCENE *scene, VARIPTR *buf,
                            VARIPTR buf_end) {
   char path[128];
@@ -167,8 +165,7 @@ typedef struct CSWORLD_s {
 } CSWORLD;
 
 // Batman's form of saga legoapi/characters/core/characters.cpp
-// STUB: LEGOBATMAN 0x0061f370
-// matches but for CharScene_Load's ebx argument.
+// FUNCTION: LEGOBATMAN 0x0061f370
 void CharScenes_LevelLoad(CSWORLD *world) {
   for (i32 i = 0; i < CHARCOUNT; i++) {
     world->character_scenes[i].scene = NULL;

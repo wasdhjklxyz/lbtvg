@@ -4132,8 +4132,7 @@ extern char UseCorrectDeadZoning;
 float ramp_rate = 0.1f;
 float NuFsqrt(float f);
 
-// STUB: LEGOBATMAN 0x006d55b0
-// Register convention: original takes y_value on the stack, ours in ebx.
+// FUNCTION: LEGOBATMAN 0x006d55b0
 static void DeadZoneValueXYProper(int *x_value, int *y_value, int deadzone) {
   int inverse;
   int cur_value;
@@ -4161,8 +4160,7 @@ static void DeadZoneValueXYProper(int *x_value, int *y_value, int deadzone) {
   }
 }
 
-// STUB: LEGOBATMAN 0x006d5620
-// Register convention: x in eax/edi, y in esi; ours moves both through ebx/edi.
+// FUNCTION: LEGOBATMAN 0x006d5620
 static void DeadZoneValueXY(int *x_value, int *y_value, int deadzone) {
   float x_normal;
   float y_normal;

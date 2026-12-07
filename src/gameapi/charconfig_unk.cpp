@@ -466,32 +466,28 @@ static void CC_set_streak_locators(NUFPAR *parser, i8 *joints, i8 *col,
   }
 }
 
-// STUB: LEGOBATMAN 0x006239f0
-// blocked on CC_set_streak_locators' register convention (0x00623900).
+// FUNCTION: LEGOBATMAN 0x006239f0
 void CC_streak_1_locators(NUFPAR *parser) {
   CC_set_streak_locators(parser, charconfig.runtime->streak_joints[0],
                          &charconfig.runtime->streak_col[0],
                          &charconfig.runtime->streak_time[0]);
 }
 
-// STUB: LEGOBATMAN 0x00623a20
-// blocked on CC_set_streak_locators' register convention (0x00623900).
+// FUNCTION: LEGOBATMAN 0x00623a20
 void CC_streak_2_locators(NUFPAR *parser) {
   CC_set_streak_locators(parser, charconfig.runtime->streak_joints[1],
                          &charconfig.runtime->streak_col[1],
                          &charconfig.runtime->streak_time[1]);
 }
 
-// STUB: LEGOBATMAN 0x00623a50
-// blocked on CC_set_streak_locators' register convention (0x00623900).
+// FUNCTION: LEGOBATMAN 0x00623a50
 void CC_streak_3_locators(NUFPAR *parser) {
   CC_set_streak_locators(parser, charconfig.runtime->streak_joints[2],
                          &charconfig.runtime->streak_col[2],
                          &charconfig.runtime->streak_time[2]);
 }
 
-// STUB: LEGOBATMAN 0x00623a80
-// blocked on CC_set_streak_locators' register convention (0x00623900).
+// FUNCTION: LEGOBATMAN 0x00623a80
 void CC_streak_4_locators(NUFPAR *parser) {
   CC_set_streak_locators(parser, charconfig.runtime->streak_joints[3],
                          &charconfig.runtime->streak_col[3],
@@ -2078,9 +2074,7 @@ void CC_hat_layer(NUFPAR *parser) {
         (i8)LayerFromName(charconfig.runtime, parser->word_buf);
 }
 
-// STUB: LEGOBATMAN 0x00621030
-// close: orig passes only mask in esi, parser on the stack; ours also puts
-// parser in ebx (param order and __cdecl tried).
+// FUNCTION: LEGOBATMAN 0x00621030
 static i32 CC_ParseLayerNumbers(u32 *mask, NUFPAR *parser) {
   i32 count = 0;
   *mask = 0;
@@ -2094,9 +2088,7 @@ static i32 CC_ParseLayerNumbers(u32 *mask, NUFPAR *parser) {
   return count;
 }
 
-// STUB: LEGOBATMAN 0x00621090
-// close: orig passes only mask in esi, parser on the stack; ours also puts
-// parser in ebx (param order and __cdecl tried).
+// FUNCTION: LEGOBATMAN 0x00621090
 static i32 CC_ParseLayerNames(u32 *mask, NUFPAR *parser) {
   i32 count = 0;
   *mask = 0;
@@ -2110,16 +2102,14 @@ static i32 CC_ParseLayerNames(u32 *mask, NUFPAR *parser) {
   return count;
 }
 
-// STUB: LEGOBATMAN 0x006210f0
+// FUNCTION: LEGOBATMAN 0x006210f0
 // out-of-line copy of the dispatcher every CC_layers_* inlines
 static i32 CC_ParseLayers(u32 *mask, NUFPAR *parser) {
   return charconfig.named_layers == 0 ? CC_ParseLayerNumbers(mask, parser)
                                       : CC_ParseLayerNames(mask, parser);
 }
 
-// STUB: LEGOBATMAN 0x00621120
-// close: orig passes only mask in esi, parser on the stack; ours also puts
-// parser in ebx (param order and __cdecl tried).
+// FUNCTION: LEGOBATMAN 0x00621120
 void CC_layers_special(NUFPAR *parser) {
   u32 *mask = &charconfig.runtime->layer_mask_special;
   i32 count = CC_ParseLayers(mask, parser);
@@ -2130,9 +2120,7 @@ void CC_layers_special(NUFPAR *parser) {
                 charconfig.runtime->layer_mask_special;
 }
 
-// STUB: LEGOBATMAN 0x006211a0
-// close: orig passes only mask in esi, parser on the stack; ours also puts
-// parser in ebx (param order and __cdecl tried).
+// FUNCTION: LEGOBATMAN 0x006211a0
 void CC_layers_high(NUFPAR *parser) {
   u32 *mask = &charconfig.runtime->layer_mask;
   i32 count = CC_ParseLayers(mask, parser);
@@ -2141,9 +2129,7 @@ void CC_layers_high(NUFPAR *parser) {
         charconfig.runtime->layer_mask;
 }
 
-// STUB: LEGOBATMAN 0x00621200
-// close: orig passes only mask in esi, parser on the stack; ours also puts
-// parser in ebx (param order and __cdecl tried).
+// FUNCTION: LEGOBATMAN 0x00621200
 void CC_layers_medium(NUFPAR *parser) {
   u32 *mask = &charconfig.runtime->layer_mask_medium;
   i32 count = CC_ParseLayers(mask, parser);
@@ -2151,23 +2137,19 @@ void CC_layers_medium(NUFPAR *parser) {
     charconfig.runtime->layer_mask_low = charconfig.runtime->layer_mask_medium;
 }
 
-// STUB: LEGOBATMAN 0x00621250
-// close: orig passes only mask in esi, parser on the stack; ours also puts
-// parser in ebx (param order and __cdecl tried).
+// FUNCTION: LEGOBATMAN 0x00621250
 void CC_layers_low(NUFPAR *parser) {
   u32 *mask = &charconfig.runtime->layer_mask_low;
   CC_ParseLayers(mask, parser);
 }
 
-// STUB: LEGOBATMAN 0x00621290
-// close: orig passes only mask in esi, parser on the stack; ours also puts
-// parser in ebx (param order and __cdecl tried).
+// FUNCTION: LEGOBATMAN 0x00621290
 void CC_layers_dead(NUFPAR *parser) {
   u32 *mask = &charconfig.runtime->layer_mask_dead;
   CC_ParseLayers(mask, parser);
 }
 
-// STUB: LEGOBATMAN 0x006212d0
+// FUNCTION: LEGOBATMAN 0x006212d0
 void CC_ride_layersoff(NUFPAR *parser) {
   u32 *mask = &charconfig.runtime->ride_layers_off;
   CC_ParseLayers(mask, parser);

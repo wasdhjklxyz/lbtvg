@@ -320,9 +320,7 @@ void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 // GLOBAL: LEGOBATMAN 0x009f7a44
 extern nuvec_s ShadNorm;
 
-// STUB: LEGOBATMAN 0x005a92b0
-// position arrives in ebx in ours, on the stack in the original (the open
-// int-in-ebx convention problem; every parameter order tried).
+// FUNCTION: LEGOBATMAN 0x005a92b0
 static void Grapple_ResetShadow(GRAPPLE *grapple, nuvec_s *offset,
                                 nuvec_s *position, i32 has_terrain_platform) {
   if (offset != NULL) {

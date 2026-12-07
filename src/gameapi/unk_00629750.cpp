@@ -81,9 +81,7 @@ void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 extern "C" void PlatOnOff(i32 index, i32 enabled);
 
-// STUB: LEGOBATMAN 0x00629e70
-// Ours passes `on` in ebx; the original takes it on the stack and loads ebx
-// itself (the AIScriptCopyString convention puzzle).
+// FUNCTION: LEGOBATMAN 0x00629e70
 static void SecurityDoor_PlatsOnOff(SECURITYDOOR *door, i32 on) {
   i16 *plat = door->plats;
   i32 n = 5;
@@ -148,8 +146,7 @@ void *SecurityDoors_ReserveBufferSpace(void *world_ptr) {
   return sys;
 }
 
-// STUB: LEGOBATMAN 0x00629f60
-// Matches once SecurityDoor_PlatsOnOff gets the original's convention.
+// FUNCTION: LEGOBATMAN 0x00629f60
 void SecurityDoor_SetVisibility(GIZMO *gizmo, i32 visible) {
   if (gizmo != NULL && gizmo->object != NULL) {
     SECURITYDOOR *door = (SECURITYDOOR *)gizmo->object;

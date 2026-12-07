@@ -32,6 +32,32 @@ static void NuVec4Copy(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x005c3920
 static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
 
+// Header static (copies at 0x5129a0, 0x5145f0, 0x60fc10, 0x671e10): dst =
+// a * b with an affine result (column 3 = 0, 0, 0, 1), through a 16-byte
+// aligned temporary.
+// STUB: LEGOBATMAN 0x005c3b60
+// differs: x87 operand order in some products (the open NuMtxMul puzzle).
+static void MtxMulAffineUnk005c3b60(f32 *dst, f32 *a, f32 *b) {
+  __declspec(align(16)) f32 t[16];
+  t[0] = a[0] * b[0] + a[1] * b[4] + a[2] * b[8] + a[3] * b[12];
+  t[1] = a[0] * b[1] + a[1] * b[5] + a[2] * b[9] + a[3] * b[13];
+  t[2] = a[0] * b[2] + a[1] * b[6] + a[2] * b[10] + a[3] * b[14];
+  t[3] = 0.0f;
+  t[4] = a[4] * b[0] + a[5] * b[4] + a[6] * b[8] + a[7] * b[12];
+  t[5] = a[4] * b[1] + a[5] * b[5] + a[6] * b[9] + a[7] * b[13];
+  t[6] = a[4] * b[2] + a[5] * b[6] + a[6] * b[10] + a[7] * b[14];
+  t[7] = 0.0f;
+  t[8] = a[8] * b[0] + a[9] * b[4] + a[10] * b[8] + a[11] * b[12];
+  t[9] = a[8] * b[1] + a[9] * b[5] + a[10] * b[9] + a[11] * b[13];
+  t[10] = a[8] * b[2] + a[9] * b[6] + a[10] * b[10] + a[11] * b[14];
+  t[11] = 0.0f;
+  t[12] = a[12] * b[0] + a[13] * b[4] + a[14] * b[8] + a[15] * b[12];
+  t[13] = a[12] * b[1] + a[13] * b[5] + a[14] * b[9] + a[15] * b[13];
+  t[14] = a[12] * b[2] + a[13] * b[6] + a[14] * b[10] + a[15] * b[14];
+  t[15] = 1.0f;
+  NuMtxCopyInline(dst, t);
+}
+
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
@@ -828,14 +854,16 @@ static void GizmoSysUnk005bd1b0(GIZMOSYS_s *gizmo_sys) {
 
 int NuStrNCat(char *dst, const char *src, int n);
 
-// Register-convention static: the original takes text in edi and gizmo_sys
-// on the stack (read into ebx); ours passes gizmo_sys in esi (the open
-// stack-vs-register puzzle in docs/workflow.md).
-// STUB: LEGOBATMAN 0x005bd1e0
+// Register-convention static: text in edi, gizmo_sys on the stack (ebx is
+// never a parameter register, see common.h). The two length locals put
+// gizmo_sys in ebx instead of esi.
+// FUNCTION: LEGOBATMAN 0x005bd1e0
 static void GizmoSys_WriteToErrorLog(GIZMOSYS_s *gizmo_sys, char *text) {
   if (gizmo_sys == NULL || gizmo_sys->error_log == NULL || text == NULL)
     return;
-  if (NuStrLen(gizmo_sys->error_log) + NuStrLen(text) < gizmoerrorlogsize)
+  i32 log_len = NuStrLen(gizmo_sys->error_log);
+  i32 text_len = NuStrLen(text);
+  if (log_len + text_len < gizmoerrorlogsize)
     NuStrNCat(gizmo_sys->error_log, text, gizmoerrorlogsize);
   else
     gizmo_sys->flags |= 1;
@@ -845,10 +873,8 @@ struct nugscn_s;
 struct nuhspecial_s;
 int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
 
-// Differs only in GizmoSys_WriteToErrorLog's convention (gizmo_sys pushed in
-// the original).
 // from saga legoapi/gizmo/base/gizmo.cpp
-// STUB: LEGOBATMAN 0x005bd230
+// FUNCTION: LEGOBATMAN 0x005bd230
 i32 Gizmo_FindNuSpecial(nugscn_s *scene, nuhspecial_s *special, char *name,
                         i32 flags, GIZMOSYS_s *gizmo_sys, char *prefix,
                         char *suffix) {
@@ -1753,6 +1779,7 @@ void Unk_InlineUser_players_unk(f32 *v, f32 a, i32 i) {
 // matched.
 void Unk_InlineUser_2_players_unk(f32 *v, f32 a, i32 i) {
   NuMtxCopyInline(v + 32, v + 16);
+  MtxMulAffineUnk005c3b60(v, v + 16, v + 32);
 }
 
 // Keeps the header-static copies above alive until their real callers are

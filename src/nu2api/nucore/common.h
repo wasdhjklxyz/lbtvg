@@ -1,4 +1,9 @@
 #pragma once
+// The game's TUs see <xmmintrin.h>: its inline _mm_cvtpi8_ps references
+// _mm_cvtpi16_ps (an aligned __m128 local), which keeps ebx out of every
+// custom-convention static in the TU. Proven by 25
+// stubs (CC_ParseLayer*, AIScriptCopyString, make_code, ...).
+#include <xmmintrin.h>
 // Basic typedefs after ref/saga/src/nu2api/nucore/common.h (VC8 has no
 // stdint.h).
 

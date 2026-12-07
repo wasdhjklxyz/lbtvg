@@ -112,9 +112,7 @@ static void *AIScriptBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, u32 size) {
   return ret;
 }
 
-// STUB: LEGOBATMAN 0x006a1a90
-// close: our cl passes buf_end in ebx as well as buf in edi; the original
-// compiler never passes custom-convention args in ebx (see skip.txt).
+// FUNCTION: LEGOBATMAN 0x006a1a90
 static char *AIScriptCopyString(char *str, VARIPTR *buf, VARIPTR *buf_end) {
   char *dst = 0;
   if (str != 0) {
@@ -156,9 +154,7 @@ extern VARIPTR *load_endbuff;
 extern AISCRIPT *load_aiscript;
 
 // keyword "PARAM" in table 0x0099dce0
-// STUB: LEGOBATMAN 0x006a2460
-// close: only the AIScriptCopyString register convention differs (orig buf
-// in edi, ours buf in edi and buf_end in ebx).
+// FUNCTION: LEGOBATMAN 0x006a2460
 void xParam(NUFPAR *parser) {
   if (load_aiscript == NULL)
     return;

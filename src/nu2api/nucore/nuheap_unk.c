@@ -85,9 +85,7 @@ static void NuHeapBlock_RemoveFromFreeList(NUHEAPBLOCK *block) {
     block->next_free->previous_free = block->previous_free;
 }
 
-// STUB: LEGOBATMAN 0x006d2680
-// Convention: the original takes block, size and alignment on the stack and
-// allocated/remainder in eax/edx; ours passes block in eax.
+// FUNCTION: LEGOBATMAN 0x006d2680
 static void NuHeapBlock_SplitFreeBlock(NUHEAPBLOCK *block, u32 *size,
                                        NUHEAPBLOCK **allocated,
                                        NUHEAPBLOCK **remainder, u32 alignment) {
