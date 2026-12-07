@@ -46,12 +46,13 @@ void Unk_InlineUser_2_unk_005b2ce0(f32 *v, f32 a, i32 i) {
   NuMtxSetRotationYInline(v + 64, i);
 }
 
-// The rest of this TU is the Mac's Spinner file (Spinners_Load 0x5b30f0 ..
-// Spinners_RegisterGizmo 0x5b6b00); callbacks named by their RegisterGizmo
+// The rest of this TU is the Mac's Spinner file (GizSpinner_Load 0x5b30f0 ..
+// Spinner_RegisterGizmo 0x5b6b00); callbacks named by their RegisterGizmo
 // slot.
 
 #include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_unk.h"
+#include "gameobject_unk.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -77,6 +78,8 @@ typedef struct SPINNER_s {
       u16 paused : 1;    // 0xaa bit 1
       u16 baa_2 : 3;     // 0xaa bits 2-4
       u16 baa_5 : 1;     // 0xaa bit 5
+      u16 baa_6 : 1;     // 0xaa bit 6
+      u16 baa_7 : 1;     // 0xaa bit 7
     };
     i16 flagsaa; // 0xaa
   };
@@ -116,7 +119,7 @@ void *Unk00603bc0(variptr_u *buf, variptr_u *buf_end, void *pool,
                   struct GAMEANIMSYS_s *anim_sys);
 
 // FUNCTION: LEGOBATMAN 0x005b39b0
-void *Spinners_ReserveBufferSpace(void *world_ptr) {
+void *GizSpinner_ReserveBufferSpace(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   world->spinners = NULL;
   world->spinner_count = 0;
@@ -137,16 +140,16 @@ void *Spinners_ReserveBufferSpace(void *world_ptr) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005b3fb0
-void Spinners_PanelDraw(void *world, void *unused, f32 dt) {}
+void GizSpinner_PanelDraw(void *world, void *unused, f32 dt) {}
 
 // FUNCTION: LEGOBATMAN 0x005b3fc0
-i32 Spinners_GetMaxGizmos(void *world_ptr) {
+i32 GizSpinner_GetMaxGizmos(void *world_ptr) {
   return ((WORLDINFO_s *)world_ptr)->current_level->max_spinners;
 }
 
 // FUNCTION: LEGOBATMAN 0x005b3fe0
-void Spinners_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
-                        void *unused) {
+void GizSpinner_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
+                          void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world->spinners == NULL)
     return;
@@ -157,12 +160,12 @@ void Spinners_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
 }
 
 // FUNCTION: LEGOBATMAN 0x005b4070
-char *Spinner_GetGizmoName(GIZMO *gizmo) {
+char *GizSpinner_GetGizmoName(GIZMO *gizmo) {
   return gizmo != NULL ? ((SPINNER *)gizmo->object)->name : NULL;
 }
 
 // FUNCTION: LEGOBATMAN 0x005b4090
-char *Spinner_GetOutputName(GIZMO *gizmo, i32 output) {
+char *GizSpinner_GetOutputName(GIZMO *gizmo, i32 output) {
   SPINNER *spinner = (SPINNER *)gizmo->object;
   if (output < 0 || output > spinner->num_outputs)
     return NULL;
@@ -182,18 +185,51 @@ char *Spinner_GetOutputName(GIZMO *gizmo, i32 output) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005b4140
-i32 Spinner_GetNumOutputs(GIZMO *gizmo) {
+i32 GizSpinner_GetNumOutputs(GIZMO *gizmo) {
   return ((SPINNER *)gizmo->object)->num_outputs;
 }
 
+struct GAMEANIMSET_s {
+  u8 pad0[0x18];
+  i32 state; // 0x18
+};
+
+i32 GameAnimSet_IsAnimationReset(struct GAMEANIMSET_s *set);
+i32 GameAnimSet_GetAveragePos(struct GAMEANIMSET_s *set, nuvec_s *position,
+                              i32 frame_selection, i32 include_animated,
+                              i32 include_static);
+
+// GLOBAL: LEGOBATMAN 0x009604b4
+extern i32 g_unk009604b4;
+
+// FUNCTION: LEGOBATMAN 0x005b4560
+i32 GizSpinner_GetState(SPINNER *spinner) {
+  if (GameAnimSet_IsAnimationReset((struct GAMEANIMSET_s *)spinner->parts))
+    return 0;
+  return (((struct GAMEANIMSET_s *)spinner->parts)->state == 2) + 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x005b4590
+i32 GizSpinner_LookAtPos(GameObject_s *object, nuvec_s *position) {
+  if (object == NULL || position == NULL)
+    return 0;
+  if (object->b9db != g_unk009604b4)
+    return 0;
+  SPINNER *spinner = (SPINNER *)object->techno;
+  if (spinner == NULL || !spinner->baa_7)
+    return 0;
+  return GameAnimSet_GetAveragePos((struct GAMEANIMSET_s *)spinner->parts,
+                                   position, 2, 1, 1);
+}
+
 // FUNCTION: LEGOBATMAN 0x005b4c10
-void *Spinners_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
+void *GizSpinner_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
   return GameBufferAllocProgressUnk005bbaf0(buf, buf_end,
                                             sizeof(SPINNERPROGRESS));
 }
 
 // FUNCTION: LEGOBATMAN 0x005b4c30
-void Spinners_ClearProgress(void *world, void *progress_ptr) {
+void GizSpinner_ClearProgress(void *world, void *progress_ptr) {
   SPINNERPROGRESS *progress = (SPINNERPROGRESS *)progress_ptr;
   if (progress != NULL)
     memset(progress, 0, sizeof(SPINNERPROGRESS));
@@ -202,7 +238,7 @@ void Spinners_ClearProgress(void *world, void *progress_ptr) {
 void Unk00604b40(void *parts);
 
 // FUNCTION: LEGOBATMAN 0x005b4dc0
-void Spinner_Activate(GIZMO *gizmo, i32 active) {
+void GizSpinner_Activate(GIZMO *gizmo, i32 active) {
   if (gizmo == NULL)
     return;
   SPINNER *spinner = (SPINNER *)gizmo->object;
@@ -220,7 +256,7 @@ void Spinner_Activate(GIZMO *gizmo, i32 active) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005b4e20
-nuvec_s *Spinner_GetPos(GIZMO *gizmo) {
+nuvec_s *GizSpinner_GetPos(GIZMO *gizmo) {
   if (gizmo == NULL || gizmo->object == NULL)
     return NULL;
   return &((SPINNER *)gizmo->object)->position;
@@ -229,27 +265,33 @@ nuvec_s *Spinner_GetPos(GIZMO *gizmo) {
 void SpinnerSetVisibilityUnk005b4e40(SPINNER *spinner, i32 visible);
 
 // FUNCTION: LEGOBATMAN 0x005b5090
-void Spinner_SetVisibility(GIZMO *gizmo, i32 visible) {
+void GizSpinner_SetVisibility(GIZMO *gizmo, i32 visible) {
   if (gizmo != NULL)
     SpinnerSetVisibilityUnk005b4e40((SPINNER *)gizmo->object, visible);
 }
 
-i32 Spinners_Load(void *world, void *unused);
-void Spinners_Reset(void *world, void *unused, void *progress);
-void Spinners_StoreProgress(void *world, void *unused, void *progress);
-void Spinners_Update(void *world, void *unused, f32 dt);
-void Spinners_Draw(void *world, void *unused, f32 dt);
-i32 Spinner_GetOutput(GIZMO *gizmo, i32 output, i32 b);
-i32 Spinner_UsingSpecial(void);
-void Spinners_BoltHitPlat(void);
-void Spinners_GetBestBoltTarget(void);
-void Spinners_BoltHit(void);
+// FUNCTION: LEGOBATMAN 0x005b50b0
+void GizSpinner_GetSpinnerPos(SPINNER *spinner, nuvec_s *position) {
+  if (position != NULL && spinner != NULL)
+    *position = spinner->position;
+}
+
+i32 GizSpinner_Load(void *world, void *unused);
+void GizSpinner_ResetAll(void *world, void *unused, void *progress);
+void GizSpinner_StoreProgressData(void *world, void *unused, void *progress);
+void GizSpinners_Update(void *world, void *unused, f32 dt);
+void GizSpinner_Draw(void *world, void *unused, f32 dt);
+i32 GizSpinner_GetOutput(GIZMO *gizmo, i32 output, i32 b);
+i32 GizSpinner_UsingSpecial(void);
+void GizSpinner_BoltHitPlat(void);
+void GizSpinner_GetBestBoltTarget(void);
+void GizSpinner_HasBoltHit(void);
 
 // GLOBAL: LEGOBATMAN 0x0095fe74
 i32 spinner_gizmotype_id = -1;
 
 // FUNCTION: LEGOBATMAN 0x005b6b00
-ADDGIZMOTYPE *Spinners_RegisterGizmo(i32 type_id) {
+ADDGIZMOTYPE *Spinner_RegisterGizmo(i32 type_id) {
   // GLOBAL: LEGOBATMAN 0x00ab05c8
   static ADDGIZMOTYPE addtype;
 
@@ -264,27 +306,27 @@ ADDGIZMOTYPE *Spinners_RegisterGizmo(i32 type_id) {
   addtype.name = "Spinner";
   addtype.prefix = "";
   addtype.progress_size = sizeof(SPINNERPROGRESS);
-  addtype.fns[0] = (void *)Spinners_GetMaxGizmos;
-  addtype.fns[1] = (void *)Spinners_AddGizmos;
-  addtype.fns[2] = (void *)Spinners_Update;
-  addtype.fns[4] = (void *)Spinners_Draw;
-  addtype.fns[5] = (void *)Spinners_PanelDraw;
-  addtype.fns[6] = (void *)Spinner_GetGizmoName;
-  addtype.fns[7] = (void *)Spinner_GetOutput;
-  addtype.fns[8] = (void *)Spinner_GetOutputName;
-  addtype.fns[9] = (void *)Spinner_GetNumOutputs;
-  addtype.fns[10] = (void *)Spinner_Activate;
-  addtype.fns[12] = (void *)Spinner_SetVisibility;
-  addtype.fns[14] = (void *)Spinner_GetPos;
-  addtype.fns[15] = (void *)Spinner_UsingSpecial;
-  addtype.fns[16] = (void *)Spinners_BoltHitPlat;
-  addtype.fns[17] = (void *)Spinners_GetBestBoltTarget;
-  addtype.fns[18] = (void *)Spinners_BoltHit;
-  addtype.fns[19] = (void *)Spinners_AllocateProgressData;
-  addtype.fns[20] = (void *)Spinners_ClearProgress;
-  addtype.fns[21] = (void *)Spinners_StoreProgress;
-  addtype.fns[22] = (void *)Spinners_Reset;
-  addtype.fns[23] = (void *)Spinners_ReserveBufferSpace;
-  addtype.fns[24] = (void *)Spinners_Load;
+  addtype.fns[0] = (void *)GizSpinner_GetMaxGizmos;
+  addtype.fns[1] = (void *)GizSpinner_AddGizmos;
+  addtype.fns[2] = (void *)GizSpinners_Update;
+  addtype.fns[4] = (void *)GizSpinner_Draw;
+  addtype.fns[5] = (void *)GizSpinner_PanelDraw;
+  addtype.fns[6] = (void *)GizSpinner_GetGizmoName;
+  addtype.fns[7] = (void *)GizSpinner_GetOutput;
+  addtype.fns[8] = (void *)GizSpinner_GetOutputName;
+  addtype.fns[9] = (void *)GizSpinner_GetNumOutputs;
+  addtype.fns[10] = (void *)GizSpinner_Activate;
+  addtype.fns[12] = (void *)GizSpinner_SetVisibility;
+  addtype.fns[14] = (void *)GizSpinner_GetPos;
+  addtype.fns[15] = (void *)GizSpinner_UsingSpecial;
+  addtype.fns[16] = (void *)GizSpinner_BoltHitPlat;
+  addtype.fns[17] = (void *)GizSpinner_GetBestBoltTarget;
+  addtype.fns[18] = (void *)GizSpinner_HasBoltHit;
+  addtype.fns[19] = (void *)GizSpinner_AllocateProgressData;
+  addtype.fns[20] = (void *)GizSpinner_ClearProgress;
+  addtype.fns[21] = (void *)GizSpinner_StoreProgressData;
+  addtype.fns[22] = (void *)GizSpinner_ResetAll;
+  addtype.fns[23] = (void *)GizSpinner_ReserveBufferSpace;
+  addtype.fns[24] = (void *)GizSpinner_Load;
   return &addtype;
 }

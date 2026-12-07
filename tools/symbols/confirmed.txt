@@ -3069,16 +3069,16 @@
 004f1f10 Signals_GetMaxGizmos get_max_gizmos slot of the "Signal" ADDGIZMOTYPE
 004f2170 Signals_RegisterGizmo copies Default_ADDGIZMOTYPE, name "Signal"
 00678a70 Puzzle_RegisterGizmo copies Default_ADDGIZMOTYPE, name "Puzzle", prefix "PZL_"
-005b39b0 Spinners_ReserveBufferSpace reserve_buffer_space slot of the "Spinner" ADDGIZMOTYPE
-005b3fb0 Spinners_PanelDraw panel_draw slot of the "Spinner" ADDGIZMOTYPE (empty)
-005b3fc0 Spinners_GetMaxGizmos get_max_gizmos slot of the "Spinner" ADDGIZMOTYPE
-005b3fe0 Spinners_AddGizmos add_gizmos slot of the "Spinner" ADDGIZMOTYPE
-005b4070 Spinner_GetGizmoName get_gizmo_name slot of the "Spinner" ADDGIZMOTYPE
-005b4090 Spinner_GetOutputName get_output_name slot of the "Spinner" ADDGIZMOTYPE
-005b4140 Spinner_GetNumOutputs get_num_outputs slot of the "Spinner" ADDGIZMOTYPE
-005b4c10 Spinners_AllocateProgressData allocate_progress_data slot of the "Spinner" ADDGIZMOTYPE
-005b4c30 Spinners_ClearProgress clear_progress slot of the "Spinner" ADDGIZMOTYPE
-005b6b00 Spinners_RegisterGizmo copies Default_ADDGIZMOTYPE, name "Spinner"
+005b39b0 GizSpinner_ReserveBufferSpace reserve_buffer_space slot of the "Spinner" ADDGIZMOTYPE; Mac name (GizSpinner file, same slot order)
+005b3fb0 GizSpinner_PanelDraw panel_draw slot of the "Spinner" ADDGIZMOTYPE (empty); Mac name (GizSpinner file, same slot order)
+005b3fc0 GizSpinner_GetMaxGizmos get_max_gizmos slot of the "Spinner" ADDGIZMOTYPE; Mac name (GizSpinner file, same slot order)
+005b3fe0 GizSpinner_AddGizmos add_gizmos slot of the "Spinner" ADDGIZMOTYPE; Mac name (GizSpinner file, same slot order)
+005b4070 GizSpinner_GetGizmoName get_gizmo_name slot of the "Spinner" ADDGIZMOTYPE; Mac name (GizSpinner file, same slot order)
+005b4090 GizSpinner_GetOutputName get_output_name slot of the "Spinner" ADDGIZMOTYPE; Mac name (GizSpinner file, same slot order)
+005b4140 GizSpinner_GetNumOutputs get_num_outputs slot of the "Spinner" ADDGIZMOTYPE; Mac name (GizSpinner file, same slot order)
+005b4c10 GizSpinner_AllocateProgressData allocate_progress_data slot of the "Spinner" ADDGIZMOTYPE; Mac name (GizSpinner file, same slot order)
+005b4c30 GizSpinner_ClearProgress clear_progress slot of the "Spinner" ADDGIZMOTYPE; Mac name (GizSpinner file, same slot order)
+005b6b00 Spinner_RegisterGizmo copies Default_ADDGIZMOTYPE, name "Spinner"; Mac name (GizSpinner file, same slot order)
 00670b20 GizMiniCut_RegisterGizmo copies Default_ADDGIZMOTYPE, name "MiniCut"
 00449ba0 AIProcessor_GetMaxGizmos get_max_gizmos slot of the "AIProcessor" ADDGIZMOTYPE
 00449dd0 AIProcessor_GetOutput get_output slot of the "AIProcessor" ADDGIZMOTYPE
@@ -3220,9 +3220,9 @@
 005d94f0 GizmoBlowup_SetAutoSetReflectY Mac order (after GizmoBlowupTypeRemove, before EvaluateBlowupAnimToMtx); GameShadow under the blowup with its platform off
 004f05a0 Signal_SetVisibility Mac order (SIGNAL_s*, int) between Signal_ActivateRev and Signal_SetGizmoVisibility; esi-convention static
 004f0610 Signal_SetGizmoVisibility Signals_RegisterGizmo set_visibility slot (fns[12]), Mac name
-005b4dc0 Spinner_Activate Spinners_RegisterGizmo activate slot (fns[10])
-005b4e20 Spinner_GetPos Spinners_RegisterGizmo get_pos slot (fns[14])
-005b5090 Spinner_SetVisibility Spinners_RegisterGizmo set_visibility slot (fns[12]); tail-calls the per-spinner setter 0x5b4e40
+005b4dc0 GizSpinner_Activate Spinner_RegisterGizmo activate slot (fns[10]); Mac name (GizSpinner file, same slot order)
+005b4e20 GizSpinner_GetPos Spinner_RegisterGizmo get_pos slot (fns[14]); Mac name (GizSpinner file, same slot order)
+005b5090 GizSpinner_SetVisibility Spinner_RegisterGizmo set_visibility slot (fns[12]); tail-calls the per-spinner setter 0x5b4e40; Mac name (GizSpinner file, same slot order)
 00634af0 GizmoPickup_SetVisibility GizmoPickups_RegisterGizmo set_visibility slot (fns[12])
 00634ee0 GizmoPickup_GetPos GizmoPickups_RegisterGizmo get_pos slot (fns[14]); position at 0x08 as saga GIZMOPICKUP_s
 00634940 GizmoPickups_ReserveBufferSpace GizmoPickups_RegisterGizmo reserve_buffer_space slot (fns[23]); saga shape plus Batman gravity
@@ -3681,3 +3681,6 @@
 005b13c0 InitTexAnimScripts  Mac order between DrawRectRGBA and SetTexAnimSignals; (dir, file, variptr_u *, variptr_u) builds names and calls NuTexAnimProgReadScript
 005b2bb0 FindReflectionNoPlatforms  saga body: NewTerrPlatformsOff, inlined GameShadow(NULL, pos), TerSurface[ShadowInfo()].flags & 2
 005b1e50 CreateUsefulMaterials  saga body: NuMtlCreate/NuMtlCreate3D(1) into SolidMtl/SolidMtl3D, z_mode 0, NuMtlUpdate
+005b4560 GizSpinner_GetState  Mac GizSpinner file order after GetNumOutputs; 0 if the anim set is reset, else (state == 2) + 1
+005b4590 GizSpinner_LookAtPos  (GameObject_s *, nuvec_s *): gizmo-type check on +0x9db, spinner flag 0x80, GameAnimSet_GetAveragePos(parts, pos, 2, 1, 1) as the Mac body
+005b50b0 GizSpinner_GetSpinnerPos  (GIZSPINNER_s *, nuvec_s *) copies position +0x5c, as the Mac body
