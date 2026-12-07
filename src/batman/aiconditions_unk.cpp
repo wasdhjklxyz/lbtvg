@@ -280,7 +280,7 @@ void GameAISysReset(AISYS_s *system) {
   if (g_unk00960894->processor_count != 0)
     GizmoSysUnk005bd480(g_unk00960894->gizmoSys2b0c, g_unk00960894->p2b10,
                         g_unk00960894);
-  g_unk0093b104 = g_unk0093b108 = -1;
+  g_unk0093b108 = g_unk0093b104 = -1;
 }
 
 f32 NuVecDistSqr(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);

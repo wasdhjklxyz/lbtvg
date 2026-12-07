@@ -409,7 +409,7 @@ void Attractos_Draw(void *context, void *unused, f32 dt) {
       else
         NuSPrintf(text, "0%i", remaining);
       numtx_s text_mtx = attracto->transform;
-      NuMtxPreRotateZ(&text_mtx, 0x8000);
+      NuMtxPreRotateY(&text_mtx, 0x8000);
       Unk006c3d00(InteractiveDisplayQFont3DZ, text, 0.0002f, 0.52f, -0.35f,
                   0.75f, 0.75f, 0,
                   ((u8)((g_unk00a96078 * 0.2f + 0.6f) * 128.0f) << 24) |
@@ -447,7 +447,7 @@ void Attractos_Draw(void *context, void *unused, f32 dt) {
         m = attracto->transform;
         NuMtxTranslate(&m, &pos);
         NuMtxPreScale(&m, &scale);
-        NuMtxPreRotateY(&m, (u16)(NuFmod(t, 3.0f) / 3.0f * 65536.0f));
+        NuMtxPreRotateZ(&m, (u16)(NuFmod(t, 3.0f) / 3.0f * 65536.0f));
         NuMtxPreRotateX(&m, (u16)(NuFmod(t, 4.0f) * 0.25f * 65536.0f));
         NuSpecialDrawAt(
             &((LEVOBJ *)world->p2b04)[ShardSys->list[shard]].special, &m);

@@ -1474,7 +1474,7 @@ void GizBlowup_DeleteTerrain() {
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 void NuMtxRotateY(numtx_s *m, i32 a);
 void NuMtxPreRotateX(numtx_s *m, i32 a);
-void NuMtxPreRotateZ(numtx_s *m, i32 a);
+void NuMtxPreRotateY(numtx_s *m, i32 a);
 void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 void NuMtxSetIdentity(numtx_s *m);
 void NuMtxSetScale(numtx_s *m, nuvec_s *s);
@@ -1482,6 +1482,8 @@ void NuMtxSetScale(numtx_s *m, nuvec_s *s);
 // GLOBAL: LEGOBATMAN 0x0095fd38
 extern nuvec_s g_unk0095fd38;
 
+// the third angle goes through NuMtxPreRotateY here and in the decal/shadow
+// matrices (0x686180 in all three)
 // FUNCTION: LEGOBATMAN 0x005dba80
 void GizmoBlowupUpdateMatrix(GIZMOBLOWUP_s *blowup) {
   if (blowup == NULL || blowup->type == NULL ||
@@ -1492,7 +1494,7 @@ void GizmoBlowupUpdateMatrix(GIZMOBLOWUP_s *blowup) {
   blowup->position = v000;
   NuMtxRotateY((numtx_s *)blowup, blowup->rot_y);
   NuMtxPreRotateX((numtx_s *)blowup, blowup->rot_x);
-  NuMtxPreRotateZ((numtx_s *)blowup, blowup->rot_z);
+  NuMtxPreRotateY((numtx_s *)blowup, blowup->rot_z);
   NuMtxTranslate((numtx_s *)blowup, &position);
 }
 
@@ -1511,7 +1513,7 @@ void GizmoBlowupGenDecalMatrix(GIZMOBLOWUP_s *blowup, numtx_s *m,
   m->m32 = m->m31 = m->m30 = 0.0f;
   NuMtxRotateY(m, blowup->decal_rot_y);
   NuMtxPreRotateX(m, blowup->decal_rot_x);
-  NuMtxPreRotateZ(m, blowup->decal_rot_z);
+  NuMtxPreRotateY(m, blowup->decal_rot_z);
   nuvec_s v;
   v.x = blowup->decal_offset.x + blowup->position.x;
   v.y = blowup->decal_offset.y + blowup->position.y;
@@ -1528,7 +1530,7 @@ void GizmoBlowupGenShadowMatrix(GIZMOBLOWUP_s *blowup, numtx_s *m) {
   m->m32 = m->m31 = m->m30 = 0.0f;
   NuMtxRotateY(m, blowup->shadow_rot_y);
   NuMtxPreRotateX(m, blowup->shadow_rot_x);
-  NuMtxPreRotateZ(m, blowup->shadow_rot_z);
+  NuMtxPreRotateY(m, blowup->shadow_rot_z);
   nuvec_s v;
   v.x = blowup->shadow_offset.x + blowup->position.x;
   v.y = blowup->shadow_offset.y + blowup->position.y;
@@ -2536,18 +2538,12 @@ ADDGIZMOTYPE *NewBlowup_RegisterGizmo(i32 type_id) {
   addtype.name = name;
   addtype.prefix = "";
   addtype.progress_size = sizeof(BLOWUPPROGRESS);
-  addtype.fns[2] = (void *)GizmoBlowupEarlyUpdate;
-  addtype.fns[5] = NULL;
-  addtype.fns[13] = (void *)Blowup_GetVisibility;
   addtype.fns[0] = (void *)Blowup_GetMaxGizmos;
-  addtype.fns[14] = (void *)GizmoBlowup_GetPos;
-  addtype.fns[15] = NULL;
   addtype.fns[1] = (void *)Blowup_AddGizmos;
-  addtype.fns[16] = NULL;
-  addtype.fns[17] = NULL;
+  addtype.fns[2] = (void *)GizmoBlowupEarlyUpdate;
   addtype.fns[3] = (void *)GizmoBlowupLateUpdate;
-  addtype.fns[18] = NULL;
   addtype.fns[4] = (void *)GizmoBlowupBurstDraw;
+  addtype.fns[5] = NULL;
   addtype.fns[6] = (void *)Blowup_GetGizmoName;
   addtype.fns[7] = (void *)Blowup_GetOutput;
   addtype.fns[8] = (void *)Blowup_GetOutputName;
@@ -2555,6 +2551,12 @@ ADDGIZMOTYPE *NewBlowup_RegisterGizmo(i32 type_id) {
   addtype.fns[10] = (void *)Blowup_Activate;
   addtype.fns[11] = (void *)Blowup_ActivateRev;
   addtype.fns[12] = (void *)Blowup_SetVisibility;
+  addtype.fns[13] = (void *)Blowup_GetVisibility;
+  addtype.fns[14] = (void *)GizmoBlowup_GetPos;
+  addtype.fns[15] = NULL;
+  addtype.fns[16] = NULL;
+  addtype.fns[17] = NULL;
+  addtype.fns[18] = NULL;
   addtype.fns[19] = (void *)Blowup_AllocateProgressData;
   addtype.fns[20] = (void *)Blowup_ClearProgress;
   addtype.fns[21] = (void *)Blowup_StoreProgress;

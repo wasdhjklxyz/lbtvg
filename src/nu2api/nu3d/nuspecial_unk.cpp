@@ -621,8 +621,8 @@ void NuSpecialAddShadowLight(nulight_s *light) {
 void NuSpecialClearShadowLights(void) {
   for (int i = 0; i != nuspecial_nshadowlights; i++)
     nuspecial_shadowlights[i]->shadow_active = 0;
-  nuspecial_nshadowlights = 0;
   nuspecial_shadowLightHaveClipOverrides = 0;
+  nuspecial_nshadowlights = 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x0070ff10
