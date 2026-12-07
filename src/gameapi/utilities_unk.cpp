@@ -857,6 +857,54 @@ extern "C" void NuMtxMulVU0(numtx_s *out, numtx_s *a, numtx_s *b);
 numtx_s *NuCameraGetMtx(void);
 void NuSpecialDrawAtAlpha(nuhspecial_s *special, numtx_s *matrix, f32 alpha);
 
+typedef struct nufpar_s {
+  u32 pad0[0x910 / 4];
+  char *word_buf; // 0x910
+} NUFPAR;
+
+int NuStrCpy(char *dst, const char *src);
+void NuStrCat(char *dst, const char *src);
+NUFPAR *NuFParCreate(char *filename);
+i32 NuFParGetLine(NUFPAR *parser);
+i32 NuFParGetWord(NUFPAR *parser);
+void NuFParDestroy(NUFPAR *parser);
+// Name after saga (0x7121a0).
+void NuTexAnimProgReadScript(char *path, variptr_u *buffer, variptr_u end,
+                             i32 fps);
+
+// GLOBAL: LEGOBATMAN 0x00a958a4
+extern variptr_u things_buffer;
+
+// GLOBAL: LEGOBATMAN 0x00a95fec
+extern f32 DEFAULTFPS;
+
+// FUNCTION: LEGOBATMAN 0x005b13c0
+void InitTexAnimScripts(char *dir, char *file, variptr_u *buffer,
+                        variptr_u end) {
+  u32 count = 0;
+  char names[32][64];
+  if (dir == NULL || file == NULL)
+    return;
+  NuStrCpy(names[0], dir);
+  NuStrCat(names[0], "\\");
+  NuStrCat(names[0], file);
+  NUFPAR *parser = NuFParCreate(names[0]);
+  if (parser == NULL)
+    return;
+  while (NuFParGetLine(parser)) {
+    if (NuFParGetWord(parser)) {
+      NuStrCpy(names[count], dir);
+      NuStrCat(names[count], "\\");
+      NuStrCat(names[count], parser->word_buf);
+      things_buffer.addr = (buffer->addr + 3) & ~3;
+      count++;
+    }
+  }
+  NuFParDestroy(parser);
+  for (u32 i = 0; i < count; i++)
+    NuTexAnimProgReadScript(names[i], buffer, end, (i32)DEFAULTFPS);
+}
+
 // GLOBAL: LEGOBATMAN 0x00ab0584
 extern i32 texanimbits;
 
@@ -865,6 +913,34 @@ void NuTexAnimSetSignals(i32 bits);
 
 // FUNCTION: LEGOBATMAN 0x005b1500
 void SetTexAnimSignals(void) { NuTexAnimSetSignals(texanimbits); }
+
+void NuMtxSetScale(numtx_s *m, nuvec_s *s);
+void NuMtxTranslate(numtx_s *m, nuvec_s *v);
+
+// FUNCTION: LEGOBATMAN 0x005b1510
+i32 Draw3DObject(WORLDINFO_s *world, i32 object_index, nuvec_s *position,
+                 u16 x_rotation, u16 y_rotation, u16 z_rotation, f32 scale_x,
+                 f32 scale_y, f32 scale_z, i32 rotate_order) {
+  if (object_index == -1)
+    return 1;
+  if (world == NULL) {
+    world = WorldInfo_CurrentlyActive();
+    if (world == NULL)
+      return 1;
+  }
+  if (((LevelObjectWorldUnk *)world)->objects[object_index].active != 0 &&
+      (scale_x != 0.0f || scale_y != 0.0f || scale_z != 0.0f)) {
+    nuvec_s scale = {scale_x, scale_y, scale_z};
+    numtx_s matrix;
+    NuMtxSetScale(&matrix, &scale);
+    RotateGameMatrix(&matrix, rotate_order, x_rotation, y_rotation, z_rotation);
+    NuMtxTranslate(&matrix, position);
+    return NuSpecialDrawAt(
+        &((LevelObjectWorldUnk *)world)->objects[object_index].special,
+        &matrix);
+  }
+  return 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x005b1600
 i32 Draw3DObjectMtx(WORLDINFO_s *world, i32 object_index, numtx_s *mtx) {
@@ -884,6 +960,51 @@ i32 Draw3DObjectMtx(WORLDINFO_s *world, i32 object_index, numtx_s *mtx) {
     return NuSpecialDrawAt(
         &((LevelObjectWorldUnk *)world)->objects[object_index].special, mtx);
   }
+  return 0;
+}
+
+// GLOBAL: LEGOBATMAN 0x009cca74
+extern f32 PANEL3DMULX;
+
+// GLOBAL: LEGOBATMAN 0x009ccac4
+extern f32 PANEL3DMULY;
+
+// FUNCTION: LEGOBATMAN 0x005b1680
+i32 DrawPanel3DObject(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
+                      f32 scale_z, u16 rotate_x, u16 rotate_y, u16 rotate_z,
+                      nuhspecial_s *special, i32 rotate_order, f32 alpha) {
+  if (alpha > 0.0f && special != NULL && NuSpecialExistsFn(special) != 0 &&
+      (scale_x != 0.0f || scale_y != 0.0f || scale_z != 0.0f)) {
+    nuvec_s scale = {scale_x, scale_y, scale_z};
+    numtx_s matrix;
+    NuMtxSetScale(&matrix, &scale);
+    RotateGameMatrix(&matrix, rotate_order, rotate_x, rotate_y, rotate_z);
+    matrix.m30 = x * PANEL3DMULX;
+    matrix.m31 = y * PANEL3DMULY;
+    matrix.m32 = z;
+    NuMtxMulVU0(&matrix, &matrix, NuCameraGetMtx());
+    NuSpecialDrawAtAlpha(special, &matrix, alpha);
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x005b1780
+i32 DrawPanel3DObjectNoAlpha(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
+                             f32 scale_z, u16 rotate_x, u16 rotate_y,
+                             u16 rotate_z, nuhspecial_s *special,
+                             i32 rotate_order) {
+  if (special == NULL || NuSpecialExistsFn(special) == 0 ||
+      (scale_x == 0.0f && scale_y == 0.0f && scale_z == 0.0f))
+    return 0;
+  nuvec_s scale = {scale_x, scale_y, scale_z};
+  numtx_s matrix;
+  NuMtxSetScale(&matrix, &scale);
+  RotateGameMatrix(&matrix, rotate_order, rotate_x, rotate_y, rotate_z);
+  matrix.m30 = x * PANEL3DMULX;
+  matrix.m31 = y * PANEL3DMULY;
+  matrix.m32 = z;
+  NuMtxMulVU0(&matrix, &matrix, NuCameraGetMtx());
+  NuSpecialDrawAt(special, &matrix);
   return 0;
 }
 
