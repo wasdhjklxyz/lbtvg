@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include <stdlib.h>
 
+#include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
@@ -446,19 +447,11 @@ f32 BlobShadowFade(NUVEC *position, f32 fade_start, f32 fade_end, f32 alpha) {
   return 0.0f;
 }
 
-// Fields after saga nuspline.h; only length and pts are used here.
-typedef struct nugspline_s {
-  i16 length;  // 0x00
-  u16 pt_size; // 0x02
-  char *name;  // 0x04
-  NUVEC *pts;  // 0x08
-} NUGSPLINE;
-
 // STUB: LEGOBATMAN 0x005af1d0
 // differs: orig convention is eax=spline, edx=index, looping/pitch/angle on
 // the stack; ours moves looping into a register (the open register-args
 // puzzle). Control flow and float code otherwise line up.
-static void SplinePointAngles(NUGSPLINE *spline, i32 index, i32 looping,
+static void SplinePointAngles(nugspline_s *spline, i32 index, i32 looping,
                               u16 *pitch, u16 *angle) {
   if (pitch == NULL && angle == NULL)
     return;
@@ -495,8 +488,8 @@ static void SplinePointAngles(NUGSPLINE *spline, i32 index, i32 looping,
 
 // STUB: LEGOBATMAN 0x005af300
 // differs: follows SplinePointAngles' convention (ours pushes 2 args, orig 3).
-void PointAlongSpline(NUGSPLINE *spline, f32 along, NUVEC *position, u16 *angle,
-                      u16 *pitch, i32 looping) {
+void PointAlongSpline(nugspline_s *spline, f32 along, NUVEC *position,
+                      u16 *angle, u16 *pitch, i32 looping) {
   if (angle != NULL)
     *angle = 0;
   if (pitch != NULL)
@@ -679,3 +672,83 @@ void VecRotateAxis(nuvec_s *vector, u16 angle, nuvec_s *axis) {
     vector->z = ((xz - sy) * source.x + 0.0f) + (sx + yz) * source.y + (tz * z + cosine) * source.z;
 }
 #endif
+
+numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special);
+nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
+void NuMtxSetIdentity(numtx_s *m);
+// Names after saga (0x737910, 0x72d910).
+void NuAnimData2CalcMatrix(void *animation, i32 unused, f32 frame,
+                           numtx_s *matrix);
+void NuSpecialUpdate(nuhspecial_s *special);
+
+// FUNCTION: LEGOBATMAN 0x005b0f90
+void EvalAnim(nuhspecial_s *special, float frame, numtx_s *matrix,
+              i32 include_instance_translation) {
+  if (special == NULL)
+    return;
+  if (matrix == NULL)
+    return;
+  nuinstanim_s *instance_animation = NuSpecialGetInstAnim(special);
+  if (instance_animation != NULL) {
+    void *animation =
+        special->scene->instance_animation_data[instance_animation->anim_ix];
+    if (animation != NULL) {
+      NuAnimData2CalcMatrix(animation, 0, frame, matrix);
+      if (include_instance_translation != 0) {
+        numtx_s *instance_matrix = NuSpecialGetInstanceMtx(special);
+        if (instance_matrix != NULL) {
+          matrix->m30 += instance_matrix->m30;
+          matrix->m31 += instance_matrix->m31;
+          matrix->m32 += instance_matrix->m32;
+        }
+      }
+      return;
+    }
+  } else if (include_instance_translation != 0) {
+    numtx_s *instance_matrix = NuSpecialGetInstanceMtx(special);
+    if (instance_matrix != NULL) {
+      *matrix = *instance_matrix;
+      return;
+    }
+  }
+  NuMtxSetIdentity(matrix);
+}
+
+// FUNCTION: LEGOBATMAN 0x005b1040
+void EvalAnim2(nuhspecial_s *special, float frame) {
+  nuinstanim_s *instance_animation = NuSpecialGetInstAnim(special);
+  if (instance_animation == NULL)
+    return;
+  nugscn_s *scene = special->scene;
+  void *animation = scene->instance_animation_data[instance_animation->anim_ix];
+  if (animation == NULL || instance_animation->prev_eval_time == frame)
+    return;
+  numtx_s *instance_matrix = NuSpecialGetInstanceMtx(special);
+  NuAnimData2CalcMatrix(animation, 0, frame, &instance_animation->mtx);
+  instance_animation->prev_eval_time = frame;
+  i32 instance_index = instance_animation - scene->instance_animations;
+  scene->instance_animation_matrices[instance_index] = instance_animation->mtx;
+  instance_animation->mtx.m30 += instance_matrix->m30;
+  instance_animation->mtx.m31 += instance_matrix->m31;
+  instance_animation->mtx.m32 += instance_matrix->m32;
+  NuSpecialUpdate(special);
+}
+
+// FUNCTION: LEGOBATMAN 0x005b1280
+void SaveSceneObjectAnimTFactors(nugscn_s *scene) {
+  if (scene == NULL)
+    return;
+  if (scene->display_list != NULL)
+    return;
+  i32 count = scene->instance_count;
+  nuinstance_s *instance = &scene->instances[count];
+  if (count == 0)
+    return;
+  do {
+    instance--;
+    nuinstanim_s *animation = instance->animation;
+    count--;
+    if (animation != NULL)
+      animation->saved_tfactor = animation->tfactor;
+  } while (count != 0);
+}

@@ -10,11 +10,14 @@
 struct NUGSPLINE;
 
 struct nuinstanim_s {
-  numtx_s mtx; // 0x00, matrix-first record
-  unsigned char pad0[0x4c - 0x40];
+  numtx_s mtx;   // 0x00, matrix-first record
+  float tfactor; // 0x40, saved to 0x54 by SaveSceneObjectAnimTFactors
+  unsigned char pad0[0x4c - 0x44];
   float ltime;           // 0x4c
   unsigned char flags50; // 0x50, bit 0: playing
-  unsigned char pad1[0x5c - 0x51];
+  unsigned char pad1[0x54 - 0x51];
+  float saved_tfactor;    // 0x54
+  float prev_eval_time;   // 0x58 (EvalAnim2)
   unsigned short anim_ix; // 0x5c, index into nugscn_s::instance_animation_data
 };
 
@@ -74,11 +77,13 @@ struct nuclipobject_s {
   int f8;
 };
 
-// 0xc bytes per entry in nugscn_s::splines.
+// 0xc bytes per entry in nugscn_s::splines. length is signed (movsx), pts is
+// read as NUVEC[] (PointAlongSpline, SplineLength).
 struct nugspline_s {
-  int f0;
-  char *name;
-  int f8;
+  short length;           // 0x00
+  unsigned short pt_size; // 0x02
+  char *name;             // 0x04
+  nuvec_s *pts;           // 0x08
 };
 
 // Display-list special, 0xd0 bytes (saga NUDISPLAYSPECIAL).
@@ -111,8 +116,10 @@ struct nugscn_s {
   unsigned char pad2[0x30 - 0x2c];
   int numsplines;       // 0x30
   nugspline_s *splines; // 0x34
-  unsigned char pad3[0x54 - 0x38];
-  void **instance_animation_data; // 0x54
+  unsigned char pad3[0x4c - 0x38];
+  nuinstanim_s *instance_animations;    // 0x4c, 0x60 bytes each (EvalAnim2)
+  numtx_s *instance_animation_matrices; // 0x50, parallel to 0x4c
+  void **instance_animation_data;       // 0x54
   unsigned char pad4[0x110 - 0x58];
   struct nudisplaylist_s
       *display_list; // 0x110, non-zero once specials became display specials
