@@ -1,5 +1,8 @@
 // gameapi/utilities_unk.cpp: placed by tools/new.py; file name unproven.
+// One TU from 0x5adfa0 to 0x5b2cc0 (qrand, move, utilities and some
+// gameobjects code): qrand is inlined into FloorTarget_Init.
 
+#include "../batman/worldinfo_unk.h"
 #include "../nu2api/nucore/common.h"
 #include <stddef.h>
 #include <stdlib.h>
@@ -9,7 +12,98 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
+#include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x005adfa0
+static f32 NuFabs(f32 f);
+// FUNCTION: LEGOBATMAN 0x005adfc0
+static f32 NuFdiv(f32 a, f32 b);
+// FUNCTION: LEGOBATMAN 0x005ae000
+static f32 NuSinApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x005ae0a0
+static f32 NuCosApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x005ae0b0
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+// FUNCTION: LEGOBATMAN 0x005ae0d0
+static void NuMtxCopyInline(f32 *dst, f32 *src);
+
+// GLOBAL: LEGOBATMAN 0x0095fd5c
+i32 qseed = 0x3039;
+
+// from saga legoapi/core/input/qrand.cpp
+// FUNCTION: LEGOBATMAN 0x005ae160
+i32 qrand(void) {
+  qseed = qseed * 0x24cd + 1 & 0xffff;
+
+  return qseed;
+}
+
+// FUNCTION: LEGOBATMAN 0x005ae180
+i32 getqseed(void) { return qseed; }
+
+typedef struct nurand_s NURAND;
+
+// GLOBAL: LEGOBATMAN 0x0095fd58
+extern i32 GAMERAND;
+
+extern "C" void srand(unsigned int seed);
+void NuRandSeed(unsigned int seed);
+void DebrisSetSeed(i32 seed);
+void NuRandSetSeed(NURAND *rand, int seed);
+void NuPartSetSeed(i32 seed);
+
+// from saga legoapi/misc/utilities.cpp (srand48 on PC is srand)
+// FUNCTION: LEGOBATMAN 0x005ae190
+void ResetSeeds(void) {
+  srand(0);
+  qseed = 0x3039;
+  GAMERAND = 0x1f3ad27f;
+  NuRandSeed(0);
+  DebrisSetSeed(0);
+  NuRandSetSeed(NULL, 0);
+  NuPartSetSeed(0);
+}
+
+// from saga legoapi/characters/motion/move.cpp
+// FUNCTION: LEGOBATMAN 0x005ae1d0
+float SeekLinearF(float current, float target, float step) {
+  if (current > target) {
+    current -= step;
+    if (current < target) {
+      current = target;
+    }
+  } else if (current < target) {
+    current += step;
+    if (current > target) {
+      current = target;
+    }
+  }
+  return current;
+}
+
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 FRAMETIME;
+
+// FUNCTION: LEGOBATMAN 0x005ae240
+f32 SeekValF(f32 current, f32 target, f32 rate) {
+  rate = FRAMETIME * rate;
+  if (rate > 1.0f)
+    rate = 1.0f;
+  rate = current + (target - current) * rate;
+  return rate;
+}
+
+// FUNCTION: LEGOBATMAN 0x005ae280
+void SeekVec(NUVEC *result, NUVEC *current, NUVEC *target, f32 rate) {
+  rate = FRAMETIME * rate;
+  if (rate > 1.0f)
+    rate = 1.0f;
+  result->x = current->x + (target->x - current->x) * rate;
+  result->y = current->y + (target->y - current->y) * rate;
+  result->z = current->z + (target->z - current->z) * rate;
+}
 
 i16 temp_yrot;
 
@@ -154,9 +248,6 @@ i32 RotDiff(u16 current, u16 target) {
   }
   return difference;
 }
-
-// GLOBAL: LEGOBATMAN 0x00a95fe0
-extern f32 FRAMETIME;
 
 // FUNCTION: LEGOBATMAN 0x005ae770
 u16 SeekRot(u16 current, u16 target, f32 rate) {
@@ -376,7 +467,6 @@ i32 MatrixReflectionVU0_AXISY(numtx_s *matrix, f32 plane, f32 override_plane,
   return 1;
 }
 
-void SeekVec(NUVEC *result, NUVEC *current, NUVEC *target, f32 rate);
 float NuVecNorm(nuvec_s *out, nuvec_s *v);
 
 // No caller found and no Mac counterpart: seeks the three rotation rows of
@@ -416,6 +506,66 @@ void QuatInterpolateRotationMatrix(NUMTX *result, NUMTX *first, NUMTX *second,
   NuMtxToQuat(first, &a);
   NuQuatSlerp(&interpolated, &a, &b, fraction);
   NuQuatToMtx(&interpolated, result);
+}
+
+struct CHARPLATFORM_s {
+  nuhspecial_s special; // 0x00
+  i16 object_id;        // 0x0c
+  i16 platform_id;      // 0x0e
+  GameObject_s *object; // 0x10
+};
+
+struct CHARPLATFORMSYS_s {
+  i32 field_0x00;
+  i32 platform_count;          // 0x04
+  CHARPLATFORM_s platforms[1]; // 0x08
+};
+
+// GLOBAL: LEGOBATMAN 0x00aca574
+extern i32 VehicleArea;
+// GLOBAL: LEGOBATMAN 0x0095fd44
+extern u32 LAYER_HOVERIGNORE;
+
+void PlatOnOff(i32 index, i32 enabled);
+extern "C" f32 NewShadowEx(nuvec_s *position, f32 unk, f32 height_above,
+                           f32 height_below, i32 terrain_mask);
+
+// FUNCTION: LEGOBATMAN 0x005aefd0
+f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
+               i32 terrain_mask) {
+  i32 disabled_platforms[16];
+  i32 disabled_platform_count = 0;
+
+  if (object != 0) {
+    WORLDINFO_s *world = WorldInfo_CurrentlyActive();
+    if (object->platform_id != -1)
+      disabled_platforms[disabled_platform_count++] = object->platform_id;
+
+    if (world != 0 && world->char_platform_sys != 0 && VehicleArea == 0 &&
+        (object->flags1fc & 0x80) == 0) {
+      CHARPLATFORMSYS_s *system = world->char_platform_sys;
+      for (i32 i = 0; i < system->platform_count; i++) {
+        if (system->platforms[i].object != 0)
+          disabled_platforms[disabled_platform_count++] =
+              system->platforms[i].object->platform_id;
+      }
+    }
+
+    for (i32 i = 0; i < disabled_platform_count; i++)
+      PlatOnOff(disabled_platforms[i], 0);
+
+    if (LAYER_HOVERIGNORE != 0xffffffff && object->p54->p24->fbc == 0.0f)
+      terrain_mask &= ~LAYER_HOVERIGNORE;
+  }
+
+  f32 shadow_height =
+      NewShadowEx(position, 0.0f, probe_height, probe_height, terrain_mask);
+
+  if (object != 0 && object->platform_id != -1)
+    PlatOnOff(object->platform_id, 1);
+  for (i32 i = 0; i < disabled_platform_count; i++)
+    PlatOnOff(disabled_platforms[i], 1);
+  return shadow_height;
 }
 
 // Only the matrix is known; the camera position is its row 3 (+0x30).
@@ -674,6 +824,19 @@ void VecRotateAxis(nuvec_s *vector, u16 angle, nuvec_s *axis) {
 }
 #endif
 
+// FUNCTION: LEGOBATMAN 0x005b0f40
+void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size) {
+  void *ptr = 0;
+  if (buf != 0 && buf_end != 0 && buf->addr + size < buf_end->addr) {
+    ptr = (void *)((buf->addr + 15) & ~15);
+    buf->addr = ((buf->addr + 15) & ~15) + size;
+    if (ptr != 0) {
+      memset(ptr, 0, size);
+    }
+  }
+  return ptr;
+}
+
 numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special);
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 void NuMtxSetIdentity(numtx_s *m);
@@ -789,6 +952,25 @@ f32 NuSpecialGetAnimPos(nuhspecial_s *special) {
   return position;
 }
 
+// FUNCTION: LEGOBATMAN 0x005b1280
+void SaveSceneObjectAnimTFactors(nugscn_s *scene) {
+  if (scene == NULL)
+    return;
+  if (scene->display_list != NULL)
+    return;
+  i32 count = scene->instance_count;
+  nuinstance_s *instance = &scene->instances[count];
+  if (count == 0)
+    return;
+  do {
+    instance--;
+    nuinstanim_s *animation = instance->animation;
+    count--;
+    if (animation != NULL)
+      animation->saved_tfactor = animation->tfactor;
+  } while (count != 0);
+}
+
 struct numtl_s;
 // Name after saga (0x71af80).
 void NuRndrRect2di(i32 x, i32 y, i32 width, i32 height, u32 colour,
@@ -813,25 +995,6 @@ void DrawRectRGBA(float x, float y, float width, float height, u32 colour,
   NuRndrRect2di((i32)((x + 1.0f) * 0.5f * 10240.0f),
                 (i32)((2.0f - (y + 1.0f)) * 0.5f * 3584.0f), rect_width,
                 rect_height, colour, material);
-}
-
-// FUNCTION: LEGOBATMAN 0x005b1280
-void SaveSceneObjectAnimTFactors(nugscn_s *scene) {
-  if (scene == NULL)
-    return;
-  if (scene->display_list != NULL)
-    return;
-  i32 count = scene->instance_count;
-  nuinstance_s *instance = &scene->instances[count];
-  if (count == 0)
-    return;
-  do {
-    instance--;
-    nuinstanim_s *animation = instance->animation;
-    count--;
-    if (animation != NULL)
-      animation->saved_tfactor = animation->tfactor;
-  } while (count != 0);
 }
 
 struct WORLDINFO_s;
@@ -1073,83 +1236,6 @@ void CreateUsefulMaterials(void) {
   NuMtlUpdate(SolidMtl3D);
 }
 
-// FUNCTION: LEGOBATMAN 0x005b2b30
-u8 StreakTimeCharFromFloat(f32 time) {
-  if (time < 0.0f)
-    time = 0.0f;
-  else if (time > 1.0f)
-    time = 1.0f;
-  return (u8)(time * 128.0f);
-}
-
-// FUNCTION: LEGOBATMAN 0x005b2b90
-f32 StreakTimeFloatFromChar(u8 time) { return time * 0.0078125f; }
-
-struct TERRSURFACE_s {
-  f32 f0;
-  u32 flags; // 0x04
-  u32 pad8[5];
-};
-
-// GLOBAL: LEGOBATMAN 0x009623c8
-extern TERRSURFACE_s TerSurface[32];
-
-// GLOBAL: LEGOBATMAN 0x009ca98c
-extern f32 g_unk009ca98c;
-
-extern "C" void NewTerrPlatformsOff(void);
-extern "C" i32 ShadowInfo(void);
-extern "C" f32 NewShadowEx(nuvec_s *position, f32 unk, f32 height_above,
-                           f32 height_below, i32 terrain_mask);
-
-// FUNCTION: LEGOBATMAN 0x005b2bb0
-f32 FindReflectionNoPlatforms(nuvec_s *position) {
-  NewTerrPlatformsOff();
-  f32 height = NewShadowEx(position, 0.0f, g_unk009ca98c, g_unk009ca98c, -1);
-  if (height != 2000000.0f) {
-    u32 surface = ShadowInfo();
-    if (surface <= 31 && (TerSurface[surface].flags & 2) != 0)
-      return height;
-  }
-  return 2000000.0f;
-}
-
-struct SPLINEPOS_s {
-  nugspline_s *spline; // 0x00
-  i16 segment;         // 0x04
-  u8 looping;          // 0x06
-  u8 finished;         // 0x07
-  f32 distance;        // 0x08
-  f32 segment_length;  // 0x0c
-  nuvec_s position;    // 0x10
-  f32 along;           // 0x1c
-};
-
-f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
-void MoveSplinePosition(SPLINEPOS_s *position, f32 distance);
-
-// FUNCTION: LEGOBATMAN 0x005b2c20
-void InitSplinePosition(SPLINEPOS_s *position, nugspline_s *spline,
-                        f32 distance, i32 looping) {
-  nuvec_s delta;
-  if (position == NULL)
-    return;
-  memset(position, 0, sizeof(*position));
-  if (spline == NULL || spline->length <= 1)
-    return;
-  position->spline = spline;
-  position->looping = (u8)looping;
-  nuvec_s *first = spline->pts;
-  nuvec_s *second = (nuvec_s *)((u8 *)spline->pts + (i16)spline->pt_size);
-  position->segment_length = NuVecDist(second, first, &delta);
-  if (distance > 0.0f) {
-    MoveSplinePosition(position, distance);
-  } else {
-    position->position = *first;
-    position->along = 0.0f;
-  }
-}
-
 // GLOBAL: LEGOBATMAN 0x00aca578
 extern i32 BonusArea;
 
@@ -1191,22 +1277,10 @@ typedef struct FLOORTARGET_s {
 // GLOBAL: LEGOBATMAN 0x0095fd6c
 static FLOORTARGET FloorTarget;
 
-// GLOBAL: LEGOBATMAN 0x0095fd5c
-extern i32 qseed;
-
 // GLOBAL: LEGOBATMAN 0x00a958ac
 extern nugscn_s *things_scene;
 
-// GLOBAL: LEGOBATMAN 0x00a95fe0
-extern f32 FRAMETIME;
-
 int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 a);
-
-// qrand (0x5ae160) is in this TU on the PC and inlined here.
-static inline i32 qrandInl(void) {
-  qseed = qseed * 0x24cd + 1 & 0xffff;
-  return qseed;
-}
 
 // FUNCTION: LEGOBATMAN 0x005b22d0
 void FloorTarget_Init(char *name, f32 period, char *name2, f32 period2,
@@ -1214,14 +1288,14 @@ void FloorTarget_Init(char *name, f32 period, char *name2, f32 period2,
   if (name != NULL) {
     NuSpecialFind(things_scene, &FloorTarget.obj[0].special, name, 1);
     FloorTarget.obj[0].period = period;
-    FloorTarget.obj[0].angle = qrandInl();
+    FloorTarget.obj[0].angle = qrand();
   } else {
     memset(&FloorTarget.obj[0], 0, sizeof(FLOORTARGETOBJ));
   }
   if (name2 != NULL) {
     NuSpecialFind(things_scene, &FloorTarget.obj[1].special, name2, 1);
     FloorTarget.obj[1].period = period2;
-    FloorTarget.obj[1].angle = qrandInl();
+    FloorTarget.obj[1].angle = qrand();
   } else {
     memset(&FloorTarget.obj[1], 0, sizeof(FLOORTARGETOBJ));
   }
@@ -1284,3 +1358,114 @@ void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *position, u16 x_rotation,
     NuSpecialDrawAtAlpha(special, &matrix, pulse);
   }
 }
+
+// GLOBAL: LEGOBATMAN 0x00a958a8
+extern variptr_u things_buffer_end;
+// GLOBAL: LEGOBATMAN 0x00a958b0
+extern void *things_terrain;
+
+extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
+extern "C" void edbitsRegisterThingsScene(struct nugscn_s *scene);
+extern "C" void *TerrainInitEx(i32 level_idx, variptr_u *buffer,
+                               variptr_u buffer_end, i32 a, char *path,
+                               void *gscn, i32 b, u32 groups, u32 groups2,
+                               u32 platforms);
+void Unk00564210(char *path, void **terrain);
+
+// FUNCTION: LEGOBATMAN 0x005b2a40
+void LoadThingsScene() {
+  char path[0x40];
+  things_buffer.addr = (things_buffer.addr + 3) & ~3;
+  i32 plane = NuMtlSetCurrentRenderPlane(0);
+  things_scene =
+      NuGScnRead(&things_buffer, things_buffer_end, "stuff\\things.gsc");
+  NuStrCpy(path, "stuff\\things");
+  NuMtlSetCurrentRenderPlane(plane);
+  if (things_scene != NULL) {
+    edbitsRegisterThingsScene(things_scene);
+    if (things_scene->display_list != NULL)
+      *(u32 *)((u8 *)things_scene->display_list + 0x74) |= 0x10;
+  }
+  things_buffer.addr = (things_buffer.addr + 3) & ~3;
+  things_terrain = TerrainInitEx(-1, &things_buffer, things_buffer_end, 0, path,
+                                 things_scene, 0, 0x14, 0x14, 0x14);
+  Unk00564210(path, &things_terrain);
+}
+
+// FUNCTION: LEGOBATMAN 0x005b2b30
+u8 StreakTimeCharFromFloat(f32 time) {
+  if (time < 0.0f)
+    time = 0.0f;
+  else if (time > 1.0f)
+    time = 1.0f;
+  return (u8)(time * 128.0f);
+}
+
+// FUNCTION: LEGOBATMAN 0x005b2b90
+f32 StreakTimeFloatFromChar(u8 time) { return time * 0.0078125f; }
+
+struct TERRSURFACE_s {
+  f32 f0;
+  u32 flags; // 0x04
+  u32 pad8[5];
+};
+
+// GLOBAL: LEGOBATMAN 0x009623c8
+extern TERRSURFACE_s TerSurface[32];
+
+// GLOBAL: LEGOBATMAN 0x009ca98c
+extern f32 g_unk009ca98c;
+
+extern "C" void NewTerrPlatformsOff(void);
+extern "C" i32 ShadowInfo(void);
+
+// FUNCTION: LEGOBATMAN 0x005b2bb0
+f32 FindReflectionNoPlatforms(nuvec_s *position) {
+  NewTerrPlatformsOff();
+  f32 height = NewShadowEx(position, 0.0f, g_unk009ca98c, g_unk009ca98c, -1);
+  if (height != 2000000.0f) {
+    u32 surface = ShadowInfo();
+    if (surface <= 31 && (TerSurface[surface].flags & 2) != 0)
+      return height;
+  }
+  return 2000000.0f;
+}
+
+struct SPLINEPOS_s {
+  nugspline_s *spline; // 0x00
+  i16 segment;         // 0x04
+  u8 looping;          // 0x06
+  u8 finished;         // 0x07
+  f32 distance;        // 0x08
+  f32 segment_length;  // 0x0c
+  nuvec_s position;    // 0x10
+  f32 along;           // 0x1c
+};
+
+f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
+void MoveSplinePosition(SPLINEPOS_s *position, f32 distance);
+
+// FUNCTION: LEGOBATMAN 0x005b2c20
+void InitSplinePosition(SPLINEPOS_s *position, nugspline_s *spline,
+                        f32 distance, i32 looping) {
+  nuvec_s delta;
+  if (position == NULL)
+    return;
+  memset(position, 0, sizeof(*position));
+  if (spline == NULL || spline->length <= 1)
+    return;
+  position->spline = spline;
+  position->looping = (u8)looping;
+  nuvec_s *first = spline->pts;
+  nuvec_s *second = (nuvec_s *)((u8 *)spline->pts + (i16)spline->pt_size);
+  position->segment_length = NuVecDist(second, first, &delta);
+  if (distance > 0.0f) {
+    MoveSplinePosition(position, distance);
+  } else {
+    position->position = *first;
+    position->along = 0.0f;
+  }
+}
+
+// Keeps the header-static copy above alive until its real caller is matched.
+void Unk_InlineUser_utilities_unk(f32 *v, f32 a) { NuVec4Set(v, a, a, a, a); }

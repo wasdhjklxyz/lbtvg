@@ -15,79 +15,6 @@ static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x005c1270
 static f32 NuCosApprox(i32 angle);
 
-struct CHARPLATFORM_s {
-  nuhspecial_s special; // 0x00
-  i16 object_id;        // 0x0c
-  i16 platform_id;      // 0x0e
-  GameObject_s *object; // 0x10
-};
-
-struct CHARPLATFORMSYS_s {
-  i32 field_0x00;
-  i32 platform_count;          // 0x04
-  CHARPLATFORM_s platforms[1]; // 0x08
-};
-
-// GLOBAL: LEGOBATMAN 0x00aca574
-extern i32 VehicleArea;
-// GLOBAL: LEGOBATMAN 0x0095fd44
-extern u32 LAYER_HOVERIGNORE;
-
-void PlatOnOff(i32 index, i32 enabled);
-extern "C" f32 NewShadowEx(nuvec_s *position, f32 unk, f32 height_above,
-                           f32 height_below, i32 terrain_mask);
-
-// FUNCTION: LEGOBATMAN 0x005aefd0
-f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
-               i32 terrain_mask) {
-  i32 disabled_platforms[16];
-  i32 disabled_platform_count = 0;
-
-  if (object != 0) {
-    WORLDINFO_s *world = WorldInfo_CurrentlyActive();
-    if (object->platform_id != -1)
-      disabled_platforms[disabled_platform_count++] = object->platform_id;
-
-    if (world != 0 && world->char_platform_sys != 0 && VehicleArea == 0 &&
-        (object->flags1fc & 0x80) == 0) {
-      CHARPLATFORMSYS_s *system = world->char_platform_sys;
-      for (i32 i = 0; i < system->platform_count; i++) {
-        if (system->platforms[i].object != 0)
-          disabled_platforms[disabled_platform_count++] =
-              system->platforms[i].object->platform_id;
-      }
-    }
-
-    for (i32 i = 0; i < disabled_platform_count; i++)
-      PlatOnOff(disabled_platforms[i], 0);
-
-    if (LAYER_HOVERIGNORE != 0xffffffff && object->p54->p24->fbc == 0.0f)
-      terrain_mask &= ~LAYER_HOVERIGNORE;
-  }
-
-  f32 shadow_height =
-      NewShadowEx(position, 0.0f, probe_height, probe_height, terrain_mask);
-
-  if (object != 0 && object->platform_id != -1)
-    PlatOnOff(object->platform_id, 1);
-  for (i32 i = 0; i < disabled_platform_count; i++)
-    PlatOnOff(disabled_platforms[i], 1);
-  return shadow_height;
-}
-
-// FUNCTION: LEGOBATMAN 0x005b0f40
-void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size) {
-  void *ptr = 0;
-  if (buf != 0 && buf_end != 0 && buf->addr + size < buf_end->addr) {
-    ptr = (void *)((buf->addr + 15) & ~15);
-    buf->addr = ((buf->addr + 15) & ~15) + size;
-    if (ptr != 0) {
-      memset(ptr, 0, size);
-    }
-  }
-  return ptr;
-}
-
 struct EQUIVALENTOBJECTGROUP_s {
   i16 object_count;
   i16 byte_size;
@@ -152,44 +79,6 @@ extern i32 g_unk00960684[2];
 extern i32 g_unk0096068c[2];
 
 i32 Collection_Got(i32 id);
-
-// GLOBAL: LEGOBATMAN 0x00a958a4
-extern variptr_u things_buffer;
-// GLOBAL: LEGOBATMAN 0x00a958a8
-extern variptr_u things_buffer_end;
-// GLOBAL: LEGOBATMAN 0x00a958ac
-extern nugscn_s *things_scene;
-// GLOBAL: LEGOBATMAN 0x00a958b0
-extern void *things_terrain;
-
-extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
-int NuStrCpy(char *dst, const char *src);
-extern "C" void edbitsRegisterThingsScene(struct nugscn_s *scene);
-extern "C" void *TerrainInitEx(i32 level_idx, variptr_u *buffer,
-                               variptr_u buffer_end, i32 a, char *path,
-                               void *gscn, i32 b, u32 groups, u32 groups2,
-                               u32 platforms);
-void Unk00564210(char *path, void **terrain);
-
-// FUNCTION: LEGOBATMAN 0x005b2a40
-void LoadThingsScene() {
-  char path[0x40];
-  things_buffer.addr = (things_buffer.addr + 3) & ~3;
-  i32 plane = NuMtlSetCurrentRenderPlane(0);
-  things_scene =
-      NuGScnRead(&things_buffer, things_buffer_end, "stuff\\things.gsc");
-  NuStrCpy(path, "stuff\\things");
-  NuMtlSetCurrentRenderPlane(plane);
-  if (things_scene != NULL) {
-    edbitsRegisterThingsScene(things_scene);
-    if (things_scene->display_list != NULL)
-      *(u32 *)((u8 *)things_scene->display_list + 0x74) |= 0x10;
-  }
-  things_buffer.addr = (things_buffer.addr + 3) & ~3;
-  things_terrain = TerrainInitEx(-1, &things_buffer, things_buffer_end, 0, path,
-                                 things_scene, 0, 0x14, 0x14, 0x14);
-  Unk00564210(path, &things_terrain);
-}
 
 // FUNCTION: LEGOBATMAN 0x005c16b0
 void SetPlayerIDs(i32 id0, i32 id1) {
