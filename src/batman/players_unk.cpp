@@ -772,6 +772,40 @@ i32 GizmoNameUsesPrefix(char *name, char *prefix) {
   return 1;
 }
 
+i32 NuStrLen(const char *s);
+
+// from saga legoapi/gizmo/base/gizmo.cpp
+// FUNCTION: LEGOBATMAN 0x005bcfc0
+i32 GizmoGetUniqueName(GIZMOSYS_s *gizmo_sys, char *prefix, char *name,
+                       char *result, i32 result_size) {
+  i32 suffix_number = 1;
+  if (gizmo_sys != NULL && name != NULL && result != NULL) {
+    for (i32 type_index = 0; type_index < gizmotypes->count; ++type_index) {
+      if (NuStrICmp(prefix, gizmotypes->types[type_index].prefix) != 0 &&
+          GizmoNameUsesPrefix(name, gizmotypes->types[type_index].prefix))
+        return 0;
+    }
+    char suffix[16];
+    char shortened_name[64];
+    i32 name_length = NuStrLen(name);
+    for (; suffix_number < 999; ++suffix_number) {
+      sprintf(suffix, "%d", suffix_number);
+      i32 suffix_length = NuStrLen(suffix);
+      if (name_length + suffix_length >= result_size) {
+        name_length = result_size - suffix_length;
+        if (name_length <= 0)
+          return 0;
+        NuStrNCpy(shortened_name, name, name_length);
+        name = shortened_name;
+      }
+      sprintf(result, "%s%s", name, suffix);
+      if (GizmoIsNameUnique(gizmo_sys, result))
+        return 1;
+    }
+  }
+  return 0;
+}
+
 struct BOLT_s;
 
 // FUNCTION: LEGOBATMAN 0x005bd130
@@ -789,6 +823,58 @@ i32 GizmoSys_BoltHitPlat(GIZMOSYS_s *gizmo_sys, void *world, BOLT_s *bolt,
   return 0;
 }
 
+// Register-convention static (sys in esi), inlined into LoadGizmoSys.
+// FUNCTION: LEGOBATMAN 0x005bd1b0
+static void GizmoSysUnk005bd1b0(GIZMOSYS_s *gizmo_sys) {
+  if (gizmo_sys != NULL && gizmo_sys->error_log != NULL)
+    memset(gizmo_sys->error_log, 0, gizmoerrorlogsize);
+  gizmo_sys->flags &= ~3;
+}
+
+int NuStrNCat(char *dst, const char *src, int n);
+
+// Register-convention static: the original takes text in edi and gizmo_sys
+// on the stack (read into ebx); ours passes gizmo_sys in esi (the open
+// stack-vs-register puzzle in docs/workflow.md).
+// STUB: LEGOBATMAN 0x005bd1e0
+static void GizmoSys_WriteToErrorLog(GIZMOSYS_s *gizmo_sys, char *text) {
+  if (gizmo_sys == NULL || gizmo_sys->error_log == NULL || text == NULL)
+    return;
+  if (NuStrLen(gizmo_sys->error_log) + NuStrLen(text) < gizmoerrorlogsize)
+    NuStrNCat(gizmo_sys->error_log, text, gizmoerrorlogsize);
+  else
+    gizmo_sys->flags |= 1;
+}
+
+struct nugscn_s;
+struct nuhspecial_s;
+int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
+
+// Differs only in GizmoSys_WriteToErrorLog's convention (gizmo_sys pushed in
+// the original).
+// from saga legoapi/gizmo/base/gizmo.cpp
+// STUB: LEGOBATMAN 0x005bd230
+i32 Gizmo_FindNuSpecial(nugscn_s *scene, nuhspecial_s *special, char *name,
+                        i32 flags, GIZMOSYS_s *gizmo_sys, char *prefix,
+                        char *suffix) {
+  if (NuSpecialFind(scene, special, name, flags) != 0)
+    return 1;
+  if (gizmo_sys == NULL || gizmo_sys->error_log == NULL ||
+      (gizmo_sys->flags & 4) == 0)
+    return 0;
+  GizmoSys_WriteToErrorLog(gizmo_sys, name);
+  if (prefix != NULL) {
+    GizmoSys_WriteToErrorLog(gizmo_sys, "\t\t");
+    GizmoSys_WriteToErrorLog(gizmo_sys, prefix);
+  }
+  if (suffix != NULL) {
+    GizmoSys_WriteToErrorLog(gizmo_sys, "\t\t");
+    GizmoSys_WriteToErrorLog(gizmo_sys, suffix);
+  }
+  GizmoSys_WriteToErrorLog(gizmo_sys, "\n");
+  return 0;
+}
+
 extern "C" void EdFileSetMedia(i32 media);
 extern "C" i32 EdFileOpen(char *filepath, i32 mode);
 extern "C" i32 EdFileReadInt(void);
@@ -803,9 +889,7 @@ void LoadGizmoSys(GIZMOSYS_s *gizmo_sys, void *world, char *config_file) {
     return;
   GizmoSysUnk005bbf10(gizmo_sys, world);
   gizmo_sys->flags |= 4;
-  if (gizmo_sys->error_log != NULL)
-    memset(gizmo_sys->error_log, 0, gizmoerrorlogsize);
-  gizmo_sys->flags &= ~3;
+  GizmoSysUnk005bd1b0(gizmo_sys);
   if (gizmotypes != NULL) {
     sprintf(path, "%s.giz", config_file);
     EdFileSetMedia(1);
