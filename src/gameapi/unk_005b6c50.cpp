@@ -522,6 +522,24 @@ void GizObstacle_StopLooping(GIZOBSTACLE *obstacle, i32 looping) {
   GameAnimSet_SetRepeating(obstacle->parts, looping == 0);
 }
 
+void GizObstacleUpdate_Proximity(GIZOBSTACLE *obstacle);
+
+// FUNCTION: LEGOBATMAN 0x005b8310
+void GizObstacleUpdate_NoTrigger(GIZOBSTACLE *obstacle) {
+  if ((obstacle->flags90 & 0x800) || obstacle->b13 ||
+      obstacle->parts->state != 0) {
+    obstacle->b14 = 1;
+    GizObstacleUpdate_Proximity(obstacle);
+  }
+}
+
+void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration, f32 unk);
+
+// FUNCTION: LEGOBATMAN 0x005b8370
+void GizObstacle_ShakeUnk005b8370(void) {
+  GameCam_NewShake(g_unk0095f624, 1.0f, 1.0f, 1.0f);
+}
+
 // FUNCTION: LEGOBATMAN 0x005b8990
 void GizObstacles_AddTrigger(nuvec_s *pos, i32 type) {
   if (pos != NULL && GizObstacle_TriggerCount < 16) {
