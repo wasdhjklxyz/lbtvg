@@ -348,3 +348,109 @@ void SetFlicker(GameObject_s *object, float duration) {
   object->flicker_time = duration;
   object->flags1310 &= ~0x380000;
 }
+
+struct CHARACTERDATA_s {
+  i32 name_id; // 0x00
+  u8 pad4[0xc - 4];
+  char *file; // 0x0c
+  u8 pad10[0x48 - 0x10];
+};
+
+// GLOBAL: LEGOBATMAN 0x00acb81c
+extern CHARACTERDATA_s *CDataList;
+// GLOBAL: LEGOBATMAN 0x00a957f8
+extern char **TTab;
+// GLOBAL: LEGOBATMAN 0x0095eb6c
+extern char *txt_UNKNOWN;
+// GLOBAL: LEGOBATMAN 0x00a9581c
+extern i16 *g_unk00a9581c;
+
+// The two weirdo character ids (saga's id_WEIRDO1/id_WEIRDO2).
+struct Unk00acad34 {
+  u8 pad0[0x84];
+  i16 id_weirdo1; // 0x84
+  i16 id_weirdo2; // 0x86
+};
+// GLOBAL: LEGOBATMAN 0x00acad34
+extern Unk00acad34 *g_unk00acad34;
+
+// saga's Game.customizer[i] fields
+struct Unk0060ff90 {
+  u8 pad0[0x18];
+  char name[0x20];   // 0x18
+  u8 use_saved_name; // 0x38
+};
+Unk0060ff90 *Unk0060ff90(i32 index, i32 b);
+
+struct Unk_GameObject1144 {
+  u8 pad0[0x10];
+  i16 *p10; // 0x10, text id of the " (...)" suffix
+  i32 i14;  // 0x14
+};
+
+i32 Text_GetMaxOverallStrings(void);
+int NuStrCpy(char *dst, const char *src);
+void NuStrCat(char *dst, const char *src);
+
+// STUB: LEGOBATMAN 0x005c0f90
+// Everything up to the CDataList blocks matches. The original computes
+// model * 0x48 with lea + three adds and re-reads name_id after the < 0
+// test (check-then-reload) in both blocks; a raw byte offset
+// (`(char *)CDataList + model * 0x48`) gets the adds (25 -> 22 lines) but
+// not the reload or the eax/ecx/edx picks.
+char *GameObj_GetName(i32 model, GameObject_s *object, char *buffer,
+                      i32 use_file_name) {
+  if (object != NULL) {
+    if (!(object->flags1418 & 0x800) && object->p1158 != NULL &&
+        object->p1158->p54->name_id != -1)
+      model = object->p1158->type15b0;
+    else
+      model = object->type15b0;
+  } else if (model == -1) {
+    return txt_UNKNOWN;
+  }
+  if (buffer != NULL && g_unk00acad34 != NULL) {
+    i32 index = -1;
+    if (model == g_unk00acad34->id_weirdo1) {
+      if (Unk0060ff90(0, 0)->use_saved_name)
+        index = 0;
+    } else if (model == g_unk00acad34->id_weirdo2) {
+      if (Unk0060ff90(1, 0)->use_saved_name)
+        index = 1;
+    }
+    if (index != -1) {
+      NuStrCpy(buffer, Unk0060ff90(index, 0)->name);
+      i32 i = 11;
+      while (i >= 0 && buffer[i] == ' ') {
+        buffer[i] = '\0';
+        --i;
+      }
+      if (i < 0)
+        NuStrCpy(buffer, "?");
+      return buffer;
+    }
+  }
+  if (use_file_name && buffer != NULL) {
+    CHARACTERDATA_s *data = &CDataList[model];
+    if (data->name_id < 0 || data->name_id >= Text_GetMaxOverallStrings() ||
+        TTab[data->name_id] == NULL ||
+        (g_unk00a9581c != NULL && data->name_id == *g_unk00a9581c)) {
+      NuStrCpy(buffer, data->file);
+      return buffer;
+    }
+  }
+  i32 name_id = CDataList[model].name_id;
+  if (name_id < 0 || name_id >= Text_GetMaxOverallStrings() ||
+      TTab[name_id] == NULL)
+    return txt_UNKNOWN;
+  if (object != NULL && buffer != NULL && object->p1144 != NULL &&
+      object->p1144->i14 != 0 && object->p1144->p10 != NULL &&
+      *object->p1144->p10 > 0 && TTab[*object->p1144->p10] != NULL) {
+    NuStrCpy(buffer, TTab[name_id]);
+    NuStrCat(buffer, " (");
+    NuStrCat(buffer, TTab[*object->p1144->p10]);
+    NuStrCat(buffer, ")");
+    return buffer;
+  }
+  return TTab[name_id];
+}

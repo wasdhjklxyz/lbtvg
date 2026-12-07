@@ -65,7 +65,7 @@ struct Unk_GameObject54_24 {
 };
 
 struct Unk_GameObject54 {
-  u8 pad0[4];
+  i32 name_id;     // 0x00, GameObj_GetName (saga character_data->name_id)
   u32 model_flags; // 0x04
   u8 pad8[0xc - 8];
   char *file; // 0x0c
