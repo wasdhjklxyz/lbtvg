@@ -10,6 +10,8 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x004dbca0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+// FUNCTION: LEGOBATMAN 0x004dbcd0
+static void SetColourUnk(u32 c);
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.
@@ -18,3 +20,6 @@ void Unk_InlineUser_004dbbc0(f32 *v, f32 a, i32 i) {
   v[1] = NuCosApprox(i);
   NuVec4Set(v, a, a, a, a);
 }
+
+// Keeps the header-static copies above alive.
+void Unk_InlineUser_Hs_004dbcd0(f32 *v, i32 i) { SetColourUnk((u32)i); }

@@ -7,9 +7,14 @@
 
 // FUNCTION: LEGOBATMAN 0x006c8f30
 static void NuMtxCopyInline(f32 *dst, f32 *src);
+// FUNCTION: LEGOBATMAN 0x006c8f90
+static void SetColourUnk(u32 c);
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_006c8f30(f32 *v, f32 a, i32 i) {
   NuMtxCopyInline(v + 32, v + 16);
 }
+
+// Keeps the header-static copies above alive.
+void Unk_InlineUser_Hs_006c8f90(f32 *v, i32 i) { SetColourUnk((u32)i); }

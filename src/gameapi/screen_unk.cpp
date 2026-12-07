@@ -12,6 +12,8 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x005a3b50
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+// FUNCTION: LEGOBATMAN 0x005a3b70
+static void SetColourUnk(u32 c);
 
 #include "fade_unk.h"
 
@@ -174,3 +176,6 @@ void Unk_InlineUser_screen_unk(f32 *v, f32 a, i32 i) {
   v[1] = NuCosApprox(i);
   NuVec4Set(v, a, a, a, a);
 }
+
+// Keeps the header-static copies above alive.
+void Unk_InlineUser_Hs_005a3b70(f32 *v, i32 i) { SetColourUnk((u32)i); }

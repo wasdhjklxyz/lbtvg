@@ -8,6 +8,8 @@
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00595080
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+// FUNCTION: LEGOBATMAN 0x005950a0
+static void SetColourUnk(u32 c);
 
 void NuHeapDestroy(void *heap);
 void *NuHeapAllocAligned(void *heap, i32 size, i32 align);
@@ -55,3 +57,6 @@ bool NuFmvStream::ReOpen(char const *name) { return false; }
 void Unk_InlineUser_unk_00595170(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
+
+// Keeps the header-static copies above alive.
+void Unk_InlineUser_Hs_005950a0(f32 *v, i32 i) { SetColourUnk((u32)i); }

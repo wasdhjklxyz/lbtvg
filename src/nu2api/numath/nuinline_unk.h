@@ -112,6 +112,28 @@ static void NuMtxSetTransInline(f32 *m, f32 *v) {
   m[15] = 1.0f;
 }
 
+// 105 bytes, colour in eax: store an ABGR colour into (*g_unk029dcd34)->colour,
+// as ARGB when g_unk029dcc13 is set, else with each channel halved (0x80 =
+// full). Name unproven.
+struct Unk029dcd34 {
+  u8 pad0[0xc];
+  u32 colour; // 0x0c
+};
+
+// GLOBAL: LEGOBATMAN 0x029dcc13
+extern u8 g_unk029dcc13;
+// GLOBAL: LEGOBATMAN 0x029dcd34
+extern struct Unk029dcd34 **g_unk029dcd34;
+
+static void SetColourUnk(u32 c) {
+  if (g_unk029dcc13)
+    (*g_unk029dcd34)->colour = ((c >> 16) & 0xff) + ((c & 0xff) << 16) +
+                               (c & 0xff000000) + (c & 0xff00);
+  else
+    (*g_unk029dcd34)->colour = ((c >> 1) & 0x7f00) + ((c & 0xfe) << 15) +
+                               ((c >> 17) & 0x7f) + (c & 0xff000000);
+}
+
 // Global vector functions (nuvec_unk.cpp, C++ linkage) wrapped by the statics
 // below; struct tags only, so this header still needs no vector types.
 struct nuvec_s;
