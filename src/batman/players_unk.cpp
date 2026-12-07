@@ -21,8 +21,6 @@ static void NuMtxCopyInline(f32 *dst, f32 *src);
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x005bba70
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-// FUNCTION: LEGOBATMAN 0x005bd700
-static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x005be5d0
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x005be670

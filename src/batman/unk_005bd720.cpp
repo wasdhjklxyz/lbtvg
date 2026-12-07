@@ -7,6 +7,9 @@
 #include <stddef.h>
 #include <string.h>
 
+// Header statics: this TU's copies (Game_Configure inlines NuFabs).
+// FUNCTION: LEGOBATMAN 0x005bd700
+static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x005bd720
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
