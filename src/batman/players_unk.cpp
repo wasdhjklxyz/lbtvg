@@ -1037,12 +1037,6 @@ void GizmoActivateReverse(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo, i32 reverse,
     GizmoSetVisibility(gizmo_sys, gizmo, reverse == 0, 1);
 }
 
-// FUNCTION: LEGOBATMAN 0x005c0f70
-void SetFlicker(GameObject_s *object, float duration) {
-  object->flicker_time = duration;
-  object->flags1310 &= ~0x380000;
-}
-
 // FUNCTION: LEGOBATMAN 0x005c1860
 GameObject_s *Player_FindByID(i32 id) {
   for (i32 i = 0; i < 8; i++) {

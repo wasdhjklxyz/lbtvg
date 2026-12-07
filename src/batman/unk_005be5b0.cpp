@@ -306,3 +306,45 @@ void GameObjectToCameraDistances() {
     }
   }
 }
+
+struct nugscn_s;
+i16 NuPortalWhichRoom(nugscn_s *scene, nuvec_s *pos);
+
+// FUNCTION: LEGOBATMAN 0x005c02c0
+void PortalGameObject(GameObject_s *object, i32 enabled, i32 update_room,
+                      i16 room, nugscn_s *scene) {
+  if (enabled != 0) {
+    object->portal_update_room = update_room;
+    object->portal_enabled = 1;
+    if (room != -1)
+      object->room = room;
+    else
+      object->room =
+          scene != NULL ? NuPortalWhichRoom(scene, &object->v80) : -1;
+  } else {
+    object->portal_enabled = 0;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x005c09c0
+void GameObjectSetCanUse(GameObject_s *object, void *target, u8 action,
+                         u8 action2, f32 parameter) {
+  object->can_use_object = target;
+  object->use_action_parameter = parameter;
+  object->use_action = action;
+  object->use_action2 = action2;
+}
+
+// FUNCTION: LEGOBATMAN 0x005c0f30
+void GameObjectGetRealPos(GameObject_s *object, nuvec_s *position) {
+  position->x = object->position.x;
+  position->y = object->bottom1524 * object->scale + object->position.y +
+                (object->f188 - object->f17c) * 0.5f;
+  position->z = object->position.z;
+}
+
+// FUNCTION: LEGOBATMAN 0x005c0f70
+void SetFlicker(GameObject_s *object, float duration) {
+  object->flicker_time = duration;
+  object->flags1310 &= ~0x380000;
+}

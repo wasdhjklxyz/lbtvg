@@ -126,7 +126,11 @@ struct GameObject_s {
   f32 collision_radius; // 0xac, ScaleGameObject
   f32 collision_height; // 0xb0, ScaleGameObject
   f32 scaled_height;    // 0xb4, ScaleGameObject
-  u8 pad2[0x1b4 - 0xb8];
+  u8 pad2[0x17c - 0xb8];
+  f32 f17c; // 0x17c, GameObjectGetRealPos: (f188 - f17c) / 2 above bottom
+  u8 pad180[0x188 - 0x180];
+  f32 f188; // 0x188
+  u8 pad18c[0x1b4 - 0x18c];
   nuvec_s last_safe_position; // 0x1b4, SetToLastSafePos
   u8 pad1c0[0x1dc - 0x1c0];
   f32 radius; // 0x1dc, PartyMemberInWay: sphere radius - 0.125
@@ -374,6 +378,11 @@ struct GameObject_s {
   union {
     u32 flags140c; // 0x140c
     struct {
+      u32 : 26;
+      u32 portal_enabled : 1;     // 0x140c bit 26, PortalGameObject
+      u32 portal_update_room : 1; // 0x140c bit 27, PortalGameObject
+    };
+    struct {
       u32 flags140c_lo : 24;
       u32 respawnable : 1;       // 0x140c bit 24
       u32 respawn_at_origin : 1; // 0x140c bit 25
@@ -503,9 +512,21 @@ struct GameObject_s {
       u32 can_be_targetted_by_cable : 1; // 0x1418 bit 9
     };
   };
-  u32 u141c;               // 0x141c, ResetPlayerAI: 0
-  u32 u1420;               // 0x1420
-  u32 u1424;               // 0x1424
+  union {
+    u32 u141c;            // 0x141c, ResetPlayerAI: 0
+    void *can_use_object; // 0x141c, GameObjectSetCanUse
+  };
+  union {
+    u32 u1420; // 0x1420, ResetPlayerAI: 0
+    struct {
+      u8 use_action;  // 0x1420, GameObjectSetCanUse
+      u8 use_action2; // 0x1421, GameObjectSetCanUse 4th argument
+    };
+  };
+  union {
+    u32 u1424;                // 0x1424, ResetPlayerAI: 0
+    f32 use_action_parameter; // 0x1424, GameObjectSetCanUse
+  };
   u32 u1428;               // 0x1428
   u32 invulnerable_except; // 0x142c, Action_SetInvulnerable hit-type mask
   u32 flags1430;           // 0x1430
@@ -536,7 +557,9 @@ struct GameObject_s {
   u32 u1584;          // 0x1584, AddGameObject: 1
   u8 pad18[0x15b0 - 0x1588];
   i16 type15b0; // 0x15b0
-  u8 pad15b2[0x15bc - 0x15b2];
+  u8 pad15b2[0x15b6 - 0x15b2];
+  i16 room; // 0x15b6, PortalGameObject
+  u8 pad15b8[0x15bc - 0x15b8];
   i16 platform_id; // 0x15bc, -1 = none (PlatOnOff index)
   u8 pad15be[0x15bf - 0x15be];
   u8 dont_draw_frames; // 0x15bf
