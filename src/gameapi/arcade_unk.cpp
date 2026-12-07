@@ -106,9 +106,6 @@ void Arcade_AwardPoint(i32 player_index, i32 a, i32 extra);
 // GLOBAL: LEGOBATMAN 0x00aca440
 extern i32 Arcade_PlayerKills[2];
 
-// STUB: LEGOBATMAN 0x00648290
-// heavy x87; Batman calls a sine helper FUN_00648080 and reads the text id via
-// a pointer at 0xad117c
 #if 0
 f32 NuFmod(f32 a, f32 b);
 
@@ -122,6 +119,9 @@ void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 
                      u8 green, u8 blue, f32 max_width, i32 max_lines, void *message_box, i32 suppress_draw, u32 alpha);
 
 // from saga legoapi/menus/screens/arcade.cpp
+// STUB: LEGOBATMAN 0x00648290
+// heavy x87; Batman calls a sine helper FUN_00648080 and reads the text id via
+// a pointer at 0xad117c
 void Arcade_DrawPanel(i32 paused) {
     if (Arcade == 0 || paused != 0 || Arcade_BothPlayersActive()) {
         return;

@@ -792,14 +792,14 @@ bool LineIntersectCircle(NUVEC *origin, NUVEC *direction, NUVEC *center,
   return false;
 }
 
-// STUB: LEGOBATMAN 0x005b0e00
-// heavy x87 (axis-angle rotation with double temporaries); not attempted
 #if 0
 f32 NuVecNorm(NUVEC *v, NUVEC *v0);
 
 f32 NuTrigTable[NUTRIGTABLE_COUNT];
 
 // from saga legoapi/misc/utilities.cpp
+// STUB: LEGOBATMAN 0x005b0e00
+// heavy x87 (axis-angle rotation with double temporaries); not attempted
 void VecRotateAxis(nuvec_s *vector, u16 angle, nuvec_s *axis) {
     NuVecNorm(axis, axis);
     const f32 cosine = NuTrigTable[((static_cast<u32>(angle) + 0x4000) >> 1) & 0x7fff];

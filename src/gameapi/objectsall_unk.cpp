@@ -3,8 +3,6 @@
 #include "../nu2api/nucore/common.h"
 #include <stddef.h>
 
-// STUB: LEGOBATMAN 0x0060ea60
-// switch on object kind compiles to a jump table; not attempted
 #if 0
 #include "../batman/worldinfo_unk.h"
 
@@ -315,6 +313,8 @@ i32 NuSpecialExistsFn(void *special);
 void NuSpecialSetVisibility(void *special, i32 visible);
 
 // from saga legoapi/items/objects/objectsall.cpp
+// STUB: LEGOBATMAN 0x0060ea60
+// switch on object kind compiles to a jump table; not attempted
 void LevelObjects_InitForLevel(WORLDINFO_s *world) {
     usize aligned = ALIGN(world->giz_buffer.addr, 4);
     world->lev_objs = reinterpret_cast<LEVEL_OBJECT_RUNTIME *>(aligned);

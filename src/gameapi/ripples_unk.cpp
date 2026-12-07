@@ -142,9 +142,6 @@ void RE_effect_type(NUFPAR *parser) {
   }
 }
 
-// STUB: LEGOBATMAN 0x00656130
-// callee FUN_00656040 (list-node alloc) takes the set in ecx: register-arg
-// static
 #if 0
 #include "../nu2api/numath/numtx.h"
 
@@ -218,6 +215,9 @@ extern "C" NUMTL *NuMtlCreate3D(i32 count);
 NUVEC v000;
 
 // from saga legoapi/items/fx/ripples.cpp
+// STUB: LEGOBATMAN 0x00656130
+// callee FUN_00656040 (list-node alloc) takes the set in ecx: register-arg
+// static
 void AddRipple(ripple_set_s *set, numtx_s *matrix, float size, float growth, float lifetime, float delay,
                RGBA start_color, RGBA end_color, i32 flags, numtl_s *material, nuvec_s *velocity) {
     if (material == NULL)

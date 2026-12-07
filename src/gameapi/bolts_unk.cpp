@@ -25,9 +25,6 @@ static void NuVec4Copy(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x005e7c60
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// STUB: LEGOBATMAN 0x005e9790
-// two-pass bolttype parser with default fn pointers to same-TU statics; not
-// attempted
 #if 0
 #include "gameobject_unk.h"
 
@@ -160,6 +157,9 @@ BOLTTYPE_s GlobalBoltType_Default = {"null", 4.0f, 2.0f, 0.0f, 0.125f, 1.0f, 0.1
                                      255,    0,    0,    NULL, NULL,   NULL, NULL, NULL, NULL, NULL, 0, -1, -1, {}};
 
 // from saga legoapi/items/collect/bolts.cpp
+// STUB: LEGOBATMAN 0x005e9790
+// two-pass bolttype parser with default fn pointers to same-TU statics; not
+// attempted
 void BoltSys_Init(BOLTSYS *system) {
     for (i32 i = 0; i < system->count; ++i) {
         BOLTTYPE_s *type = &system->types[i];

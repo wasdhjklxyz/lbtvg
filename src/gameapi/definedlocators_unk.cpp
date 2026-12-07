@@ -36,9 +36,6 @@ i16 DefinedLocators_FindIX(char *name) {
   return -1;
 }
 
-// STUB: LEGOBATMAN 0x00620b30
-// not attempted: orig takes the buffer in eax (static custom convention,
-// caller in charconfig); saga body below for reference.
 #if 0
 typedef struct nufpar_s {
     char *file_buf;
@@ -90,6 +87,9 @@ i32 NuFParGetWord(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 
 // from saga legoapi/characters/core/charconfig.cpp
+// STUB: LEGOBATMAN 0x00620b30
+// not attempted: orig takes the buffer in eax (static custom convention,
+// caller in charconfig); saga body below for reference.
 static i32 RedirectTextFile(char *text, char *filename, i32 strip_comments) {
     i32 result = 0;
     NUFPAR *parser = NuFParCreateMem("redirect", text, 0xffff);

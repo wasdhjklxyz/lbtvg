@@ -17,9 +17,6 @@ static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x004a34d0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// STUB: LEGOBATMAN 0x004a3630
-// skipped: esi/edi register arguments (static helper of a same-TU caller);
-// match with its caller.
 #if 0
 #include "../gameapi/gameobject_unk.h"
 
@@ -335,6 +332,9 @@ i16 id_ATAT, id_SPEEDERBIKE;
 i16 id_HEAVYREPEATINGCANNON, id_BIGGUN, id_TROOPERCANNON, id_STAP2, id_CLONEWALKER;
 
 // from saga legoapi/items/objects/gameobjects.cpp
+// STUB: LEGOBATMAN 0x004a3630
+// skipped: esi/edi register arguments (static helper of a same-TU caller);
+// match with its caller.
 static void TakeOver_SetAction(GameObject_s *rider, GameObject_s *vehicle) {
     i32 action;
     if (vehicle->id == id_BUGGY)

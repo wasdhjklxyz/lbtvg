@@ -18,8 +18,6 @@ static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x004e5630
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// STUB: LEGOBATMAN 0x004e8190
-// long; u64 bit set via __allshl and many shop/menu fields; not attempted
 #if 0
 #include "../nu2api/nu3d/nuspecial.h"
 
@@ -42,6 +40,8 @@ static f32 pickedbing;
 NUVEC SubShelfPos[7] = {};
 
 // from saga legoapi/menus/screens/shop.cpp
+// STUB: LEGOBATMAN 0x004e8190
+// long; u64 bit set via __allshl and many shop/menu fields; not attempted
 i32 BuyShopItem(shopitem_s *items, i32 index, i32 charge) {
     shopitem_s *item = &items[index];
     u32 *bits = NULL;

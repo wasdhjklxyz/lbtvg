@@ -10,9 +10,6 @@ typedef struct numtl_s {
 
 void NuMtlUpdatePS(NUMTL *mtl);
 
-// STUB: LEGOBATMAN 0x006ef910
-// PC body diverges from saga (DX9 shader manager thiscalls on 0x9d08d0); not
-// attempted
 #if 0
 typedef int32_t i32;
 typedef i32 NUCOLOUR32;
@@ -198,6 +195,9 @@ extern "C" void *NuShaderManagerRetrieveShaderVariant(NUSHADERMTLDESC *desc, voi
 NuVertexFormatPS *NuGetVertexDeclaration(NUVERTEXDESCRIPTOR vtx_desc);
 
 // from saga nu2api/nu3d/numtl.cpp
+// STUB: LEGOBATMAN 0x006ef910
+// PC body diverges from saga (DX9 shader manager thiscalls on 0x9d08d0); not
+// attempted
 void NuMtlUpdatePS(numtl_s *mtl) {
     if (0 < mtl->tex_id) {
         mtl->shader_desc.diffuse_map_tex_id[0] = mtl->tex_id;

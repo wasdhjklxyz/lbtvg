@@ -99,8 +99,6 @@ void DerotateMovementVector() {
       NuFsqrt(TerI->mx * TerI->mx + TerI->my * TerI->my + TerI->mz * TerI->mz);
 }
 
-// STUB: LEGOBATMAN 0x0056fd80
-// switch on hit type compiles to a jump table; not attempted
 #if 0
 #include "../nu2api/numath/nuvec.h"
 
@@ -111,6 +109,8 @@ i32 terrhitflags;
 void RotateVec(nuvec_s *source, nuvec_s *destination);
 
 // from saga legoapi/render/core/terrain.cpp
+// STUB: LEGOBATMAN 0x0056fd80
+// switch on hit type compiles to a jump table; not attempted
 void TerrainImpactNorm() {
     TerrainMoveImpactData();
 
@@ -170,9 +170,6 @@ void TerrainImpactNorm() {
 }
 #endif
 
-// STUB: LEGOBATMAN 0x0056fef0
-// skipped: switch on hit_type compiles to a byte-indexed jump table; not
-// attempted.
 #if 0
 #include "../nu2api/numath/nuvec.h"
 
@@ -181,6 +178,9 @@ void TerrainMoveImpactData();
 static TerrainQuery_s *TerI;
 
 // from saga legoapi/render/core/terrain.cpp
+// STUB: LEGOBATMAN 0x0056fef0
+// skipped: switch on hit_type compiles to a byte-indexed jump table; not
+// attempted.
 void RayImpact(NUVEC *movement) {
     TerrainMoveImpactData();
     switch (TerI->hit_type) {
