@@ -3817,3 +3817,6 @@
 0056fa50 FullDeflectSize  saga body (rescale to 0.75 of the original length + 0.25); Mac order; stub
 0056fb50 FullReflect  saga body (2 * normal * reflection); Mac order; matched
 0056fbb0 FullReflectTest  saga body (reflect then keep the original length); Mac order; stub
+005662f0 TerrDrawImpactPol  saga body (TerI->surface, ScaleTerrain 0x9eaee4 indirection, TerrDraw 0x564da0); matched
+00566690 SphereDraw  saga body (SphereDrawEx 0x566410 with colour 0x400000); matched
+00567130 TerrainStaticMtx  saga body (position as w=1 vec4 through info->matrix_data with NuVec4MtxTransformVU0); Mac order TerrainSkin, TerrainStaticMtx; matched

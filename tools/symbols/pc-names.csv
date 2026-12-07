@@ -1454,8 +1454,11 @@ pc_addr,mac_addr,mac_name,demangled,method,round
 005645d0,001fcadc,_PlatformUpdateCallback,_PlatformUpdateCallback,confirmed,0
 00564600,001fcb10,_PlatformRemoveCallback,_PlatformRemoveCallback,confirmed,0
 00564650,001fcb54,_TerrSetPlatScanDist,_TerrSetPlatScanDist,confirmed,0
+005662f0,001fdf1e,_TerrDrawImpactPol,_TerrDrawImpactPol,confirmed,0
+00566690,00211b96,_SphereDraw,_SphereDraw,confirmed,0
 00566770,001fe0ca,_TerrainSkin,_TerrainSkin,gapfill,4
 00566b60,00204bba,_SkinPlatform,_SkinPlatform,gapfill,3
+00567130,001fe7fc,_TerrainStaticMtx,_TerrainStaticMtx,confirmed,0
 00567180,00205182,_TerrainSkinAllocate,_TerrainSkinAllocate,gapfill,2
 005672e0,001fe858,_DerotateMovementVector,_DerotateMovementVector,calls,2
 00567390,00211bc0,_RotateVec,_RotateVec,confirmed,0

@@ -135,6 +135,19 @@ typedef struct TERRAIN_AXIS_FREEDOM_SHAPE {
   f32 radius;
 } TERRAIN_AXIS_FREEDOM_SHAPE;
 
+typedef struct PLATSKININFO {
+  void *matrix;
+  void *skin_data;
+  void *matrix_data; // 0x08
+} PLATSKININFO;
+
+typedef struct nuvec4_s {
+  f32 x;
+  f32 y;
+  f32 z;
+  f32 w;
+} NUVEC4;
+
 typedef struct TERRSET {
   TERRAIN_GROUP *groups; // 0x00
   u32 pad04[(0x68 - 4) / 4];
@@ -234,6 +247,8 @@ static f32 TerConTol = 0.1f;
 static f32 TerrWallDeflectYScale;
 // GLOBAL: LEGOBATMAN 0x00a0f8c0
 static i32 TerrShapeAdjCnt;
+// GLOBAL: LEGOBATMAN 0x009eaee4
+static TERRAIN_SHAPE *ScaleTerrain;
 // GLOBAL: LEGOBATMAN 0x00a29570
 static void *ScaleTerrainT1;
 // GLOBAL: LEGOBATMAN 0x00a29574
@@ -375,6 +390,41 @@ void PlatformRemoveCallback(void (*function)(void *)) {
 
 // FUNCTION: LEGOBATMAN 0x00564650
 void TerrSetPlatScanDist(f32 dist) { TerrPlatScanDist = dist; }
+
+void TerrDraw(TERRAIN_SHAPE *terrain, i16 index);
+void SphereDrawEx(NUVEC *centre, f32 radius, f32 vertical_scale, i32 colour);
+void NuVec4MtxTransformVU0(NUVEC4 *out, NUVEC4 *in, void *m);
+
+// FUNCTION: LEGOBATMAN 0x005662f0
+void TerrDrawImpactPol(void) {
+  TERRAIN_SHAPE *surface;
+  if (TerI == NULL || TerI->surface == NULL)
+    return;
+  surface = TerI->surface;
+  if (surface >= ScaleTerrain && surface < ScaleTerrain + 0x200)
+    surface = *(TERRAIN_SHAPE **)surface;
+  TerrDraw(surface, TerI->terrain_group_index);
+}
+
+// FUNCTION: LEGOBATMAN 0x00566690
+void SphereDraw(NUVEC *centre, f32 radius, f32 vertical_scale) {
+  SphereDrawEx(centre, radius, vertical_scale, 0x00400000);
+}
+
+// FUNCTION: LEGOBATMAN 0x00567130
+NUVEC TerrainStaticMtx(PLATSKININFO *info, NUVEC *position) {
+  NUVEC4 point;
+  NUVEC result;
+  point.x = position->x;
+  point.y = position->y;
+  point.z = position->z;
+  point.w = 1.0f;
+  NuVec4MtxTransformVU0(&point, &point, info->matrix_data);
+  result.x = point.x;
+  result.y = point.y;
+  result.z = point.z;
+  return result;
+}
 
 // FUNCTION: LEGOBATMAN 0x005672e0
 void DerotateMovementVector(void) {
