@@ -145,17 +145,19 @@ typedef void (*GIZMOUPDATEFN)(void *world, void *data, f32 delta_time);
 // Callbacks, as ADDGIZMOTYPE hands them over (copied field by field into
 // GIZMOTYPE by RegisterGizmoTypes).
 typedef struct GIZMOFNS_s {
-  void *unk00[2];                          // 0x00 get_max_gizmos, add_gizmos
-  GIZMOUPDATEFN early_update_fn;           // 0x08
-  GIZMOUPDATEFN late_update_fn;            // 0x0c
-  GIZMOUPDATEFN draw_fn;                   // 0x10
-  GIZMOUPDATEFN panel_draw_fn;             // 0x14
-  char *(*get_gizmo_name_fn)(void *gizmo); // 0x18
+  i32 (*get_max_gizmos_fn)(void *world); // 0x00
+  void (*add_gizmos_fn)(struct GIZMOSYS_s *gizmo_sys, i32 type_id, void *world,
+                        void *data);                                    // 0x04
+  GIZMOUPDATEFN early_update_fn;                                        // 0x08
+  GIZMOUPDATEFN late_update_fn;                                         // 0x0c
+  GIZMOUPDATEFN draw_fn;                                                // 0x10
+  GIZMOUPDATEFN panel_draw_fn;                                          // 0x14
+  char *(*get_gizmo_name_fn)(void *gizmo);                              // 0x18
   i32 (*get_output_fn)(void *gizmo, i32 a, i32 b);                      // 0x1c
   char *(*get_output_name_fn)(void *gizmo, i32 output);                 // 0x20
   i32 (*get_num_outputs_fn)(void *gizmo);                               // 0x24
   void (*activate_fn)(void *gizmo, i32 active);                         // 0x28
-  void *activate_rev_fn;                                                // 0x2c
+  i32 (*activate_rev_fn)(void *gizmo, i32 reverse, i32 command);        // 0x2c
   void (*set_visibility_fn)(void *gizmo, i32 visible);                  // 0x30
   i32 (*get_visibility_fn)(void *gizmo);                                // 0x34
   void *(*get_pos_fn)(void *gizmo);                                     // 0x38
@@ -168,8 +170,8 @@ typedef struct GIZMOFNS_s {
   void (*clear_progress_fn)(void *world, void *progress);             // 0x50
   void (*store_progress_fn)(void *world, void *data, void *progress); // 0x54
   void (*reset_fn)(void *world, void *data, void *progress);          // 0x58
-  void *unk5c;                                   // 0x5c reserve_buffer_space
-  i32 (*load_fn)(void *world, void *data);       // 0x60
+  void *(*reserve_buffer_space_fn)(void *world);                      // 0x5c
+  i32 (*load_fn)(void *world, void *data);                            // 0x60
   void (*unk90_fn)(void *world, void *data);     // 0x64, before loading
   void (*post_load_fn)(void *world, void *data); // 0x68
   void (*add_level_sfx_fn)(void *world, void *data, i32 *sfx_ids,
@@ -179,7 +181,7 @@ typedef struct GIZMOFNS_s {
 typedef struct GIZMOTYPE_s {
   char name[0x20];   // 0x00
   char prefix[8];    // 0x20
-  u16 progress_size; // 0x28
+  i16 progress_size; // 0x28
   u16 pad2a;
   GIZMOFNS fns;  // 0x2c
   void **buffer; // 0x9c
@@ -197,7 +199,7 @@ extern GIZMOTYPES *gizmotypes;
 typedef struct ADDGIZMOTYPE_s {
   char *name;        // 0x00
   char *prefix;      // 0x04
-  u16 progress_size; // 0x08
+  i16 progress_size; // 0x08
   GIZMOFNS fns;      // 0x0c
 } ADDGIZMOTYPE;
 
@@ -207,13 +209,8 @@ typedef ADDGIZMOTYPE *(*REGISTERGIZMOTYPEFN)(i32 type_id);
 ADDGIZMOTYPE Default_ADDGIZMOTYPE = {
     NULL,
     NULL,
-    0xffff,
-    {{NULL, NULL},
-     NULL,
-     NULL,
-     NULL,
-     NULL,
-     NULL,
+    -1,
+    {NULL, NULL, NULL, NULL, NULL, NULL, NULL,
      (i32 (*)(void *, i32, i32))DefaultGizmo_GetOutput,
      (char *(*)(void *, i32))DefaultGizmo_GetOutputName,
      (i32 (*)(void *))DefaultGizmo_GetNumOutputs}};
@@ -262,8 +259,8 @@ void RegisterGizmoTypes(variptr_u *buffer, variptr_u *buffer_end,
     NuStrCpy(gizmo->name, addgizmo->name);
     NuStrNCpy(gizmo->prefix, addgizmo->prefix, sizeof(gizmo->prefix));
     gizmo->progress_size = addgizmo->progress_size;
-    gizmo->fns.unk00[0] = addgizmo->fns.unk00[0];
-    gizmo->fns.unk00[1] = addgizmo->fns.unk00[1];
+    gizmo->fns.get_max_gizmos_fn = addgizmo->fns.get_max_gizmos_fn;
+    gizmo->fns.add_gizmos_fn = addgizmo->fns.add_gizmos_fn;
     gizmo->fns.early_update_fn = addgizmo->fns.early_update_fn;
     gizmo->fns.late_update_fn = addgizmo->fns.late_update_fn;
     gizmo->fns.draw_fn = addgizmo->fns.draw_fn;
@@ -286,7 +283,7 @@ void RegisterGizmoTypes(variptr_u *buffer, variptr_u *buffer_end,
     gizmo->fns.clear_progress_fn = addgizmo->fns.clear_progress_fn;
     gizmo->fns.store_progress_fn = addgizmo->fns.store_progress_fn;
     gizmo->fns.reset_fn = addgizmo->fns.reset_fn;
-    gizmo->fns.unk5c = addgizmo->fns.unk5c;
+    gizmo->fns.reserve_buffer_space_fn = addgizmo->fns.reserve_buffer_space_fn;
     gizmo->fns.load_fn = addgizmo->fns.load_fn;
     gizmo->fns.unk90_fn = addgizmo->fns.unk90_fn;
     gizmo->fns.post_load_fn = addgizmo->fns.post_load_fn;
@@ -342,13 +339,13 @@ GIZMOSYS_s *CreateGizmoSys(void *world, variptr_u *buf, variptr_u *buf_end) {
         GIZMOSET *set = gizmo_sys->sets;
         for (i32 i = 0; i < gizmotypes->count; i++, set++, type++) {
           set->type = type;
-          if (type->fns.unk00[0] != NULL)
-            set->max_count = ((i32 (*)(void *))type->fns.unk00[0])(world);
+          if (type->fns.get_max_gizmos_fn != NULL)
+            set->max_count = type->fns.get_max_gizmos_fn(world);
           if (set->max_count != 0)
             set->gizmos = (GIZMO *)GizmoBufferAlloc(
                 buf, buf_end, set->max_count * sizeof(GIZMO));
-          if (type->fns.unk5c != NULL)
-            set->data = ((void *(*)(void *))type->fns.unk5c)(world);
+          if (type->fns.reserve_buffer_space_fn != NULL)
+            set->data = type->fns.reserve_buffer_space_fn(world);
         }
       }
       if (gizmoerrorlogsize != 0)
@@ -925,6 +922,95 @@ void LoadGizmoSys(GIZMOSYS_s *gizmo_sys, void *world, char *config_file) {
   }
   GizmoSysPostLoadUnk005bbf70(gizmo_sys, world);
   gizmo_sys->flags &= ~4;
+}
+
+struct GIZFLOW_s {
+  u8 pad0[0xd];
+  u8 pointers_need_reset; // 0x0d
+};
+
+void ResetGizFlowPointers(GIZFLOW_s *giz_flow);
+
+// from saga legoapi/gizmo/base/gizmo_sys.cpp
+// FUNCTION: LEGOBATMAN 0x005bd480
+void GizmoSysAddGizmos(GIZMOSYS_s *gizmo_sys, GIZFLOW_s *giz_flow,
+                       void *world) {
+  if (gizmotypes != NULL && gizmo_sys != NULL) {
+    GIZMOTYPE *type = gizmotypes->types;
+    GIZMOSET *set = gizmo_sys->sets;
+    for (i32 type_id = 0; type_id < gizmotypes->count;
+         ++type_id, ++set, ++type) {
+      ResetGizmoType(gizmo_sys, type_id, NULL);
+      if (type->fns.add_gizmos_fn != NULL)
+        type->fns.add_gizmos_fn(gizmo_sys, type_id, world, set->data);
+    }
+  }
+  if (giz_flow != NULL && giz_flow->pointers_need_reset != 0)
+    ResetGizFlowPointers(giz_flow);
+}
+
+// from saga legoapi/gizmo/base/gizflow.cpp
+// FUNCTION: LEGOBATMAN 0x005bd530
+i32 GizmoTypeGetProgress(GIZMOSYS_s *gizmo_sys, void *world, i32 progress_index,
+                         i32 type_id, char *name, void **result) {
+  if (type_id == -1 && name != NULL)
+    type_id = GizmoGetTypeIDByName(gizmo_sys, name);
+  if (type_id == -1)
+    return 0;
+  GIZMOTYPE *type = &gizmotypes->types[type_id];
+  if (type->buffer != NULL && progress_index >= 0 &&
+      progress_index < gizmotypes->unk4)
+    *result = type->buffer[progress_index];
+  else
+    *result = NULL;
+  if (type->progress_size == -1) {
+    NuErrorUnk005bba50();
+    return 0;
+  }
+  return type->progress_size;
+}
+
+// from saga legoapi/gizmo/base/gizflow.cpp
+// FUNCTION: LEGOBATMAN 0x005bd5b0
+void GizmoTypeStoreProgress(GIZMOSYS_s *gizmo_sys, void *world,
+                            i32 progress_index, i32 type_id, char *name) {
+  if (type_id == -1 && name != NULL)
+    type_id = GizmoGetTypeIDByName(gizmo_sys, name);
+  if (type_id == -1)
+    return;
+  GIZMOTYPE *type = &gizmotypes->types[type_id];
+  GIZMOSET *set = &gizmo_sys->sets[type_id];
+  void *progress;
+  if (type->buffer != NULL && progress_index >= 0 &&
+      progress_index < gizmotypes->unk4)
+    progress = type->buffer[progress_index];
+  else
+    progress = NULL;
+  if (type->fns.clear_progress_fn != NULL)
+    type->fns.clear_progress_fn(world, progress);
+  if (type->fns.store_progress_fn != NULL)
+    type->fns.store_progress_fn(world, set->data, progress);
+}
+
+// from saga legoapi/gizmo/base/gizmo.cpp
+// FUNCTION: LEGOBATMAN 0x005bd640
+void GizmoActivateReverse(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo, i32 reverse,
+                          i32 visibility, i32 c) {
+  i32 command = 2;
+  if (visibility != 0)
+    command = 6;
+  if (gizmo == NULL || gizmotypes == NULL ||
+      gizmotypes->types[gizmo->type_id].fns.activate_rev_fn == NULL)
+    return;
+  command |= 1;
+  if (gizmotypes->types[gizmo->type_id].fns.activate_rev_fn(gizmo, reverse,
+                                                            command) == 0)
+    return;
+  command &= ~1;
+  gizmotypes->types[gizmo->type_id].fns.activate_rev_fn(gizmo, reverse,
+                                                        command);
+  if (visibility != 0)
+    GizmoSetVisibility(gizmo_sys, gizmo, reverse == 0, 1);
 }
 
 // FUNCTION: LEGOBATMAN 0x005bdcd0
