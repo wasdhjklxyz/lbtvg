@@ -3748,3 +3748,4 @@
 005c0f90 GameObj_GetName  Mac order (after SetFlicker on PC); saga body with Batman's customizer names; matched
 005c35e0 SuperWeirdo  saga supportall.cpp body (player bit, completion flag & 1, customiser ids 0x84/0x86) behind one Batman global; Mac players file order (between AvailableToPlayer and GetMaxHitPoints); matched
 005c3690 NuASin  header static: Mac _NuASin local 't' in many TUs, saga nutrig.h polynomial (pi/4, -1/6, -3/40, -5/112, -35/1152, 10430.4); matched
+005c3e00 NuPrim2DAddCLR  header static: Mac _NuPrim2DAddCLR local 't' in 9 TUs, same colour swap/halve body; 9 PC copies (0x4044f0 ... 0x795c70); matched

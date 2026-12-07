@@ -25,7 +25,7 @@ static void NuMtxCopyInline(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x006fd870
 static void NuVecMtxTransformInline(f32 *out, f32 *v, f32 *m);
 // FUNCTION: LEGOBATMAN 0x006fda90
-static void SetColourUnk(u32 c);
+static void NuPrim2DAddCLR(u32 c);
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x006fcf30
@@ -216,4 +216,4 @@ void Unk_InlineUser_VecWrap_006fd4d0(f32 *v) {
 void Unk_InlineUser_Hs_006fd440(f32 *v, i32 i) { NuVec4ZeroW1Inline(v + 12); }
 
 // Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_006fda90(f32 *v, i32 i) { SetColourUnk((u32)i); }
+void Unk_InlineUser_Hs_006fda90(f32 *v, i32 i) { NuPrim2DAddCLR((u32)i); }

@@ -43,7 +43,7 @@ static void NuVecMtxTransformInline(f32 *out, f32 *v, f32 *m);
 // FUNCTION: LEGOBATMAN 0x00795bd0
 static void NuMtxSetTransInline(f32 *m, f32 *v);
 // FUNCTION: LEGOBATMAN 0x00795c70
-static void SetColourUnk(u32 c);
+static void NuPrim2DAddCLR(u32 c);
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.
@@ -68,4 +68,4 @@ void Unk_InlineUser_00795900(f32 *v, f32 a, i32 i) {
 }
 
 // Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_00795c70(f32 *v, i32 i) { SetColourUnk((u32)i); }
+void Unk_InlineUser_Hs_00795c70(f32 *v, i32 i) { NuPrim2DAddCLR((u32)i); }

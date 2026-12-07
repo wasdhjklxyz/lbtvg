@@ -112,9 +112,10 @@ static void NuMtxSetTransInline(f32 *m, f32 *v) {
   m[15] = 1.0f;
 }
 
-// 105 bytes, colour in eax: store an ABGR colour into (*g_unk029dcd34)->colour,
-// as ARGB when g_unk029dcc13 is set, else with each channel halved (0x80 =
-// full). Name unproven.
+// 105 bytes, colour in eax: store an ABGR colour into the current 2D prim
+// vertex (*g_unk029dcd34)->colour, as ARGB when g_unk029dcc13 is set, else
+// with each channel halved (0x80 = full). Mac: local `_NuPrim2DAddCLR` in 9
+// TUs, same body; 9 copies here too.
 struct Unk029dcd34 {
   u8 pad0[0xc];
   u32 colour; // 0x0c
@@ -125,7 +126,7 @@ extern u8 g_unk029dcc13;
 // GLOBAL: LEGOBATMAN 0x029dcd34
 extern struct Unk029dcd34 **g_unk029dcd34;
 
-static void SetColourUnk(u32 c) {
+static void NuPrim2DAddCLR(u32 c) {
   if (g_unk029dcc13)
     (*g_unk029dcd34)->colour = ((c >> 16) & 0xff) + ((c & 0xff) << 16) +
                                (c & 0xff000000) + (c & 0xff00);

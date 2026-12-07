@@ -1926,6 +1926,7 @@ pc_addr,mac_addr,mac_name,demangled,method,round
 005c3310,0031a934,__Z13LoseHitPointsP12GameObject_si,"LoseHitPoints(GameObject_s*, int)",gapfill,2
 005c35e0,0031a70e,__Z11SuperWeirdoP12GameObject_s,SuperWeirdo(GameObject_s*),confirmed,0
 005c3690,000b6886,_NuASin,_NuASin,confirmed,0
+005c3e00,000cd7bc,_NuPrim2DAddCLR,_NuPrim2DAddCLR,confirmed,0
 005c3ff0,002eceb6,__ZN18InteractiveDisplay9DumpLevelEP11WORLDINFO_s,InteractiveDisplay::DumpLevel(WORLDINFO_s*),confirmed,0
 005c4080,002ecc00,__ZN18InteractiveDisplay23GetFirstSpecialMaterialEP8nugscn_sPc,"InteractiveDisplay::GetFirstSpecialMaterial(nugscn_s*, char*)",gapfill,1
 005c4c30,002f0934,__ZNK18InteractiveDisplay12RenderSquareERK5VuVecfRKjP7numtl_sf,"InteractiveDisplay::RenderSquare(VuVec const&, float, unsigned int const&, numtl_s*, float) const",confirmed,0

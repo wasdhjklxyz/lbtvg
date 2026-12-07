@@ -7,7 +7,7 @@ static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x004043f0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // FUNCTION: LEGOBATMAN 0x004044f0
-static void SetColourUnk(u32 c);
+static void NuPrim2DAddCLR(u32 c);
 // pcbatman.cpp: first object linked; 0x00401000..0x00408900 by link order.
 
 struct Unk00404420 {
@@ -84,4 +84,4 @@ void Unk_InlineUser_pcbatman(f32 *v, f32 a, i32 i) {
 }
 
 // Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_004044f0(f32 *v, i32 i) { SetColourUnk((u32)i); }
+void Unk_InlineUser_Hs_004044f0(f32 *v, i32 i) { NuPrim2DAddCLR((u32)i); }

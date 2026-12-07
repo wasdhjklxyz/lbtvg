@@ -13,7 +13,7 @@ static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x006becd0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // FUNCTION: LEGOBATMAN 0x006becf0
-static void SetColourUnk(u32 c);
+static void NuPrim2DAddCLR(u32 c);
 
 typedef struct MENUFNINFO_s {
   u32 data[7];
@@ -136,4 +136,4 @@ void Unk_InlineUser_menu_unk(f32 *v, f32 a, i32 i) {
 }
 
 // Keeps the header-static copies above alive.
-void Unk_InlineUser_Hs_006becf0(f32 *v, i32 i) { SetColourUnk((u32)i); }
+void Unk_InlineUser_Hs_006becf0(f32 *v, i32 i) { NuPrim2DAddCLR((u32)i); }
