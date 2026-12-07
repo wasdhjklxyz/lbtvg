@@ -433,13 +433,21 @@ enough matched code for the percentage to mean something.
   (a ctor or an out-of-line dtor); annotate it in the ctor's file even when
   it sits far away (0x729ad0).
 - **`i != n` as a loop condition** gives `jne`.
-- **Open: an int arg in `ebx` (ours) vs on the stack (original)** for a
-  register-convention static, seen three times (AIScriptCopyString,
-  0x629e70, 0x629f60, CC_ParseLayer* 0x621030/0x621090). Ruled out on the
-  CC_layers TU: writing every caller, and the out-of-line dispatcher static
-  0x6210f0 they all inline (whose own ecx/eax convention then matches),
-  leave the helpers' parser in `ebx`; the original callers never touch
-  `ebx`. Not the compiler version, not param order, not `__cdecl`.
+- **Solved (run 36): no custom-convention arg ever goes in `ebx`** in a TU
+  that contains a function with an over-aligned stack local
+  (`__declspec(align(8|16))`; plain `double` arrays and aligned globals
+  don't count). `<xmmintrin.h>` alone triggers it: its inline
+  `_mm_cvtpi8_ps` references `_mm_cvtpi16_ps`, which has a `__m128` local,
+  so c2 compiles it even though nothing is emitted. `common.h` includes it;
+  that flipped 25 stubs unchanged (AIScriptCopyString, CC_ParseLayer*,
+  make_code, ImplodeMakeTree, NuHeapBlock_SplitFreeBlock, ...). The arg
+  that would have been in `ebx` goes on the stack instead, so **which
+  register a param wants depends on the callee's own register allocation**:
+  adding/removing locals moves it (two length locals pushed gizmo_sys
+  esi -> ebx -> stack in GizmoSys_WriteToErrorLog). The caller never
+  decides. Ruled out alone: alloca, EH, SEH, varargs, inline asm, /GS
+  buffers, i64 math, `_ftol`, setjmp, `<mmintrin.h>`, d3dx9.
+  Still open: spline in edi (ours) vs eax (SplinePointAngles).
 - **`variants.py`** (tools/scratch) tries a list of source variants against
   one address and keeps the first full match.
 - **Progress clears with `or eax, -1` before the 0 store** are
@@ -653,3 +661,12 @@ term order inside sums (NuMtxMul/MulR), pointer tie-breaks (Action_BigJump).
 - **A same-TU helper with a constant-size memset** is inlined at that call
   site only; calls with a variable size stay calls (GizmoBufferAlloc in
   CreateGizmoSys).
+- **Masked relocations accept the wrong global**: PlayerToggle_UpdateHint
+  "matched" reading Player[0] (0xab3960) instead of `player` (0xab3980).
+  Check GLOBAL addresses by hand until the harness checks them.
+- **Mixed signedness stops CSE**: 0xff stores share one register only when
+  every target is `i8` -1 (AddGameObject).
+- **A returning chain wrapped in one `||` condition** puts the `return 0`
+  tail last (PlayerToggle_UpdateHint).
+- **`return *found ? true : false;`** matched where `!= NULL` didn't
+  (FindFurthestPlayerFromVec).
