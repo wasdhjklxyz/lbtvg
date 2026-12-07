@@ -3679,8 +3679,8 @@ pc_addr,mac_addr,mac_name,demangled,method,round
 006d5030,00188d62,_NuTimeGet,_NuTimeGet,confirmed,0
 006d5050,00188d7c,_NuTimeSub,_NuTimeSub,confirmed,0
 006d5090,00188dbe,_NuTimeSeconds,_NuTimeSeconds,confirmed,0
-006d5100,00188f2e,_NuTimeMilliSeconds,_NuTimeMilliSeconds,confirmed,0
-006d5170,00188e72,_NuTimeMicroSeconds,_NuTimeMicroSeconds,confirmed,0
+006d5100,00188e72,_NuTimeMicroSeconds,_NuTimeMicroSeconds,confirmed,0
+006d5170,00188f2e,_NuTimeMilliSeconds,_NuTimeMilliSeconds,confirmed,0
 006d51e0,00188fea,_NuTimeScanlines,_NuTimeScanlines,confirmed,0
 006d5210,0018db12,_NuAPIInit,_NuAPIInit,confirmed,0
 006d52f0,00189040,_NuFrameBegin,_NuFrameBegin,confirmed,0

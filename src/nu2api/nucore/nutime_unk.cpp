@@ -63,24 +63,6 @@ f32 NuTimeSeconds(NUTIME *t) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006d5100
-f32 NuTimeMilliSeconds(NUTIME *t) {
-  u32 low;
-  u32 high;
-  f64 ticks;
-  f64 ticks_per_second;
-  f64 millis;
-
-  NuTimeGetTicksPerSecondPS(&low, &high);
-
-  ticks = t->low + t->high * 4.294967295e+09;
-  ticks_per_second = low + high * 4.294967295e+09;
-
-  millis = ticks / ticks_per_second * 1000.0;
-
-  return millis;
-}
-
-// FUNCTION: LEGOBATMAN 0x006d5170
 f32 NuTimeMicroSeconds(NUTIME *t) {
   u32 low;
   u32 high;
@@ -96,6 +78,24 @@ f32 NuTimeMicroSeconds(NUTIME *t) {
   micros = ticks / ticks_per_second * 1000000.0;
 
   return micros;
+}
+
+// FUNCTION: LEGOBATMAN 0x006d5170
+f32 NuTimeMilliSeconds(NUTIME *t) {
+  u32 low;
+  u32 high;
+  f64 ticks;
+  f64 ticks_per_second;
+  f64 millis;
+
+  NuTimeGetTicksPerSecondPS(&low, &high);
+
+  ticks = t->low + t->high * 4.294967295e+09;
+  ticks_per_second = low + high * 4.294967295e+09;
+
+  millis = ticks / ticks_per_second * 1000.0;
+
+  return millis;
 }
 
 // FUNCTION: LEGOBATMAN 0x006d51e0

@@ -594,7 +594,8 @@ i32 Levers_UpdateHint(void *hint) {
     return 0;
   for (i32 i = 0; i < world->lever_count; i++, lever++) {
     if (lever->active && lever->visible && !(lever->state & 3) &&
-        lever->pull == 0.0f && ActivePlayerInRange(&lever->v40, 0.16f, NULL))
+        lever->pull == 0.0f &&
+        ActivePlayerInRange(&lever->v40, 0.4f * 0.4f, NULL))
       return 1;
   }
   return 0;

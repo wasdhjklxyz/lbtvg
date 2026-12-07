@@ -174,7 +174,7 @@ struct NuSSAOFilter : NuSSAOFilterGen {
 NuSSAOFilter::NuSSAOFilter() {
   sample_count = 8;
   for (i32 i = 0; i != sample_count; i++) {
-    f32 angle = i * 0.7853981633974483;
+    f32 angle = i * 0.7853982f;
     samples[i].x = cosf(angle);
     samples[i].y = sinf(angle);
     samples[i].w = samples[i].z = 0.0f;
