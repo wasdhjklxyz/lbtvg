@@ -3749,3 +3749,35 @@
 005c35e0 SuperWeirdo  saga supportall.cpp body (player bit, completion flag & 1, customiser ids 0x84/0x86) behind one Batman global; Mac players file order (between AvailableToPlayer and GetMaxHitPoints); matched
 005c3690 NuASin  header static: Mac _NuASin local 't' in many TUs, saga nutrig.h polynomial (pi/4, -1/6, -3/40, -5/112, -35/1152, 10430.4); matched
 005c3e00 NuPrim2DAddCLR  header static: Mac _NuPrim2DAddCLR local 't' in 9 TUs, same colour swap/halve body; 9 PC copies (0x4044f0 ... 0x795c70); matched
+00567390 RotateVec  saga terrain.cpp body (pitch then yaw rotation of TerI's movement, NuSinApprox/NuCosApprox); called by TerrainImpactNorm with &TerI->movement_normal twice; stub
+0056fcb0 NewTerrStoreAnyInfo  saga body (copies non-zero material/flags bytes of TerI->surface into TerrPolyInfo 0xa0f7e8); Mac local after TerrainAddWallSpline..FullReflectTest; matched
+0056fd10 TerrainMoveImpactData  saga body (hit types 1-4/0x11-0x14: NewTerrStoreAnyInfo, TerrPoly = &TerrPolyInfo, TerrPolyObj); called first by TerrainImpactNorm and RayImpact; matched
+00571ee0 TerrainIntensityInfo  saga body (TerrPoly->normal_flags - 8, else TerrWallTab[3] - 8); Mac order TerrainIntensityInfo, TerrainInfo, TerrainInfoExtra, ShadowInfo; matched
+00571f10 TerrainInfo  saga body (TerrPoly->material[0], else TerrWallTab[0]); Mac order; matched
+00571f40 TerrainInfoExtra  saga body (material[1] / TerrWallTab[1]); Mac order; matched
+00571f90 ShadowIntensityInfo  saga body (ShadPoly->normal_flags - 8); Mac order between ShadowInfo and ShadowDir; matched
+00571fb0 ShadowDir  saga body (ShadPoly vectors[1] - vectors[0]); Mac order; matched
+00572000 ShadowRoofInfo  saga body (ShadRoofPoly->material[0]); Mac order after EShadowInfo; matched
+00572020 EShadowRoofInfo  saga body (EShadRoofPoly->material[1]); Mac order; matched
+00572090 NewShadowOnMSitu  saga body (castnum, else TerrPolyObj); Mac order after NewShadowOnPlatform; matched
+005720b0 AddCollisionSphere  saga body (16 SphereData slots, curSphereter); Mac order; matched
+00572490 NewTerrHitInfo  saga body (4 bytes of TerrPolyInfo); Mac order after AddPickupTerrRot; matched
+00572b60 NewRayCastGetTOFI  saga body (TerI->hit_time); Mac order of the five NewRayCastGet*/HitWallSpline getters; matched
+00572b70 NewRayCastGetImpactTerrainType  saga body (TerI->surface->material[0] or 0); Mac order; matched
+00572b90 NewRayCastGetImpactNormal  saga body (copies TerI+0xa8 when TerI); Mac order; matched
+00572bc0 NewRayCastGetEmbedDist  saga body (TerI->unclamped_hit_time); Mac order; matched
+00572bd0 NewRayCastHitWallSpline  saga body (TerI byte 0x35); Mac order; matched
+00572d70 NewRayCastEx  saga terrain_stubs.cpp body: forwards all four args to NewRayCast (0x572be0); matched
+00573820 NewShapeInit  saga body (zeroes the vector); Mac order after NewTerrAxisFreedom; matched
+00573830 CrashDataPtr  returns the crashdata static (0x9e8978, set by TerrainInitEx); Mac order; matched
+00573840 CheckForPlatInst  saga body (platform scan_object/instance search); Mac order before NewPlatInst; matched
+00574010 ReassignPickupInst  saga body (PickupTerr group_for_type -> group data/bounds/radius); Mac order after NewPlatPickupInst; matched
+005740a0 FindPlatInst  saga terrain_stubs.cpp body (instance -> platform index or -1); matched
+00574120 PlatInstBounce  saga terrain_stubs.cpp body (bounce impulse/spring/damping at 0x54/0x60/0x64); matched
+005741a0 PlatInstGetHit  saga body (platform flags bit 1); Mac order PlatInstRotate, PlatInstGetHit, PlatInstCenter; matched
+005741d0 PlatInstCenter  saga body (group origin of the platform); Mac order; matched
+005743c0 UpdatePlatinst  saga body (platforms[i].scene_object = object); Mac order after PlatOnOff; matched
+005743f0 OffPlat  empty; Mac order between UpdatePlatinst and PlatImpactInfo; matched
+00574400 PlatImpactInfo  saga body (PlatImpactId 0xa28ab0, PlatImpactNorm, PlatImpactTer materials); Mac order; stub
+00574450 PlatformCrush  saga body (returns PlatCrush); Mac order; matched
+00574460 NewScanInit  saga body (TempStackPtr = TempScanStack, TerrPlatDis = -1); Mac order; matched

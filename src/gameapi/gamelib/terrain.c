@@ -1,0 +1,585 @@
+// gameapi/gamelib/terrain.c: the __FILE__ string in TerrainInitEx
+// (0x5632c0) names it. Starting point: ref/saga/src/legoapi/render/core/
+// terrain.cpp (TCS era; Batman's layouts differ in places). C: the Mac
+// symbols are unmangled and its statics are local 'b'/'t'.
+//
+// TU extent: the header-static copies NuFdiv (0x557d40) and NuSinApprox
+// (0x557ef0) are called from 0x557f90..0x5737c0 and 0x56b1c0..0x582450, so
+// the object runs from ~0x557d00 to past 0x582450: crc, sfx, debris and edpp
+// code share it (as on the Mac, where PlatSkin*, Ter*, debris*, sfx* and
+// edpp* statics are one object's). Those parts still live in crc_unk.c,
+// sfx_unk.cpp, game_deb_unk.cpp and edtoolsall_plain_unk.cpp; the header
+// static copies are annotated in crc_unk.c. Exe order inside the terrain part
+// does not follow saga's file order; the Mac's local order mostly does.
+
+#include "../../nu2api/nucore/common.h"
+#include "../../nu2api/numath/nutrig_unk.h"
+#include <stddef.h>
+
+typedef struct nuvec_s {
+  f32 x;
+  f32 y;
+  f32 z;
+} NUVEC;
+
+// saga's tertype, 0x64 bytes.
+typedef struct tertype {
+  f32 min_x; // 0x00
+  f32 max_x;
+  f32 min_y;
+  f32 max_y;
+  f32 min_z;
+  f32 max_z;
+  NUVEC vectors[4]; // 0x18
+  NUVEC normals[2]; // 0x48
+  u8 material[2];   // 0x60
+  u8 flags;         // 0x62
+  u8 normal_flags;  // 0x63
+} TERRAIN_SHAPE;
+
+typedef struct TERRAIN_SPHERE {
+  NUVEC position;
+  f32 radius;
+} TERRAIN_SPHERE;
+
+typedef struct TerrainQuery_s {
+  u8 flags;
+  u8 pad_0x001[3];
+  NUVEC start_position;           // 0x04
+  NUVEC start_movement;           // 0x10
+  NUVEC position;                 // 0x1c
+  NUVEC movement;                 // 0x28
+  u8 scan_result;                 // 0x34
+  u8 shape_adjusted;              // 0x35
+  i16 object_index;               // 0x36
+  f32 radius;                     // 0x38
+  f32 horizontal_movement_length; // 0x3c
+  u8 *hit_flags;                  // 0x40
+  f32 movement_pitch;             // 0x44
+  f32 movement_yaw;               // 0x48
+  f32 movement_length;            // 0x4c
+  f32 collision_radius;           // 0x50
+  f32 collision_radius_sq;        // 0x54
+  f32 inverse_collision_radius;   // 0x58
+  f32 object_scale;               // 0x5c
+  f32 object_scale_sq;            // 0x60
+  f32 inverse_object_scale;       // 0x64
+  f32 inverse_object_scale_sq;    // 0x68
+  i16 terrain_group_index;        // 0x6c
+  u8 pad_0x06e[2];
+  NUVEC local_start;              // 0x70
+  NUVEC local_end;                // 0x7c
+  u8 hit_type;                    // 0x88
+  u8 hit_edge;                    // 0x89
+  i16 scan_group_index;           // 0x8a
+  void *scan_list;                // 0x8c
+  TERRAIN_SHAPE *surface;         // 0x90
+  TERRAIN_SHAPE *working_surface; // 0x94
+  f32 hit_time;                   // 0x98
+  f32 unclamped_hit_time;         // 0x9c
+  f32 separation_epsilon;         // 0xa0
+  f32 compare_epsilon;            // 0xa4
+  NUVEC movement_normal;          // 0xa8
+  NUVEC impact_normal;            // 0xb4
+} TerrainQuery_s;
+
+typedef struct TERRAIN_GROUP {
+  NUVEC origin;       // 0x00
+  void *data;         // 0x0c
+  NUVEC bounds_min;   // 0x10
+  NUVEC bounds_max;   // 0x1c
+  u32 platform_flags; // 0x28
+  i32 chunk_type;     // 0x2c
+  i16 scene_index;    // 0x30
+  u16 field_0x32;
+  f32 radius; // 0x34
+} TERRAIN_GROUP;
+
+typedef struct TERRAIN_PLATFORM {
+  f32 previous_matrix[16];
+  void *scene_object; // 0x40
+  i32 field_0x44;
+  i16 terrain_group_index; // 0x48
+  u16 scene_object_index;  // 0x4a
+  u32 rotating : 1;        // 0x4c
+  u32 hit : 1;
+  i16 bounce_frames; // 0x50
+  u8 pad_0x52[2];
+  f32 bounce_impulse;    // 0x54
+  f32 bounce_offset;     // 0x58
+  f32 bounce_velocity;   // 0x5c
+  f32 bounce_spring;     // 0x60
+  f32 bounce_damping;    // 0x64
+  void *scene_transform; // 0x68
+} TERRAIN_PLATFORM;
+
+typedef struct TERRSET {
+  TERRAIN_GROUP *groups; // 0x00
+  u32 pad04[(0x68 - 4) / 4];
+  TERRAIN_PLATFORM *platforms; // 0x68
+  u32 pad6c[(0xa48c - 0x6c) / 4];
+  i32 max_platforms; // 0xa48c
+} TERRSET;
+
+typedef struct TERRPICKUPSET {
+  TERRAIN_GROUP *groups; // 0x00
+  void *shape_data;
+  i32 group_count;
+  i16 group_for_type[128]; // 0x0c
+} TERRPICKUPSET;
+
+i32 NuAtan2DA(f32 dx, f32 dy);
+f32 NuFsqrt(f32 f);
+i32 NewRayCast(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_flags);
+
+// GLOBAL: LEGOBATMAN 0x009f78f4
+TERRSET *CurTerr;
+// GLOBAL: LEGOBATMAN 0x009e9564
+static TerrainQuery_s *TerI;
+// GLOBAL: LEGOBATMAN 0x009e89c4
+i32 terrhitflags;
+// GLOBAL: LEGOBATMAN 0x009eaea8
+static TERRPICKUPSET *PickupTerr;
+// GLOBAL: LEGOBATMAN 0x00a0f9c8
+static TERRAIN_SHAPE *TerrPoly;
+// GLOBAL: LEGOBATMAN 0x009e894f
+static u8 TerrWallInfo;
+// GLOBAL: LEGOBATMAN 0x009eaee8
+static u8 TerrWallTab[4];
+// GLOBAL: LEGOBATMAN 0x009f7888
+static TERRAIN_SHAPE *ShadPoly;
+// GLOBAL: LEGOBATMAN 0x009f79b8
+static TERRAIN_SHAPE *EShadPoly;
+// GLOBAL: LEGOBATMAN 0x009e9534
+static TERRAIN_SHAPE *ShadRoofPoly;
+// GLOBAL: LEGOBATMAN 0x009e8190
+static TERRAIN_SHAPE *EShadRoofPoly;
+// GLOBAL: LEGOBATMAN 0x009f5efc
+static i16 NuTerrPlatsOff;
+// GLOBAL: LEGOBATMAN 0x00a28b08
+static i16 castnum;
+// GLOBAL: LEGOBATMAN 0x009f7a54
+static i32 TerrPolyObj;
+// GLOBAL: LEGOBATMAN 0x009f78f0
+static i32 curSphereter;
+// GLOBAL: LEGOBATMAN 0x009e9368
+static TERRAIN_SPHERE SphereData[16];
+// GLOBAL: LEGOBATMAN 0x00a0f7e8
+static TERRAIN_SHAPE TerrPolyInfo;
+// GLOBAL: LEGOBATMAN 0x009e8978
+static void *crashdata;
+// GLOBAL: LEGOBATMAN 0x00a28ab0
+static i32 PlatImpactId;
+// GLOBAL: LEGOBATMAN 0x009f78f8
+static TERRAIN_SHAPE PlatImpactTer;
+// GLOBAL: LEGOBATMAN 0x00a28ad8
+static NUVEC PlatImpactNorm;
+// GLOBAL: LEGOBATMAN 0x009e9538
+static i32 PlatCrush;
+// GLOBAL: LEGOBATMAN 0x00a0f8ec
+static void *TempScanStack;
+// GLOBAL: LEGOBATMAN 0x00a0fa44
+static void *TempStackPtr;
+// GLOBAL: LEGOBATMAN 0x0095df70
+static i32 TerrPlatDis = -1;
+
+// FUNCTION: LEGOBATMAN 0x005672e0
+void DerotateMovementVector(void) {
+  TerI->movement_yaw = (f32)NuAtan2DA(TerI->movement.x, TerI->movement.z);
+  TerI->movement_pitch = (f32)NuAtan2DA(
+      -TerI->movement.y, NuFsqrt(TerI->movement.x * TerI->movement.x +
+                                 TerI->movement.z * TerI->movement.z));
+  TerI->movement_length = NuFsqrt(TerI->movement.x * TerI->movement.x +
+                                  TerI->movement.y * TerI->movement.y +
+                                  TerI->movement.z * TerI->movement.z);
+}
+
+// STUB: LEGOBATMAN 0x00567390
+// frame: orig keeps cos in one local and sin/rotated_z in the dead `source`
+// parameter slot (8-byte frame); ours uses three locals (12 bytes).
+void RotateVec(NUVEC *source, NUVEC *destination) {
+  TerrainQuery_s *query = TerI;
+  i32 pitch = (i32)query->movement_pitch;
+  f32 cos_pitch = NuCosApprox(pitch);
+  f32 sin_pitch = NuSinApprox(pitch);
+  f32 rotated_z = source->y * sin_pitch + source->z * cos_pitch;
+  destination->y = source->y * cos_pitch - source->z * sin_pitch;
+  destination->z = rotated_z * NuCosApprox((i32)query->movement_yaw) -
+                   source->x * NuSinApprox((i32)query->movement_yaw);
+  destination->x = source->x * NuCosApprox((i32)query->movement_yaw) +
+                   rotated_z * NuSinApprox((i32)query->movement_yaw);
+}
+
+// FUNCTION: LEGOBATMAN 0x0056fcb0
+void NewTerrStoreAnyInfo(void) {
+  TerrainQuery_s *query = TerI;
+  if (query->surface == NULL || query->terrain_group_index == -1)
+    return;
+  if (query->surface->material[0] != 0)
+    TerrPolyInfo.material[0] = query->surface->material[0];
+  if (query->surface->material[1] != 0)
+    TerrPolyInfo.material[1] = query->surface->material[1];
+  if (query->surface->flags != 0)
+    TerrPolyInfo.flags = query->surface->flags;
+  if (query->surface->normal_flags != 0)
+    TerrPolyInfo.normal_flags = query->surface->normal_flags;
+}
+
+// FUNCTION: LEGOBATMAN 0x0056fd10
+void TerrainMoveImpactData(void) {
+  TerrainQuery_s *query = TerI;
+  switch (query->hit_type) {
+  case 1:
+  case 2:
+  case 3:
+  case 4:
+  case 0x11:
+  case 0x12:
+  case 0x13:
+  case 0x14:
+    if (query->terrain_group_index != -1) {
+      NewTerrStoreAnyInfo();
+      TerrPoly = &TerrPolyInfo;
+      TerrPolyObj = query->terrain_group_index;
+    }
+    break;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0056fd80
+void TerrainImpactNorm(void) {
+  TerrainQuery_s *query;
+  f32 normal_length;
+  f32 inverse_normal_length;
+
+  TerrainMoveImpactData();
+  query = TerI;
+  switch (query->hit_type) {
+  case 4:
+  case 0x14:
+    terrhitflags |= 4;
+  case 2:
+  case 3:
+  case 0x12:
+  case 0x13:
+    RotateVec(&query->movement_normal, &query->movement_normal);
+    if ((query->hit_type & 0x10) == 0) {
+      TerI->movement_normal.x *= TerI->inverse_collision_radius;
+      TerI->movement_normal.y *= TerI->inverse_collision_radius;
+      TerI->movement_normal.z *= TerI->inverse_collision_radius;
+    }
+  case 1:
+  case 0x11:
+    if (query->object_scale == 1.0f) {
+      query->impact_normal.x = query->movement_normal.x;
+      query->impact_normal.y = query->movement_normal.y;
+      query->impact_normal.z = query->movement_normal.z;
+      return;
+    }
+    normal_length =
+        NuFsqrt(query->movement_normal.x * query->movement_normal.x +
+                query->movement_normal.y * query->movement_normal.y *
+                    query->inverse_object_scale_sq +
+                query->movement_normal.z * query->movement_normal.z);
+    if (normal_length != 0.0f)
+      inverse_normal_length = 1.0f / normal_length;
+    else
+      inverse_normal_length = 0.0f;
+    query = TerI;
+    query->impact_normal.x = query->movement_normal.x * inverse_normal_length;
+    query->impact_normal.y = query->movement_normal.y *
+                             query->inverse_object_scale *
+                             inverse_normal_length;
+    query->impact_normal.z = query->movement_normal.z * inverse_normal_length;
+    break;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0056fef0
+void RayImpact(NUVEC *movement) {
+  TerrainMoveImpactData();
+  switch (TerI->hit_type) {
+  case 1:
+  case 2:
+  case 3:
+  case 4: {
+    f32 time = TerI->hit_time - TerI->separation_epsilon;
+    TerI->hit_time = time;
+    if (time < 0.0f)
+      TerI->hit_time = 0.0f;
+    movement->x = TerI->movement.x * TerI->hit_time;
+    movement->y = TerI->movement.y * TerI->hit_time;
+    movement->z = TerI->movement.z * TerI->hit_time;
+    break;
+  }
+  case 0x11:
+  case 0x12:
+  case 0x13:
+  case 0x14:
+    movement->x = 0.0f;
+    movement->y = 0.0f;
+    movement->z = 0.0f;
+    break;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00571ee0
+i32 TerrainIntensityInfo(void) {
+  if (TerrPoly != NULL)
+    return (i32)TerrPoly->normal_flags - 8;
+  if (TerrWallInfo != 0)
+    return (i32)TerrWallTab[3] - 8;
+  return -1;
+}
+
+// FUNCTION: LEGOBATMAN 0x00571f10
+i32 TerrainInfo(void) {
+  if (TerrPoly != NULL)
+    return TerrPoly->material[0];
+  if (TerrWallInfo != 0)
+    return TerrWallTab[0];
+  return -1;
+}
+
+// FUNCTION: LEGOBATMAN 0x00571f40
+i32 TerrainInfoExtra(void) {
+  if (TerrPoly != NULL)
+    return TerrPoly->material[1];
+  if (TerrWallInfo != 0)
+    return TerrWallTab[1];
+  return -1;
+}
+
+// FUNCTION: LEGOBATMAN 0x00571f70
+i32 ShadowInfo(void) { return ShadPoly != NULL ? ShadPoly->material[0] : -1; }
+
+// FUNCTION: LEGOBATMAN 0x00571f90
+i32 ShadowIntensityInfo(void) {
+  return ShadPoly ? (i32)ShadPoly->normal_flags - 8 : -1;
+}
+
+// FUNCTION: LEGOBATMAN 0x00571fb0
+void ShadowDir(NUVEC *direction) {
+  if (ShadPoly != NULL) {
+    direction->x = ShadPoly->vectors[1].x - ShadPoly->vectors[0].x;
+    direction->y = ShadPoly->vectors[1].y - ShadPoly->vectors[0].y;
+    direction->z = ShadPoly->vectors[1].z - ShadPoly->vectors[0].z;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00571fe0
+i32 EShadowInfo(void) {
+  return EShadPoly != NULL ? EShadPoly->material[1] : -1;
+}
+
+// FUNCTION: LEGOBATMAN 0x00572000
+i32 ShadowRoofInfo(void) {
+  return ShadRoofPoly != NULL ? ShadRoofPoly->material[0] : -1;
+}
+
+// FUNCTION: LEGOBATMAN 0x00572020
+i32 EShadowRoofInfo(void) {
+  return EShadRoofPoly != NULL ? EShadRoofPoly->material[1] : -1;
+}
+
+// FUNCTION: LEGOBATMAN 0x00572040
+void NewTerrPlatformsOff(void) { NuTerrPlatsOff = 1; }
+
+// FUNCTION: LEGOBATMAN 0x00572050
+i32 NewShadowOnPlatform(void) {
+  TERRAIN_GROUP *group;
+  if (CurTerr == NULL || castnum == -1)
+    return -1;
+  group = &CurTerr->groups[castnum];
+  if (group->chunk_type != 1)
+    return -1;
+  return group->scene_index;
+}
+
+// FUNCTION: LEGOBATMAN 0x00572090
+i32 NewShadowOnMSitu(void) {
+  if (castnum != -1)
+    return castnum;
+  if (TerrPolyObj != -1)
+    return TerrPolyObj;
+  return -1;
+}
+
+// FUNCTION: LEGOBATMAN 0x005720b0
+void AddCollisionSphere(NUVEC *position, f32 radius) {
+  if (curSphereter < 16) {
+    SphereData[curSphereter].position = *position;
+    SphereData[curSphereter].radius = radius;
+    curSphereter++;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00572490
+void NewTerrHitInfo(u8 *info) {
+  info[0] = TerrPolyInfo.material[0];
+  info[1] = TerrPolyInfo.material[1];
+  info[2] = TerrPolyInfo.flags;
+  info[3] = TerrPolyInfo.normal_flags;
+}
+
+// FUNCTION: LEGOBATMAN 0x00572b60
+f32 NewRayCastGetTOFI(void) { return TerI->hit_time; }
+
+// FUNCTION: LEGOBATMAN 0x00572b70
+i32 NewRayCastGetImpactTerrainType(void) {
+  return TerI->surface != NULL ? TerI->surface->material[0] : 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x00572b90
+void NewRayCastGetImpactNormal(NUVEC *normal) {
+  if (TerI != NULL)
+    *normal = TerI->movement_normal;
+}
+
+// FUNCTION: LEGOBATMAN 0x00572bc0
+f32 NewRayCastGetEmbedDist(void) { return TerI->unclamped_hit_time; }
+
+// FUNCTION: LEGOBATMAN 0x00572bd0
+i32 NewRayCastHitWallSpline(void) { return TerI->shape_adjusted; }
+
+// FUNCTION: LEGOBATMAN 0x00572d70
+i32 NewRayCastEx(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_flags) {
+  return NewRayCast(position, movement, radius, scan_flags);
+}
+
+// FUNCTION: LEGOBATMAN 0x00573820
+void NewShapeInit(NUVEC *offset) {
+  offset->x = 0.0f;
+  offset->y = 0.0f;
+  offset->z = 0.0f;
+}
+
+// FUNCTION: LEGOBATMAN 0x00573830
+void *CrashDataPtr(void) { return crashdata; }
+
+// FUNCTION: LEGOBATMAN 0x00573840
+i32 CheckForPlatInst(i32 instance) {
+  i32 i;
+  i32 found = -1;
+  for (i = 0; i < CurTerr->max_platforms; i++) {
+    TERRAIN_PLATFORM *platform = &CurTerr->platforms[i];
+    if (platform->scene_object != NULL &&
+        (i16)platform->scene_object_index == instance) {
+      found = i;
+      break;
+    }
+  }
+  if (found == -1)
+    return 0;
+  return 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x00574010
+void ReassignPickupInst(i32 index, i32 type) {
+  i16 source_index;
+  TERRAIN_GROUP *source;
+  TERRAIN_GROUP *group;
+  if (CurTerr == NULL || index == -1)
+    return;
+  source_index = PickupTerr->group_for_type[type];
+  if (source_index == -1)
+    return;
+  group = &CurTerr->groups[CurTerr->platforms[index].terrain_group_index];
+  source = &PickupTerr->groups[source_index];
+  group->data = source->data;
+  group->bounds_min = source->bounds_min;
+  group->bounds_max = source->bounds_max;
+  group->radius = source->radius;
+}
+
+// FUNCTION: LEGOBATMAN 0x005740a0
+i32 FindPlatInst(i32 instance) {
+  i32 i;
+  i32 found = -1;
+  if (instance != -1) {
+    for (i = 0; i < CurTerr->max_platforms; i++) {
+      TERRAIN_PLATFORM *platform = &CurTerr->platforms[i];
+      if (platform->scene_object != NULL &&
+          (i16)platform->scene_object_index == instance) {
+        found = i;
+        break;
+      }
+    }
+  }
+  return found;
+}
+
+// FUNCTION: LEGOBATMAN 0x005740f0
+void PlatInstRotate(i32 index, i32 rotate) {
+  if (index >= 0 && index < CurTerr->max_platforms)
+    CurTerr->platforms[index].rotating = rotate;
+}
+
+// FUNCTION: LEGOBATMAN 0x00574120
+void PlatInstBounce(i32 index, f32 impulse, f32 spring, f32 damping) {
+  if (index >= 0 && index < CurTerr->max_platforms) {
+    if (CurTerr->platforms[index].bounce_impulse == 0.0f) {
+      CurTerr->platforms[index].bounce_offset = 0.0f;
+      CurTerr->platforms[index].bounce_velocity = 0.0f;
+    }
+    CurTerr->platforms[index].bounce_impulse = impulse;
+    CurTerr->platforms[index].bounce_spring = spring;
+    CurTerr->platforms[index].bounce_damping = damping;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x005741a0
+i32 PlatInstGetHit(i32 index) {
+  if (CurTerr != NULL && index >= 0 && index < CurTerr->max_platforms)
+    return CurTerr->platforms[index].hit;
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x005741d0
+void PlatInstCenter(i32 index, NUVEC *position) {
+  if (CurTerr != NULL && index >= 0 && index < CurTerr->max_platforms)
+    *position =
+        CurTerr->groups[CurTerr->platforms[index].terrain_group_index].origin;
+}
+
+// FUNCTION: LEGOBATMAN 0x00574220
+void PlatOnOff(i32 index, i32 enabled) {
+  if (CurTerr != NULL && index >= 0 && index < CurTerr->max_platforms) {
+    i32 group = CurTerr->platforms[index].terrain_group_index;
+    if (enabled != 0) {
+      CurTerr->groups[group].chunk_type = 1;
+      return;
+    }
+    CurTerr->groups[group].chunk_type = -1;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x005743c0
+void UpdatePlatinst(i32 index, void *object) {
+  if (index >= 0 && index < CurTerr->max_platforms)
+    CurTerr->platforms[index].scene_object = object;
+}
+
+// FUNCTION: LEGOBATMAN 0x005743f0
+void OffPlat(void) {}
+
+// STUB: LEGOBATMAN 0x00574400
+// orig loads PlatImpactId into eax and stores an immediate -1 at the end;
+// ours CSEs -1 into ecx and (static) hoists the store above the copies.
+void PlatImpactInfo(NUVEC *normal, i32 *material0, i32 *material1) {
+  if (PlatImpactId != -1) {
+    *normal = PlatImpactNorm;
+    *material0 = PlatImpactTer.material[0];
+    *material1 = PlatImpactTer.material[1];
+  }
+  PlatImpactId = -1;
+}
+
+// FUNCTION: LEGOBATMAN 0x00574450
+i32 PlatformCrush(void) { return PlatCrush; }
+
+// FUNCTION: LEGOBATMAN 0x00574460
+void NewScanInit(void) {
+  TempStackPtr = TempScanStack;
+  TerrPlatDis = -1;
+}
