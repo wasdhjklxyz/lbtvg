@@ -1235,10 +1235,37 @@ i32 MovingBackwards(GameObject_s *object) {
   return 0;
 }
 
+float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+
+// Mac body compared: furthest active player, optionally with an ability bit.
+// FUNCTION: LEGOBATMAN 0x005c21b0
+bool FindFurthestPlayerFromVec(nuvec_s *position, GameObject_s **found,
+                               f32 &distance, bool check_ability, u32 ability) {
+  *found = NULL;
+  distance = 0.0f;
+  for (i32 i = 0; i < 8; i++) {
+    if (Player[i] != NULL && (Player[i]->b1fc & 0x80)) {
+      f32 d = NuVecDistSqr(&Player[i]->position, position, NULL);
+      if (d > distance || *found == NULL) {
+        if (!check_ability || (Player[i]->p54->p24->flags13c & ability)) {
+          distance = d;
+          *found = Player[i];
+        }
+      }
+    }
+  }
+  return *found ? true : false;
+}
+
 struct AREADATA_s {
   u8 pad0[0x7c];
   u32 flags7c; // 0x7c
 };
+
+// GLOBAL: LEGOBATMAN 0x00ab3980
+extern GameObject_s *player;
+// GLOBAL: LEGOBATMAN 0x00ab3984
+extern GameObject_s *player2;
 
 struct HINT_s {
   u8 pad0[0x16];
@@ -1249,10 +1276,8 @@ struct HINT_s {
 i32 PlayerToggle_UpdateHint(HINT_s *hint) {
   if ((g_unk00960894->area != NULL && (g_unk00960894->area->flags7c & 0x40)) ||
       hint->b16 != 0 || FreePlay == 0 ||
-      (Player[0] != NULL && (Player[0]->b1fc & 0x80) &&
-       Player[0]->p1158 != NULL) ||
-      (Player[1] != NULL && (Player[1]->b1fc & 0x80) &&
-       Player[1]->p1158 != NULL))
+      (player != NULL && (player->b1fc & 0x80) && player->p1158 != NULL) ||
+      (player2 != NULL && (player2->b1fc & 0x80) && player2->p1158 != NULL))
     return 0;
   return 1;
 }
