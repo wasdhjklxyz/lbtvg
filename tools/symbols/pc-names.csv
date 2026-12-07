@@ -1766,6 +1766,7 @@ pc_addr,mac_addr,mac_name,demangled,method,round
 005b2bb0,00355d22,__Z25FindReflectionNoPlatformsP7nuvec_s,FindReflectionNoPlatforms(nuvec_s*),confirmed,0
 005b2c20,00356840,__Z18InitSplinePositionP11SPLINEPOS_sP11nugspline_sfi,"InitSplinePosition(SPLINEPOS_s*, nugspline_s*, float, int)",confirmed,0
 005b39b0,002d5d8a,__Z29GizSpinner_ReserveBufferSpacePv,GizSpinner_ReserveBufferSpace(void*),confirmed,0
+005b3a90,002d5ea2,__Z23GizSpinners_InitTerrainP11WORLDINFO_s,GizSpinners_InitTerrain(WORLDINFO_s*),confirmed,0
 005b3ce0,002d6166,__Z28GizSpinner_FindBySpecialNamePvPc,"GizSpinner_FindBySpecialName(void*, char*)",confirmed,0
 005b3fb0,002d6458,__Z20GizSpinner_PanelDrawPvS_f,"GizSpinner_PanelDraw(void*, void*, float)",confirmed,0
 005b3fc0,002d645e,__Z23GizSpinner_GetMaxGizmosPv,GizSpinner_GetMaxGizmos(void*),confirmed,0
@@ -1784,6 +1785,7 @@ pc_addr,mac_addr,mac_name,demangled,method,round
 005b4e20,002d6d32,__Z17GizSpinner_GetPosP7GIZMO_s,GizSpinner_GetPos(GIZMO_s*),confirmed,0
 005b5090,002d6d4c,__Z24GizSpinner_SetVisibilityP12GIZSPINNER_si,"GizSpinner_SetVisibility(GIZSPINNER_s*, int)",confirmed,0
 005b50b0,002d61f4,__Z24GizSpinner_GetSpinnerPosP12GIZSPINNER_sP7nuvec_s,"GizSpinner_GetSpinnerPos(GIZSPINNER_s*, nuvec_s*)",confirmed,0
+005b50e0,002d706a,__Z23GizSpinner_UsingSpecialPP7GIZMO_sPviPc,"GizSpinner_UsingSpecial(GIZMO_s**, void*, int, char*)",confirmed,0
 005b5900,002d8114,__Z15GizSpinner_FindP11WORLDINFO_sP7nuvec_si,"GizSpinner_Find(WORLDINFO_s*, nuvec_s*, int)",confirmed,0
 005b59e0,002d81ec,__Z22GizSpinner_FindNearestP7nuvec_sP11WORLDINFO_sPf,"GizSpinner_FindNearest(nuvec_s*, WORLDINFO_s*, float*)",confirmed,0
 005b5ac0,002d7638,__Z20GizSpinner_GetOutputP7GIZMO_sii,"GizSpinner_GetOutput(GIZMO_s*, int, int)",confirmed,0

@@ -57,6 +57,12 @@ void Unk_InlineUser_2_unk_005b2ce0(f32 *v, f32 a, i32 i) {
 #include <stddef.h>
 #include <string.h>
 
+typedef struct SPINNERARM_s {
+  numtx_s mtx;     // 0x00
+  i16 platform_id; // 0x40
+  u8 pad42[2];
+} SPINNERARM;
+
 typedef struct SPINNER_s {
   numtx_s mtx;          // 0x00
   char name[0x10];      // 0x40
@@ -72,9 +78,10 @@ typedef struct SPINNER_s {
   u16 s82;     // 0x82
   u32 flags84; // 0x84
   u8 pad88;
-  u8 b89; // 0x89
-  u8 b8a; // 0x8a
-  u8 pad8b[0x90 - 0x8b];
+  u8 b89;  // 0x89
+  u8 b8a;  // 0x8a
+  u8 type; // 0x8b, arm count
+  u8 pad8c[0x90 - 0x8c];
   f32 f90; // 0x90
   u8 pad94[0xa0 - 0x94];
   f32 fa0; // 0xa0
@@ -94,7 +101,10 @@ typedef struct SPINNER_s {
     i16 flagsaa;  // 0xaa
     u16 uflagsaa; // 0xaa
   };
-  u8 padac[0x2e0 - 0xac];
+  i16 platform_id; // 0xac
+  u8 padae[2];
+  SPINNERARM arms[8]; // 0xb0
+  u8 pad2d0[0x2e0 - 0x2d0];
   f32 output_frames[(0x314 - 0x2e0) / 4]; // 0x2e0
 } SPINNER;
 
@@ -103,7 +113,9 @@ typedef struct SPINNERPROGRESS_s {
 } SPINNERPROGRESS;
 
 typedef struct GIZMO_s {
-  void *object;
+  void *object; // 0x00
+  u8 pad4[2];
+  u8 type_id; // 0x06
 } GIZMO;
 
 typedef struct ADDGIZMOTYPE_s {
@@ -149,6 +161,70 @@ void *GizSpinner_ReserveBufferSpace(void *world_ptr) {
     world->buf104.addr = (world->buf104.addr + 3) & ~3;
   }
   return world->spinners;
+}
+
+i32 NuSpecialGetInstanceix(nuhspecial_s *special);
+i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
+void NuMtxSetIdentity(numtx_s *m);
+void NuMtxSetRotationY(numtx_s *m, i32 a);
+void NuMtxRotateY(numtx_s *m, i32 a);
+void NuMtxTranslate(numtx_s *m, nuvec_s *v);
+extern "C" i32 FindPlatInst(i32 instance);
+extern "C" i16 NewPlatPickupInst(numtx_s *m, i32 type);
+extern "C" void PlatInstRotate(i32 id, i32 rotate);
+extern "C" i32 NewPlatInst(numtx_s *m, i32 instance);
+
+// GLOBAL: LEGOBATMAN 0x00ab05b8
+extern nuhspecial_s thingsSceneBase;
+// GLOBAL: LEGOBATMAN 0x0095fe54
+extern i32 LEGOTHINGSSCENE_TER_SPINBASE;
+// GLOBAL: LEGOBATMAN 0x0095fe58
+extern i32 LEGOTHINGSSCENE_TER_SPINARM;
+
+// from saga legoapi/gizmos/door/gizspinner.cpp
+// FUNCTION: LEGOBATMAN 0x005b3a90
+void GizSpinners_InitTerrain(WORLDINFO_s *world) {
+  i32 use_default_terrain = 0;
+  if (world->spinners == NULL)
+    return;
+
+  for (i32 index = 0; index < world->current_level->max_spinners; ++index) {
+    if (world->spinners[index].add_gizmo) {
+      i32 instance = NuSpecialGetInstanceix(&world->spinners[index].special);
+      FindPlatInst(instance);
+      numtx_s matrix;
+      NuMtxSetIdentity(&matrix);
+      NuMtxSetRotationY(&matrix, 0);
+      NuMtxRotateY(&matrix, world->spinners[index].s7c);
+      NuMtxTranslate(&matrix, &world->spinners[index].position);
+      world->spinners[index].mtx = matrix;
+
+      if (NuSpecialCompare(&world->spinners[index].special, &thingsSceneBase) !=
+          0)
+        use_default_terrain = 1;
+      if (use_default_terrain != 0) {
+        if (LEGOTHINGSSCENE_TER_SPINBASE != -1)
+          world->spinners[index].platform_id = NewPlatPickupInst(
+              &world->spinners[index].mtx, LEGOTHINGSSCENE_TER_SPINBASE);
+        else
+          world->spinners[index].platform_id = -1;
+        for (i32 arm = 0; arm < world->spinners[index].type; ++arm) {
+          if (LEGOTHINGSSCENE_TER_SPINARM != -1)
+            world->spinners[index].arms[arm].platform_id =
+                NewPlatPickupInst(&world->spinners[index].arms[arm].mtx,
+                                  LEGOTHINGSSCENE_TER_SPINARM);
+          else
+            world->spinners[index].arms[arm].platform_id = -1;
+          PlatInstRotate(world->spinners[index].arms[arm].platform_id, 1);
+        }
+      } else {
+        world->spinners[index].platform_id =
+            (i16)NewPlatInst(&world->spinners[index].mtx, instance);
+        for (i32 arm = 0; arm < world->spinners[index].type; ++arm)
+          world->spinners[index].arms[arm].platform_id = -1;
+      }
+    }
+  }
 }
 
 char *NuSpecialGetName(nuhspecial_s *sp);
@@ -218,9 +294,16 @@ i32 GizSpinner_GetNumOutputs(GIZMO *gizmo) {
   return ((SPINNER *)gizmo->object)->num_outputs;
 }
 
+struct Unk_GameAnimSetNode {
+  Unk_GameAnimSetNode *next; // 0x00
+  nuhspecial_s special;      // 0x04
+};
+
 struct GAMEANIMSET_s {
   u8 pad0[0x18];
   i32 state; // 0x18
+  u8 pad1c[0x24 - 0x1c];
+  Unk_GameAnimSetNode *nodes; // 0x24
 };
 
 i32 GameAnimSet_IsAnimationReset(struct GAMEANIMSET_s *set);
@@ -460,6 +543,39 @@ void GizSpinner_GetSpinnerPos(SPINNER *spinner, nuvec_s *position) {
     *position = spinner->position;
 }
 
+// FUNCTION: LEGOBATMAN 0x005b50e0
+i32 GizSpinner_UsingSpecial(GIZMO **out, void *world_ptr, i32 max, char *name) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  i32 type_id = -1;
+  i32 count = 0;
+  nuhspecial_s special;
+  if (out == NULL || world == NULL || world->spinners == NULL)
+    return 0;
+  NuSpecialFind(world->scn140, &special, name, 0);
+  if (NuSpecialExistsFn(&special) == 0)
+    return 0;
+  SPINNER *spinner = world->spinners;
+  for (i32 i = 0; i < world->current_level->max_spinners; i++, spinner++) {
+    if (count >= max)
+      break;
+    if (world->spinners[i].add_gizmo) {
+      i32 searching = 1;
+      for (Unk_GameAnimSetNode *node = ((GAMEANIMSET_s *)spinner->parts)->nodes;
+           node != NULL && searching; node = node->next) {
+        if (NuSpecialCompare(&special, &node->special) != 0) {
+          GIZMO *gizmo = GizmoFindByName(world->gizmoSys2b0c, type_id, name);
+          if (gizmo != NULL) {
+            type_id = gizmo->type_id;
+            out[count++] = gizmo;
+            searching = 0;
+          }
+        }
+      }
+    }
+  }
+  return count;
+}
+
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 // FUNCTION: LEGOBATMAN 0x005b5900
@@ -518,7 +634,6 @@ i32 GizSpinner_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
 i32 GizSpinner_Load(void *world, void *unused);
 void GizSpinners_Update(void *world, void *unused, f32 dt);
 void GizSpinner_Draw(void *world, void *unused, f32 dt);
-i32 GizSpinner_UsingSpecial(void);
 void GizSpinner_BoltHitPlat(void);
 void GizSpinner_GetBestBoltTarget(void);
 struct BOLT_s;
