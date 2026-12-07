@@ -22,6 +22,51 @@ extern i32 Paused;
 // GLOBAL: LEGOBATMAN 0x00ab0940
 extern i32 NetPaused;
 
+struct MusicManager {
+  void SetFader(f32 volume, f32 time);
+  void ResumeTrack(i32 classes);
+};
+
+// GLOBAL: LEGOBATMAN 0x00a95dc0
+extern MusicManager music_man;
+
+struct GAMEMENU_s {
+  u8 pad0[0xe0];
+};
+
+// GLOBAL: LEGOBATMAN 0x00ad69d0
+extern GAMEMENU_s GameMenu[10];
+// GLOBAL: LEGOBATMAN 0x0099e384
+extern i32 GameMenuLevel;
+// GLOBAL: LEGOBATMAN 0x00ab094c
+extern void (*ResumeGame_ExtraCodeFn)(void);
+
+struct nuvec_s;
+void Unk0070a4c0(i32 a);
+void MenuRememberCursor(GAMEMENU_s *menu);
+void MenuReset(void);
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+void Unk005d50e0(void);
+void Unk00647eb0(void);
+
+// from saga legoapi/menus/screens/gamestructure.cpp
+// FUNCTION: LEGOBATMAN 0x005bdb90
+void ResumeGame(i32 play_sound) {
+  Paused = 0;
+  NetPaused = 0;
+  Unk0070a4c0(0);
+  MenuRememberCursor(&GameMenu[GameMenuLevel]);
+  MenuReset();
+  music_man.SetFader(1.0f, 0.5f);
+  music_man.ResumeTrack(0x10);
+  if (play_sound != 0)
+    GameAudio_PlaySfx(0x4a, NULL, 0, 0);
+  if (ResumeGame_ExtraCodeFn != NULL)
+    ResumeGame_ExtraCodeFn();
+  Unk005d50e0();
+  Unk00647eb0();
+}
+
 // FUNCTION: LEGOBATMAN 0x005bdc20
 void ClearPause() {
   Paused = 0;
@@ -148,10 +193,13 @@ i32 Game_Exit(i32 last_area) {
 struct AREADATA_s {
   u8 pad0[0x7c];
   u32 flags; // 0x7c
+  u8 pad80[0x98 - 0x80];
+  i32 i98[2]; // 0x98, indexed by FreePlay (TrueHeroBarActive)
 };
 
 typedef struct AREASAVE_s {
-  u8 pad0[3];
+  u8 done[2]; // indexed by FreePlay (TrueHeroBarActive)
+  u8 pad2;
   u8 area_complete; // 0x03
   u8 pad4[0xc - 4];
 } AREASAVE_s;
@@ -280,4 +328,49 @@ void InitChallenge(i32 area) {
   ResetTimer(&ChallengeTimer, 0.0f);
   Cheats_TurnOff(0);
   g_unk00aca434 = 0;
+}
+
+typedef struct nufpar_s {
+  u32 pad0[0x90c / 4];
+  char *line_buf; // 0x90c
+} NUFPAR;
+
+NUFPAR *NuFParCreate(char *filename);
+i32 NuFParGetLine(NUFPAR *parser);
+void NuFParDestroy(NUFPAR *parser);
+i32 NuStrLen(const char *s);
+i32 NuStrCpy(char *dst, const char *src);
+
+// GLOBAL: LEGOBATMAN 0x00ab0970
+extern char VersionName[64];
+
+// FUNCTION: LEGOBATMAN 0x005be2a0
+void LoadVersionName(char *file) {
+  NUFPAR *parser = NuFParCreate(file);
+  if (parser != NULL) {
+    if (NuFParGetLine(parser) != 0 && NuStrLen(parser->line_buf) < 64)
+      NuStrCpy(VersionName, parser->line_buf);
+    NuFParDestroy(parser);
+  }
+}
+
+// GLOBAL: LEGOBATMAN 0x00ab090c
+extern i32 g_unk00ab090c;
+
+// FUNCTION: LEGOBATMAN 0x005be300
+i32 TrueHeroBarActive() {
+  i32 mode = GAMEDEMO == 0 ? FreePlay : 0;
+  if (SuperStory == 0 && ChallengeMode == 0 && Mission_Active(NULL) == NULL &&
+      Arcade == 0 && g_unk00960894->area != NULL &&
+      (g_unk00960894->area->flags & 0x76) == 0x10 && Game_AreaSave != NULL) {
+    if (g_unk00ab090c != 0) {
+      if (Game_AreaSave[g_unk00960894->i124].done[mode] != 0)
+        return 0;
+    } else if (Game_AreaSave[g_unk00960894->i124].done[0] != 0 ||
+               Game_AreaSave[g_unk00960894->i124].done[1] != 0) {
+      return 0;
+    }
+    return g_unk00960894->area->i98[mode];
+  }
+  return 0;
 }
