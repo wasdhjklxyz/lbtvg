@@ -67,6 +67,9 @@ struct Unk_GameObject54 {
   char *file; // 0x0c
   u8 pad10[0x24 - 0x10];
   Unk_GameObject54_24 *p24; // 0x24
+  u8 pad28[0x34 - 0x28];
+  f32 bottom34; // 0x34, GetTopBot
+  f32 top38;    // 0x38, GetTopBot
 };
 
 struct Unk_GameObject112c {
@@ -485,10 +488,14 @@ struct GameObject_s {
   u32 flags1430;           // 0x1430
   u8 pad15b[0x143c - 0x1434];
   struct AILOCATOR_s *doomed_escape_locator; // 0x143c
-  u8 pad16[0x1534 - 0x1440];
-  f32 f1534; // 0x1534
-  u8 pad17[0x153c - 0x1538];
-  f32 f153c; // 0x153c, ResetAIOverrideCharacter: 0
+  u8 pad16[0x1524 - 0x1440];
+  f32 bottom1524; // 0x1524, GetTopBot
+  f32 top1528;    // 0x1528, GetTopBot
+  u8 pad152c[0x1530 - 0x152c];
+  f32 f1530;             // 0x1530
+  f32 f1534;             // 0x1534
+  f32 collision_y_scale; // 0x1538, GetTopBot
+  f32 f153c;             // 0x153c, ResetAIOverrideCharacter: 0
   u8 pad1540[0x1544 - 0x1540];
   f32 f1544; // 0x1544, ResetAIOverrideCharacter: 0
   u8 pad1548[0x154c - 0x1548];

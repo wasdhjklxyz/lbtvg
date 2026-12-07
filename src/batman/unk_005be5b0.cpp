@@ -43,3 +43,27 @@ void GameObjectsUnk005be6d0() {
       HIGHGAMEOBJECT = i + 1;
   }
 }
+
+// from saga legoapi/characters/motion/camera.cpp
+// FUNCTION: LEGOBATMAN 0x005beaa0
+void GetTopBot(GameObject_s *object) {
+  Unk_GameObject54 *character = object->p54;
+  object->bottom1524 = character->bottom34;
+  f32 top = character->top38;
+  object->top1528 = top;
+  if (object->f1530 == 0.0f)
+    object->collision_y_scale = 0.0f;
+  else
+    object->collision_y_scale =
+        (top - object->bottom1524) / (object->f1530 * 2.0f);
+}
+
+// from saga legoapi/characters/core/players.cpp
+// FUNCTION: LEGOBATMAN 0x005bebf0
+i32 UnderPlayerControl(GameObject_s *object) {
+  if (object->b1fc & 0x80)
+    return 1;
+  if (object->p1158 != NULL && (object->p1158->b1fc & 0x80))
+    return 1;
+  return 0;
+}
