@@ -155,6 +155,15 @@ typedef struct nuvec4_s {
   f32 w;
 } NUVEC4;
 
+typedef struct TERRAIN_CELL {
+  i16 first_group;
+  i16 group_count;
+  f32 min_x;
+  f32 min_z;
+  f32 max_x;
+  f32 max_z;
+} TERRAIN_CELL;
+
 typedef struct TERRAIN_INDEX_LEVEL {
   i16 entry_count;
   u8 pad_0x002[2];
@@ -171,9 +180,14 @@ typedef struct TERRSET {
   void *spatial_nodes; // 0x148
   i16 group_count;     // 0x14c
   u16 file_version;
-  u32 pad150[(0x198 - 0x150) / 4];
-  TERRAIN_TRACK_SLOT track_slots[64]; // 0x198
-  u32 pad798[(0x1bb8 - 0x798) / 4];
+  i32 group_index_count;                // 0x150
+  i32 removed_platform_count;           // 0x154
+  i16 removed_platforms[32];            // 0x158
+  TERRAIN_TRACK_SLOT track_slots[64];   // 0x198
+  TERRAIN_CELL cells[257];              // 0x798
+  i32 minimum_height;                   // 0x1bac
+  i32 used_cell_count;                  // 0x1bb0
+  i16 *group_indices;                   // 0x1bb4
   TERRAIN_INDEX_LEVEL index_levels[17]; // 0x1bb8
   i32 max_group_indices;                // 0xa484
   i32 max_groups;                       // 0xa488
@@ -1096,6 +1110,35 @@ void PlatOnOff(i32 index, i32 enabled) {
     }
     CurTerr->groups[group].chunk_type = -1;
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x00574270
+i32 DeletePlatinst(i32 index) {
+  i32 i;
+  i32 j;
+  if (index < 0 || index >= CurTerr->max_platforms)
+    return 0;
+  if (CurTerr->platforms[index].scene_object == NULL)
+    return 0;
+  CurTerr->group_count--;
+  CurTerr->group_index_count--;
+  CurTerr->platforms[CurTerr->groups[CurTerr->group_count].scene_index]
+      .terrain_group_index = CurTerr->platforms[index].terrain_group_index;
+  CurTerr->groups[CurTerr->platforms[index].terrain_group_index] =
+      CurTerr->groups[CurTerr->group_count];
+  CurTerr->groups[CurTerr->group_count].chunk_type = -1;
+  CurTerr->platforms[index].scene_object = NULL;
+  for (i = 0, j = CurTerr->cells[256].first_group;
+       i < CurTerr->cells[256].group_count; i++, j++) {
+    if (CurTerr->group_indices[j] == CurTerr->group_count) {
+      CurTerr->group_indices[j] =
+          CurTerr->group_indices[CurTerr->group_index_count];
+      break;
+    }
+  }
+  CurTerr->cells[256].group_count--;
+  ScanTerrIDRemovePlat(index);
+  return 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x005743c0
