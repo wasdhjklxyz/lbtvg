@@ -24,7 +24,6 @@ from a weak Mac pairing (order/gapfill): check the code agrees; fix it in
 | [Grabber](#grabber) | 5 | 4 |
 | [Hub](#hub) | 7 | 4 |
 | [Move](#move) | 4 | 4 |
-| [NuFile](#nufile) | 4 | 4 |
 | [NuStr](#nustr) | 3 | 3 |
 | [Plugs](#plugs) | 3 | 3 |
 | [SuperCounter](#supercounter) | 5 | 3 |
@@ -37,6 +36,7 @@ from a weak Mac pairing (order/gapfill): check the code agrees; fix it in
 | [GizmoPickups](#gizmopickups) | 2 | 2 |
 | [GizPanel](#gizpanel) | 2 | 2 |
 | [near nutrig_gen.cpp](#near-nutrig_gencpp) | 3 | 2 |
+| [NuFile](#nufile) | 2 | 2 |
 | [Tag](#tag) | 2 | 2 |
 | [Text](#text) | 3 | 2 |
 | [Transform](#transform) | 4 | 2 |
@@ -206,7 +206,7 @@ from a weak Mac pairing (order/gapfill): check the code agrees; fix it in
 | [TrueHero](#truehero) | 1 | 0 |
 | [WavReader](#wavreader) | 2 | 0 |
 | [WorldMap](#worldmap) | 7 | 0 |
-| [WorldMapBase](#worldmapbase) | 9 | 0 |
+| [WorldMapBase](#worldmapbase) | 7 | 0 |
 
 ## near pcbatman.cpp
 
@@ -418,13 +418,6 @@ from a weak Mac pairing (order/gapfill): check the code agrees; fix it in
 - [ ] `004d8b60` 1139 B `Move_JEDI(GameObject_s*)`  **saga** `legoapi/characters/motion/move.cpp`
 - [ ] `004d7ae0` 1761 B `Move_VEHICLE(GameObject_s*)`  **saga** `legoapi/characters/motion/move.cpp`
 
-## NuFile
-
-- [ ] `006dca60` 123 B `_NuFileInitEx`  **stub** · **saga** `nu2api/nufile/nufile.cpp`
-- [ ] `006dd990` 126 B `_NuFileExistQuiet`  **stub** · **saga** `nu2api/nufile/nufile.cpp`
-- [ ] `006d9540` 158 B `_NuFilePos`  **stub** · **saga** `nu2api/nufile/nufile.cpp`
-- [ ] `006dda10` 165 B `_NuFileSize`  **stub** · **saga** `nu2api/nufile/nufile.cpp`
-
 ## NuStr
 
 - [ ] `006d75c0` 75 B `_NuStrNCpy`  **stub** · **hint** name (gapfill) · **saga** `nu2api/nucore/nustring_c.cpp`
@@ -492,6 +485,11 @@ from a weak Mac pairing (order/gapfill): check the code agrees; fix it in
 - [ ] `006a6000` 171 B `_AISysRegisterPathCnxType`  **stub**
 - [ ] `006a2730` 401 B `_AIScriptCopyConditions`  **stub** · **hint** name (gapfill) · **saga** `gameapi/ai/aisys/aiscript.cpp`
 - [ ] `006a2cc0` 536 B `_AIScriptBuildDerivedScript`  **hint** name (gapfill) · **saga** `gameapi/ai/aisys/aiscript.cpp`
+
+## NuFile
+
+- [ ] `006dca60` 123 B `_NuFileInitEx`  **stub** · **saga** `nu2api/nufile/nufile.cpp`
+- [ ] `006d9540` 158 B `_NuFilePos`  **stub** · **saga** `nu2api/nufile/nufile.cpp`
 
 ## Tag
 
@@ -1272,8 +1270,6 @@ from a weak Mac pairing (order/gapfill): check the code agrees; fix it in
 
 ## WorldMapBase
 
-- [ ] `00679950` 99 B `WorldMapBase::parse_colour_mainline(nufpar_s*)`  **stub**
-- [ ] `006799c0` 99 B `WorldMapBase::parse_colour_nextlocationnode(nufpar_s*)`  **stub**
 - [ ] `00678e50` 157 B `WorldMapBase::GetTotalDistance(int, int)`  **stub**
 - [ ] `006793f0` 202 B `WorldMapBase::UpdateLocationNodesScale(float, int)`  **stub**
 - [ ] `00679ca0` 238 B `WorldMapBase::InitializePerm(char*, variptr_u*, variptr_u*)`  **stub** · **hint** name (gapfill)

@@ -139,8 +139,6 @@
 006877e0 NuMtxAlignY: saga body, one fmul operand order (m12*m20), same as AlignX
 0067aae0 HiresTextureManager::GetTexture_Internal: ebx/edi register swap only (tried branch order, index/world local order, continue loop)
 005150f0 ShopComputer::IsMenuChanging: return-0 tail placement (3 forms tried; maybe the vtable-cast call)
-00679950 WorldMapBase::parse_colour_mainline: struct copy addressing (add eax, off vs [eax+off])
-006799c0 WorldMapBase::parse_colour_nextlocationnode: same as 0x679950
 0053a580 WavReader::SetOffset: clamp register allocation (eax vs ecx), 4 spellings tried
 0053ae00 ovcb_read: register allocation (data pointer in ebp), 2 forms tried
 0053ae70 ovcb_seek: SEEK_END addition order, 4 spellings tried
@@ -203,9 +201,7 @@
 0066b7f0 GizFlock_AssignCreatures static: ebx/esi register swap
 0066bc00 GizFlock_FindExtraSpecial static: esi/edi register swap
 006d9540 NuFilePos: index temp esi vs eax in the 0x2000 branch (1 line)
-006dda10 NuFileSize: base/index order of the dat file_info load (1 line)
 006dca60 NuFileInitEx: NuDatFileDecodeInit store order (-1 before NULLs)
-006dd990 NuFileExistQuiet: base/index order of the dat file_info load (1 line), as NuFileSize
 006db510 get_tok_rdpi: switch-char register, hex-loop shift in register, unrotated digit loop
 006d8ed0 NuDatFileDecodeNext: 64-bit pos update reloads unpack_file_info per half (volatile/static variants tried)
 006dad60 get_tok_rdpf: identifier loop spills p across GetMultiCharToken, ours rematerializes buf+pos (callers match)

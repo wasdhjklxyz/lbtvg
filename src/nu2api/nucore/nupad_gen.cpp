@@ -2419,8 +2419,8 @@ void NuFileInitAddress(int count) {
     addr_pos =
         (NuFileAddress *)NuMemAllocFn(MAX_FILE_ADDRESS * 16, __FILE__, 0xc64);
   }
-  pos_count = 0;
   ref_count = 0;
+  pos_count = 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x006d37a0
@@ -2862,28 +2862,27 @@ void NuFParSuspend(NUFPAR *parser) {
   parser->file_handle = 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x00b03884
-extern int g_unk00b03884;
-
 struct NUDATHDR;
+// GLOBAL: LEGOBATMAN 0x00b03884
+static NUDATHDR *curr_dat;
 int NuFileOpenDF(char *filepath, int mode, NUDATHDR *header, int quiet);
 
 // Opens through the current data file system (the global swapped by
 // NuWin32SetDFS).
 // FUNCTION: LEGOBATMAN 0x006dd970
 int NuFileOpen(char *path, int mode) {
-  return NuFileOpenDF(path, mode, (NUDATHDR *)g_unk00b03884, 0);
+  return NuFileOpenDF(path, mode, curr_dat, 0);
 }
 
 // FUNCTION: LEGOBATMAN 0x006d3b10
 extern "C" NUDATHDR *NuDatSet(NUDATHDR *header) {
-  NUDATHDR *dat = (NUDATHDR *)g_unk00b03884;
-  g_unk00b03884 = (int)header;
+  NUDATHDR *dat = curr_dat;
+  curr_dat = header;
   return dat;
 }
 
 // FUNCTION: LEGOBATMAN 0x006d3b20
-extern "C" NUDATHDR *NuDatGet(void) { return (NUDATHDR *)g_unk00b03884; }
+extern "C" NUDATHDR *NuDatGet(void) { return curr_dat; }
 
 struct NUDATFILEINFO {
   int i0;
@@ -3413,8 +3412,7 @@ int NuDatFileOpen(NUDATHDR *hdr, char *filepath, int mode) {
 }
 __int64 NuFileSeek(int file, __int64 offset, int whence);
 
-// STUB: LEGOBATMAN 0x006dd990
-// Same base/index swap as NuFileSize on the dat file_info load.
+// FUNCTION: LEGOBATMAN 0x006dd990
 int NuFileExistQuiet(char *filepath) {
   int file;
   int buffering;
@@ -3423,7 +3421,7 @@ int NuFileExistQuiet(char *filepath) {
   if (filepath == 0 || *filepath == '\0')
     return 0;
   buffering = nufile_buffering_enabled;
-  dat = (NUDATHDR *)g_unk00b03884;
+  dat = curr_dat;
   nufile_buffering_enabled = 0;
   if (dat != 0) {
     int index = NuDatFileFindTree(dat, filepath);
@@ -3439,8 +3437,9 @@ int NuFileExistQuiet(char *filepath) {
   return file != 0;
 }
 
-// STUB: LEGOBATMAN 0x006dda10
-// One addressing diff: [file_info + idx*16 + 8] base/index order swapped.
+// FUNCTION: LEGOBATMAN 0x006dda10
+// The base/index order of the file_info load comes from curr_dat being a
+// file static (Mac: local bss), as in saga; an extern swaps it.
 __int64 NuFileSize(char *filepath) {
   int file;
   __int64 pos;
@@ -3448,7 +3447,7 @@ __int64 NuFileSize(char *filepath) {
   NUDATHDR *dat;
 
   buffering = nufile_buffering_enabled;
-  dat = (NUDATHDR *)g_unk00b03884;
+  dat = curr_dat;
   nufile_buffering_enabled = 0;
   if (dat != 0) {
     file = NuDatFileFindTree(dat, filepath);
@@ -3805,7 +3804,7 @@ f32 NuFrameEnd(void) {
 void NuPadRecordLoad(char *filepath, VARIPTR *buffer, VARIPTR end) {
   nuapi.pad_record.mode = 0;
   if (filepath != 0) {
-    int file = NuFileOpenDF(filepath, 0, (NUDATHDR *)g_unk00b03884, 0);
+    int file = NuFileOpenDF(filepath, 0, curr_dat, 0);
     if (file != 0) {
       int size = NuFileReadInt(file);
       nuapi.pad_record.record.u8_ptr =
@@ -7177,9 +7176,8 @@ int NuFileLoadBuffer(char *filepath, void *buf, int buf_size) {
 
   nufile_lasterror = 0;
   loaded = 0;
-  if (g_unk00b03884 != 0) {
-    loaded =
-        NuDatFileLoadBuffer((NUDATHDR *)g_unk00b03884, filepath, buf, buf_size);
+  if (curr_dat != 0) {
+    loaded = NuDatFileLoadBuffer(curr_dat, filepath, buf, buf_size);
     if (nufile_lasterror == -1)
       return 0;
   }

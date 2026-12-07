@@ -194,7 +194,7 @@ public:
 };
 
 // GLOBAL: LEGOBATMAN 0x00ad2af4
-extern WorldMapBase *g_unk00ad2af4; // the world map being parsed
+static WorldMapBase *pCurrentLoadDataMap; // Mac: local bss
 // GLOBAL: LEGOBATMAN 0x00968b38
 extern u8 g_unk00968b38[]; // WorldMapBase keyword table
 // GLOBAL: LEGOBATMAN 0x009c5870
@@ -347,7 +347,7 @@ i32 WorldMapBase::GetLastCompletedLocationId() const {
 
 // FUNCTION: LEGOBATMAN 0x00679810
 void WorldMapBase::parse_worldmap_start(NUFPAR *fp) {
-  WorldMapBase *map = g_unk00ad2af4;
+  WorldMapBase *map = pCurrentLoadDataMap;
   map->i360 = 0;
   map->location_count = 0;
   NuStrCpy(map->map_name, "");
@@ -359,85 +359,81 @@ void WorldMapBase::parse_worldmap_end(NUFPAR *fp) {}
 // FUNCTION: LEGOBATMAN 0x00679850
 void WorldMapBase::parse_levelpath(NUFPAR *fp) {
   if (NuFParGetWord(fp) && NuStrLen(fp->word_buf) < 0x40)
-    NuStrCpy(g_unk00ad2af4->level_name, fp->word_buf);
+    NuStrCpy(pCurrentLoadDataMap->level_name, fp->word_buf);
 }
 
 // FUNCTION: LEGOBATMAN 0x006798a0
 void WorldMapBase::parse_reversedirection(NUFPAR *fp) {
-  g_unk00ad2af4->reverse_direction = 1;
+  pCurrentLoadDataMap->reverse_direction = 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x006798b0
 void WorldMapBase::parse_zoomplaybackminmax(NUFPAR *fp) {
-  g_unk00ad2af4->zoom_playback_min = NuFParGetFloat(fp);
-  g_unk00ad2af4->zoom_playback_max = NuFParGetFloat(fp);
+  pCurrentLoadDataMap->zoom_playback_min = NuFParGetFloat(fp);
+  pCurrentLoadDataMap->zoom_playback_max = NuFParGetFloat(fp);
 }
 
 // FUNCTION: LEGOBATMAN 0x006798e0
 void WorldMapBase::parse_zoominteractiveminmax(NUFPAR *fp) {
-  g_unk00ad2af4->zoom_interactive_min = NuFParGetFloat(fp);
-  g_unk00ad2af4->zoom_interactive_max = NuFParGetFloat(fp);
+  pCurrentLoadDataMap->zoom_interactive_min = NuFParGetFloat(fp);
+  pCurrentLoadDataMap->zoom_interactive_max = NuFParGetFloat(fp);
 }
 
 // FUNCTION: LEGOBATMAN 0x00679910
 void WorldMapBase::parse_pointerradius(NUFPAR *fp) {
-  g_unk00ad2af4->pointer_radius = NuFParGetFloat(fp);
+  pCurrentLoadDataMap->pointer_radius = NuFParGetFloat(fp);
 }
 
 // FUNCTION: LEGOBATMAN 0x00679930
 void WorldMapBase::parse_magnificationfactor(NUFPAR *fp) {
-  g_unk00ad2af4->magnification = NuFParGetFloat(fp);
+  pCurrentLoadDataMap->magnification = NuFParGetFloat(fp);
 }
 
-// STUB: LEGOBATMAN 0x00679950
-// the struct copy goes through "add eax, 0x890" here; orig stores at
-// [eax + 0x890] directly (field-wise copy is worse)
+// FUNCTION: LEGOBATMAN 0x00679950
 void WorldMapBase::parse_colour_mainline(NUFPAR *fp) {
   WMCOLOUR_s colour;
   colour.r = NuFParGetFloat(fp) / 255.0f;
   colour.g = NuFParGetFloat(fp) / 255.0f;
   colour.b = NuFParGetFloat(fp) / 255.0f;
-  g_unk00ad2af4->colour_mainline = colour;
+  pCurrentLoadDataMap->colour_mainline = colour;
 }
 
-// STUB: LEGOBATMAN 0x006799c0
-// the struct copy goes through "add eax, 0x890" here; orig stores at
-// [eax + 0x890] directly (field-wise copy is worse)
+// FUNCTION: LEGOBATMAN 0x006799c0
 void WorldMapBase::parse_colour_nextlocationnode(NUFPAR *fp) {
   WMCOLOUR_s colour;
   colour.r = NuFParGetFloat(fp) / 255.0f;
   colour.g = NuFParGetFloat(fp) / 255.0f;
   colour.b = NuFParGetFloat(fp) / 255.0f;
-  g_unk00ad2af4->colour_nextlocation = colour;
+  pCurrentLoadDataMap->colour_nextlocation = colour;
 }
 
 // FUNCTION: LEGOBATMAN 0x00679a30
 void WorldMapBase::parse_mapimagefilename(NUFPAR *fp) {
   if (NuFParGetWord(fp) && NuStrLen(fp->word_buf) < 0x40)
-    NuStrCpy(g_unk00ad2af4->map_name, fp->word_buf);
+    NuStrCpy(pCurrentLoadDataMap->map_name, fp->word_buf);
 }
 
 // FUNCTION: LEGOBATMAN 0x00679a80
 void WorldMapBase::parse_overlayimagefilename(NUFPAR *fp) {
   if (NuFParGetWord(fp) && NuStrLen(fp->word_buf) < 0x40)
-    NuStrCpy(g_unk00ad2af4->overlay_name, fp->word_buf);
+    NuStrCpy(pCurrentLoadDataMap->overlay_name, fp->word_buf);
 }
 
 // FUNCTION: LEGOBATMAN 0x00679ad0
 void WorldMapBase::parse_episodeid(NUFPAR *fp) {
-  g_unk00ad2af4->episode_id = NuFParGetInt(fp);
+  pCurrentLoadDataMap->episode_id = NuFParGetInt(fp);
 }
 
 // FUNCTION: LEGOBATMAN 0x00679af0
 void WorldMapBase::parse_specialobjectname(NUFPAR *fp) {
   if (NuFParGetWord(fp) && NuStrLen(fp->word_buf) < 0x40 &&
-      g_unk00ad2af4->transition_name[0] == 0)
-    NuStrCpy(g_unk00ad2af4->transition_name, fp->word_buf);
+      pCurrentLoadDataMap->transition_name[0] == 0)
+    NuStrCpy(pCurrentLoadDataMap->transition_name, fp->word_buf);
 }
 
 // FUNCTION: LEGOBATMAN 0x00679b40
 void WorldMapBase::parse_mapimageaspectratio(NUFPAR *fp) {
-  g_unk00ad2af4->map_aspect_ratio = NuFParGetFloat(fp);
+  pCurrentLoadDataMap->map_aspect_ratio = NuFParGetFloat(fp);
 }
 
 // FUNCTION: LEGOBATMAN 0x00679b60
@@ -465,14 +461,14 @@ void WorldMapBase::LoadSettings(char *name) {
     g_unk009c5870 = 1;
     return;
   }
-  g_unk00ad2af4 = this;
+  pCurrentLoadDataMap = this;
   NuFParPushCom(fp, g_unk00968b38);
   while (NuFParGetLine(fp)) {
     if (NuFParGetWord(fp))
       NuFParInterpretWord(fp);
   }
   NuFParDestroy(fp);
-  g_unk00ad2af4 = 0;
+  pCurrentLoadDataMap = 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00679d90
