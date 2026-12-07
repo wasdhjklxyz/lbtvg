@@ -439,16 +439,14 @@ static i32 ParseStreakCol(NUFPAR *parser) {
 
 u8 Unk005b2b30(f32 time);
 
-// STUB: LEGOBATMAN 0x00623900
-// close: orig passes only parser in eax (LTCG-style), ours also enregisters
-// joints; frame differs by the one push.
+// FUNCTION: LEGOBATMAN 0x00623900
 static void CC_set_streak_locators(NUFPAR *parser, i8 *joints, i8 *col,
                                    u8 *time) {
   for (i32 i = 0; i < 2; i++) {
     joints[i] = -1;
     if (NuFParGetWord(parser) != 0) {
       u32 locator = NuAToI(parser->word_buf);
-      if (locator < 20)
+      if (locator <= 19)
         joints[i] = locator;
     }
   }
@@ -512,8 +510,8 @@ void CC_headlight_colour(NUFPAR *parser) {
 
 // FUNCTION: LEGOBATMAN 0x00623b60
 void CC_headlight_angle(NUFPAR *parser) {
-  f32 angle =
-      Unk00620800(0x4000 - (i32)(NuFParGetFloat(parser) * 65536.0f / -360.0f));
+  f32 angle = Unk00620800(0x4000 -
+                          (i32)((NuFParGetFloat(parser) * 65536.0f) / -360.0f));
   charconfig.runtime->headlights[g_unk00963fec].angle = angle;
 }
 
