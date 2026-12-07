@@ -607,3 +607,18 @@ term order inside sums (NuMtxMul/MulR), pointer tie-breaks (Action_BigJump).
 - **A chain the original inlines** matched written in place; a
   `__forceinline` helper moved a pointer from edi to the stack.
 - **Use a float field directly** (not a local copy) to reproduce reloads.
+- **`if (d <= step) return target; return cur + step;` in each branch**
+  emits the shared `return target` tail first, reached by backward jumps
+  (TurnRot). `return (A && B) || (C && D);` as one expression fixed
+  RotatingSameDirection.
+- **Float locals landing in dead parameter slots** mean the source used
+  scalar floats, not a NUVEC (SplinePointAngles).
+- **The first half of an `&&` is re-tested on the fall-through** of
+  `if (i + 1 >= len && looping) ... else if (i + 1 < len)` (SplinePointAngles).
+- **`x &= 10; if (x == 8)`** masks the parameter register in place;
+  repeating `(x & 10)` copies it first (DrawRectRGBA).
+- **A matrix local at function scope** (not in an inner block) keeps a
+  check-then-reload of `world->table` (Draw3DObjectMtx).
+- **`fucompp` equality**: the left operand is loaded first (EvalAnim2).
+- **`do { p--; a = p->x; n--; if (a) ... } while (n != 0)`** puts the
+  decrement before the test (SaveSceneObjectAnimTFactors).
