@@ -3705,3 +3705,5 @@
 005b69d0 GizSpinner_ResetAll  reset slot of Spinner_RegisterGizmo; per-spinner restore (0x5b4c50) then GizSpinners_Update(world, NULL, FRAMETIME)
 005b3a90 GizSpinners_InitTerrain saga body matches: spinners +0x47f4, max_spinners, SPINBASE/SPINARM platform insts
 005b50e0 GizSpinner_UsingSpecial Spinner_RegisterGizmo using_special slot (fns[15]); Mac body NuSpecialFind then GizmoFindByName per part
+005b2600 DrawRopeCurved Mac body matches: midpoint bezier per segment, NuRndrLine3d with SolidMtl3D, count < 3 early-out
+005b2890 DrawRopeCurvedDC Mac body matches: copies up to 32 points + start into vec4s, NuRndrCurve with 0x80|shade colour, u8 last param

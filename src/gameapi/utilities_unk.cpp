@@ -1359,6 +1359,90 @@ void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *position, u16 x_rotation,
   }
 }
 
+// Only the position, the colour and the 0x24 stride are known.
+struct nuvtx_tc1_s {
+  nuvec_s pnt; // 0x00
+  u32 pad0c[(0x18 - 0xc) / 4];
+  i32 colour; // 0x18
+  u32 pad1c[(0x24 - 0x1c) / 4];
+};
+
+extern "C" void NuRndrLine3d(nuvtx_tc1_s *verts, numtl_s *material, i32 a);
+
+// GLOBAL: LEGOBATMAN 0x0095fe40
+extern i32 g_unk0095fe40;
+
+// STUB: LEGOBATMAN 0x005b2600
+// differs: register/slot allocation (orig keeps verts in ebx only for the
+// first segment, p0/p1 in ebx/ebp, u and c share a slot); bezier maths and
+// calls line up.
+void DrawRopeCurved(nuvec_s *start, nuvtx_tc1_s *verts, i32 count, i32 unused,
+                    numtl_s *material) {
+  nuvtx_tc1_s line[2];
+  if (count < 3)
+    return;
+  line[0].colour = -1;
+  line[1].colour = -1;
+  nuvec_s mid;
+  mid.x = (verts[0].pnt.x - start->x) * 0.5f + start->x;
+  mid.y = (verts[0].pnt.y - start->y) * 0.5f + start->y;
+  mid.z = (verts[0].pnt.z - start->z) * 0.5f + start->z;
+  line[0].pnt = *start;
+  line[1].pnt = mid;
+  NuRndrLine3d(line, (numtl_s *)SolidMtl3D, 0);
+  f32 step = 1.0f / g_unk0095fe40;
+  nuvtx_tc1_s *p0 = verts;
+  i32 i;
+  for (i = 0; i < count - 1; i++) {
+    nuvtx_tc1_s *p1 = p0 + 1;
+    nuvec_s next;
+    next.x = (p1->pnt.x - p0->pnt.x) * 0.5f + p0->pnt.x;
+    next.y = (p1->pnt.y - p0->pnt.y) * 0.5f + p0->pnt.y;
+    next.z = (p1->pnt.z - p0->pnt.z) * 0.5f + p0->pnt.z;
+    line[0].pnt = mid;
+    f32 t = 1.0f - step;
+    for (i32 j = 0; j < g_unk0095fe40; j++) {
+      f32 u = 1.0f - t;
+      f32 a = t * t;
+      f32 c = u * u;
+      f32 b = (t + t) * u;
+      line[1].pnt.x = mid.x * a + p0->pnt.x * b + next.x * c;
+      line[1].pnt.y = mid.y * a + p0->pnt.y * b + next.y * c;
+      line[1].pnt.z = mid.z * a + p0->pnt.z * b + next.z * c;
+      NuRndrLine3d(line, (numtl_s *)SolidMtl3D, 0);
+      line[0] = line[1];
+      t -= step;
+    }
+    mid = next;
+    p0 = p1;
+  }
+  line[1].pnt = verts[i].pnt;
+  NuRndrLine3d(line, (numtl_s *)SolidMtl3D, 0);
+}
+
+extern "C" void NuRndrCurve(f32 *points, i32 count, i32 a, f32 b, f32 c,
+                            numtl_s *material, u32 colour, f32 d);
+
+// GLOBAL: LEGOBATMAN 0x0095fe44
+extern f32 g_unk0095fe44;
+
+// FUNCTION: LEGOBATMAN 0x005b2890
+void DrawRopeCurvedDC(nuvtx_tc1_s *start, nuvtx_tc1_s *verts, i32 count,
+                      i32 unused, numtl_s *material, f32 a, f32 b, u8 shade) {
+  __declspec(align(16)) f32 points[32][4];
+  if (count < 2)
+    return;
+  if (count > 32)
+    count = 32;
+  NuVec4Set(points[0], start->pnt.x, start->pnt.y, start->pnt.z, 1.0f);
+  for (i32 i = 1; i <= count; i++) {
+    nuvec_s *p = &verts[i - 1].pnt;
+    NuVec4Set(points[i], p->x, p->y, p->z, 1.0f);
+  }
+  NuRndrCurve(points[0], count + 1, 3, a, g_unk0095fe44, material,
+              0x80000000 | (shade << 16) | (shade << 8) | shade, b);
+}
+
 // GLOBAL: LEGOBATMAN 0x00a958a8
 extern variptr_u things_buffer_end;
 // GLOBAL: LEGOBATMAN 0x00a958b0
@@ -1466,6 +1550,3 @@ void InitSplinePosition(SPLINEPOS_s *position, nugspline_s *spline,
     position->along = 0.0f;
   }
 }
-
-// Keeps the header-static copy above alive until its real caller is matched.
-void Unk_InlineUser_utilities_unk(f32 *v, f32 a) { NuVec4Set(v, a, a, a, a); }

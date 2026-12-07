@@ -1762,6 +1762,8 @@ pc_addr,mac_addr,mac_name,demangled,method,round
 005b13c0,00357504,__Z18InitTexAnimScriptsPcS_P9variptr_uS0_,"InitTexAnimScripts(char*, char*, variptr_u*, variptr_u)",confirmed,0
 005b1940,00357c9a,__Z21DrawObjectOnCharacterP11WORLDINFO_sP12GameObject_siP12nuhspecial_siiP7numtx_sijS6_P7nuvec_sffiS6_,"DrawObjectOnCharacter(WORLDINFO_s*, GameObject_s*, int, nuhspecial_s*, int, int, numtx_s*, int, unsigned int, numtx_s*, nuvec_s*, float, float, int, numtx_s*)",gapfill,1
 005b1e50,003583ba,__Z21CreateUsefulMaterialsv,CreateUsefulMaterials(),confirmed,0
+005b2600,003589d6,__Z14DrawRopeCurvedP7nuvec_sP11nuvtx_tc1_siiP7numtl_s,"DrawRopeCurved(nuvec_s*, nuvtx_tc1_s*, int, int, numtl_s*)",confirmed,0
+005b2890,00359c42,__Z16DrawRopeCurvedDCP11nuvtx_tc1_sS0_iiP7numtl_sffh,"DrawRopeCurvedDC(nuvtx_tc1_s*, nuvtx_tc1_s*, int, int, numtl_s*, float, float, unsigned char)",confirmed,0
 005b2a40,00358d26,__Z15LoadThingsScenev,LoadThingsScene(),strings,0
 005b2bb0,00355d22,__Z25FindReflectionNoPlatformsP7nuvec_s,FindReflectionNoPlatforms(nuvec_s*),confirmed,0
 005b2c20,00356840,__Z18InitSplinePositionP11SPLINEPOS_sP11nugspline_sfi,"InitSplinePosition(SPLINEPOS_s*, nugspline_s*, float, int)",confirmed,0
