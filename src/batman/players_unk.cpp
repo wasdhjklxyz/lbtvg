@@ -1235,6 +1235,28 @@ i32 MovingBackwards(GameObject_s *object) {
   return 0;
 }
 
+struct AREADATA_s {
+  u8 pad0[0x7c];
+  u32 flags7c; // 0x7c
+};
+
+struct HINT_s {
+  u8 pad0[0x16];
+  u8 b16; // 0x16, PlayerToggle_UpdateHint: nonzero = no toggle hint
+};
+
+// FUNCTION: LEGOBATMAN 0x005c2b40
+i32 PlayerToggle_UpdateHint(HINT_s *hint) {
+  if ((g_unk00960894->area != NULL && (g_unk00960894->area->flags7c & 0x40)) ||
+      hint->b16 != 0 || FreePlay == 0 ||
+      (Player[0] != NULL && (Player[0]->b1fc & 0x80) &&
+       Player[0]->p1158 != NULL) ||
+      (Player[1] != NULL && (Player[1]->b1fc & 0x80) &&
+       Player[1]->p1158 != NULL))
+    return 0;
+  return 1;
+}
+
 // FUNCTION: LEGOBATMAN 0x005c2bb0
 i32 Players_BothActive() {
   if (Player[0] != 0 && (Player[0]->flags1fc & 0x80) && Player[1] != 0 &&
@@ -1299,6 +1321,7 @@ i32 Player_HasDeflectBolts(GameObject_s *object) {
   return 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x005c2ce0
 i32 Player_HasDoubleBoltDamage(GameObject_s *object) {
   if (Cheats_CheckFlags(2) != 0)
     return 1;
