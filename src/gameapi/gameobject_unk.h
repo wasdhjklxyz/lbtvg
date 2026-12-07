@@ -126,7 +126,9 @@ struct GameObject_s {
   f32 collision_radius; // 0xac, ScaleGameObject
   f32 collision_height; // 0xb0, ScaleGameObject
   f32 scaled_height;    // 0xb4, ScaleGameObject
-  u8 pad2[0x1dc - 0xb8];
+  u8 pad2[0x1b4 - 0xb8];
+  nuvec_s last_safe_position; // 0x1b4, SetToLastSafePos
+  u8 pad1c0[0x1dc - 0x1c0];
   f32 radius; // 0x1dc, PartyMemberInWay: sphere radius - 0.125
   f32 height; // 0x1e0, GameObjectDimensions
   u8 pad1e4[0x1e8 - 0x1e4];
@@ -518,10 +520,11 @@ struct GameObject_s {
   f32 collision_y_scale; // 0x1538, GetTopBot
   f32 f153c;             // 0x153c, ResetAIOverrideCharacter: 0
   u8 pad1540[0x1544 - 0x1540];
-  f32 f1544;        // 0x1544, ResetAIOverrideCharacter: 0
-  f32 f1548;        // 0x1548, AddGameObject: 2000000
-  f32 flicker_time; // 0x154c
-  u8 pad17b[0x155c - 0x1550];
+  f32 f1544;           // 0x1544, ResetAIOverrideCharacter: 0
+  f32 f1548;           // 0x1548, AddGameObject: 2000000
+  f32 flicker_time;    // 0x154c
+  f32 camera_distance; // 0x1550, GameObjectToCameraDistances
+  u8 pad17b[0x155c - 0x1554];
   f32 hover_height_override; // 0x155c
   u8 pad1560[0x1568 - 0x1560];
   f32 anim_speed_mul; // 0x1568
@@ -548,9 +551,10 @@ struct GameObject_s {
   u8 b15ca;           // 0x15ca, ResetPlayerAI: 0
   u8 b15cb;           // 0x15cb
   u8 b15cc;           // 0x15cc
-  u8 pad15cd[0x15d0 - 0x15cd];
-  u32 u15d0; // 0x15d0
-  f32 f15d4; // 0x15d4
+  u8 pad15cd[0x15ce - 0x15cd];
+  i16 safe_platform_id; // 0x15ce, SetToLastSafePos: -1 = none
+  u32 u15d0;            // 0x15d0
+  f32 f15d4;            // 0x15d4
   u8 pad15d8[0x15e8 - 0x15d8];
   GameObject_s *opponent;      // 0x15e8, Action_SetOpponent
   GameObject_s *last_attacker; // 0x15ec, Condition_BeenHitBy

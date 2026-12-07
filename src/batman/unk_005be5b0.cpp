@@ -4,6 +4,7 @@
 
 #include "../gameapi/gameobject_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "worldinfo_unk.h"
 #include <string.h>
@@ -169,6 +170,33 @@ void GetTopBot(GameObject_s *object) {
         (top - object->bottom1524) / (object->f1530 * 2.0f);
 }
 
+extern "C" void TerrainPlatGetMtx(i32 index, numtx_s **previous,
+                                  numtx_s **current);
+f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
+               i32 terrain_mask);
+
+// GLOBAL: LEGOBATMAN 0x009ca98c
+extern f32 g_unk009ca98c;
+
+// FUNCTION: LEGOBATMAN 0x005beb00
+void SetToLastSafePos(GameObject_s *object) {
+  nuvec_s position;
+  if (object->safe_platform_id != -1) {
+    numtx_s *previous = NULL;
+    numtx_s *current = NULL;
+    TerrainPlatGetMtx(object->safe_platform_id, &previous, &current);
+    position = *(nuvec_s *)&current->m30;
+    position.y += 5.0f;
+    f32 height = GameShadow(NULL, &position, g_unk009ca98c, -1);
+    if (height != 2000000.0f)
+      position.y = height;
+  } else {
+    position = object->last_safe_position;
+  }
+  object->v8c = position;
+  object->saved_position = object->position = object->v8c;
+}
+
 // from saga legoapi/characters/core/players.cpp
 // FUNCTION: LEGOBATMAN 0x005bebf0
 i32 UnderPlayerControl(GameObject_s *object) {
@@ -177,4 +205,104 @@ i32 UnderPlayerControl(GameObject_s *object) {
   if (object->p1158 != NULL && (object->p1158->b1fc & 0x80))
     return 1;
   return 0;
+}
+
+typedef struct CHARCONTEXTINFO_s {
+  u8 pad0[8];
+  unsigned __int64 flags; // 0x08
+} CHARCONTEXTINFO;
+
+// GLOBAL: LEGOBATMAN 0x0094176c
+extern CHARCONTEXTINFO *CInfo;
+
+// FUNCTION: LEGOBATMAN 0x005bec20
+GameObject_s *FindGameObject(i32 character_id, u32 required_flags,
+                             i32 alive_only, i32 vehicle_only,
+                             i32 non_level_only) {
+  GameObject_s *object = Obj;
+  for (i32 i = 0; i < HIGHGAMEOBJECT; i++, object++) {
+    if (!(object->flags1fc & 1))
+      continue;
+    if (vehicle_only != 0 && !(object->flags1fc & 0x1000))
+      continue;
+    if (required_flags != 0 &&
+        (object->flags1f8 & required_flags) != required_flags)
+      continue;
+    if (character_id != -1 && object->type15b0 != character_id)
+      continue;
+    if (alive_only != 0 &&
+        (object->b257 != 0 || (CInfo[object->b9db].flags & 0x8000)))
+      continue;
+    if (non_level_only != 0 && object->platform_id != -1)
+      continue;
+    return object;
+  }
+  return NULL;
+}
+f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+
+// FUNCTION: LEGOBATMAN 0x005bef30
+GameObject_s *FindNearestBoss(nuvec_s *position, f32 range,
+                              GameObject_s *exclude) {
+  range *= range;
+  GameObject_s *nearest = NULL;
+  GameObject_s *object = Obj;
+  for (i32 i = 0; i < HIGHGAMEOBJECT; i++, object++) {
+    if ((object->flags1fc & 1) && (object->flags1fc & 0x1000) &&
+        object->b257 == 0 && !(object->flags130c & 0x20) && object != exclude &&
+        (object->flags140c & 0x80000000) &&
+        !(CInfo[object->b9db].flags & 0x8000)) {
+      f32 distance = NuVecXZDistSqr(&object->position, position, NULL);
+      if (distance < range) {
+        range = distance;
+        nearest = object;
+      }
+    }
+  }
+  return nearest;
+}
+
+// FUNCTION: LEGOBATMAN 0x005bf000
+i32 GameObjectNearFloor(GameObject_s *object, f32 height, f32 *distance) {
+  if (!(height > 0.0f))
+    height = 0.0f;
+  f32 tolerance = height * 0.025f;
+  f32 bottom = object->bottom1524 * object->scale + object->position.y;
+  if (object->f21c != 2000000.0f) {
+    f32 top = object->top1528 * object->scale + object->position.y;
+    if (top >= object->f21c) {
+      f32 radius_tolerance = object->collision_radius / 0.225f * tolerance;
+      if (tolerance > radius_tolerance)
+        radius_tolerance = tolerance;
+      f32 floor_distance = bottom - object->f21c;
+      if (distance != NULL)
+        *distance = floor_distance;
+      if (floor_distance < radius_tolerance)
+        return 1;
+      return 0;
+    }
+  }
+  if (distance != NULL)
+    *distance = 2000000.0f;
+  return 0;
+}
+struct GAMECAMERA_s {
+  u8 pad0[0x11c];
+  nuvec_s pos; // 0x11c
+};
+
+f32 NuFsqrt(f32 f);
+
+// FUNCTION: LEGOBATMAN 0x005bf0f0
+void GameObjectToCameraDistances() {
+  nuvec_s camera = g_unk0095f624->pos;
+  GameObject_s *object = Obj;
+  for (i32 i = 0; i < HIGHGAMEOBJECT; i++, object++) {
+    if ((object->flags1fc & 1) && (object->flags1fc & 0x1000)) {
+      f32 dx = camera.x - object->position.x;
+      f32 dy = camera.y - object->position.y;
+      f32 dz = camera.z - object->position.z;
+      object->camera_distance = NuFsqrt(dx * dx + dy * dy + dz * dz);
+    }
+  }
 }
