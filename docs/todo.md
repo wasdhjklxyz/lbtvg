@@ -25,7 +25,6 @@ from a weak Mac pairing (order/gapfill): check the code agrees; fix it in
 | [Hub](#hub) | 7 | 4 |
 | [Move](#move) | 4 | 4 |
 | [NuFile](#nufile) | 4 | 4 |
-| [GizmoPickups](#gizmopickups) | 3 | 3 |
 | [NuStr](#nustr) | 3 | 3 |
 | [Plugs](#plugs) | 3 | 3 |
 | [SuperCounter](#supercounter) | 5 | 3 |
@@ -35,6 +34,7 @@ from a weak Mac pairing (order/gapfill): check the code agrees; fix it in
 | [CutScenes](#cutscenes) | 3 | 2 |
 | [Doors](#doors) | 2 | 2 |
 | [GizAction](#gizaction) | 2 | 2 |
+| [GizmoPickups](#gizmopickups) | 2 | 2 |
 | [GizPanel](#gizpanel) | 2 | 2 |
 | [LevelObjects](#levelobjects) | 2 | 2 |
 | [near nutrig_gen.cpp](#near-nutrig_gencpp) | 3 | 2 |
@@ -426,12 +426,6 @@ from a weak Mac pairing (order/gapfill): check the code agrees; fix it in
 - [ ] `006d9540` 158 B `_NuFilePos`  **stub** · **saga** `nu2api/nufile/nufile.cpp`
 - [ ] `006dda10` 165 B `_NuFileSize`  **stub** · **saga** `nu2api/nufile/nufile.cpp`
 
-## GizmoPickups
-
-- [ ] `00634ef0` 293 B `GizmoPickups_Load(void*, void*)`  **stub** · **saga** `legoapi/gizmos/fx/gizmopickups.cpp`
-- [ ] `00635620` 308 B `GizmoPickups_Collide(WORLDINFO_s*, GameObject_s*, int)`  **hint** name (gapfill) · **saga** `legoapi/gizmos/fx/gizmopickups.cpp`
-- [ ] `00634c70` 622 B `GizmoPickups_Reset(void*, void*, void*)`  **stub** · **saga** `legoapi/gizmos/fx/gizmopickups.cpp`
-
 ## NuStr
 
 - [ ] `006d75c0` 75 B `_NuStrNCpy`  **stub** · **hint** name (gapfill) · **saga** `nu2api/nucore/nustring_c.cpp`
@@ -483,6 +477,11 @@ from a weak Mac pairing (order/gapfill): check the code agrees; fix it in
 
 - [ ] `00483070` 693 B `GizAction_SetAIState(GIZFLOW_s*, FLOWBOX_s*, char**, int)`  **saga** `legoapi/gizmo/base/gizactions.cpp`
 - [ ] `00482510` 763 B `GizAction_ActivateChar(GIZFLOW_s*, FLOWBOX_s*, char**, int)`  **saga** `legoapi/gizmo/base/gizactions.cpp`
+
+## GizmoPickups
+
+- [ ] `00635620` 308 B `GizmoPickups_Collide(WORLDINFO_s*, GameObject_s*, int)`  **hint** name (gapfill) · **saga** `legoapi/gizmos/fx/gizmopickups.cpp`
+- [ ] `00634c70` 622 B `GizmoPickups_Reset(void*, void*, void*)`  **stub** · **saga** `legoapi/gizmos/fx/gizmopickups.cpp`
 
 ## GizPanel
 

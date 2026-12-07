@@ -299,9 +299,11 @@ static f32 GizmoPickups_AreaGravity(i32 area, i32 level) {
   return -6.0f;
 }
 
-// STUB: LEGOBATMAN 0x00634880
-// open register-arg problem: orig takes version on the stack, ours in eax.
-static void GizmoPickups_FixDrawDistance(i32 area, f32 *dist, i32 version) {
+// FUNCTION: LEGOBATMAN 0x00634880
+// version is on the stack, area/dist in ecx/edx: version must be the first
+// parameter (last, it lands in eax). Mac inlines it; order of the other two
+// is unproven.
+static void GizmoPickups_FixDrawDistance(i32 version, i32 area, f32 *dist) {
   if (version > 6)
     return;
   if (version <= 5 && *dist < 10.0f)
@@ -519,8 +521,7 @@ f32 EdFileReadFloat();
 void EdFileRead(void *buf, i32 len);
 void EdFileReadNuVec(nuvec_s *v);
 
-// STUB: LEGOBATMAN 0x00634ef0
-// only the GizmoPickups_FixDrawDistance call differs (push vs eax arg).
+// FUNCTION: LEGOBATMAN 0x00634ef0
 i32 GizmoPickups_Load(void *world_ptr, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world->p5220->count == 0) {
@@ -536,8 +537,8 @@ i32 GizmoPickups_Load(void *world_ptr, void *unused) {
     } else {
       world->p5220->pickup_scale = 1.0f;
     }
-    GizmoPickups_FixDrawDistance(world->i124, &world->p5220->draw_distance,
-                                 version);
+    GizmoPickups_FixDrawDistance(version, world->i124,
+                                 &world->p5220->draw_distance);
     world->p5220->gravity =
         GizmoPickups_AreaGravity(world->i124, world->level_idx);
     Unk_WorldInfo5220Entry *pickup = world->p5220->list;

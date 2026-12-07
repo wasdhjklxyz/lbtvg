@@ -208,8 +208,6 @@
 005d9210 GizmoBlowupTypeAdd: register allocation (special reload, -1 in ebx) and shared return tail
 005df0d0 GizmoBlowupBurstDraw: x87 commutative operand order in the MatrixReflection height sum (2 instructions); rest matches
 005dbd80 gizmoblowup_Load: near match; instance loop zero constant CSE'd into esi (orig immediates) and b11c/b11d block layout
-00634880 GizmoPickups_FixDrawDistance: open register-arg case, orig version arg on stack, ours in eax
-00634ef0 GizmoPickups_Load: matches except the FixDrawDistance call (push ebx vs mov eax, ebx)
 00634c70 GizmoPickups_Reset: near match, type_d compare operands land in swapped registers (edx/ecx)
 005ba620 Levers_Draw: code identical, stack frame layout differs (0x14c vs 0x148, frames[] slot sharing)
 004864a0 GizForceUnk004864a0: register-arg puzzle, orig size on stack, ours in ecx
