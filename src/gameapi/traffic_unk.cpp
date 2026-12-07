@@ -55,11 +55,11 @@ struct TRAFFICWORLD_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x00ad1c08
-extern TRAFFICANIMSYS_s *parse_trafficanimsys;
+static TRAFFICANIMSYS_s *parse_trafficanimsys;
 // GLOBAL: LEGOBATMAN 0x00ad1c0c
-extern TRAFFICANIM_s *parse_trafficanim;
+static TRAFFICANIM_s *parse_trafficanim;
 // GLOBAL: LEGOBATMAN 0x00ad1c10
-extern TRAFFICANIM_s reference_trafficanim;
+static TRAFFICANIM_s reference_trafficanim;
 // GLOBAL: LEGOBATMAN 0x00ad1d50
 extern TRAFFICWORLD_s *parse_worldinfo;
 
@@ -89,9 +89,9 @@ void NuFParPopCom(NUFPAR *parser);
 // GLOBAL: LEGOBATMAN 0x009674d8
 extern u8 TrafficAnim_ConfigKeywords[];
 
-// STUB: LEGOBATMAN 0x00658e80
-// close: orig loads the count byte once (cmp cl, 0x40); ours compares memory
-// then reloads; one store scheduled differently.
+// FUNCTION: LEGOBATMAN 0x00658e80
+// The parse globals are file statics (Mac: local bss); as externs the count
+// byte was compared in memory and reloaded.
 void Traffic_animobj(NUFPAR *parser) {
   if (NuFParGetWord(parser) == 0)
     return;
