@@ -244,6 +244,27 @@ i32 GizSpinner_LookAtPos(GameObject_s *object, nuvec_s *position) {
                                    position, 2, 1, 1);
 }
 
+void NewBuzzFrames(nupad_s *pad, i32 frames, i32 flags);
+i32 qrand(void);
+void AddGameDebris(void *page, i32 id, nuvec_s *pos);
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+
+// GLOBAL: LEGOBATMAN 0x0095fe5c
+extern i16 GizSpinnerGDeb_Fail[3];
+
+// FUNCTION: LEGOBATMAN 0x005b45e0
+void GizSpinner_PushFail(GameObject_s *object, SPINNER *unused) {
+  nuvec_s position;
+  NewBuzzFrames(object->p112c->pad0, 1, 0);
+  position.x = ((SPINNER *)object->techno)->position.x;
+  position.y = ((SPINNER *)object->techno)->position.y +
+               (qrand() * (1.0f / 65535.0f) * 0.25f + 0.15f);
+  position.z = ((SPINNER *)object->techno)->position.z;
+  AddGameDebris(g_unk00960894->p138, GizSpinnerGDeb_Fail[1], &position);
+  AddGameDebris(g_unk00960894->p138, GizSpinnerGDeb_Fail[2], &position);
+  GameAudio_PlaySfx(0x4c, &((SPINNER *)object->techno)->position, 0, 0);
+}
+
 typedef struct SPINNERSAVE_s {
   f32 anim_pos;  // 0x00
   u16 s7e;       // 0x04

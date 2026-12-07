@@ -1776,6 +1776,7 @@ pc_addr,mac_addr,mac_name,demangled,method,round
 005b4150,002d7534,__Z23GizSpinner_WithinOutputP12GIZSPINNER_s,GizSpinner_WithinOutput(GIZSPINNER_s*),confirmed,0
 005b4560,002d65e4,__Z19GizSpinner_GetStateP12GIZSPINNER_s,GizSpinner_GetState(GIZSPINNER_s*),confirmed,0
 005b4590,002d6614,__Z20GizSpinner_LookAtPosP12GameObject_sP7nuvec_s,"GizSpinner_LookAtPos(GameObject_s*, nuvec_s*)",confirmed,0
+005b45e0,002d6692,__Z19GizSpinner_PushFailP12GameObject_sP12GIZSPINNER_s,"GizSpinner_PushFail(GameObject_s*, GIZSPINNER_s*)",confirmed,0
 005b4b20,002d6b7c,__Z28GizSpinner_StoreProgressDataPvS_S_,"GizSpinner_StoreProgressData(void*, void*, void*)",confirmed,0
 005b4c10,002d6c84,__Z31GizSpinner_AllocateProgressDataP9variptr_uS0_,"GizSpinner_AllocateProgressData(variptr_u*, variptr_u*)",confirmed,0
 005b4c30,002d6ca6,__Z24GizSpinner_ClearProgressPvS_,"GizSpinner_ClearProgress(void*, void*)",confirmed,0
