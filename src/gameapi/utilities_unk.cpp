@@ -2,7 +2,11 @@
 
 #include "../nu2api/nucore/common.h"
 #include <stddef.h>
+#include <stdlib.h>
 
+#include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nuvec.h"
 
 i16 temp_yrot;
@@ -147,6 +151,269 @@ i32 RotDiff(u16 current, u16 target) {
     difference += 0x10000;
   }
   return difference;
+}
+
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 FRAMETIME;
+
+// FUNCTION: LEGOBATMAN 0x005ae770
+u16 SeekRot(u16 current, u16 target, f32 rate) {
+  rate = FRAMETIME * rate;
+  if (rate > 1.0f)
+    rate = 1.0f;
+  return (u16)(current + RotDiff(current, target) * rate);
+}
+
+// FUNCTION: LEGOBATMAN 0x005ae800
+u16 TurnRot(u16 current, u16 target, i32 rate, i32 *difference) {
+  if (target == current)
+    return target;
+  i32 step = (i32)(rate * FRAMETIME);
+  if (step == 0)
+    return current;
+  i32 diff = RotDiff(current, target);
+  if (difference != NULL)
+    *difference = diff;
+  if (diff > 0) {
+    if (diff <= step)
+      return target;
+    return current + step;
+  }
+  if (diff >= -step)
+    return target;
+  return current - step;
+}
+
+// FUNCTION: LEGOBATMAN 0x005ae880
+u16 TurnRotClockwise(u16 current, u16 target, i32 rate) {
+  if (target == current)
+    return target;
+  rate = abs(rate);
+  i32 step = (i32)(rate * FRAMETIME);
+  if (step == 0)
+    return current;
+  i32 from = current;
+  i32 to = target;
+  if (to < from)
+    to += 0x10000;
+  if (to - from > step)
+    return from + step;
+  return to;
+}
+
+// FUNCTION: LEGOBATMAN 0x005ae8e0
+u16 TurnRotAntiClockwise(u16 current, u16 target, i32 rate) {
+  if (target == current)
+    return target;
+  rate = abs(rate);
+  i32 step = (i32)(rate * FRAMETIME);
+  if (step == 0)
+    return current;
+  i32 from = current;
+  i32 to = target;
+  if (from < to)
+    to -= 0x10000;
+  if (abs(to - from) <= step)
+    return to;
+  return from - step;
+}
+
+// GLOBAL: LEGOBATMAN 0x0095fd2c
+extern nuvec_s v001;
+
+// FUNCTION: LEGOBATMAN 0x005ae950
+f32 PushingTowardsAngle(u16 input_angle, u16 direction) {
+  NUVEC input, target;
+  NuVecRotateY(&input, &v001, input_angle);
+  NuVecRotateY(&target, &v001, direction);
+  return input.x * target.x + input.z * target.z;
+}
+
+// FUNCTION: LEGOBATMAN 0x005ae9a0
+void AnglesBetweenPoints(nuvec_s *from, nuvec_s *to, u16 *vertical,
+                         u16 *horizontal) {
+  f32 x = to->x - from->x;
+  f32 y = to->y - from->y;
+  f32 z = to->z - from->z;
+  *vertical = NuAtan2D(y, NuFsqrt(x * x + z * z));
+  *horizontal = NuAtan2D(x, z);
+}
+
+// GLOBAL: LEGOBATMAN 0x0095fd14
+extern nuvec_s v100;
+
+void NuVecCross(nuvec_s *v, nuvec_s *v0, nuvec_s *v1);
+
+// FUNCTION: LEGOBATMAN 0x005aea20
+i32 RotatingSameDirection(u16 a, u16 b, u16 c) {
+  NUVEC va = v100;
+  NuVecRotateY(&va, &va, a);
+  NUVEC vb = v100;
+  NuVecRotateY(&vb, &vb, b);
+  NUVEC cross_b;
+  NuVecCross(&cross_b, &va, &vb);
+  NUVEC vc = v100;
+  NuVecRotateY(&vc, &vc, c);
+  NUVEC cross_c;
+  NuVecCross(&cross_c, &va, &vc);
+  return (cross_b.y < 0.0f && cross_c.y < 0.0f) ||
+         (cross_b.y >= 0.0f && cross_c.y >= 0.0f);
+}
+
+void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+void NuVecAddScale(nuvec_s *v, nuvec_s *v0, nuvec_s *v1, f32 k);
+
+// FUNCTION: LEGOBATMAN 0x005aeb30
+void CalculateInterceptVector(NUVEC *origin, NUVEC *target, NUVEC *velocity,
+                              f32 speed, NUVEC *direction, NUVEC *intercept) {
+  NUVEC prediction = *target;
+  for (i32 i = 0; i < 3; i++) {
+    NuVecSub(direction, &prediction, origin);
+    f32 distance = NuVecMag(direction);
+    NuVecAddScale(&prediction, target, velocity, NuFdiv(distance, speed));
+  }
+  NuVecSub(direction, &prediction, origin);
+  if (intercept != NULL)
+    *intercept = prediction;
+}
+
+void NuMtxRotateX(numtx_s *m, i32 a);
+void NuMtxRotateY(numtx_s *m, i32 a);
+void NuMtxRotateZ(numtx_s *m, i32 a);
+
+// FUNCTION: LEGOBATMAN 0x005aec10
+void RotateGameMatrix(numtx_s *matrix, i32 order, u16 x, u16 y, u16 z) {
+  switch (order) {
+  case 0:
+    if (x != 0)
+      NuMtxRotateX(matrix, x);
+    if (y != 0)
+      NuMtxRotateY(matrix, y);
+    if (z != 0)
+      NuMtxRotateZ(matrix, z);
+    break;
+  case 1:
+    if (y != 0)
+      NuMtxRotateY(matrix, y);
+    if (x != 0)
+      NuMtxRotateX(matrix, x);
+    if (z != 0)
+      NuMtxRotateZ(matrix, z);
+    break;
+  case 2:
+    if (y != 0)
+      NuMtxRotateY(matrix, y);
+    if (z != 0)
+      NuMtxRotateZ(matrix, z);
+    if (x != 0)
+      NuMtxRotateX(matrix, x);
+    break;
+  case 3:
+    if (z != 0)
+      NuMtxRotateZ(matrix, z);
+    if (x != 0)
+      NuMtxRotateX(matrix, x);
+    if (y != 0)
+      NuMtxRotateY(matrix, y);
+    break;
+  }
+}
+
+// Saga's name; the Mac target is the static MatrixReflection_CanOverride(),
+// which takes no arguments.
+// GLOBAL: LEGOBATMAN 0x00ab0580
+i32 (*MatrixReflection_CanOverrideFn)(void);
+
+// FUNCTION: LEGOBATMAN 0x005aed70
+i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane,
+                     numtx_s *result) {
+  switch (axis) {
+  case 1:
+    *result = *matrix;
+    result->m00 = -result->m00;
+    result->m10 = -result->m10;
+    result->m20 = -result->m20;
+    result->m30 = plane - (result->m30 - plane);
+    return 1;
+  case 2:
+    if (override_plane != 2000000.0f &&
+        (MatrixReflection_CanOverrideFn == NULL ||
+         MatrixReflection_CanOverrideFn() != 0)) {
+      plane = override_plane;
+    }
+    *result = *matrix;
+    result->m01 = -result->m01;
+    result->m11 = -result->m11;
+    result->m21 = -result->m21;
+    result->m31 = plane - (result->m31 - plane);
+    return 1;
+  case 3:
+    *result = *matrix;
+    result->m02 = -result->m02;
+    result->m12 = -result->m12;
+    result->m22 = -result->m22;
+    result->m32 = plane - (result->m32 - plane);
+    return 1;
+  default:
+    return 0;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x005aee80
+i32 MatrixReflectionVU0_AXISY(numtx_s *matrix, f32 plane, f32 override_plane,
+                              numtx_s *result) {
+  if (override_plane != 2000000.0f && (MatrixReflection_CanOverrideFn == NULL ||
+                                       MatrixReflection_CanOverrideFn() != 0)) {
+    plane = override_plane;
+  }
+  NuMtxCopyInline(&result->m00, &matrix->m00);
+  result->m01 = -result->m01;
+  result->m11 = -result->m11;
+  result->m21 = -result->m21;
+  result->m31 = plane - (result->m31 - plane);
+  return 1;
+}
+
+void SeekVec(NUVEC *result, NUVEC *current, NUVEC *target, f32 rate);
+float NuVecNorm(nuvec_s *out, nuvec_s *v);
+
+// No caller found and no Mac counterpart: seeks the three rotation rows of
+// `result` from `current` towards `target`, then renormalises them.
+// FUNCTION: LEGOBATMAN 0x005aeef0
+void SeekMtxUnk005aeef0(numtx_s *result, numtx_s *current, numtx_s *target,
+                        f32 rate) {
+  SeekVec((NUVEC *)&result->m00, (NUVEC *)&current->m00, (NUVEC *)&target->m00,
+          rate);
+  SeekVec((NUVEC *)&result->m10, (NUVEC *)&current->m10, (NUVEC *)&target->m10,
+          rate);
+  SeekVec((NUVEC *)&result->m20, (NUVEC *)&current->m20, (NUVEC *)&target->m20,
+          rate);
+  NuVecNorm((NUVEC *)&result->m00, (NUVEC *)&result->m00);
+  NuVecNorm((NUVEC *)&result->m10, (NUVEC *)&result->m10);
+  NuVecNorm((NUVEC *)&result->m20, (NUVEC *)&result->m20);
+}
+
+typedef struct nuquat_s {
+  f32 x;
+  f32 y;
+  f32 z;
+  f32 w;
+} NUQUAT;
+
+extern "C" {
+void NuMtxToQuat(NUMTX *m, NUQUAT *q);
+void NuQuatSlerp(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t);
+void NuQuatToMtx(NUQUAT *quat, NUMTX *out);
+}
+
+// FUNCTION: LEGOBATMAN 0x005aef70
+void QuatInterpolateRotationMatrix(NUMTX *result, NUMTX *first, NUMTX *second,
+                                   f32 fraction) {
+  NUQUAT a, b, interpolated;
+  NuMtxToQuat(second, &b);
+  NuMtxToQuat(first, &a);
+  NuQuatSlerp(&interpolated, &a, &b, fraction);
+  NuQuatToMtx(&interpolated, result);
 }
 
 // from saga legoapi/misc/utilities.cpp
