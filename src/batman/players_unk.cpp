@@ -1089,7 +1089,8 @@ struct Unk00a94740Entry {
 };
 
 struct Unk00a94740 {
-  u8 pad0[0x18];
+  i32 count; // 0x00, AvailableToPlayer loop bound
+  u8 pad4[0x18 - 4];
   Unk00a94740Entry *entries; // 0x18
   i16 *character_entry;      // 0x1c, -1 = none
 };
@@ -1420,6 +1421,111 @@ i32 ActivePlayerInRange(nuvec_s *position, float range_squared,
   return 0;
 }
 
+// Mac: GAMECHARACTERDATA_s, 0x240 bytes. CanPullLevers gates on flags13c
+// bit 4; AvailableToPlayer tests flags13c bit 31 and the weapon byte.
+typedef struct GAMECHARACTERDATA_s {
+  u8 pad0[0x13c];
+  u32 flags13c; // 0x13c
+  u8 pad140[0x22b - 0x140];
+  i8 weapon22b; // 0x22b
+  u8 pad22c[0x240 - 0x22c];
+} GCDATA;
+
+// GLOBAL: LEGOBATMAN 0x00acb82c
+extern GCDATA *GCDataList;
+
+i32 InStory(void);
+i32 HasFlagsUnk00641360(u32 flags);
+
+// FUNCTION: LEGOBATMAN 0x005c2ed0
+i32 AvailableToPlayer(u32 character_flags, u32 ability_flags, u32 flags1144,
+                      i32 weapon, i32 (*fn)(GAMECHARACTERDATA_s *),
+                      i32 require_all) {
+  i32 i;
+  for (i = 0; i < 8; i++) {
+    GameObject_s *obj = Player[i];
+    Unk_GameObject54 *cd;
+    if (obj == NULL || (cd = obj->p54) == NULL)
+      continue;
+    if (flags1144 != 0) {
+      if (obj->p1144 != NULL &&
+          (*(u32 *)&obj->p1144->flags14 & flags1144) == flags1144) {
+        if (!require_all)
+          return 1;
+      } else if (require_all)
+        continue;
+    }
+    if (character_flags != 0) {
+      if ((cd->model_flags & character_flags) == character_flags) {
+        if (!require_all)
+          return 1;
+      } else if (require_all)
+        continue;
+    }
+    if (ability_flags != 0) {
+      if ((cd->p24->flags13c & ability_flags) == ability_flags) {
+        if (!require_all)
+          return 1;
+      } else if (require_all)
+        continue;
+    }
+    if (weapon != -1) {
+      if (((GCDATA *)cd->p24)->weapon22b == weapon) {
+        if (!require_all)
+          return 1;
+      } else if (require_all)
+        continue;
+    }
+    if (fn != NULL) {
+      if (fn((GCDATA *)cd->p24))
+        return 1;
+    } else if (require_all)
+      return 1;
+  }
+  if (!InStory()) {
+    for (i = 0; i < g_unk00a94740->count; i++) {
+      if (g_unk00a94740->character_entry[i] == -1)
+        continue;
+      if ((GCDataList[i].flags13c & 0x80000000) && !Cheats_CheckFlags(0x100))
+        continue;
+      if (flags1144 != 0) {
+        if (HasFlagsUnk00641360(flags1144)) {
+          if (!require_all)
+            return 1;
+        } else if (require_all)
+          continue;
+      }
+      if (character_flags != 0) {
+        if ((CDataList[i].model_flags & character_flags) == character_flags) {
+          if (!require_all)
+            return 1;
+        } else if (require_all)
+          continue;
+      }
+      if (ability_flags != 0) {
+        if ((GCDataList[i].flags13c & ability_flags) == ability_flags) {
+          if (!require_all)
+            return 1;
+        } else if (require_all)
+          continue;
+      }
+      if (weapon != -1) {
+        if (GCDataList[i].weapon22b == weapon) {
+          if (!require_all)
+            return 1;
+        } else if (require_all)
+          continue;
+      }
+      if (fn != NULL) {
+        if (fn(&GCDataList[i]))
+          return 1;
+      } else if (require_all)
+        return 1;
+    }
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x005c30e0
 i32 GetMaxHitPoints(GameObject_s *obj) {
   if (obj->b24c != -1 && g_unk00960b08 != -1 &&
@@ -1629,16 +1735,6 @@ void LoseHitPoints(GameObject_s *obj, i32 count) {
     obj->current_hp--;
   }
 }
-
-// Gates the lever check on a GCDATA flag (+0x13c bit 4).
-typedef struct GCDATA_s {
-  u8 pad0[0x13c];
-  u32 flags13c; // 0x13c
-  u8 pad140[0x240 - 0x140];
-} GCDATA;
-
-// GLOBAL: LEGOBATMAN 0x00acb82c
-extern GCDATA *GCDataList;
 
 // FUNCTION: LEGOBATMAN 0x005c35b0
 i32 CanPullLeversUnk005c35b0(i32 character_id) {

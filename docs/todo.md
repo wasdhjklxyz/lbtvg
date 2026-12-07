@@ -14,7 +14,7 @@ from a weak Mac pairing (order/gapfill): check the code agrees; fix it in
 | group | todo | with saga body |
 |---|---|---|
 | [near pcbatman.cpp](#near-pcbatmancpp) | 41 | 37 |
-| [near rtleditor.cpp](#near-rtleditorcpp) | 42 | 33 |
+| [near rtleditor.cpp](#near-rtleditorcpp) | 41 | 32 |
 | [Action](#action) | 31 | 19 |
 | [near terrain.c](#near-terrainc) | 24 | 9 |
 | [near AIBugPit.cpp](#near-aibugpitcpp) | 10 | 6 |
@@ -274,7 +274,6 @@ from a weak Mac pairing (order/gapfill): check the code agrees; fix it in
 - [ ] `005a5dc0` 482 B `DrawFadeScreenWipe()`  **saga** `legoapi/render/core/render.cpp`
 - [ ] `00632800` 499 B `DrawRailSparks(RAILSYS_s*, int, GameObject_s*)`
 - [ ] `005cfa30` 501 B `StartBigJump(GameObject_s*, nuvec_s*, int, float, float, int, int)`  **hint** name (gapfill) · **saga** `legoapi/actions/movement/jumping.cpp`
-- [ ] `005c2ed0` 510 B `AvailableToPlayer(unsigned int, unsigned int, unsigned int, int, int (*)(GAMECHARACTERDATA_s*), int)`  **saga** `legoapi/characters/core/players.cpp`
 - [ ] `00639900` 516 B `WeaponOutCode(GameObject_s*)`  **hint** name (order) · **saga** `legoapi/characters/core/playeritems.cpp`
 - [ ] `00620160` 521 B `DrawHoseEx(GAMECHARACTERDATA_s*, numtx_s*, numtl_s*, float)`  **hint** name (gapfill)
 - [ ] `0067b270` 575 B `PCSaveSlot(int, void*, int, unsigned int)`  **saga** `gameframework/saveload.cpp`
