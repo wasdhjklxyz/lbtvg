@@ -43,11 +43,16 @@ static void NuMtxCopyInline(f32 *dst, f32 *src) {
   dst[15] = src[15];
 }
 
-extern struct numtx_s numtx_identity;
+// The second identity matrix, Mac vumtx_identity: the PC .data here is the
+// Mac order reversed (vumtx_identity, vuvec_oneB, vuvec_m1m1m11,
+// vuvec_m1m1m1m1, nuvec4_one, nuvec4_x..w, numtx_identity 0x9696f0; the zero
+// objects went to .bss).
+// GLOBAL: LEGOBATMAN 0x00969630
+extern struct numtx_s vumtx_identity;
 
-// saga NuMtxSetRotationYInline; rows 1 and 3 come from numtx_identity.
+// saga NuMtxSetRotationYInline; rows 1 and 3 come from vumtx_identity.
 static void NuMtxSetRotationYInline(f32 *m, i32 a) {
-  f32 *id = (f32 *)&numtx_identity;
+  f32 *id = (f32 *)&vumtx_identity;
   f32 c = NuCosApprox(a);
   f32 s = NuSinApprox(a);
   m[0] = c;
