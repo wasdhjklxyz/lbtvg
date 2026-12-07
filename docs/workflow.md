@@ -643,3 +643,13 @@ term order inside sums (NuMtxMul/MulR), pointer tie-breaks (Action_BigJump).
 - **`nuvec_s *p = &v[i - 1]; NuVec4Set(dst, p->x, p->y, p->z, 1)`** gives the
   y/z stack temporaries (DrawRopeCurvedDC).
 - **A 16-byte aligned local array** is `__declspec(align(16)) f32 a[32][4]`.
+- **`a = b = call()`** stores the right-hand global first (Game_Configure).
+- **`i32 size = n * sizeof(T); memset(p, 0, size); addr += size;`**: without
+  the local, `n` is reloaded after the memset (Game_Configure).
+- **Two constants picked by a flag**: `r = 255; g = 63; if (f) { r = 191;
+  g = 31; }` matched; saga's ternaries did not (MenuDrawEndChallenge).
+- **The indexed element written out in each branch** (no pointer local)
+  gives a separate `lea` per branch (TrueHeroBarActive).
+- **A same-TU helper with a constant-size memset** is inlined at that call
+  site only; calls with a variable size stay calls (GizmoBufferAlloc in
+  CreateGizmoSys).
