@@ -1476,6 +1476,56 @@ void LoseHP_EndDelay(GAMEMESSAGE_s *message) {
     NewBuzzFrames(g_unk00a96388[player].pad, 1, 0);
 }
 
+// Gates the lever check on a GCDATA flag (+0x13c bit 4).
+typedef struct GCDATA_s {
+  u8 pad0[0x13c];
+  u32 flags13c; // 0x13c
+  u8 pad140[0x240 - 0x140];
+} GCDATA;
+
+// GLOBAL: LEGOBATMAN 0x00acb82c
+extern GCDATA *GCDataList;
+
+// FUNCTION: LEGOBATMAN 0x005c35b0
+i32 CanPullLeversUnk005c35b0(i32 character_id) {
+  if (GCDataList[character_id].flags13c & 0x10)
+    return 0;
+  return CanPullLevers(character_id) != 0;
+}
+
+typedef struct STATUSCOLLECT_s {
+  u16 completion_points; // 0x00
+  u8 gold_bricks;        // 0x02
+  u8 flags;              // 0x03, 1: 100%, 2: all gold bricks
+} STATUSCOLLECT_s;
+
+// GLOBAL: LEGOBATMAN 0x00ab08ac
+extern STATUSCOLLECT_s *Game_CompletionSave;
+// GLOBAL: LEGOBATMAN 0x00ab39c0
+extern i32 g_unk00ab39c0;
+
+// The two customisable character ids (saga CharacterCustomiser).
+struct Unk00acad34 {
+  u8 pad0[0x84];
+  i16 id_weirdo1; // 0x84
+  i16 id_weirdo2; // 0x86
+};
+// GLOBAL: LEGOBATMAN 0x00acad34
+extern Unk00acad34 *g_unk00acad34;
+
+// saga misc/supportall.cpp body (player, 100% flag, customiser ids) behind
+// one more Batman global; Mac file order puts SuperWeirdo here.
+// FUNCTION: LEGOBATMAN 0x005c35e0
+i32 SuperWeirdo(GameObject_s *object) {
+  if (g_unk00ab39c0 != 0 && (object->b1fc & 0x80) &&
+      Game_CompletionSave != NULL && (Game_CompletionSave->flags & 1) &&
+      g_unk00acad34 != NULL &&
+      (object->type15b0 == g_unk00acad34->id_weirdo1 ||
+       object->type15b0 == g_unk00acad34->id_weirdo2))
+    return 1;
+  return 0;
+}
+
 extern "C" void *NuSpecialGetMtl(nuhspecial_s *special, int index);
 
 struct IDMTL_s {

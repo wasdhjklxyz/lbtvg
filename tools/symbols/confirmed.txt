@@ -3746,3 +3746,5 @@
 005bf1c0 GameObjectOrigin  Mac order between GameObjectToCameraDistances and PortalGameObject (0x5bf600 sits between, see GameObjectRotation); saga body shape (0x100 flag, model/collision origin joints, bounds, terrain origin); stub
 005c09f0 TargetGameObject  Mac order SetCanUse..GetRealPos and 12-parameter Mac signature; saga body (bolt cones, hostility mask, NuCos cone test); stub
 005c0f90 GameObj_GetName  Mac order (after SetFlicker on PC); saga body with Batman's customizer names; matched
+005c35e0 SuperWeirdo  saga supportall.cpp body (player bit, completion flag & 1, customiser ids 0x84/0x86) behind one Batman global; Mac players file order (between AvailableToPlayer and GetMaxHitPoints); matched
+005c3690 NuASin  header static: Mac _NuASin local 't' in many TUs, saga nutrig.h polynomial (pi/4, -1/6, -3/40, -5/112, -35/1152, 10430.4); matched
