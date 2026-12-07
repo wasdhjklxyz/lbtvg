@@ -692,3 +692,16 @@ term order inside sums (NuMtxMul/MulR), pointer tie-breaks (Action_BigJump).
 - **Float constants follow the source's grouping**: `x * 65536 / -360`
   compiled to -65536/360; parenthesising the product restored +65536 and
   -360 (CC_headlight_angle, caught by reloccheck).
+- **Chained assignment stores right to left**: `a = b = -1` stores `b`
+  first (GameAISysReset); two plain adjacent stores to externs can also come
+  out reversed (NuSpecialClearShadowLights).
+- **Float literal provenance shows in `__real@`**: `1.0f / 65535.0f` widened
+  to double is 0x3ef0001000000000, not the double 1/65535 (GizRandom,
+  GizTimer); `0.4f * 0.4f` folds one ulp away from `0.16f` (Levers);
+  `0.7853982f` widened, not the double pi/4 (NuSSAOFilter).
+  `(x * k) * -C` keeps the sign on the second constant.
+- **A ternary `d = c ? a : b` and an if/else assignment get different frame
+  slots.**
+- **RegisterGizmo slot stores in slot order**, whatever saga's order.
+- **A STUB marker binds to the next non-preprocessor line**: put it directly
+  above the definition (or above its `#if 0`); match.py warns otherwise.
