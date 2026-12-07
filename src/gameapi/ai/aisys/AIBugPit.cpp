@@ -156,9 +156,12 @@ struct AISCRIPT_s;
 void AIScriptOpenPakFileParse(AISCRIPT_s **script, void *pak, char *name,
                               char *path, VARIPTR *buf, VARIPTR *buf_end);
 
-// annotated in gameapi/ai/aiscript_unk.cpp
+// also annotated in gameapi/ai/aiscript_unk.cpp (same TU: 0x6a19a0..0x6b3370)
+// GLOBAL: LEGOBATMAN 0x00ad44f0
 extern VARIPTR *load_buff;
+// GLOBAL: LEGOBATMAN 0x00ad44f4
 extern VARIPTR *load_endbuff;
+// GLOBAL: LEGOBATMAN 0x00ad44f8
 extern AISCRIPT_s *load_aiscript;
 // GLOBAL: LEGOBATMAN 0x00ad4518
 extern char *load_path;
@@ -168,9 +171,9 @@ extern void *load_pakfile;
 // keyword "INCLUDE" in table 0x0099dce0
 // FUNCTION: LEGOBATMAN 0x006b32f0
 void xInclude(struct nufpar_s *parser) {
-  AISCRIPT_s *tmp_script = load_aiscript;
-  VARIPTR *tmp_buf_end = load_endbuff;
   VARIPTR *tmp_buf = load_buff;
+  VARIPTR *tmp_buf_end = load_endbuff;
+  AISCRIPT_s *tmp_script = load_aiscript;
   NuFParGetWord(parser);
   NuFParSuspend(parser);
   AIScriptOpenPakFileParse(&load_aiscript, load_pakfile, parser->word_buf,
