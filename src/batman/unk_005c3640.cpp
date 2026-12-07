@@ -36,6 +36,8 @@ static f32 NuVecDotInline(f32 *a, f32 *b);
 static f32 NuVecMagSqrInline(f32 *v);
 // FUNCTION: LEGOBATMAN 0x005c3a50
 static void NuVecMtxTransformInline(f32 *out, f32 *v, f32 *m);
+// FUNCTION: LEGOBATMAN 0x005c3a60
+static void NuMtxSetTransInline(f32 *m, f32 *v);
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.
@@ -52,4 +54,9 @@ void Unk_InlineUser_005c3640(f32 *v, f32 a, i32 i) {
   NuVec4NormInline(v, v + 4);
   NuVecCrossInline(v, v + 4, v + 8);
   NuVecMtxTransformInline(v, v + 4, v + 8);
+}
+
+// Keeps the header-static copies above alive.
+void Unk_InlineUser_Hs_005c3a60(f32 *v, i32 i) {
+  NuMtxSetTransInline(v + 16, v);
 }

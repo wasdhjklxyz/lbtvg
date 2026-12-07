@@ -20,6 +20,16 @@ static f32 NuFdiv(f32 a, f32 b) {
   return a / b;
 }
 
+// 22 bytes, a in eax, b on the stack: saga's NuAngSub with a >= 0x8000 test
+// (NuAngSub is a global on the Mac); emitted between NuFdiv and NuFsign. Name
+// unproven.
+static i32 NuAngSubInline(i32 a, i32 b) {
+  i32 d = (a - b) & 0xffff;
+  if (d >= 0x8000)
+    d -= 0x10000;
+  return d;
+}
+
 // -1, 0 or 1 (the global NuFsign has no 0 case).
 static f32 NuFsign(f32 f) {
   if (f > 0.0f)
@@ -84,6 +94,22 @@ static void NuVecSubInline(f32 *out, f32 *a, f32 *b) {
   out[0] = a[0] - b[0];
   out[1] = a[1] - b[1];
   out[2] = a[2] - b[2];
+}
+
+// 16 bytes, v in eax: xyz = 0, w = 1; name unproven.
+static void NuVec4ZeroW1Inline(f32 *v) {
+  v[0] = 0.0f;
+  v[1] = 0.0f;
+  v[2] = 0.0f;
+  v[3] = 1.0f;
+}
+
+// 29 bytes, m in eax, v in ecx: row 3 = v, then w = 1. The copy has to be the
+// inlined NuVec4Copy: written out, the dead v[3] store is dropped. Name
+// unproven.
+static void NuMtxSetTransInline(f32 *m, f32 *v) {
+  NuVec4Copy(m + 12, v);
+  m[15] = 1.0f;
 }
 
 // Global vector functions (nuvec_unk.cpp, C++ linkage) wrapped by the statics

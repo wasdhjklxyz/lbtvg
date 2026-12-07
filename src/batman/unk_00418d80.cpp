@@ -6,6 +6,8 @@
 
 // FUNCTION: LEGOBATMAN 0x00418d80
 static f32 NuFabs(f32 f);
+// FUNCTION: LEGOBATMAN 0x00418da0
+static i32 NuAngSubInline(i32 a, i32 b);
 // FUNCTION: LEGOBATMAN 0x00418dc0
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x00418e80
@@ -20,4 +22,9 @@ void Unk_InlineUser_00418d80(f32 *v, f32 a, i32 i) {
   v[0] = NuSinApprox(i);
   v[1] = NuCosApprox(i);
   NuVec4Set(v, a, a, a, a);
+}
+
+// Keeps the header-static copies above alive.
+void Unk_InlineUser_Hs_00418da0(f32 *v, i32 i) {
+  v[1] = (f32)NuAngSubInline(i, (i32)v[0]);
 }

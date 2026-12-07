@@ -33,6 +33,8 @@ static void NuVecMtxTransformInline(f32 *out, f32 *v, f32 *m);
 static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x006a10f0
 static f32 NuFdiv(f32 a, f32 b);
+// FUNCTION: LEGOBATMAN 0x006a1130
+static i32 NuAngSubInline(i32 a, i32 b);
 // FUNCTION: LEGOBATMAN 0x006a1150
 static f32 NuFsign(f32 f);
 // FUNCTION: LEGOBATMAN 0x006a1180
@@ -303,4 +305,9 @@ void Unk_InlineUser_VecWrap_006a1420(f32 *v) {
   NuVecMinInline(v, v + 4, v + 8);
   NuVecMaxInline(v, v + 4, v + 8);
   NuVecMtxTransformInline(v, v + 4, v + 8);
+}
+
+// Keeps the header-static copies above alive.
+void Unk_InlineUser_Hs_006a1130(f32 *v, i32 i) {
+  v[1] = (f32)NuAngSubInline(i, (i32)v[0]);
 }

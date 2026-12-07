@@ -14,6 +14,8 @@ static f32 NuVecMagInline(f32 *v);
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0060fa80
 static void NuMtxCopyInline(f32 *dst, f32 *src);
+// FUNCTION: LEGOBATMAN 0x0060fae0
+static void NuMtxSetTransInline(f32 *m, f32 *v);
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0060f8e0
@@ -149,3 +151,8 @@ void Unk_InlineUser_AddSub_0060f9d0(f32 *v) {
 
 // Keeps the vector wrapper copies above alive.
 void Unk_InlineUser_VecWrap_0060fa30(f32 *v) { NuVec4NormInline(v, v + 4); }
+
+// Keeps the header-static copies above alive.
+void Unk_InlineUser_Hs_0060fae0(f32 *v, i32 i) {
+  NuMtxSetTransInline(v + 16, v);
+}

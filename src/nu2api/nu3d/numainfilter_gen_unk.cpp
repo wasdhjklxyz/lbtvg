@@ -42,6 +42,8 @@ static f32 NuCosApprox(i32 angle);
 static void NuVec4Copy(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x006fd420
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+// FUNCTION: LEGOBATMAN 0x006fd440
+static void NuVec4ZeroW1Inline(f32 *v);
 // FUNCTION: LEGOBATMAN 0x006fd450
 static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
 // FUNCTION: LEGOBATMAN 0x006fd470
@@ -207,3 +209,6 @@ void Unk_InlineUser_VecWrap_006fd4d0(f32 *v) {
   NuVecMaxInline(v, v + 4, v + 8);
   NuVecMtxTransformInline(v, v + 4, v + 8);
 }
+
+// Keeps the header-static copies above alive.
+void Unk_InlineUser_Hs_006fd440(f32 *v, i32 i) { NuVec4ZeroW1Inline(v + 12); }

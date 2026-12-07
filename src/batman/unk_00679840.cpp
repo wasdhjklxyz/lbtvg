@@ -20,6 +20,8 @@ static void NuVecMaxInline(f32 *out, f32 *a, f32 *b);
 static void NuVec4Copy(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x00678bc0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+// FUNCTION: LEGOBATMAN 0x00678be0
+static void NuVec4ZeroW1Inline(f32 *v);
 // FUNCTION: LEGOBATMAN 0x00678bf0
 static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
 // FUNCTION: LEGOBATMAN 0x00678c10
@@ -533,3 +535,6 @@ void Unk_InlineUser_VecWrap_00678cb0(f32 *v) {
   NuVecMinInline(v, v + 4, v + 8);
   NuVecMaxInline(v, v + 4, v + 8);
 }
+
+// Keeps the header-static copies above alive.
+void Unk_InlineUser_Hs_00678be0(f32 *v, i32 i) { NuVec4ZeroW1Inline(v + 12); }
