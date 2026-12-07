@@ -26,6 +26,7 @@ void Unk_InlineUser_005b6c50(f32 *v, f32 a, i32 i) {
 #include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
+#include "gameobject_unk.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -401,6 +402,14 @@ void GameAnimSet_EvaluateState(GAMEANIMOBJ *set);
 void Unk_GameAnimSet00604320(GAMEANIMOBJ *set, nuvec_s *pos, f32 *radius, i32 a,
                              i32 b, i32 c, i32 d);
 
+// FUNCTION: LEGOBATMAN 0x005b7350
+static void GizObstacle_Unk005b7350(GIZOBSTACLE *obstacle, i32 mode) {
+  obstacle->v28 = obstacle->position;
+  obstacle->f6c = 1.0f;
+  Unk_GameAnimSet00604320(obstacle->parts, &obstacle->v28, &obstacle->f6c, 0,
+                          mode, 1, 1);
+}
+
 // FUNCTION: LEGOBATMAN 0x005b7390
 static void GizObstacle_ResetUnk005b7390(GIZOBSTACLE *obstacle,
                                          WORLDINFO_s *world) {
@@ -673,6 +682,52 @@ void GizObstacles_StoreProgress(void *world, void *sys_ptr,
     if ((obstacle->flags90 & 0x200000) && obstacle->f80 > 0.0f)
       progress->a90[word] |= bit;
   }
+}
+
+// GLOBAL: LEGOBATMAN 0x00ab3960
+extern GameObject_s *Player[8];
+
+void NewBuzz(nupad_s *pad, f32 duration, i32 flags);
+nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
+void GizmoBlowUpTypeBlowUp(WORLDINFO_s *world, i32 type_index, nuvec_s *pos);
+
+// FUNCTION: LEGOBATMAN 0x005b9070
+i32 GizObstacles_Hit(void *world, GIZOBSTACLE *obstacle, nuvec_s *position,
+                     i32 player, i32 unk) {
+  if (!obstacle->visible || !obstacle->active || obstacle->b18)
+    return 0;
+  if (obstacle->flags90 & 0x800) {
+    obstacle->b17 = 1;
+    if (player != -1 && (Player[player]->b1fc & 0x80))
+      NewBuzz(Player[player]->p112c->pad0, 0.1f, 0);
+    return 1;
+  }
+  if (obstacle->flags90 & 0x1000) {
+    if (obstacle->sbc != -1) {
+      if (obstacle->flags90 & 0x200) {
+        if (obstacle->parts != NULL) {
+          for (OBSTACLEANIMOBJ *obj =
+                   (OBSTACLEANIMOBJ *)obstacle->parts->object_data;
+               obj != NULL; obj = obj->next) {
+            nuvec_s *pos = NuSpecialGetDrawPos(&obj->special);
+            if (pos != NULL)
+              GizmoBlowUpTypeBlowUp((WORLDINFO_s *)world, obstacle->sbc, pos);
+          }
+        }
+      } else {
+        GizmoBlowUpTypeBlowUp((WORLDINFO_s *)world, obstacle->sbc,
+                              &obstacle->v28);
+      }
+    }
+    Unk00604b00(obstacle->parts);
+    GizObstacle_Unk005b7350(obstacle, 2);
+    Unk00604f10(obstacle->parts, 0);
+    obstacle->b18 = 1;
+    if (player != -1 && (Player[player]->b1fc & 0x80))
+      NewBuzz(Player[player]->p112c->pad0, 0.1f, 0);
+    return 1;
+  }
+  return 0;
 }
 
 void GizmoObstacle_Activate(GIZMO *gizmo, i32 active);

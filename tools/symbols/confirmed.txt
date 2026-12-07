@@ -3696,3 +3696,4 @@
 005b76d0 GizObstacle_PlayForwards  Mac body: SetRepeating(type 2 && !bit 20), Play(control * f64 / f60), f54 = f50 unless type 4
 005b7770 GizObstacle_PlayBackwards  Mac body: as PlayForwards with -control and no f54 store
 005b7800 GizObstacle_StopLooping  Mac body: bit 20 = arg, SetRepeating(parts, !arg)
+005b9070 GizObstacles_Hit  Mac T (void *, GIZOBSTACLE_s *, nuvec_s *, int, int): bit 17 / blow-up + JumpToEnd + hide, NewBuzz 0.1 for the player
