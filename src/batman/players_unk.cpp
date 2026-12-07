@@ -21,6 +21,12 @@ static void NuMtxCopyInline(f32 *dst, f32 *src);
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x005bba70
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+// The players TU's sin/cos copies (callers 0x5c1d80 and LoseHitPoints; the
+// copies sit before SetPlayerIDs, which is in gameapi/gameobjects_unk.cpp).
+// FUNCTION: LEGOBATMAN 0x005c11d0
+static f32 NuSinApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x005c1270
+static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x005c3660
 static f32 NuFsign(f32 f);
 // FUNCTION: LEGOBATMAN 0x005c38a0

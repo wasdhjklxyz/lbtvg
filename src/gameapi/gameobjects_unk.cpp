@@ -10,9 +10,9 @@
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x005c11b0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-// FUNCTION: LEGOBATMAN 0x005c11d0
+// The NuSinApprox/NuCosApprox copies at 0x5c11d0/0x5c1270 are annotated in
+// batman/players_unk.cpp: their callers (0x5c1d80, LoseHitPoints) are there.
 static f32 NuSinApprox(i32 angle);
-// FUNCTION: LEGOBATMAN 0x005c1270
 static f32 NuCosApprox(i32 angle);
 
 struct EQUIVALENTOBJECTGROUP_s {
