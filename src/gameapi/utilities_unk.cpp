@@ -734,6 +734,86 @@ void EvalAnim2(nuhspecial_s *special, float frame) {
   NuSpecialUpdate(special);
 }
 
+int NuSpecialExistsFn(nuhspecial_s *sp);
+
+// STUB: LEGOBATMAN 0x005b1100
+// differs: orig re-tests the reloaded anim pointer before
+// NuAnimData2CalcMatrix (test ecx, ecx); ours folds that test away after the
+// cmp [slot], 0 check (also tried a __forceinline helper).
+void SetAnimFrame(nuhspecial_s *special, float frame) {
+  if (NuSpecialExistsFn(special) == 0)
+    return;
+  numtx_s matrix;
+  NuMtxSetIdentity(&matrix);
+  nuinstanim_s *instance_animation = NuSpecialGetInstAnim(special);
+  if (instance_animation == NULL)
+    return;
+  if (special->scene->instance_animation_data[instance_animation->anim_ix] ==
+      NULL)
+    return;
+  void *animation =
+      special->scene->instance_animation_data[instance_animation->anim_ix];
+  // The animation data starts with its end frame.
+  f32 end_frame = *(f32 *)animation;
+  if (frame == 1000000000.0)
+    frame = end_frame;
+  if (frame >= 1.0f && frame <= end_frame) {
+    if (animation != NULL)
+      NuAnimData2CalcMatrix(animation, 0, frame, &matrix);
+    instance_animation->mtx = matrix;
+    numtx_s *instance_matrix = NuSpecialGetInstanceMtx(special);
+    instance_animation->mtx.m30 = instance_matrix->m30;
+    instance_animation->mtx.m31 = instance_matrix->m31;
+    instance_animation->mtx.m32 = instance_matrix->m32;
+    instance_animation->ltime = frame;
+  }
+}
+
+// Name after saga (0x72c7f0).
+f32 NuSpecialGetAnimEndFrame(nuhspecial_s *special);
+
+// FUNCTION: LEGOBATMAN 0x005b11f0
+f32 NuSpecialGetAnimPos(nuhspecial_s *special) {
+  f32 position = 0.0f;
+  nuinstanim_s *animation = NuSpecialGetInstAnim(special);
+  if (animation != NULL &&
+      special->scene->instance_animation_data[animation->anim_ix] != NULL) {
+    f32 end_frame = NuSpecialGetAnimEndFrame(special);
+    position = (animation->ltime - 1.0f) / (end_frame - 1.0f);
+    if (position < 0.0f)
+      position = 0.0f;
+    else if (position > 1.0f)
+      position = 1.0f;
+  }
+  return position;
+}
+
+struct numtl_s;
+// Name after saga (0x71af80).
+void NuRndrRect2di(i32 x, i32 y, i32 width, i32 height, u32 colour,
+                   numtl_s *material);
+
+// FUNCTION: LEGOBATMAN 0x005b12c0
+void DrawRectRGBA(float x, float y, float width, float height, u32 colour,
+                  numtl_s *material, i32 alignment, float scale) {
+  width = width * scale;
+  height = height * scale;
+  i32 rect_width = (i32)(width * 10240.0f * 0.5f);
+  i32 rect_height = (i32)(height * 3584.0f * 0.5f);
+  if ((alignment & 5) == 4)
+    y += height;
+  else if ((alignment & 5) == 0)
+    y += height * 0.5f;
+  alignment &= 10;
+  if (alignment == 8)
+    x -= width;
+  else if (alignment == 0)
+    x -= width * 0.5f;
+  NuRndrRect2di((i32)((x + 1.0f) * 0.5f * 10240.0f),
+                (i32)((2.0f - (y + 1.0f)) * 0.5f * 3584.0f), rect_width,
+                rect_height, colour, material);
+}
+
 // FUNCTION: LEGOBATMAN 0x005b1280
 void SaveSceneObjectAnimTFactors(nugscn_s *scene) {
   if (scene == NULL)
@@ -752,3 +832,12 @@ void SaveSceneObjectAnimTFactors(nugscn_s *scene) {
       animation->saved_tfactor = animation->tfactor;
   } while (count != 0);
 }
+
+// GLOBAL: LEGOBATMAN 0x00ab0584
+extern i32 texanimbits;
+
+// Name after saga (0x712c70).
+void NuTexAnimSetSignals(i32 bits);
+
+// FUNCTION: LEGOBATMAN 0x005b1500
+void SetTexAnimSignals(void) { NuTexAnimSetSignals(texanimbits); }
