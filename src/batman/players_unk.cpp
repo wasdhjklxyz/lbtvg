@@ -147,7 +147,9 @@ typedef struct GIZMOTYPE_s {
   i32 (*get_visibility_fn)(void *gizmo);                                // 0x60
   void *(*get_pos_fn)(void *gizmo);                                     // 0x64
   i32 (*using_special_fn)(void *out, void *world, i32 max, char *name); // 0x68
-  u32 pad6c[(0x7c - 0x6c) / 4];
+  i32 (*bolt_hit_plat_fn)(void *world, void *data, struct BOLT_s *bolt,
+                          unsigned char *hit); // 0x6c
+  u32 pad70[(0x7c - 0x70) / 4];
   void (*clear_progress_fn)(void *world, void *progress);             // 0x7c
   void (*store_progress_fn)(void *world, void *data, void *progress); // 0x80
   void (*reset_fn)(void *world, void *data, void *progress);          // 0x84
@@ -564,6 +566,58 @@ i32 GizmoGetGizmosUsingSpecial(GIZMOSYS_s *gizmo_sys, void *world,
 
 // FUNCTION: LEGOBATMAN 0x005bc980
 i32 GizmoGetGuid(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo) { return -1; }
+
+// FUNCTION: LEGOBATMAN 0x005bced0
+i32 GizmoIsNameUnique(GIZMOSYS_s *gizmo_sys, char *name) {
+  if (gizmo_sys != NULL && name != NULL) {
+    GIZMOTYPE *type = gizmotypes->types;
+    GIZMOSET *set = gizmo_sys->sets;
+    for (i32 type_index = 0; type_index < gizmotypes->count;
+         ++type_index, ++type, ++set) {
+      if (type->get_gizmo_name_fn == NULL)
+        continue;
+      GIZMO *gizmo = set->gizmos;
+      for (i32 gizmo_index = 0; gizmo_index < set->count;
+           ++gizmo_index, ++gizmo) {
+        if (NuStrICmp(name, type->get_gizmo_name_fn(gizmo)) == 0)
+          return 0;
+      }
+    }
+  }
+  return 1;
+}
+
+unsigned char NuToUpper(unsigned char c);
+
+// FUNCTION: LEGOBATMAN 0x005bcf60
+i32 GizmoNameUsesPrefix(char *name, char *prefix) {
+  if (name == NULL || prefix == NULL)
+    return 0;
+  while (*name != '\0') {
+    if (NuToUpper(*name) != NuToUpper(*prefix))
+      return 0;
+    ++prefix;
+    ++name;
+  }
+  return 1;
+}
+
+struct BOLT_s;
+
+// FUNCTION: LEGOBATMAN 0x005bd130
+i32 GizmoSys_BoltHitPlat(GIZMOSYS_s *gizmo_sys, void *world, BOLT_s *bolt,
+                         unsigned char *hit) {
+  if (gizmotypes != NULL && gizmo_sys != NULL && bolt != NULL) {
+    GIZMOTYPE *type = gizmotypes->types;
+    GIZMOSET *set = gizmo_sys->sets;
+    for (i32 i = 0; i < gizmotypes->count; i++, set++, type++) {
+      if (type->bolt_hit_plat_fn != NULL &&
+          type->bolt_hit_plat_fn(world, set->data, bolt, hit) != 0)
+        return 1;
+    }
+  }
+  return 0;
+}
 
 // GLOBAL: LEGOBATMAN 0x00960114
 extern i32 gizmoerrorlogsize;

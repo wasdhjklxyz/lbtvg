@@ -3730,3 +3730,6 @@
 005bc3d0 ResetGizmoType          saga body: type by name when -1, count = 0, memset gizmos max_count*8
 005bc430 AddGizmo                saga body: appends GIZMO {object, 0, type_id} to sets[type_id]
 005bc4a0 GizmoFindByData         saga body: same shape as GizmoFindByName comparing gizmo->object
+005bced0 GizmoIsNameUnique       saga body: NuStrICmp against every gizmo name; Mac order after GizmoGetGuid
+005bcf60 GizmoNameUsesPrefix     saga body: NuToUpper char compare over name
+005bd130 GizmoSys_BoltHitPlat    bolt_hit_plat slot (0x6c) loop returning 1 on first hit, saga body
