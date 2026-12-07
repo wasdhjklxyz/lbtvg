@@ -1,0 +1,4 @@
+# one line per address, written by tools/progress.py; union never conflicts and
+# progress.py resolves duplicate addresses (see the comments there)
+tools/symbols/sizes.tsv merge=union
+tools/symbols/fuzzy.tsv merge=union

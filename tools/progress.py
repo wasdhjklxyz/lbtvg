@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """Progress: badge, map and todo list, all derived from src/ annotations.
 
-    tools/progress.py            print the summary
+    tools/progress.py            print the summary (and refresh sizes.tsv if
+                                 orig/ has the exe; the pre-commit hook runs this)
     tools/progress.py --write    also rewrite README badge, docs/todo.md,
-                                 site/data.json (the pre-commit hook runs this)
+                                 site/data.json (CI does this on push to main:
+                                 .github/workflows/progress.yml)
 
-Inputs (all tracked, so this works on a fresh clone):
+Inputs (all tracked, so this works on a fresh clone, without the exe):
   tools/symbols/functions.tsv   every function ghidra found in game code
+  tools/symbols/sizes.tsv       sizes of annotated functions ghidra missed
+  tools/symbols/fuzzy.tsv       stub fuzzy %, keyed by source sha1
   tools/symbols/pc-names.csv    PC <-> Mac 1.0.1 names
   docs/linkmap.md               leaked source-file anchors
   src/**                        // FUNCTION: / // STUB: annotations
@@ -21,6 +25,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TEXT_LO, TEXT_HI = 0x00401000, 0x0073C8FB  # game region of .text (docs/recon.md)
 ANNOT = re.compile(r"//\s*(FUNCTION|STUB|SYNTHETIC):\s*LEGOBATMAN\s+0x([0-9a-fA-F]+)")
+EXE = ROOT / "orig/LEGOBatman.exe"
+SIZES = ROOT / "tools/symbols/sizes.tsv"
+FUZZY = ROOT / "tools/symbols/fuzzy.tsv"
 
 MATCHED, STUB, NAMED, UNKNOWN = "matched", "stub", "named", "unknown"
 METHOD = {}                   # addr -> how its name was paired (tools/macnames.py)
@@ -49,12 +56,16 @@ def load():
     # functions annotated in src/ that ghidra never found: size them from the exe
     # (linear disassembly up to the first int3 or the next known start; the
     # next start alone can swallow other functions ghidra missed)
+    # Without the exe (CI) the sizes come from SIZES, which every run with the
+    # exe rewrites. It is merge=union (.gitattributes), so an address can appear
+    # twice after a merge; sizes only shrink as more starts become known, so the
+    # smaller one is the newer.
     missing = [a for a in state if a not in funcs and TEXT_LO <= a < TEXT_HI]
-    if missing:
+    if missing and EXE.exists():
         import bisect, pefile
         from capstone import Cs, CS_ARCH_X86, CS_MODE_32
         md = Cs(CS_ARCH_X86, CS_MODE_32)
-        pe = pefile.PE(str(ROOT / "orig/LEGOBatman.exe"), fast_load=True)
+        pe = pefile.PE(str(EXE), fast_load=True)
         base = pe.OPTIONAL_HEADER.ImageBase
         starts = sorted(set(funcs) | set(state))
         for a in missing:
@@ -69,6 +80,24 @@ def load():
             while n and body[n - 1] in (0xCC, 0x90):
                 n -= 1
             funcs[a] = (n, "FUN_%08x" % a)
+        SIZES.write_text("# addr\tsize  (annotated functions ghidra missed; tools/progress.py "
+                         "writes this when orig/ has the exe)\n" +
+                         "".join(f"{a:08x}\t{funcs[a][0]}\n" for a in sorted(missing)))
+    elif missing:
+        cached = {}
+        if SIZES.exists():
+            for line in SIZES.read_text().splitlines():
+                if line and not line.startswith("#"):
+                    a, s = line.split("\t")
+                    a, s = int(a, 16), int(s)
+                    cached[a] = min(s, cached.get(a, s))
+        unsized = [a for a in missing if a not in cached]
+        if unsized:
+            sys.exit(f"progress: no exe and {len(unsized)} annotated functions have no size in "
+                     f"{SIZES.relative_to(ROOT)} (first {unsized[0]:08x}); run tools/progress.py "
+                     "where orig/ has the exe and commit it")
+        for a in missing:
+            funcs[a] = (cached[a], "FUN_%08x" % a)
     # ghidra sometimes merged two functions into one entry: cut every function
     # at the next known start (ghidra's or an annotation) so no byte counts twice
     order = sorted(set(funcs) | {a for a in state if TEXT_LO <= a < TEXT_HI})
@@ -190,6 +219,61 @@ def write_todo(funcs, state, names, saga, by):
     (ROOT / "docs/todo.md").write_text("\n".join(lines))
 
 
+# --- fuzzy % for stubs (tools/fuzzy.py) ---------------------------------------
+# Computing them needs the exe and VC8, so runs that have both record them in
+# FUZZY with the sha1 of the stub's source file; a run without them (CI) only
+# trusts a score whose file is unchanged. FUZZY is merge=union like SIZES.
+def stub_files():
+    out = {}
+    for f in list(ROOT.glob("src/**/*.c")) + list(ROOT.glob("src/**/*.cpp")):
+        for kind, a in ANNOT.findall(f.read_text(errors="ignore")):
+            if kind == "STUB":
+                out[int(a, 16)] = f.relative_to(ROOT).as_posix()
+    return out
+
+
+def refresh_fuzzy(funcs):
+    sys.path.insert(0, str(ROOT / "tools"))
+    import match
+    if not (EXE.exists() and (match.VC8 / "Bin/cl.exe").exists()):
+        return  # without the compiler every stub would score 0
+    try:
+        from fuzzy import stub_scores
+        scores = stub_scores(lambda a: funcs[a][0] if a in funcs else None)
+    except Exception as e:
+        print(f"progress: fuzzy scores not refreshed ({e})", file=sys.stderr)
+        return
+    import hashlib
+    files, sha = stub_files(), {}
+    rows = []
+    for a in sorted(scores):
+        if a in files:
+            f = files[a]
+            sha.setdefault(f, hashlib.sha1((ROOT / f).read_bytes()).hexdigest())
+            rows.append(f"{a:08x}\t{scores[a]}\t{f}\t{sha[f]}\n")
+    FUZZY.write_text("# addr\tpct\tfile\tsha1 of file  (stub scores; tools/progress.py writes this "
+                     "when it has the exe and VC8)\n" + "".join(rows))
+
+
+def fuzzy_scores():
+    import hashlib
+    if not FUZZY.exists():
+        return {}
+    files, sha, out = stub_files(), {}, {}
+    for line in FUZZY.read_text().splitlines():
+        if not line or line.startswith("#"):
+            continue
+        a, p, f, h = line.split("\t")
+        a = int(a, 16)
+        if files.get(a) != f:
+            continue
+        if f not in sha:
+            sha[f] = hashlib.sha1((ROOT / f).read_bytes()).hexdigest()
+        if sha[f] == h:
+            out[a] = float(p)
+    return out
+
+
 # --- site/data.json: everything the GitHub Pages map needs --------------------
 def write_site(funcs, lib, names, state, saga, total, by, pct):
     import json, datetime
@@ -202,13 +286,7 @@ def write_site(funcs, lib, names, state, saga, total, by, pct):
             where.setdefault(a, f.relative_to(ROOT).as_posix())
             src_name.setdefault(a, m.group(2).strip())
     code = {MATCHED: "m", STUB: "s", NAMED: "n", UNKNOWN: "u"}
-    try:  # fuzzy % for stubs (tools/fuzzy.py); needs the compiler, so optional
-        sys.path.insert(0, str(ROOT / "tools"))
-        from fuzzy import stub_scores
-        fuzzy = stub_scores(lambda a: funcs[a][0] if a in funcs else None)
-    except Exception as e:
-        print(f"progress: no fuzzy scores ({e})", file=sys.stderr)
-        fuzzy = {}
+    fuzzy = fuzzy_scores()
     rows = []
     for a in sorted(funcs):
         s, gname = funcs[a]
@@ -236,6 +314,7 @@ def main(argv):
     total, by, pct = summary(funcs, lib, state)
     print(f"{by[MATCHED][0]} functions matched, {by[MATCHED][1]:,} / {total:,} bytes of game code "
           f"({pct:.2f}%); {by[STUB][0]} stubs; {by[NAMED][0]} named todo; {by[UNKNOWN][0]} unnamed todo.")
+    refresh_fuzzy(funcs)
     if "--write" in argv or "--readme" in argv:
         write_badge(pct)
         saga = saga_bodies()

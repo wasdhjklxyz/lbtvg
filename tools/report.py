@@ -3,7 +3,7 @@
 
     tools/report.py [site/data.json] > report.json
 
-Built from site/data.json (committed by the pre-commit hook), so it runs in
+Built from site/data.json (committed by CI, progress.yml), so it runs in
 CI with plain Python: no exe, no compiler. Same numbers as the badge: game
 .text only, library code ('l') left out. Units are our source files; code
 not written yet goes into one auto-generated "unassigned" unit. A function
