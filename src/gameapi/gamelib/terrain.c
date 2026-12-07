@@ -139,7 +139,9 @@ typedef struct TERRSET {
   TERRAIN_GROUP *groups; // 0x00
   u32 pad04[(0x68 - 4) / 4];
   TERRAIN_PLATFORM *platforms; // 0x68
-  u32 pad6c[(0x198 - 0x6c) / 4];
+  u32 pad6c[(0x148 - 0x6c) / 4];
+  void *spatial_nodes; // 0x148
+  u32 pad14c[(0x198 - 0x14c) / 4];
   TERRAIN_TRACK_SLOT track_slots[64]; // 0x198
   u32 pad798[(0xa488 - 0x798) / 4];
   i32 max_groups;    // 0xa488
@@ -471,6 +473,119 @@ void TerrainTrackFlush(void) {
 // FUNCTION: LEGOBATMAN 0x0056b190
 f32 NewShadow(NUVEC *position, f32 a, f32 height, i32 terrain_mask) {
   return NewShadowEx(position, a, height, height, terrain_mask);
+}
+
+// FUNCTION: LEGOBATMAN 0x0056f8c0
+void TerrainAddWallSpline(void *node, TERRSET *terrain) {
+  ((void **)node)[-1] = terrain->spatial_nodes;
+  terrain->spatial_nodes = node;
+}
+
+// FUNCTION: LEGOBATMAN 0x0056f8e0
+void TerrainRemoveWallSpline(void *node, TERRSET *terrain) {
+  void *previous;
+  void *next;
+  if (terrain == NULL)
+    return;
+  previous = terrain->spatial_nodes;
+  if (previous == NULL)
+    return;
+  if (previous == node) {
+    terrain->spatial_nodes = ((void **)node)[-1];
+    return;
+  }
+  next = previous;
+  do {
+    previous = next;
+    next = ((void **)previous)[-1];
+    if (next == node) {
+      ((void **)previous)[-1] = ((void **)node)[-1];
+      return;
+    }
+  } while (next != NULL);
+}
+
+// FUNCTION: LEGOBATMAN 0x0056f920
+void FullDeflect(NUVEC *normal, NUVEC *movement, NUVEC *result) {
+  f32 deflection = (-movement->y * normal->y) + (-movement->x * normal->x) +
+                   (-movement->z * normal->z) + 0.0003f;
+  result->x = normal->x * deflection + movement->x;
+  result->y = normal->y * deflection + movement->y;
+  result->z = normal->z * deflection + movement->z;
+}
+
+// FUNCTION: LEGOBATMAN 0x0056f980
+void FullDeflectSmallY(NUVEC *normal, NUVEC *movement, NUVEC *result) {
+  f32 deflection = (-movement->y * normal->y) + (-movement->x * normal->x) +
+                   (-movement->z * normal->z) + 0.0003f;
+  result->x = normal->x * deflection + movement->x;
+  result->y = normal->y * deflection * TerrWallDeflectYScale + movement->y;
+  result->z = normal->z * deflection + movement->z;
+}
+
+// FUNCTION: LEGOBATMAN 0x0056f9e0
+i32 FullDeflectTest(NUVEC *normal, NUVEC *movement, NUVEC *result) {
+  f32 deflection = (-movement->y * normal->y) + (-movement->x * normal->x) +
+                   (-movement->z * normal->z) + 0.0003f;
+  result->x = normal->x * deflection + movement->x;
+  result->y = normal->y * deflection + movement->y;
+  result->z = normal->z * deflection + movement->z;
+  return deflection > 0.0f;
+}
+
+// STUB: LEGOBATMAN 0x0056fa50
+// frame only: orig keeps original_length in the dead `movement` slot (no
+// own locals); ours gives it a 4-byte local (push ecx) and shifts offsets.
+void FullDeflectSize(NUVEC *normal, NUVEC *movement, NUVEC *result) {
+  f32 deflection = (-movement->y * normal->y) + (-movement->x * normal->x) +
+                   (-movement->z * normal->z);
+  f32 original_length =
+      NuFsqrt(movement->x * movement->x + movement->y * movement->y +
+              movement->z * movement->z);
+  f32 deflected_length;
+  result->x = normal->x * deflection + movement->x;
+  result->y = normal->y * deflection + movement->y;
+  result->z = normal->z * deflection + movement->z;
+  deflected_length = NuFsqrt(result->x * result->x + result->y * result->y +
+                             result->z * result->z);
+  if (deflected_length != 0.0f) {
+    f32 scale = (original_length * 0.75f) / deflected_length + 0.25f;
+    result->x *= scale;
+    result->y *= scale;
+    result->z *= scale;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0056fb50
+void FullReflect(NUVEC *normal, NUVEC *movement, NUVEC *result) {
+  f32 reflection = (-movement->y * normal->y) + (-movement->x * normal->x) +
+                   (-movement->z * normal->z);
+  result->x = normal->x * reflection * 2.0f + movement->x;
+  result->y = normal->y * reflection * 2.0f + movement->y;
+  result->z = normal->z * reflection * 2.0f + movement->z;
+}
+
+// STUB: LEGOBATMAN 0x0056fbb0
+// frame only: orig keeps original_length in the dead `movement` slot (no
+// own locals); ours gives it a 4-byte local (push ecx) and shifts offsets.
+void FullReflectTest(NUVEC *normal, NUVEC *movement, NUVEC *result) {
+  f32 deflection = (-movement->y * normal->y) + (-movement->x * normal->x) +
+                   (-movement->z * normal->z);
+  f32 original_length =
+      NuFsqrt(movement->x * movement->x + movement->y * movement->y +
+              movement->z * movement->z);
+  f32 deflected_length;
+  result->x = normal->x * deflection * 2.0f + movement->x;
+  result->y = normal->y * deflection * 2.0f + movement->y;
+  result->z = normal->z * deflection * 2.0f + movement->z;
+  deflected_length = NuFsqrt(result->x * result->x + result->y * result->y +
+                             result->z * result->z);
+  if (deflected_length != 0.0f) {
+    f32 scale = original_length / deflected_length;
+    result->x *= scale;
+    result->y *= scale;
+    result->z *= scale;
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x0056fcb0

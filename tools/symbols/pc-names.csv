@@ -1471,6 +1471,14 @@ pc_addr,mac_addr,mac_name,demangled,method,round
 0056cbb0,00213a08,_HitTerrain,_HitTerrain,calls,2
 0056d1b0,001fea84,_ScanWallSplineTerrain,_ScanWallSplineTerrain,gapfill,2
 0056d8d0,00206eb4,_ScanTerrain,_ScanTerrain,calls,2
+0056f8c0,001fef6e,_TerrainAddWallSpline,_TerrainAddWallSpline,confirmed,0
+0056f8e0,001fef88,_TerrainRemoveWallSpline,_TerrainRemoveWallSpline,confirmed,0
+0056f920,001fefd6,_FullDeflect,_FullDeflect,confirmed,0
+0056f980,001ff05a,_FullDeflectSmallY,_FullDeflectSmallY,confirmed,0
+0056f9e0,001ff0e6,_FullDeflectTest,_FullDeflectTest,confirmed,0
+0056fa50,001ff178,_FullDeflectSize,_FullDeflectSize,confirmed,0
+0056fb50,001ff298,_FullReflect,_FullReflect,confirmed,0
+0056fbb0,001ff320,_FullReflectTest,_FullReflectTest,confirmed,0
 0056fcb0,001ff43c,_NewTerrStoreAnyInfo,_NewTerrStoreAnyInfo,confirmed,0
 0056fd10,0020eb10,_TerrainMoveImpactData,_TerrainMoveImpactData,confirmed,0
 0056fd80,00214ae2,_TerrainImpactNorm,_TerrainImpactNorm,calls,2

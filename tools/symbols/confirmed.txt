@@ -3809,3 +3809,11 @@
 00572100 AddPickupTerr  saga body (PickupTerr group copied to groups[max_groups + curPickInst], origin = position); Mac order after AddCollisionSphere; matched
 00572b10 NewTerrainOnAPlatform  saga body (ScanTerrId inlined, returns platform_contact_state); matched
 005737c0 NewTerrAxisFreedom  saga body (TerrShape, TerrShapeAdjCnt = 2, axis from shape angle, TerrainSideClamp); Mac order before NewShapeInit; matched
+0056f8c0 TerrainAddWallSpline  saga body (node[-1] = terrain->spatial_nodes 0x148; head = node); Mac order TerrainAddWallSpline, TerrainRemoveWallSpline, FullDeflect, FullDeflectSmallY, FullDeflectTest, FullDeflectSize, FullReflect, FullReflectTest = PC 0x56f8c0..0x56fbb0; matched
+0056f8e0 TerrainRemoveWallSpline  saga body (unlink from the spatial_nodes list); Mac order; matched
+0056f920 FullDeflect  saga body (deflection + 0.0003); Mac order; matched
+0056f980 FullDeflectSmallY  saga body (y term scaled by TerrWallDeflectYScale 0xa0f870); Mac order; matched
+0056f9e0 FullDeflectTest  saga body (returns deflection > 0); Mac order; matched
+0056fa50 FullDeflectSize  saga body (rescale to 0.75 of the original length + 0.25); Mac order; stub
+0056fb50 FullReflect  saga body (2 * normal * reflection); Mac order; matched
+0056fbb0 FullReflectTest  saga body (reflect then keep the original length); Mac order; stub
