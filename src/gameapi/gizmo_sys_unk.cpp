@@ -3,9 +3,8 @@
 #include "../nu2api/nucore/common.h"
 #include <stddef.h>
 
-// STUB: LEGOBATMAN 0x005bd2d0
-// calls statics FUN_005bbf10/FUN_005bbf70 with the sys in edx (register args);
-// not attempted
+// LoadGizmoSys (0x5bd2d0) lives in batman/players_unk.cpp with the register
+// statics it calls; saga's body kept here for reference.
 #if 0
 typedef struct GIZMOSYS_s {
     GIZMOSET *sets;

@@ -7,6 +7,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
+#include <stdio.h>
 #include <string.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -90,6 +91,11 @@ char EdFileReadChar();
 
 void EdFileRead(void *buf, i32 len);
 
+// Empty debug hooks (0x5bba50 and 0x5bba60 are lone `ret`s); the Mac has
+// _NuError and _NuDebugMsg at this spot.
+static void NuErrorUnk005bba50(...) {}
+static void NuDebugMsgUnk005bba60(...) {}
+
 // from saga legoapi/gizmo/base/gizmo.cpp
 // FUNCTION: LEGOBATMAN 0x005bba90
 i32 GizmoFileReadName(char *name) {
@@ -114,6 +120,11 @@ void *GizmoBufferAlloc(variptr_u *buffer, variptr_u *buffer_end, i32 size) {
   return ptr;
 }
 
+// Stand-in for RegisterGizmoTypes (0x5bbb40, not matched yet), which passes
+// NuErrorUnk005bba50 pointers: without an earlier pointer call VC8 drops the
+// hook's later no-argument calls (LoadGizmoSys). Replace with the real code.
+void Unk_InlineUser_RegisterGizmoTypes(char *name) { NuErrorUnk005bba50(name); }
+
 typedef void (*GIZMOUPDATEFN)(void *world, void *data, f32 delta_time);
 
 // Callbacks start at 0x2c (ADDGIZMOTYPE's slot order, no unknown_fn).
@@ -131,7 +142,10 @@ typedef struct GIZMOTYPE_s {
   void (*clear_progress_fn)(void *world, void *progress);             // 0x7c
   void (*store_progress_fn)(void *world, void *data, void *progress); // 0x80
   void (*reset_fn)(void *world, void *data, void *progress);          // 0x84
-  void *fns88[4]; // 0x88 reserve_buffer_space, load, 0x90, 0x94
+  void *fns88[1];                                // 0x88 reserve_buffer_space
+  i32 (*load_fn)(void *world, void *data);       // 0x8c
+  void (*unk90_fn)(void *world, void *data);     // 0x90, before loading
+  void (*post_load_fn)(void *world, void *data); // 0x94
   void (*add_level_sfx_fn)(void *world, void *data, i32 *sfx_ids,
                            i32 *sfx_count, i32 max_sfx_count); // 0x98
   void **buffer;                                               // 0x9c
@@ -159,8 +173,35 @@ typedef struct GIZMOSET_s {
 } GIZMOSET;
 
 struct GIZMOSYS_s {
-  GIZMOSET *sets; // 0x00
+  GIZMOSET *sets;  // 0x00
+  char *error_log; // 0x04
+  u16 flags;       // 0x08
 };
+
+// Register-convention statics (sys in edx), only called by LoadGizmoSys.
+// FUNCTION: LEGOBATMAN 0x005bbf10
+static void GizmoSysUnk005bbf10(GIZMOSYS_s *gizmo_sys, void *world) {
+  if (gizmotypes == NULL || gizmo_sys == NULL)
+    return;
+  GIZMOTYPE *type = gizmotypes->types;
+  GIZMOSET *set = gizmo_sys->sets;
+  for (i32 i = 0; i < gizmotypes->count; i++, set++, type++) {
+    if (type->unk90_fn != NULL)
+      type->unk90_fn(world, set->data);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x005bbf70
+static void GizmoSysPostLoadUnk005bbf70(GIZMOSYS_s *gizmo_sys, void *world) {
+  if (gizmotypes == NULL || gizmo_sys == NULL)
+    return;
+  GIZMOTYPE *type = gizmotypes->types;
+  GIZMOSET *set = gizmo_sys->sets;
+  for (i32 i = 0; i < gizmotypes->count; i++, set++, type++) {
+    if (type->post_load_fn != NULL)
+      type->post_load_fn(world, set->data);
+  }
+}
 
 // from saga legoapi/audio/sfx.cpp
 // FUNCTION: LEGOBATMAN 0x005bbfd0
@@ -327,6 +368,63 @@ GIZMO *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name) {
     }
   }
   return 0;
+}
+
+// GLOBAL: LEGOBATMAN 0x00960114
+extern i32 gizmoerrorlogsize;
+
+extern "C" void EdFileSetMedia(i32 media);
+extern "C" i32 EdFileOpen(char *filepath, i32 mode);
+extern "C" i32 EdFileReadInt(void);
+extern "C" i32 EdFileClose(void);
+
+// from saga legoapi/gizmo/base/gizmo_sys.cpp
+// FUNCTION: LEGOBATMAN 0x005bd2d0
+void LoadGizmoSys(GIZMOSYS_s *gizmo_sys, void *world, char *config_file) {
+  char gizmo_name[32];
+  char path[256];
+  if (gizmo_sys == NULL)
+    return;
+  GizmoSysUnk005bbf10(gizmo_sys, world);
+  gizmo_sys->flags |= 4;
+  if (gizmo_sys->error_log != NULL)
+    memset(gizmo_sys->error_log, 0, gizmoerrorlogsize);
+  gizmo_sys->flags &= ~3;
+  if (gizmotypes != NULL) {
+    sprintf(path, "%s.giz", config_file);
+    EdFileSetMedia(1);
+    if (EdFileOpen(path, 0) != 0) {
+      EdFileReadInt();
+      i32 name_length = EdFileReadInt();
+      while (name_length != 0) {
+        if (name_length > 31)
+          NuErrorUnk005bba50();
+        memset(gizmo_name, 0, sizeof(gizmo_name));
+        EdFileRead(gizmo_name, name_length);
+        NuDebugMsgUnk005bba60(gizmo_name);
+        i32 data_length = EdFileReadInt();
+        i32 type_id = GizmoGetTypeIDByName(gizmo_sys, gizmo_name);
+        if (type_id >= 0 && data_length > 0 && type_id < gizmotypes->count &&
+            gizmotypes->types[type_id].load_fn != NULL) {
+          GIZMOSET *set = &gizmo_sys->sets[type_id];
+          if (gizmotypes->types[type_id].load_fn(world, set->data) != 0) {
+            NuDebugMsgUnk005bba60(gizmo_name);
+            name_length = EdFileReadInt();
+            continue;
+          }
+        }
+        NuDebugMsgUnk005bba60(gizmo_name);
+        while (data_length != 0) {
+          EdFileReadChar();
+          data_length--;
+        }
+        name_length = EdFileReadInt();
+      }
+      EdFileClose();
+    }
+  }
+  GizmoSysPostLoadUnk005bbf70(gizmo_sys, world);
+  gizmo_sys->flags &= ~4;
 }
 
 // FUNCTION: LEGOBATMAN 0x005bdcd0
