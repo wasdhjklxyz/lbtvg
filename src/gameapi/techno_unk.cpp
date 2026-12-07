@@ -19,6 +19,10 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x005a8d60
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+// FUNCTION: LEGOBATMAN 0x005a8d80
+static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
+// FUNCTION: LEGOBATMAN 0x005a8da0
+static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
 // FUNCTION: LEGOBATMAN 0x005a8dc0
 static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
 
@@ -575,4 +579,10 @@ ADDGIZMOTYPE *Grapples_RegisterGizmo(i32 type_id) {
   addtype.fns[27] = NULL;
   grapple_gizmotype_id = type_id;
   return &addtype;
+}
+
+// Keeps the vector add/sub copies above alive.
+void Unk_InlineUser_AddSub_005a8d80(f32 *v) {
+  NuVecAddInline(v, v + 4, v + 8);
+  NuVecSubInline(v, v + 4, v + 8);
 }

@@ -62,6 +62,20 @@ static f32 NuVecMagInline(f32 *v) {
 // 11 bytes, v in eax; name unproven.
 static void NuVecZeroInline(f32 *v) { v[0] = v[1] = v[2] = 0.0f; }
 
+// 29 bytes, out on the stack, a in ecx, b in eax; name unproven.
+static void NuVecAddInline(f32 *out, f32 *a, f32 *b) {
+  out[0] = a[0] + b[0];
+  out[1] = a[1] + b[1];
+  out[2] = a[2] + b[2];
+}
+
+// 29 bytes, out on the stack, a in ecx, b in eax; name unproven.
+static void NuVecSubInline(f32 *out, f32 *a, f32 *b) {
+  out[0] = a[0] - b[0];
+  out[1] = a[1] - b[1];
+  out[2] = a[2] - b[2];
+}
+
 #define POW2(x) ((x) * (x))
 #define POW3(x) ((x) * POW2(x))
 #define POW4(x) (POW2(x) * POW2(x))

@@ -9,6 +9,10 @@
 static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x00665a40
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+// FUNCTION: LEGOBATMAN 0x00665a90
+static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
+// FUNCTION: LEGOBATMAN 0x00665ab0
+static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
 // FUNCTION: LEGOBATMAN 0x00665a30
 static void NuVecZeroInline(f32 *v);
 // FUNCTION: LEGOBATMAN 0x00665ad0
@@ -528,4 +532,10 @@ ADDGIZMOTYPE *GizFlock_RegisterGizmo(i32 type_id) {
   addtype.fns[23] = (void *)GizFlock_ReserveBufferSpace;
   addtype.fns[24] = (void *)GizFlock_Load;
   return &addtype;
+}
+
+// Keeps the vector add/sub copies above alive.
+void Unk_InlineUser_AddSub_00665a90(f32 *v) {
+  NuVecAddInline(v, v + 4, v + 8);
+  NuVecSubInline(v, v + 4, v + 8);
 }

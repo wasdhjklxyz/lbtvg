@@ -19,6 +19,10 @@ static f32 NuCosApprox(i32 angle);
 static void NuVec4Copy(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x00671c60
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+// FUNCTION: LEGOBATMAN 0x00671c80
+static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
+// FUNCTION: LEGOBATMAN 0x00671ca0
+static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
 // FUNCTION: LEGOBATMAN 0x00671cc0
 static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
 
@@ -37,4 +41,10 @@ void Unk_InlineUser_00671b30(f32 *v, f32 a, i32 i) {
 // matched.
 void Unk_InlineUser_unk_00671b30(f32 *v, f32 a, i32 i) {
   NuMtxCopyInline(v + 32, v + 16);
+}
+
+// Keeps the vector add/sub copies above alive.
+void Unk_InlineUser_AddSub_00671c80(f32 *v) {
+  NuVecAddInline(v, v + 4, v + 8);
+  NuVecSubInline(v, v + 4, v + 8);
 }

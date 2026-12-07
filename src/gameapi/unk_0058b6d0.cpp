@@ -21,6 +21,8 @@ static f32 NuCosApprox(i32 angle);
 static void NuVec4Copy(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x00588ff0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+// FUNCTION: LEGOBATMAN 0x00589010
+static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
 // FUNCTION: LEGOBATMAN 0x00589030
 static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
 // gameapi/, file unknown (between terrain.c and rtleditor.cpp by link order).
@@ -83,3 +85,6 @@ void Unk_InlineUser_2_unk_0058b6d0(f32 *v, f32 a, i32 i) {
 void Unk_InlineUser_3_unk_0058b6d0(f32 *v, f32 a, i32 i) {
   NuVecZeroInline(v + 80);
 }
+
+// Keeps the vector add/sub copies above alive.
+void Unk_InlineUser_AddSub_00589010(f32 *v) { NuVecAddInline(v, v + 4, v + 8); }
