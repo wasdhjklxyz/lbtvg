@@ -3781,3 +3781,21 @@
 00574400 PlatImpactInfo  saga body (PlatImpactId 0xa28ab0, PlatImpactNorm, PlatImpactTer materials); Mac order; stub
 00574450 PlatformCrush  saga body (returns PlatCrush); Mac order; matched
 00574460 NewScanInit  saga body (TempStackPtr = TempScanStack, TerrPlatDis = -1); Mac order; matched
+00562c90 edppGetNewPage  Mac order edppGetNewPage, TerrainSetImpactData, TerrainSetPlatConnectTol, TerrainSetWallDeflectYScale, ReadTerrain, TerrFlush, TerrTempMemory, NuVecCheckForSNANs = PC 0x562c90..0x563290 one for one; claims a free page 2..7; matched
+00562ce0 TerrainSetImpactData  saga body (TerImpactData/Count/Max, *count = 0); Mac order; matched
+00562d10 TerrainSetPlatConnectTol  saga body (TerConTol, initialised .data 0x95df74 as Mac 'd'); Mac order; matched
+00562d20 TerrainSetWallDeflectYScale  saga body (TerrWallDeflectYScale, bss as Mac 'b'); Mac order; matched
+00563210 TerrFlush  saga body (TerrShapeAdjCnt = 0), after ReadTerrain's jump table; Mac order; inlined into noterraininit; matched
+00563220 TerrTempMemory  saga body (ScaleTerrainT1/T2 0xc800 each, TempScanStack 0x2000, WallSplList 0x600); Mac order; matched
+00563290 NuVecCheckForSNANs  saga body (0xffc00000 test, reset to 0,1,0); Mac order; matched
+00564570 noterraininit  saga body (terraincnt, curSphereter, platinrange, ShadPoly, TerI = NuScratchAlloc32(0x948), CurTerr, TerrFlush inlined); matched
+005645b0 TerrainSetCur  saga body (CurTerr = terrain); Mac pair TerrainGetCur/TerrainSetCur; matched
+005645c0 TerrainGetCur  saga body (returns CurTerr); matched
+005645d0 PlatformUpdateCallback  saga body (8 {function, argument} slots); Mac order PlatformUpdateCallback, PlatformRemoveCallback, TerrSetPlatScanDist; matched
+00564600 PlatformRemoveCallback  removes every slot whose function matches by moving the last one in; Mac order; matched
+00564650 TerrSetPlatScanDist  saga body (TerrPlatScanDist, Mac 'D' initialised 10.0 at 0x95df78); Mac order; matched
+0056b190 NewShadow  forwards to NewShadowEx (0x56b0a0) with its height twice; follows NewShadowEx as on the Mac; matched
+005763f0 NewRaySetDisablePalt  saga body (TerrPlatDis = disabled; TerrPlatDis 0x95df70 initialised -1); matched
+00577480 TerrainPlatId  saga body (returns plathitid 0x9f7800); matched
+00577490 TerrainPlatGetMtx  saga body (&platforms[i].previous_matrix, platforms[i].scene_object); matched
+00579670 TerrErrorString  saga body (errstr[-error], 7 strings ERR_UNKNOWN..ERR_NOINSTANCE at 0x95df9c); matched
