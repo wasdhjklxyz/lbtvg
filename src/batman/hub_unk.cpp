@@ -32,6 +32,8 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x00492460
 static void NuVec4Copy(f32 *dst, f32 *src);
+// FUNCTION: LEGOBATMAN 0x004925a0
+static void NuMtxSetRotationXInline(f32 *m, i32 a);
 
 void *Door_FindByName(WORLDINFO_s *wi, char *name);
 GameObject_s *Unk0044c930(AISYS_s *aisys, char *name);
@@ -111,4 +113,9 @@ i32 Unk_InlineUser_NuASin_004921c0(f32 a) { return NuASin(a); }
 void Unk_InlineUser_Hs_004927b0(f32 *v, i32 i) {
   NuMtxRotateXInline(v + 16, i);
   NuMtxRotateZInline(v + 16, i);
+}
+
+// Keeps the header-static copies above alive.
+void Unk_InlineUser_Hs_004925a0(f32 *v, i32 i) {
+  NuMtxSetRotationXInline(v + 64, i);
 }

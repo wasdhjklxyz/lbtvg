@@ -10,6 +10,8 @@
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x004b7f00
 static f32 NuVecMagInline(f32 *v);
+// FUNCTION: LEGOBATMAN 0x004b7f40
+static void NuMtxSetRotationXInline(f32 *m, i32 a);
 // FUNCTION: LEGOBATMAN 0x004b8000
 static void NuMtxRotateXInline(f32 *m, i32 a);
 
@@ -108,4 +110,9 @@ void Unk_InlineUser_VecWrap_004b7eb0(f32 *v) { NuVec4NormInline(v, v + 4); }
 void Unk_InlineUser_Hs_004b8000(f32 *v, i32 i) {
   NuMtxRotateXInline(v + 16, i);
   NuMtxRotateZInline(v + 16, i);
+}
+
+// Keeps the header-static copies above alive.
+void Unk_InlineUser_Hs_004b7f40(f32 *v, i32 i) {
+  NuMtxSetRotationXInline(v + 64, i);
 }

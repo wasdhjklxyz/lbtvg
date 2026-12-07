@@ -112,3 +112,27 @@ static void NuMtxSetRotationYInline(f32 *m, i32 a) {
   m[14] = id[14];
   m[15] = id[15];
 }
+
+// The X twin of NuMtxSetRotationYInline (144 bytes); rows 0 and 3 come from
+// vumtx_identity. Name unproven.
+static void NuMtxSetRotationXInline(f32 *m, i32 a) {
+  f32 *id = (f32 *)&vumtx_identity;
+  f32 c = NuCosApprox(a);
+  f32 s = NuSinApprox(a);
+  m[0] = id[0];
+  m[1] = id[1];
+  m[2] = id[2];
+  m[3] = id[3];
+  m[4] = 0.0f;
+  m[5] = c;
+  m[6] = s;
+  m[7] = 0.0f;
+  m[8] = 0.0f;
+  m[9] = -s;
+  m[10] = c;
+  m[11] = 0.0f;
+  m[12] = id[12];
+  m[13] = id[13];
+  m[14] = id[14];
+  m[15] = id[15];
+}

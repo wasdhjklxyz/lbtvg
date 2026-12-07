@@ -23,6 +23,8 @@ static f32 NuCosApprox(i32 angle);
 static void NuVec4Copy(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x006335c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+// FUNCTION: LEGOBATMAN 0x006335e0
+static void NuMtxSetRotationXInline(f32 *m, i32 a);
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.
@@ -607,4 +609,9 @@ ADDGIZMOTYPE *GizmoPickups_RegisterGizmo(i32 type_id) {
 // Keeps the header-static copies above alive.
 void Unk_InlineUser_Hs_006337e0(f32 *v, i32 i) {
   NuMtxRotateZInline(v + 16, i);
+}
+
+// Keeps the header-static copies above alive.
+void Unk_InlineUser_Hs_006335e0(f32 *v, i32 i) {
+  NuMtxSetRotationXInline(v + 64, i);
 }
