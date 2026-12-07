@@ -3825,3 +3825,4 @@
 00578d20 PlatSkinMemRigister  saga body (PlatSkinInfo/Mem/MemEnd/Max, PlatSkinResetTotal = group_count); Mac order; stub
 00578d70 PlatSkinMemReset  saga body (restore group_count, clear 16 index level counts); Mac order; no int3 gap after PlatSkinMemRigister; matched
 00579600 TerrainGetModelByInst  saga body (instance -> &groups[platform group]); Mac order before TerrErrorString; matched
+005762d0 NewScanHandel  saga body (TerI setup, NuFdiv(1, radius) inlined, NewScanHandelFull 0x574480 or NewScanHandelSubset 0x5755e0 with mask 0xff); matched

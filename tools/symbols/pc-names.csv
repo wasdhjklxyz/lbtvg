@@ -1530,6 +1530,7 @@ pc_addr,mac_addr,mac_name,demangled,method,round
 00574400,00200f44,_PlatImpactInfo,_PlatImpactInfo,confirmed,0
 00574450,00200f9e,_PlatformCrush,_PlatformCrush,confirmed,0
 00574460,00200fb0,_NewScanInit,_NewScanInit,confirmed,0
+005762d0,0020a3be,_NewScanHandel,_NewScanHandel,confirmed,0
 005763f0,0020177a,_NewRaySetDisablePalt,_NewRaySetDisablePalt,confirmed,0
 00577480,00201fe6,_TerrainPlatId,_TerrainPlatId,confirmed,0
 00577490,00201ff8,_TerrainPlatGetMtx,_TerrainPlatGetMtx,confirmed,0

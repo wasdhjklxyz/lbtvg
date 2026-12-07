@@ -13,6 +13,7 @@
 // does not follow saga's file order; the Mac's local order mostly does.
 
 #include "../../nu2api/nucore/common.h"
+#include "../../nu2api/numath/nuinline_unk.h"
 #include "../../nu2api/numath/nutrig_unk.h"
 #include <stddef.h>
 #include <stdlib.h>
@@ -1220,6 +1221,42 @@ i32 PlatformCrush(void) { return PlatCrush; }
 void NewScanInit(void) {
   TempStackPtr = TempScanStack;
   TerrPlatDis = -1;
+}
+
+i16 *NewScanHandelFull(NUVEC *position, NUVEC *movement, f32 radius,
+                       i32 scan_type, i32 terrain_mask);
+i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement,
+                         f32 radius, i32 terrain_mask);
+
+// FUNCTION: LEGOBATMAN 0x005762d0
+i16 *NewScanHandel(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_type,
+                   i16 *subset) {
+  i16 *handle;
+  if (CurTerr == NULL)
+    return NULL;
+  TerrPlatDis = -1;
+  TerI = NuScratchAlloc32(sizeof(TerrainQuery_s));
+  TerI->object_scale = 1.0f;
+  TerI->object_scale_sq = 1.0f;
+  TerI->inverse_object_scale = 1.0f;
+  TerI->inverse_object_scale_sq = 1.0f;
+  TerI->collision_radius = radius;
+  TerI->inverse_collision_radius = NuFdiv(1.0f, radius);
+  TerI->collision_radius_sq = radius * radius;
+  TerI->start_position.x = TerI->position.x = position->x;
+  TerI->start_position.y = TerI->position.y = position->y;
+  TerI->start_position.z = TerI->position.z = position->z;
+  TerI->movement = *movement;
+  TerI->start_movement = *movement;
+  TerI->object_index = -1;
+  TerI->hit_flags = NULL;
+  TerI->scan_result = 1;
+  if (subset == NULL)
+    handle = NewScanHandelFull(position, movement, radius, scan_type, 0xff);
+  else
+    handle = NewScanHandelSubset(subset, position, movement, radius, 0xff);
+  NuScratchRelease();
+  return handle;
 }
 
 // FUNCTION: LEGOBATMAN 0x005763f0
