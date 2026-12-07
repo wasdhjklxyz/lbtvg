@@ -17,6 +17,10 @@ static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
 static void NuVecZeroInline(f32 *v);
 // FUNCTION: LEGOBATMAN 0x00665ad0
 static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
+// FUNCTION: LEGOBATMAN 0x00665af0
+static f32 NuVecDotInline(f32 *a, f32 *b);
+// FUNCTION: LEGOBATMAN 0x00665b40
+static f32 NuVecMagSqrInline(f32 *v);
 
 typedef struct nufpar_s NUFPAR;
 
@@ -538,4 +542,10 @@ ADDGIZMOTYPE *GizFlock_RegisterGizmo(i32 type_id) {
 void Unk_InlineUser_AddSub_00665a90(f32 *v) {
   NuVecAddInline(v, v + 4, v + 8);
   NuVecSubInline(v, v + 4, v + 8);
+}
+
+// Keeps the vector dot/magnitude copies above alive.
+void Unk_InlineUser_Dot_00665af0(f32 *v) {
+  v[12] = NuVecDotInline(v, v + 4);
+  v[13] = NuVecMagSqrInline(v);
 }

@@ -69,6 +69,16 @@ static void NuVecAddInline(f32 *out, f32 *a, f32 *b) {
   out[2] = a[2] + b[2];
 }
 
+// 29 bytes, a in ecx, b in eax; name unproven.
+static f32 NuVecDotInline(f32 *a, f32 *b) {
+  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
+// 33 bytes, v in eax; name unproven.
+static f32 NuVecMagSqrInline(f32 *v) {
+  return v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
+}
+
 // 29 bytes, out on the stack, a in ecx, b in eax; name unproven.
 static void NuVecSubInline(f32 *out, f32 *a, f32 *b) {
   out[0] = a[0] - b[0];

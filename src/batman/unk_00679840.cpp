@@ -22,6 +22,8 @@ static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
 static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
 // FUNCTION: LEGOBATMAN 0x00678c30
 static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
+// FUNCTION: LEGOBATMAN 0x00678c50
+static f32 NuVecMagSqrInline(f32 *v);
 
 typedef struct nufpar_s {
   unsigned char pad0[0x910];
@@ -518,3 +520,6 @@ void Unk_InlineUser_AddSub_00678bf0(f32 *v) {
   NuVecAddInline(v, v + 4, v + 8);
   NuVecSubInline(v, v + 4, v + 8);
 }
+
+// Keeps the vector dot/magnitude copies above alive.
+void Unk_InlineUser_Dot_00678c50(f32 *v) { v[13] = NuVecMagSqrInline(v); }

@@ -20,6 +20,8 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
 // FUNCTION: LEGOBATMAN 0x005e4ee0
 static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
+// FUNCTION: LEGOBATMAN 0x005e4f00
+static f32 NuVecDotInline(f32 *a, f32 *b);
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.
@@ -39,3 +41,6 @@ void Unk_InlineUser_unk_005e4dd0(f32 *v, f32 a, i32 i) {
 
 // Keeps the vector add/sub copies above alive.
 void Unk_InlineUser_AddSub_005e4ec0(f32 *v) { NuVecSubInline(v, v + 4, v + 8); }
+
+// Keeps the vector dot/magnitude copies above alive.
+void Unk_InlineUser_Dot_005e4f00(f32 *v) { v[12] = NuVecDotInline(v, v + 4); }

@@ -25,6 +25,8 @@ static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
 static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
 // FUNCTION: LEGOBATMAN 0x006e4230
 static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
+// FUNCTION: LEGOBATMAN 0x006e4280
+static f32 NuVecMagSqrInline(f32 *v);
 
 // d3dCalls.cpp / d3dApiCalls.cpp wrappers (batman/), not yet named.
 extern "C" void D3DUnk005290c0();
@@ -273,3 +275,6 @@ void Unk_InlineUser_AddSub_006e41f0(f32 *v) {
   NuVecAddInline(v, v + 4, v + 8);
   NuVecSubInline(v, v + 4, v + 8);
 }
+
+// Keeps the vector dot/magnitude copies above alive.
+void Unk_InlineUser_Dot_006e4280(f32 *v) { v[13] = NuVecMagSqrInline(v); }
