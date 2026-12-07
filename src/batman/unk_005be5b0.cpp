@@ -923,12 +923,9 @@ i32 Text_GetMaxOverallStrings(void);
 int NuStrCpy(char *dst, const char *src);
 void NuStrCat(char *dst, const char *src);
 
-// STUB: LEGOBATMAN 0x005c0f90
-// Everything up to the CDataList blocks matches. The original computes
-// model * 0x48 with lea + three adds and re-reads name_id after the < 0
-// test (check-then-reload) in both blocks; a raw byte offset
-// (`(char *)CDataList + model * 0x48`) gets the adds (25 -> 22 lines) but
-// not the reload or the eax/ecx/edx picks.
+// Both CDataList blocks are check-then-reload: name_id is re-read after
+// each test.
+// FUNCTION: LEGOBATMAN 0x005c0f90
 char *GameObj_GetName(i32 model, GameObject_s *object, char *buffer,
                       i32 use_file_name) {
   if (object != NULL) {
@@ -962,18 +959,19 @@ char *GameObj_GetName(i32 model, GameObject_s *object, char *buffer,
     }
   }
   if (use_file_name && buffer != NULL) {
-    CHARACTERDATA_s *data = &CDataList[model];
-    if (data->name_id < 0 || data->name_id >= Text_GetMaxOverallStrings() ||
-        TTab[data->name_id] == NULL ||
-        (g_unk00a9581c != NULL && data->name_id == *g_unk00a9581c)) {
-      NuStrCpy(buffer, data->file);
+    if (CDataList[model].name_id < 0 ||
+        CDataList[model].name_id >= Text_GetMaxOverallStrings() ||
+        TTab[CDataList[model].name_id] == NULL ||
+        (g_unk00a9581c != NULL && CDataList[model].name_id == *g_unk00a9581c)) {
+      NuStrCpy(buffer, CDataList[model].file);
       return buffer;
     }
   }
-  i32 name_id = CDataList[model].name_id;
-  if (name_id < 0 || name_id >= Text_GetMaxOverallStrings() ||
-      TTab[name_id] == NULL)
+  if (CDataList[model].name_id < 0 ||
+      CDataList[model].name_id >= Text_GetMaxOverallStrings() ||
+      TTab[CDataList[model].name_id] == NULL)
     return txt_UNKNOWN;
+  i32 name_id = CDataList[model].name_id;
   if (object != NULL && buffer != NULL && object->p1144 != NULL &&
       object->p1144->i14 != 0 && object->p1144->p10 != NULL &&
       *object->p1144->p10 > 0 && TTab[*object->p1144->p10] != NULL) {

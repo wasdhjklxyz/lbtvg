@@ -1896,6 +1896,7 @@ pc_addr,mac_addr,mac_name,demangled,method,round
 005c04c0,002b079a,__Z22UpdateLastSafePositionP12GameObject_s,UpdateLastSafePosition(GameObject_s*),confirmed,0
 005c09f0,002b0fee,__Z16TargetGameObjectP12GameObject_sP7nuvec_sS2_ffjiiifS0_i,"TargetGameObject(GameObject_s*, nuvec_s*, nuvec_s*, float, float, unsigned int, int, int, int, float, GameObject_s*, int)",confirmed,0
 005c0f70,002b15ea,__Z10SetFlickerP12GameObject_sf,"SetFlicker(GameObject_s*, float)",gapfill,4
+005c0f90,002b0d6a,__Z15GameObj_GetNameiP12GameObject_sPci,"GameObj_GetName(int, GameObject_s*, char*, int)",confirmed,0
 005c12a0,00318ec4,__Z21Players_InitPositionsP11WORLDINFO_s,Players_InitPositions(WORLDINFO_s*),strings,0
 005c16b0,003193b0,__Z12SetPlayerIDsii,"SetPlayerIDs(int, int)",confirmed,0
 005c1730,00319446,__Z17RememberPlayerIDsiii,"RememberPlayerIDs(int, int, int)",confirmed,0

@@ -3745,3 +3745,4 @@
 005c04c0 UpdateLastSafePosition  Mac order between SnapCreaturePos and GameObjectSetCanUse; saga move.cpp body with ClearLastSafeTakeoverSource inlined; matched
 005bf1c0 GameObjectOrigin  Mac order between GameObjectToCameraDistances and PortalGameObject (0x5bf600 sits between, see GameObjectRotation); saga body shape (0x100 flag, model/collision origin joints, bounds, terrain origin); stub
 005c09f0 TargetGameObject  Mac order SetCanUse..GetRealPos and 12-parameter Mac signature; saga body (bolt cones, hostility mask, NuCos cone test); stub
+005c0f90 GameObj_GetName  Mac order (after SetFlicker on PC); saga body with Batman's customizer names; matched
