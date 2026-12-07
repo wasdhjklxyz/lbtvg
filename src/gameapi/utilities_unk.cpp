@@ -446,6 +446,118 @@ f32 BlobShadowFade(NUVEC *position, f32 fade_start, f32 fade_end, f32 alpha) {
   return 0.0f;
 }
 
+// Fields after saga nuspline.h; only length and pts are used here.
+typedef struct nugspline_s {
+  i16 length;  // 0x00
+  u16 pt_size; // 0x02
+  char *name;  // 0x04
+  NUVEC *pts;  // 0x08
+} NUGSPLINE;
+
+// STUB: LEGOBATMAN 0x005af1d0
+// differs: orig convention is eax=spline, edx=index, looping/pitch/angle on
+// the stack; ours moves looping into a register (the open register-args
+// puzzle). Control flow and float code otherwise line up.
+static void SplinePointAngles(NUGSPLINE *spline, i32 index, i32 looping,
+                              u16 *pitch, u16 *angle) {
+  if (pitch == NULL && angle == NULL)
+    return;
+  NUVEC *current = &spline->pts[index];
+  f32 dx = 0.0f;
+  f32 dy = 0.0f;
+  f32 dz = 0.0f;
+  i32 previous_index = index - 1;
+  NUVEC *previous = NULL;
+  if (previous_index < 0 && looping)
+    previous = &spline->pts[spline->length - 1];
+  else if (previous_index >= 0)
+    previous = &spline->pts[previous_index];
+  if (previous != NULL) {
+    dx += current->x - previous->x;
+    dy += current->y - previous->y;
+    dz += current->z - previous->z;
+  }
+  NUVEC *next = NULL;
+  if (index + 1 >= spline->length && looping)
+    next = spline->pts;
+  else if (index + 1 < spline->length)
+    next = &spline->pts[index + 1];
+  if (next != NULL) {
+    dx += next->x - current->x;
+    dy += next->y - current->y;
+    dz += next->z - current->z;
+  }
+  if (pitch != NULL)
+    *pitch = NuAtan2D(dy, NuFsqrt(dx * dx + dz * dz));
+  if (angle != NULL)
+    *angle = NuAtan2D(dx, dz);
+}
+
+// STUB: LEGOBATMAN 0x005af300
+// differs: follows SplinePointAngles' convention (ours pushes 2 args, orig 3).
+void PointAlongSpline(NUGSPLINE *spline, f32 along, NUVEC *position, u16 *angle,
+                      u16 *pitch, i32 looping) {
+  if (angle != NULL)
+    *angle = 0;
+  if (pitch != NULL)
+    *pitch = 0;
+  if (spline == NULL)
+    return;
+  if (along > 1.0f)
+    along = 1.0f;
+  else if (along < 0.0f)
+    along = 0.0f;
+  u32 extent = (u32)(looping ? spline->length : spline->length - 1) << 16;
+  u32 fixed = extent * along;
+  i32 index = fixed >> 16;
+  NUVEC *current = &spline->pts[index];
+  *position = *current;
+  SplinePointAngles(spline, index, looping, pitch, angle);
+  index++;
+  if (index >= spline->length) {
+    if (!looping)
+      return;
+    index = 0;
+  } else if (index < 0) {
+    return;
+  }
+  fixed &= 0xffff;
+  if (fixed == 0)
+    return;
+  f32 fraction = fixed * (1.0f / 65536.0f);
+  NUVEC *next = &spline->pts[index];
+  position->x += (next->x - current->x) * fraction;
+  position->y += (next->y - current->y) * fraction;
+  position->z += (next->z - current->z) * fraction;
+  u16 next_angle, next_pitch;
+  SplinePointAngles(spline, index, looping, pitch != NULL ? &next_pitch : NULL,
+                    angle != NULL ? &next_angle : NULL);
+  if (angle != NULL)
+    *angle += (u16)(RotDiff(*angle, next_angle) * fraction);
+  if (pitch != NULL)
+    *pitch += (u16)(RotDiff(*pitch, next_pitch) * fraction);
+}
+
+// FUNCTION: LEGOBATMAN 0x005af530
+f32 SplineLength(nugspline_s *spline, i32 closed) {
+  if (spline == NULL)
+    return 0.0f;
+  if (spline->length < 2)
+    return 0.0f;
+  i32 segment_count = closed != 0 ? spline->length : spline->length - 1;
+  f32 length = 0.0f;
+  NUVEC *previous = spline->pts;
+  for (i32 segment = 0; segment < segment_count; ++segment) {
+    NUVEC *point =
+        &spline->pts[segment == spline->length - 1 ? 0 : segment + 1];
+    NUVEC difference;
+    NuVecSub(&difference, point, previous);
+    length += NuVecMag(&difference);
+    previous = point;
+  }
+  return length;
+}
+
 // FUNCTION: LEGOBATMAN 0x005af5d0
 i32 InsideLineXZ(f32 x, f32 z, f32 x0, f32 z0, f32 x1, f32 z1) {
   return (x - x0) * (z1 - z0) + (z - z0) * (x0 - x1) >= 0.0f;
