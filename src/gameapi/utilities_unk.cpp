@@ -1149,3 +1149,138 @@ void InitSplinePosition(SPLINEPOS_s *position, nugspline_s *spline,
     position->along = 0.0f;
   }
 }
+
+// GLOBAL: LEGOBATMAN 0x00aca578
+extern i32 BonusArea;
+
+unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
+
+// FUNCTION: LEGOBATMAN 0x005b21d0
+void IncreaseScore(u32 *total, unsigned __int64 amount, i32 apply_multiplier) {
+  if (apply_multiplier != 0 && BonusArea == 0) {
+    if (Cheats_CheckFlags(4) != 0)
+      amount *= 2;
+    if (Cheats_CheckFlags(8) != 0)
+      amount *= 4;
+    if (Cheats_CheckFlags(0x10) != 0)
+      amount *= 6;
+    if (Cheats_CheckFlags(0x20) != 0)
+      amount *= 8;
+    if (Cheats_CheckFlags(0x40) != 0)
+      amount *= 10;
+  }
+  unsigned __int64 sum = *total + amount;
+  if (sum > 4000000000ULL)
+    sum = 4000000000ULL;
+  *total = (u32)sum;
+}
+
+typedef struct FLOORTARGETOBJ_s {
+  nuhspecial_s special; // 0x00
+  f32 period;           // 0x0c
+  u16 angle;            // 0x10
+  u16 pad12;
+} FLOORTARGETOBJ;
+
+typedef struct FLOORTARGET_s {
+  FLOORTARGETOBJ obj[2]; // 0x00
+  f32 cycle;             // 0x28
+  f32 timer;             // 0x2c
+} FLOORTARGET;
+
+// GLOBAL: LEGOBATMAN 0x0095fd6c
+static FLOORTARGET FloorTarget;
+
+// GLOBAL: LEGOBATMAN 0x0095fd5c
+extern i32 qseed;
+
+// GLOBAL: LEGOBATMAN 0x00a958ac
+extern nugscn_s *things_scene;
+
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 FRAMETIME;
+
+int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 a);
+
+// qrand (0x5ae160) is in this TU on the PC and inlined here.
+static inline i32 qrandInl(void) {
+  qseed = qseed * 0x24cd + 1 & 0xffff;
+  return qseed;
+}
+
+// FUNCTION: LEGOBATMAN 0x005b22d0
+void FloorTarget_Init(char *name, f32 period, char *name2, f32 period2,
+                      f32 cycle) {
+  if (name != NULL) {
+    NuSpecialFind(things_scene, &FloorTarget.obj[0].special, name, 1);
+    FloorTarget.obj[0].period = period;
+    FloorTarget.obj[0].angle = qrandInl();
+  } else {
+    memset(&FloorTarget.obj[0], 0, sizeof(FLOORTARGETOBJ));
+  }
+  if (name2 != NULL) {
+    NuSpecialFind(things_scene, &FloorTarget.obj[1].special, name2, 1);
+    FloorTarget.obj[1].period = period2;
+    FloorTarget.obj[1].angle = qrandInl();
+  } else {
+    memset(&FloorTarget.obj[1], 0, sizeof(FLOORTARGETOBJ));
+  }
+  if (cycle > 0.0f)
+    FloorTarget.cycle = cycle;
+  FloorTarget.timer = 0.0f;
+}
+
+// FUNCTION: LEGOBATMAN 0x005b23c0
+void FloorTarget_Update(void) {
+  for (i32 i = 0; i < 2; i++) {
+    if (FloorTarget.obj[i].period != 0.0f)
+      FloorTarget.obj[i].angle +=
+          (u16)((1.0f / FloorTarget.obj[i].period) * 65536.0f * FRAMETIME);
+  }
+  FloorTarget.timer += FRAMETIME;
+  if (FRAMETIME > 0.0f) {
+    while (FloorTarget.timer > FloorTarget.cycle)
+      FloorTarget.timer -= FloorTarget.cycle;
+  }
+}
+
+void NuMtxSetRotationY(numtx_s *m, i32 a);
+void NuMtxPreScaleU(numtx_s *m, f32 s);
+
+// FUNCTION: LEGOBATMAN 0x005b2480
+void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *position, u16 x_rotation,
+                      u16 z_rotation, f32 alpha, f32 scale, i32 object0,
+                      i32 object1) {
+  if (position->y == 2000000.0f || scale <= 0.0f)
+    return;
+  i32 objects[2];
+  numtx_s matrix;
+  objects[0] = object0;
+  objects[1] = object1;
+  f32 pulse =
+      NuSinApprox((i32)(FloorTarget.timer / FloorTarget.cycle * 65536.0f)) *
+          0.2f +
+      0.8f;
+  pulse *= alpha;
+  for (i32 i = 0; i < 2; i++) {
+    nuhspecial_s *special;
+    if (objects[i] != -1) {
+      if (((LevelObjectWorldUnk *)world)->objects[objects[i]].active == 0)
+        continue;
+      special = &((LevelObjectWorldUnk *)world)->objects[objects[i]].special;
+    } else {
+      special = &FloorTarget.obj[i].special;
+      if (NuSpecialExistsFn(special) == 0)
+        continue;
+    }
+    NuMtxSetRotationY(&matrix, FloorTarget.obj[i].angle);
+    if (z_rotation != 0)
+      NuMtxRotateZ(&matrix, z_rotation);
+    if (x_rotation != 0)
+      NuMtxRotateX(&matrix, x_rotation);
+    if (scale != 1.0f)
+      NuMtxPreScaleU(&matrix, scale);
+    NuMtxTranslate(&matrix, position);
+    NuSpecialDrawAtAlpha(special, &matrix, pulse);
+  }
+}
