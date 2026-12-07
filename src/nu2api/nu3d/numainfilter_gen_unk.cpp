@@ -26,6 +26,8 @@ static f32 NuFabs(f32 f);
 static f32 NuFdiv(f32 a, f32 b);
 // FUNCTION: LEGOBATMAN 0x006fcf90
 static f32 NuFsign(f32 f);
+// FUNCTION: LEGOBATMAN 0x006fcfc0
+static i32 NuASin(f32 sin);
 // FUNCTION: LEGOBATMAN 0x006fd120
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x006fd1c0
@@ -163,3 +165,6 @@ void Unk_InlineUser_3_numainfilter_gen_unk(f32 *v, f32 a, i32 i) {
 void Unk_InlineUser_4_numainfilter_gen_unk(f32 *v, f32 a, i32 i) {
   NuVecZeroInline(v + 80);
 }
+
+// Keeps the NuASin copy above alive.
+i32 Unk_InlineUser_NuASin_006fcfc0(f32 a) { return NuASin(a); }

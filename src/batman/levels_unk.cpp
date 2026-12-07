@@ -202,6 +202,8 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x00500ea0
 static f32 NuFsign(f32 f);
+// FUNCTION: LEGOBATMAN 0x00500ee0
+static i32 NuASin(f32 sin);
 // FUNCTION: LEGOBATMAN 0x005010a0
 static void NuVec4Copy(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x005025a0
@@ -1531,3 +1533,6 @@ void Unk_InlineUser_levels_unk(f32 *v, f32 a, i32 i) {
 void Unk_InlineUser_2_levels_unk(f32 *v, f32 a, i32 i) {
   NuMtxCopyInline(v + 32, v + 16);
 }
+
+// Keeps the NuASin copy above alive.
+i32 Unk_InlineUser_NuASin_00500ee0(f32 a) { return NuASin(a); }

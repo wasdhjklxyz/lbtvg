@@ -19,6 +19,8 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x00641820
 static f32 NuFsign(f32 f);
+// FUNCTION: LEGOBATMAN 0x00641850
+static i32 NuASin(f32 sin);
 
 struct NuDynamicLight {
   static void destroy(NuDynamicLight *light);
@@ -222,3 +224,6 @@ void Unk_InlineUser_lighting_unk(f32 *v, f32 a, i32 i) {
   v[2] = NuFabs(a);
   v[5] = NuFsign(a);
 }
+
+// Keeps the NuASin copy above alive.
+i32 Unk_InlineUser_NuASin_00641850(f32 a) { return NuASin(a); }

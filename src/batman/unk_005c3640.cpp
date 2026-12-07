@@ -6,30 +6,9 @@
 
 // FUNCTION: LEGOBATMAN 0x005c3640
 static f32 NuFabs(f32 f);
-f32 NuFsqrt(f32 f);
-
-#define POW2(x) ((x) * (x))
-#define POW3(x) ((x) * POW2(x))
-#define POW4(x) (POW2(x) * POW2(x))
-#define POW5(x) (POW2(x) * POW3(x))
-
-// Header static (Mac `_NuASin` is a local 't' in many TUs); saga nutrig.h
-// body, with Batman's clamps compiled as NuFsign and an int result.
+// Header static (Mac `_NuASin` 't'); body in nuinline_unk.h.
 // FUNCTION: LEGOBATMAN 0x005c3690
-static i32 NuASin(f32 sin) {
-  f32 abs = NuFabs(sin);
-  f32 sqrt = NuFsqrt(1.0f - sin * sin);
-  f32 a = sqrt < abs ? sqrt : abs;
-  f32 b = NuFsign(abs - 0.70710677f);
-  f32 c = NuFsign(sin);
-  f32 d = b * c + c;
-  return (i32)((d * 0.785398f + (-1.0f * (b * c * a)) +
-                (-0.166667f * (b * c * a) * POW2(b * c * a)) +
-                (-0.075f * POW2(b * c * a) * POW3(b * c * a)) +
-                (-0.0446429f * POW3(b * c * a) * POW4(b * c * a)) +
-                (-0.0303819f * POW4(b * c * a) * POW5(b * c * a))) *
-               10430.4f);
-}
+static i32 NuASin(f32 sin);
 
 // 0x4000 - NuASin (saga NuACos is global; this copy is a static).
 // STUB: LEGOBATMAN 0x005c37d0

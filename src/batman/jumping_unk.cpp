@@ -20,6 +20,8 @@ static void NuMtxRotateYInline(f32 *m, i32 a);
 static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x004b7b20
 static f32 NuFsign(f32 f);
+// FUNCTION: LEGOBATMAN 0x004b7b60
+static i32 NuASin(f32 sin);
 // FUNCTION: LEGOBATMAN 0x004b7d20
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x004b7de0
@@ -79,3 +81,6 @@ void Unk_InlineUser_2_jumping_unk(f32 *v, f32 a, i32 i) {
 void Unk_InlineUser_3_jumping_unk(f32 *v, f32 a, i32 i) {
   v[48] = NuVecMagInline(v);
 }
+
+// Keeps the NuASin copy above alive.
+i32 Unk_InlineUser_NuASin_004b7b60(f32 a) { return NuASin(a); }

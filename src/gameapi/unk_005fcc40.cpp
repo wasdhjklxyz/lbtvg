@@ -8,6 +8,8 @@
 static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x005fcc60
 static f32 NuFsign(f32 f);
+// FUNCTION: LEGOBATMAN 0x005fcc90
+static i32 NuASin(f32 sin);
 // FUNCTION: LEGOBATMAN 0x005fcdf0
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x005fce90
@@ -519,3 +521,6 @@ ADDGIZMOTYPE *ZipUps_RegisterGizmo(i32 type_id) {
   zipup_gizmotype_id = type_id;
   return &addtype;
 }
+
+// Keeps the NuASin copy above alive.
+i32 Unk_InlineUser_NuASin_005fcc90(f32 a) { return NuASin(a); }
