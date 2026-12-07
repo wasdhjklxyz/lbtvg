@@ -58,7 +58,7 @@ void Unk_InlineUser_2_unk_005b2ce0(f32 *v, f32 a, i32 i) {
 #include <string.h>
 
 typedef struct SPINNER_s {
-  u8 pad0[0x40];
+  numtx_s mtx;          // 0x00
   char name[0x10];      // 0x40
   nuhspecial_s special; // 0x50
   nuvec_s position;     // 0x5c
@@ -66,12 +66,19 @@ typedef struct SPINNER_s {
   void *anim_obj;       // 0x6c
   f32 f70;              // 0x70
   u8 pad74[0x7c - 0x74];
-  u16 s7c; // 0x7c
-  u16 s7e; // 0x7e
-  u8 pad80[0x82 - 0x80];
+  u16 s7c;     // 0x7c
+  u16 s7e;     // 0x7e
+  u16 s80;     // 0x80
   u16 s82;     // 0x82
   u32 flags84; // 0x84
-  u8 pad88[0xa8 - 0x88];
+  u8 pad88;
+  u8 b89; // 0x89
+  u8 b8a; // 0x8a
+  u8 pad8b[0x90 - 0x8b];
+  f32 f90; // 0x90
+  u8 pad94[0xa0 - 0x94];
+  f32 fa0; // 0xa0
+  u8 pada4[0xa8 - 0xa4];
   u8 num_outputs; // 0xa8
   u8 pada9;
   union {
@@ -364,6 +371,56 @@ void GizSpinner_ClearProgress(void *world, void *progress_ptr) {
 
 void Unk00604b40(void *parts);
 
+i32 GameAnimSet_JumpToEnd(void *set);
+void GameAnimSet_JumpToPosUnk00604b80(void *set, f32 pos);
+void NuMtxSetRotationY(numtx_s *m, i32 a);
+void NuMtxTranslate(numtx_s *m, nuvec_s *v);
+extern "C" void NewTerrPlatformsOff(void);
+extern "C" i32 ShadowInfo(void);
+int NuSpecialExistsFn(nuhspecial_s *sp);
+f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
+               i32 terrain_mask);
+
+// GLOBAL: LEGOBATMAN 0x009ca98c
+extern f32 g_unk009ca98c;
+
+// FUNCTION: LEGOBATMAN 0x005b4c50
+static void GizSpinner_ResetUnk005b4c50(SPINNER *spinner, SPINNERSAVE *save) {
+  if (save != NULL && save->stored) {
+    spinner->s7c = save->s7e;
+    if (save->anim_pos == 1.0f)
+      GameAnimSet_JumpToEnd(spinner->parts);
+    else
+      GameAnimSet_JumpToPosUnk00604b80(spinner->parts, save->anim_pos);
+    if (save->b6_2)
+      spinner->flagsaa &= ~2;
+    else
+      spinner->flagsaa |= 2;
+    if (save->b6_1)
+      spinner->flagsaa &= ~4;
+    else
+      spinner->flagsaa |= 4;
+  } else {
+    spinner->s7c = spinner->s82;
+    GameAnimSet_JumpToPosUnk00604b80(spinner->parts, 0.0f);
+  }
+  spinner->f90 = 0.0f;
+  spinner->s7e = spinner->s7c;
+  spinner->s80 = spinner->s7c;
+  spinner->b89 = 0xff;
+  spinner->b8a = GizSpinner_GetState(spinner);
+  spinner->flags84 = (spinner->flags84 & ~0x300) | 0x10;
+  NuMtxSetRotationY(&spinner->mtx, spinner->s82);
+  NuMtxTranslate(&spinner->mtx, &spinner->position);
+  NewTerrPlatformsOff();
+  if (NuSpecialExistsFn(&spinner->special))
+    spinner->fa0 = GameShadow(NULL, &spinner->position, g_unk009ca98c, -1);
+  else
+    spinner->fa0 = 2000000.0f;
+  if (spinner->fa0 != 2000000.0f && ShadowInfo() == 2)
+    spinner->flags84 |= 0x800;
+}
+
 // FUNCTION: LEGOBATMAN 0x005b4dc0
 void GizSpinner_Activate(GIZMO *gizmo, i32 active) {
   if (gizmo == NULL)
@@ -459,7 +516,6 @@ i32 GizSpinner_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
 }
 
 i32 GizSpinner_Load(void *world, void *unused);
-void GizSpinner_ResetAll(void *world, void *unused, void *progress);
 void GizSpinners_Update(void *world, void *unused, f32 dt);
 void GizSpinner_Draw(void *world, void *unused, f32 dt);
 i32 GizSpinner_UsingSpecial(void);
@@ -477,6 +533,22 @@ WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 SPINNER *GizSpinner_FindNearest(nuvec_s *position, WORLDINFO_s *world,
                                 f32 *distance);
 struct HINT_s;
+
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 FRAMETIME;
+
+// FUNCTION: LEGOBATMAN 0x005b69d0
+void GizSpinner_ResetAll(void *world_ptr, void *unused, void *progress_ptr) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  SPINNERSAVE *save = (SPINNERSAVE *)progress_ptr;
+  if (world == NULL || world->spinners == NULL || save == NULL)
+    return;
+  for (i32 i = 0; i < world->current_level->max_spinners; i++) {
+    if (world->spinners[i].add_gizmo)
+      GizSpinner_ResetUnk005b4c50(&world->spinners[i], &save[i]);
+  }
+  GizSpinners_Update(world, NULL, FRAMETIME);
+}
 
 // FUNCTION: LEGOBATMAN 0x005b6a70
 i32 Spinners_UpdateHint(HINT_s *hint) {

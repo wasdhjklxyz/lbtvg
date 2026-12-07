@@ -3702,3 +3702,4 @@
 005b8b20 GizObstacles_Draw  draw slot of GizObstacles_RegisterGizmo; reflection + game draw hook per visible obstacle, as the Mac body
 005b8a20 GizObstacle_FindNearest  Mac T (sys, pos, GameObject_s *, f32 *, int): nearest active obstacle of a type, optional average-pos, distance out
 005b8310 GizObstacleUpdate_NoTrigger  Mac 't' body: flags90 0x800 / bit 13 / anim state set -> bit 14, tail-call Proximity (0x5b79c0)
+005b69d0 GizSpinner_ResetAll  reset slot of Spinner_RegisterGizmo; per-spinner restore (0x5b4c50) then GizSpinners_Update(world, NULL, FRAMETIME)

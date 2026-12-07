@@ -1787,6 +1787,7 @@ pc_addr,mac_addr,mac_name,demangled,method,round
 005b5900,002d8114,__Z15GizSpinner_FindP11WORLDINFO_sP7nuvec_si,"GizSpinner_Find(WORLDINFO_s*, nuvec_s*, int)",confirmed,0
 005b59e0,002d81ec,__Z22GizSpinner_FindNearestP7nuvec_sP11WORLDINFO_sPf,"GizSpinner_FindNearest(nuvec_s*, WORLDINFO_s*, float*)",confirmed,0
 005b5ac0,002d7638,__Z20GizSpinner_GetOutputP7GIZMO_sii,"GizSpinner_GetOutput(GIZMO_s*, int, int)",confirmed,0
+005b69d0,002d9e88,__Z19GizSpinner_ResetAllPvS_S_,"GizSpinner_ResetAll(void*, void*, void*)",confirmed,0
 005b6a70,002d82de,__Z19Spinners_UpdateHintP6HINT_s,Spinners_UpdateHint(HINT_s*),confirmed,0
 005b6af0,002d82d6,__Z21GizSpinner_HasBoltHitPvS_S_P7nuvec_sifS1_S1_P6BOLT_sjPh,"GizSpinner_HasBoltHit(void*, void*, void*, nuvec_s*, int, float, nuvec_s*, nuvec_s*, BOLT_s*, unsigned int, unsigned char*)",confirmed,0
 005b6b00,002d738e,__Z21Spinner_RegisterGizmoi,Spinner_RegisterGizmo(int),confirmed,0
