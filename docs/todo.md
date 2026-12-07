@@ -36,7 +36,6 @@ from a weak Mac pairing (order/gapfill): check the code agrees; fix it in
 | [GizAction](#gizaction) | 2 | 2 |
 | [GizmoPickups](#gizmopickups) | 2 | 2 |
 | [GizPanel](#gizpanel) | 2 | 2 |
-| [LevelObjects](#levelobjects) | 2 | 2 |
 | [near nutrig_gen.cpp](#near-nutrig_gencpp) | 3 | 2 |
 | [Tag](#tag) | 2 | 2 |
 | [Text](#text) | 3 | 2 |
@@ -69,6 +68,7 @@ from a weak Mac pairing (order/gapfill): check the code agrees; fix it in
 | [GizTurrets](#gizturrets) | 1 | 1 |
 | [Grapples](#grapples) | 1 | 1 |
 | [Hint](#hint) | 1 | 1 |
+| [LevelObjects](#levelobjects) | 1 | 1 |
 | [Levels](#levels) | 1 | 1 |
 | [LevelSplines](#levelsplines) | 1 | 1 |
 | [Levers](#levers) | 1 | 1 |
@@ -108,7 +108,7 @@ from a weak Mac pairing (order/gapfill): check the code agrees; fix it in
 | [TrafficAnimSys](#trafficanimsys) | 1 | 1 |
 | [AnimInclude](#animinclude) | 1 | 0 |
 | [ArkhamAsylum](#arkhamasylum) | 1 | 0 |
-| [Backdrop](#backdrop) | 2 | 0 |
+| [Backdrop](#backdrop) | 1 | 0 |
 | [BackdropSys](#backdropsys) | 1 | 0 |
 | [Batarang](#batarang) | 1 | 0 |
 | [Batman](#batman) | 1 | 0 |
@@ -487,11 +487,6 @@ from a weak Mac pairing (order/gapfill): check the code agrees; fix it in
 - [ ] `0048f750` 993 B `GizPanel_Update(void*, void*, float)`  **saga** `legoapi/gizmos/object/gizpanel.cpp`
 - [ ] `00490b20` 1178 B `GizPanel_MoveCode(WORLDINFO_s*, GameObject_s*, int)`  **saga** `legoapi/gizmo/gizmos/gizmos_gizpanel.cpp`
 
-## LevelObjects
-
-- [ ] `0060e8e0` 215 B `LevelObjects_InitForGame(LEVELOBJECT*, variptr_u*, variptr_u*, int, int)`  **stub** · **hint** name (order) · **saga** `legoapi/world/levelobjects.cpp`
-- [ ] `0060ea60` 510 B `LevelObjects_InitForLevel(WORLDINFO_s*)`  **stub** · **hint** name (order) · **saga** `legoapi/items/objects/objectsall.cpp`
-
 ## near nutrig_gen.cpp
 
 - [ ] `006a6000` 171 B `_AISysRegisterPathCnxType`  **stub**
@@ -629,6 +624,10 @@ from a weak Mac pairing (order/gapfill): check the code agrees; fix it in
 ## Hint
 
 - [ ] `005d4770` 52 B `Hint_FindHint(int)`  **saga** `legoapi/menus/core/gamehint.cpp`
+
+## LevelObjects
+
+- [ ] `0060ea60` 510 B `LevelObjects_InitForLevel(WORLDINFO_s*)`  **stub** · **hint** name (order) · **saga** `legoapi/items/objects/objectsall.cpp`
 
 ## Levels
 
@@ -810,7 +809,6 @@ from a weak Mac pairing (order/gapfill): check the code agrees; fix it in
 ## Backdrop
 
 - [ ] `00657e60` 98 B `Backdrop_piece(nufpar_s*)`  **stub**
-- [ ] `00657ed0` 132 B `Backdrop_piece2(nufpar_s*)`  **stub**
 
 ## BackdropSys
 

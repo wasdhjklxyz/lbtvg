@@ -9,7 +9,6 @@
 004a6dc0 Titles_GetName: eax/esi register args + jump table
 0043b970 KillGameObject: 3180 B, saga types don't compile
 005a3020 ConstantRumble: x87 fmod/sin-table/fabs
-0060e8e0 LevelObjects_InitForGame: 1-insn scheduling diff (max store), see STUB note
 00639580 ObjOpponentStillThere: x87 + bitfield compare chains
 005a9520 Grapples_Reset: callee Grapple_Reset takes esi; bitfield xor chains
 005fb300 AddToModelList: edi/esi register args
@@ -19,16 +18,13 @@
 005eabf0 BoltTypes_Configure: callee FUN_005e8700 takes eax; aligned frame
 00655790 Faders_Configure: regalloc/induction-var diff, see STUB
 00447560 GetNamedAPIObject: epilogue merging differs, see STUB
-00468190 Action_FaceCamera: x87 heavy
 00461ff0 Action_SetPath: epilogue tail-merge differs, see STUB
-00465ab0 Action_PlaySfx: x87 init/compare sequences
 006633c0 CheckGizAIMessage: epilogue tail-merge differs, see STUB
 0060e6d0 LevelSplines_InitForLevel: Batman diverges a lot (mission/shop names, bounds)
 00428a60 ResetAICreatures: tangled block layout + x87 tail
 00647150 MiniKit_InitPieces: esi push placement differs, see STUB
 00457460 Action_SetDoomedEscapeLocator: argc load diff, see STUB
 00656130 AddRipple: callee FUN_00656040 takes ecx (register-arg static)
-00639ba0 FastWeaponIn: anim-slot re-read diff, same as FastWeaponOut
 00648290 Arcade_DrawPanel: heavy x87, diverges from saga
 006ef910 NuMtlUpdatePS: PC DX9 body diverges from saga, many unknown fields
 0044c960 PartyMemberInWay: stack-slot/hoist diff, see STUB
@@ -37,19 +33,16 @@
 0064ce30 NewStatusRumbleBuzz: heavy x87 stack juggling
 0056fd80 TerrainImpactNorm: jump table
 006dd2d0 NuFParInterpretWord: same cmp [mem],0-then-reload as NuFParInterpretWordCTX
-006da8d0 NuFParGetWord: tangled state machine, not attempted
 00712030 NuTexAnimProgParseFile: end param enregistered, see STUB
 005b0510 Unk005b0510: x87 + idiv nearest-point spline search, not attempted
 006a2730 AIScriptCopyConditions: ebx push placement, see STUB
 004e34b0 UpdateRadios: same-TU static FUN_004e3390 with custom clobbers
-005bd2d0 LoadGizmoSys: edx register-arg static callees
 004f9d30 PartImpact_ThermalDetonator: block layout, see STUB
 00614d10 Doors_Configure: parser/in_door register swap, see STUB
 004cb910 Move_CHARACTER: Batman body diverges (jetpack/rocket context), long, not attempted
 004e8190 BuyShopItem: long, u64 shifts, many unknown fields
 006a4640 Action_Idle: x87 + ftol, several early returns, not attempted
 00464d10 Action_UseForce: epilogue tail-merge, see STUB
-0046eee0 Action_ForceLightning: x87 double temps + hand-hold loop, not attempted
 0060ea60 LevelObjects_InitForLevel: jump table
 0043ebf0 ObjHitShield: long x87 + flag juggling, not attempted
 0059d850 Text_PlatformSpecificIgnore: final branch if-converted, see STUB
@@ -68,7 +61,6 @@
 00710030 NuSplineFindAllSub: esi/edi swap (stub)
 00635b10 ScoreMultiplier_IncrementMultiplier: final-store register pick (stub)
 005d3f60 FindGameMsgs: IV base field differs (stub)
-00458c40 OpponentShouldntBeAttacked: object passed in esi (register-arg static)
 005facd0 Area_ShuffleModelList: list in eax/count in esi (register-arg static)
 004f5d90 Legal_GetName: buffer passed in esi (register-arg static)
 0059a110 AnimDuration: heavy x87 compare tree
@@ -98,7 +90,6 @@
 0045c570 Action_SelectRandomSpline: eax/ecx swap in collect loop, 5 tries
 006b47e0 Action_ClearInterrupt: lazy per-branch pushes/epilogues, 3 tries
 00657e60 Backdrop_piece: g_unk00ad1c00 store scheduled early, 3 tries
-00657ed0 Backdrop_piece2: g_unk00ad1c00 = 0 store scheduled early, 2 tries
 006b3e80 Action_FaceLocator: separate guard epilogue + ebx locator, unsolved epilogue puzzle
 006195d0 CS_tex_anim: frame stored direct then re-read for compare; ours spills a temp, 8 spellings
 00620b30 RedirectTextFile: buffer arg in eax (custom convention static), needs its caller
@@ -118,7 +109,6 @@
 006b4470 Action_PathConnectionMaxLength: set/clear arm placement (epilogue puzzle), 3 tries
 00654bc0 xAction (gizflow): register allocation (previous/zero), 3 tries
 005a3020 ConstantRumble: 1.25f arg store scheduled before the phase add, 3 tries
-006dd150 NuFPar string reader (BloomMethod etc.): passes a local struct to 0x6db510 in esi (register convention)
 0069a520 ShaderBuilderGen::printCgHlslProperty: value pointer arrives in eax (register convention)
 00533710 OA ReplaceAll static: ebx/ebp swap (str/out) makes ours take str on the stack, not eax
 00533a00 OA ParseInitString static: matches except the call into 0x533710 (its convention)
@@ -126,10 +116,6 @@
 0057d5a0 AddVariableShotDebrisEffectTimed1: callees take eax/ecx/esi (register convention)
 00528cd0 PCInitStrings: jump table (switch on NuPadUnk006d6830)
 0070f0a0 NuSpecialFindMulti: output array arrives in eax (register convention)
-004b7d20 NuSinApprox copy: only reachable through register-convention static callers in its TU
-004dbbc0 NuSinApprox copy: only reachable through register-convention static callers in its TU
-004f9c20 NuSinApprox copy: only reachable through register-convention static callers in its TU
-005c8060 NuSinApprox copy: only reachable through register-convention static callers in its TU
 00672790 CustomiserInternal::MenuGetItemName: jump table
 006c9ca0 instNuGCutSceneCreate: args in edi/ecx (register convention)
 00697cf0 PreInterpretor::Variable::getSemanticString: jump table
@@ -141,7 +127,6 @@
 00514bd0 ShopComputer::InitializeLevel: pop ebp scheduled one store early, 3 tries
 005013a0 ArkhamAsylum_B_Reset: eax/ecx swapped in the reset loop, 3 tries
 006e3b80 NuTimeGetTicksPS: i64 wrap arithmetic reassociated, 3 tries
-00680d60 SockSys_Configure: uses the camera keyword table 0x9693f8 (naming decision pending)
 006e2530 NuMemCreateDiscardable: esi/edi swap between size and the saved discardbuff, 3 tries
 006e39f0 NuIsCriticalSectionLocked: setne cl + mov al, cl not reproduced (bool/u8/ternary tried)
 006d4440 NuAllocHigh: register swap (freep/previous) + flag reuse, saga and K&R loops tried
@@ -231,8 +216,6 @@
 0x006dc5a0 NuSPrintfW: our cl inlines NuAsciiToUnicode, original calls it; buffer order swapped
 0x006dfde0 NuPPLoadBuffer: inlined bounds-checked seek retry loops, layout differs (see NuDatOpenEx)
 0x006dc1d0 NuStrICmpWC: second loop NuToUpper register choice (al/cl), saga body
-0x006d55b0 DeadZoneValueXYProper: register convention (y on stack vs ebx)
-0x006d5620 DeadZoneValueXY: register convention
 0x006d5880 NuPadProcessReadData: x87 clamp scheduling
 0x006e0650 GetLineW: switch register + case block order (jump table)
 0x006d5210 NuAPIInit: nuapi is a struct now; cl still sinks the imm stores (swap=5, multi=1) below the zero stores, statement order has no effect

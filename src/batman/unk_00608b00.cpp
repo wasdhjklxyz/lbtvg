@@ -194,7 +194,9 @@ i32 PushBlock_IsCompleteUnk0060bc90(PUSHBLOCK *block, i32 target) {
 
 // STUB: LEGOBATMAN 0x0060bcd0
 // One jump differs: ours re-uses the output==0 jne, the original jumps
-// straight to the return-0 tail.
+// straight to the return-0 tail. Run 37 tried 14 shapes (early return,
+// if/else nesting, return-1 arms, a result local, ternary condition, `!`,
+// `>> output & 1`, two flat `&&` tests): none better than this one.
 i32 PushBlock_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
   PUSHBLOCK *block = (PUSHBLOCK *)gizmo->object;
   if (block != NULL) {

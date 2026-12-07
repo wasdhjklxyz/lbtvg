@@ -971,7 +971,7 @@ typedef struct LEVELOBJECT {
 // GLOBAL: LEGOBATMAN 0x00aca8e0
 extern i32 LEVELOBJECTCOUNT;
 // GLOBAL: LEGOBATMAN 0x00aca8e4
-extern i32 LEVELOBJECTMAX;
+static i32 LEVELOBJECTMAX;
 // GLOBAL: LEGOBATMAN 0x00aca8ec
 extern char *ExtraLevelObject_NameTable;
 // GLOBAL: LEGOBATMAN 0x00aca8f4
@@ -1033,16 +1033,16 @@ extern i32 LEVOBJREF_LASTREFOBJ;
 void FUN_0060d010(i32 size);
 
 // from saga legoapi/world/levelobjects.cpp
-// STUB: LEGOBATMAN 0x0060e8e0
-// one-instruction diff: orig schedules the LEVELOBJECTMAX store after the
-// "or reg, -1" chain; insensitive to source position.
+// FUNCTION: LEGOBATMAN 0x0060e8e0
+// LEVELOBJECTMAX is a file static (Mac: local bss); as an extern its store
+// was scheduled the same wherever it stood.
 void LevelObjects_InitForGame(LEVELOBJECT *tab, VARIPTR *buf, VARIPTR *buf_end,
                               i32 max, i32 name_table_size) {
-  LEVELOBJECTMAX = max;
   LEVOBJREF_FIRSTOBJ = -1;
   LEVOBJREF_LASTOBJ = -1;
   LEVOBJREF_FIRSTREFOBJ = -1;
   LEVOBJREF_LASTREFOBJ = -1;
+  LEVELOBJECTMAX = max;
   ObjTabList = tab;
   LEVELOBJECTCOUNT = 0;
 

@@ -59,7 +59,7 @@ struct BACKDROP_s {
 extern BACKDROP_s *g_unk00ad1bfc;
 // The piece being configured.
 // GLOBAL: LEGOBATMAN 0x00ad1c00
-extern BDPIECE_s *g_unk00ad1c00;
+static BDPIECE_s *g_unk00ad1c00;
 
 struct nugscn_s;
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
@@ -84,8 +84,7 @@ void Backdrop_piece(NUFPAR *parser) {
   }
 }
 
-// STUB: LEGOBATMAN 0x00657ed0
-// only the g_unk00ad1c00 = 0 store is scheduled before the count compare
+// FUNCTION: LEGOBATMAN 0x00657ed0
 void Backdrop_piece2(NUFPAR *parser) {
   if (NuFParGetWord(parser) && g_unk00ad1bfc != 0) {
     g_unk00ad1c00 = 0;
