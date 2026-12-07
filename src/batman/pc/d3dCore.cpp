@@ -14,6 +14,8 @@
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00529f00
 static void NuMtxCopyInline(f32 *dst, f32 *src);
+// FUNCTION: LEGOBATMAN 0x00529f60
+static void NuVecMtxTransformInline(f32 *out, f32 *v, f32 *m);
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00529df0
@@ -130,4 +132,9 @@ void Unk_InlineUser_d3dCore(f32 *v, f32 a, i32 i) {
 // matched.
 void Unk_InlineUser_2_d3dCore(f32 *v, f32 a, i32 i) {
   NuMtxCopyInline(v + 32, v + 16);
+}
+
+// Keeps the vector wrapper copies above alive.
+void Unk_InlineUser_VecWrap_00529f60(f32 *v) {
+  NuVecMtxTransformInline(v, v + 4, v + 8);
 }

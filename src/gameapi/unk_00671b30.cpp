@@ -25,6 +25,10 @@ static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
 static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
 // FUNCTION: LEGOBATMAN 0x00671cc0
 static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
+// FUNCTION: LEGOBATMAN 0x00671ce0
+static void NuVec4NormInline(f32 *out, f32 *v);
+// FUNCTION: LEGOBATMAN 0x00671d00
+static void NuVecCrossInline(f32 *out, f32 *a, f32 *b);
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.
@@ -47,4 +51,10 @@ void Unk_InlineUser_unk_00671b30(f32 *v, f32 a, i32 i) {
 void Unk_InlineUser_AddSub_00671c80(f32 *v) {
   NuVecAddInline(v, v + 4, v + 8);
   NuVecSubInline(v, v + 4, v + 8);
+}
+
+// Keeps the vector wrapper copies above alive.
+void Unk_InlineUser_VecWrap_00671ce0(f32 *v) {
+  NuVec4NormInline(v, v + 4);
+  NuVecCrossInline(v, v + 4, v + 8);
 }

@@ -14,10 +14,16 @@ static void NuVecZeroInline(f32 *v);
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x006fd700
 static f32 NuVecMagInline(f32 *v);
+// FUNCTION: LEGOBATMAN 0x006fd790
+static void NuVecMinInline(f32 *out, f32 *a, f32 *b);
+// FUNCTION: LEGOBATMAN 0x006fd7a0
+static void NuVecMaxInline(f32 *out, f32 *a, f32 *b);
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x006fd810
 static void NuMtxCopyInline(f32 *dst, f32 *src);
+// FUNCTION: LEGOBATMAN 0x006fd870
+static void NuVecMtxTransformInline(f32 *out, f32 *v, f32 *m);
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x006fcf30
@@ -42,6 +48,10 @@ static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
 static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
 // FUNCTION: LEGOBATMAN 0x006fd490
 static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
+// FUNCTION: LEGOBATMAN 0x006fd4d0
+static void NuVec4NormInline(f32 *out, f32 *v);
+// FUNCTION: LEGOBATMAN 0x006fd4f0
+static void NuVecCrossInline(f32 *out, f32 *a, f32 *b);
 // FUNCTION: LEGOBATMAN 0x006fd6b0
 static f32 NuVecDotInline(f32 *a, f32 *b);
 // FUNCTION: LEGOBATMAN 0x006fd6d0
@@ -187,4 +197,13 @@ void Unk_InlineUser_AddSub_006fd450(f32 *v) {
 void Unk_InlineUser_Dot_006fd6b0(f32 *v) {
   v[12] = NuVecDotInline(v, v + 4);
   v[13] = NuVecMagSqrInline(v);
+}
+
+// Keeps the vector wrapper copies above alive.
+void Unk_InlineUser_VecWrap_006fd4d0(f32 *v) {
+  NuVec4NormInline(v, v + 4);
+  NuVecCrossInline(v, v + 4, v + 8);
+  NuVecMinInline(v, v + 4, v + 8);
+  NuVecMaxInline(v, v + 4, v + 8);
+  NuVecMtxTransformInline(v, v + 4, v + 8);
 }

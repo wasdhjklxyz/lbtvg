@@ -10,6 +10,10 @@
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00678c80
 static f32 NuVecMagInline(f32 *v);
+// FUNCTION: LEGOBATMAN 0x00678cb0
+static void NuVecMinInline(f32 *out, f32 *a, f32 *b);
+// FUNCTION: LEGOBATMAN 0x00678cc0
+static void NuVecMaxInline(f32 *out, f32 *a, f32 *b);
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00678ba0
@@ -523,3 +527,9 @@ void Unk_InlineUser_AddSub_00678bf0(f32 *v) {
 
 // Keeps the vector dot/magnitude copies above alive.
 void Unk_InlineUser_Dot_00678c50(f32 *v) { v[13] = NuVecMagSqrInline(v); }
+
+// Keeps the vector wrapper copies above alive.
+void Unk_InlineUser_VecWrap_00678cb0(f32 *v) {
+  NuVecMinInline(v, v + 4, v + 8);
+  NuVecMaxInline(v, v + 4, v + 8);
+}

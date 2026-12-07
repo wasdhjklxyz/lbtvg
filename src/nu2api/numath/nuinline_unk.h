@@ -86,6 +86,41 @@ static void NuVecSubInline(f32 *out, f32 *a, f32 *b) {
   out[2] = a[2] - b[2];
 }
 
+// Global vector functions (nuvec_unk.cpp, C++ linkage) wrapped by the statics
+// below; struct tags only, so this header still needs no vector types.
+struct nuvec_s;
+struct numtx_s;
+f32 NuVecNorm(struct nuvec_s *out, struct nuvec_s *v);
+void NuVecCross(struct nuvec_s *v, struct nuvec_s *v0, struct nuvec_s *v1);
+void NuVecMax(struct nuvec_s *v, struct nuvec_s *v0, struct nuvec_s *v1);
+void NuVecMin(struct nuvec_s *v, struct nuvec_s *v0, struct nuvec_s *v1);
+void NuVecMtxTransform(struct nuvec_s *out, struct nuvec_s *v,
+                       struct numtx_s *m);
+
+// 18 bytes, out in esi, v in eax: normalise xyz, w = 1; name unproven.
+static void NuVec4NormInline(f32 *out, f32 *v) {
+  NuVecNorm((struct nuvec_s *)out, (struct nuvec_s *)v);
+  out[3] = 1.0f;
+}
+
+// 16-byte wrappers, out on the stack, a in ecx, b in eax; names unproven.
+static void NuVecCrossInline(f32 *out, f32 *a, f32 *b) {
+  NuVecCross((struct nuvec_s *)out, (struct nuvec_s *)a, (struct nuvec_s *)b);
+}
+
+static void NuVecMinInline(f32 *out, f32 *a, f32 *b) {
+  NuVecMin((struct nuvec_s *)out, (struct nuvec_s *)a, (struct nuvec_s *)b);
+}
+
+static void NuVecMaxInline(f32 *out, f32 *a, f32 *b) {
+  NuVecMax((struct nuvec_s *)out, (struct nuvec_s *)a, (struct nuvec_s *)b);
+}
+
+static void NuVecMtxTransformInline(f32 *out, f32 *v, f32 *m) {
+  NuVecMtxTransform((struct nuvec_s *)out, (struct nuvec_s *)v,
+                    (struct numtx_s *)m);
+}
+
 #define POW2(x) ((x) * (x))
 #define POW3(x) ((x) * POW2(x))
 #define POW4(x) (POW2(x) * POW2(x))

@@ -15,6 +15,8 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x0063db60
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+// FUNCTION: LEGOBATMAN 0x0063db80
+static void NuVec4NormInline(f32 *out, f32 *v);
 // FUNCTION: LEGOBATMAN 0x00641800
 static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x00641820
@@ -227,3 +229,6 @@ void Unk_InlineUser_lighting_unk(f32 *v, f32 a, i32 i) {
 
 // Keeps the NuASin copy above alive.
 i32 Unk_InlineUser_NuASin_00641850(f32 a) { return NuASin(a); }
+
+// Keeps the vector wrapper copies above alive.
+void Unk_InlineUser_VecWrap_0063db80(f32 *v) { NuVec4NormInline(v, v + 4); }

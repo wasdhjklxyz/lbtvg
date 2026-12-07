@@ -26,10 +26,16 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
 // FUNCTION: LEGOBATMAN 0x005c3900
 static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
+// FUNCTION: LEGOBATMAN 0x005c3940
+static void NuVec4NormInline(f32 *out, f32 *v);
+// FUNCTION: LEGOBATMAN 0x005c3960
+static void NuVecCrossInline(f32 *out, f32 *a, f32 *b);
 // FUNCTION: LEGOBATMAN 0x005c3970
 static f32 NuVecDotInline(f32 *a, f32 *b);
 // FUNCTION: LEGOBATMAN 0x005c3990
 static f32 NuVecMagSqrInline(f32 *v);
+// FUNCTION: LEGOBATMAN 0x005c3a50
+static void NuVecMtxTransformInline(f32 *out, f32 *v, f32 *m);
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.
@@ -43,4 +49,7 @@ void Unk_InlineUser_005c3640(f32 *v, f32 a, i32 i) {
   NuVecSubInline(v, v + 4, v + 8);
   v[12] = NuVecDotInline(v, v + 4);
   v[13] = NuVecMagSqrInline(v);
+  NuVec4NormInline(v, v + 4);
+  NuVecCrossInline(v, v + 4, v + 8);
+  NuVecMtxTransformInline(v, v + 4, v + 8);
 }

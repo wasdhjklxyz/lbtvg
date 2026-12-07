@@ -25,6 +25,8 @@ static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
 static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
 // FUNCTION: LEGOBATMAN 0x005a8dc0
 static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
+// FUNCTION: LEGOBATMAN 0x005a8de0
+static void NuVec4NormInline(f32 *out, f32 *v);
 
 struct TECHNO_s {
   u8 pad0[0x83];
@@ -586,3 +588,6 @@ void Unk_InlineUser_AddSub_005a8d80(f32 *v) {
   NuVecAddInline(v, v + 4, v + 8);
   NuVecSubInline(v, v + 4, v + 8);
 }
+
+// Keeps the vector wrapper copies above alive.
+void Unk_InlineUser_VecWrap_005a8de0(f32 *v) { NuVec4NormInline(v, v + 4); }
