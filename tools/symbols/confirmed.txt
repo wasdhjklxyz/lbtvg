@@ -3820,3 +3820,8 @@
 005662f0 TerrDrawImpactPol  saga body (TerI->surface, ScaleTerrain 0x9eaee4 indirection, TerrDraw 0x564da0); matched
 00566690 SphereDraw  saga body (SphereDrawEx 0x566410 with colour 0x400000); matched
 00567130 TerrainStaticMtx  saga body (position as w=1 vec4 through info->matrix_data with NuVec4MtxTransformVU0); Mac order TerrainSkin, TerrainStaticMtx; matched
+005724c0 TerrainSideClamp  saga body (clamps TerrShape offset along the axis, +-radius and +-0.2 radius); called by NewTerrAxisFreedom; Mac order after NewTerrHitInfo; stub
+00578720 DrawHitTerrain  saga body (walks TerI's scan list, TerrDraw 0x564da0 for chunk_type 0 else TerrDrawPlat 0x565490); Mac order TerrainPlatGetMtx, DrawHitTerrain, PlatSkinMemRigister; matched
+00578d20 PlatSkinMemRigister  saga body (PlatSkinInfo/Mem/MemEnd/Max, PlatSkinResetTotal = group_count); Mac order; stub
+00578d70 PlatSkinMemReset  saga body (restore group_count, clear 16 index level counts); Mac order; no int3 gap after PlatSkinMemRigister; matched
+00579600 TerrainGetModelByInst  saga body (instance -> &groups[platform group]); Mac order before TerrErrorString; matched

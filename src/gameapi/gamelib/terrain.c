@@ -15,6 +15,7 @@
 #include "../../nu2api/nucore/common.h"
 #include "../../nu2api/numath/nutrig_unk.h"
 #include <stddef.h>
+#include <stdlib.h>
 
 typedef struct nuvec_s {
   f32 x;
@@ -139,6 +140,12 @@ typedef struct PLATSKININFO {
   void *matrix;
   void *skin_data;
   void *matrix_data; // 0x08
+  f32 scale;
+  void *terrain_data; // 0x10
+  i16 terrain_group;
+  i16 cache_slot;
+  i16 flags;
+  i16 mirrored;
 } PLATSKININFO;
 
 typedef struct nuvec4_s {
@@ -148,17 +155,29 @@ typedef struct nuvec4_s {
   f32 w;
 } NUVEC4;
 
+typedef struct TERRAIN_INDEX_LEVEL {
+  i16 entry_count;
+  u8 pad_0x002[2];
+  f32 center_x;
+  f32 center_z;
+  u8 scan_list[0x800];
+} TERRAIN_INDEX_LEVEL;
+
 typedef struct TERRSET {
   TERRAIN_GROUP *groups; // 0x00
   u32 pad04[(0x68 - 4) / 4];
   TERRAIN_PLATFORM *platforms; // 0x68
   u32 pad6c[(0x148 - 0x6c) / 4];
   void *spatial_nodes; // 0x148
-  u32 pad14c[(0x198 - 0x14c) / 4];
+  i16 group_count;     // 0x14c
+  u16 file_version;
+  u32 pad150[(0x198 - 0x150) / 4];
   TERRAIN_TRACK_SLOT track_slots[64]; // 0x198
-  u32 pad798[(0xa488 - 0x798) / 4];
-  i32 max_groups;    // 0xa488
-  i32 max_platforms; // 0xa48c
+  u32 pad798[(0x1bb8 - 0x798) / 4];
+  TERRAIN_INDEX_LEVEL index_levels[17]; // 0x1bb8
+  i32 max_group_indices;                // 0xa484
+  i32 max_groups;                       // 0xa488
+  i32 max_platforms;                    // 0xa48c
 } TERRSET;
 
 typedef struct PLATCALLBACK {
@@ -247,6 +266,20 @@ static f32 TerConTol = 0.1f;
 static f32 TerrWallDeflectYScale;
 // GLOBAL: LEGOBATMAN 0x00a0f8c0
 static i32 TerrShapeAdjCnt;
+// GLOBAL: LEGOBATMAN 0x009e9568
+static i32 PlatSkinMax;
+// GLOBAL: LEGOBATMAN 0x00a0f8c4
+static PLATSKININFO *PlatSkinInfo;
+// GLOBAL: LEGOBATMAN 0x009eaef4
+static u8 *PlatSkinMem;
+// GLOBAL: LEGOBATMAN 0x00a0f7cc
+static u8 *PlatSkinMemEnd;
+// GLOBAL: LEGOBATMAN 0x009f789c
+static i32 PlatSkinMaxSize;
+// GLOBAL: LEGOBATMAN 0x00a0f86c
+static i32 PlatSkinCnt;
+// GLOBAL: LEGOBATMAN 0x0095df6c
+static i32 PlatSkinResetTotal = -1;
 // GLOBAL: LEGOBATMAN 0x009eaee4
 static TERRAIN_SHAPE *ScaleTerrain;
 // GLOBAL: LEGOBATMAN 0x00a29570
@@ -392,6 +425,7 @@ void PlatformRemoveCallback(void (*function)(void *)) {
 void TerrSetPlatScanDist(f32 dist) { TerrPlatScanDist = dist; }
 
 void TerrDraw(TERRAIN_SHAPE *terrain, i16 index);
+void TerrDrawPlat(TERRAIN_SHAPE *terrain, i16 index);
 void SphereDrawEx(NUVEC *centre, f32 radius, f32 vertical_scale, i32 colour);
 void NuVec4MtxTransformVU0(NUVEC4 *out, NUVEC4 *in, void *m);
 
@@ -889,6 +923,28 @@ void NewTerrHitInfo(u8 *info) {
   info[3] = TerrPolyInfo.normal_flags;
 }
 
+#define TER_MIN(a, b) ((a) < (b) ? (a) : (b))
+#define TER_MAX(a, b) ((a) > (b) ? (a) : (b))
+
+// STUB: LEGOBATMAN 0x005724c0
+// x87: the MIN/MAX clamps and the final position/offset sums compare and
+// load in a different order; first products also swap operands.
+void TerrainSideClamp(NUVEC *axis, NUVEC *position) {
+  TERRAIN_AXIS_FREEDOM_SHAPE *shape = TerrShape;
+  f32 forward = axis->x * shape->offset.x + shape->offset.z * axis->z;
+  f32 side = axis->z * shape->offset.x - axis->x * shape->offset.z;
+  f32 negative_radius;
+  forward = TER_MIN(shape->radius, forward);
+  negative_radius = -shape->radius;
+  forward = TER_MAX(negative_radius, forward);
+  side = TER_MIN(shape->radius * 0.2f, side);
+  side = TER_MAX(negative_radius * 0.2f, side);
+  position->x -= (axis->x * forward + axis->z * side) - shape->offset.x;
+  position->z -= (axis->z * forward - axis->x * side) - shape->offset.z;
+  shape->offset.x = axis->x * forward + axis->z * side;
+  shape->offset.z = axis->z * forward - axis->x * side;
+}
+
 // FUNCTION: LEGOBATMAN 0x00572b10
 i32 NewTerrainOnAPlatform(void *id) {
   if (CurTerr == NULL)
@@ -923,8 +979,6 @@ i32 NewRayCastHitWallSpline(void) { return TerI->shape_adjusted; }
 i32 NewRayCastEx(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_flags) {
   return NewRayCast(position, movement, radius, scan_flags);
 }
-
-void TerrainSideClamp(NUVEC *axis, NUVEC *position);
 
 // FUNCTION: LEGOBATMAN 0x005737c0
 void NewTerrAxisFreedom(TERRAIN_AXIS_FREEDOM_SHAPE *shape, NUVEC *position) {
@@ -1086,6 +1140,78 @@ void TerrainPlatGetMtx(i32 index, f32 **previous, void **current) {
     *previous = CurTerr->platforms[index].previous_matrix;
     *current = CurTerr->platforms[index].scene_object;
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x00578720
+void DrawHitTerrain(void) {
+  i16 *scan;
+  if (CurTerr == NULL)
+    return;
+  TerI = NuScratchAlloc32(sizeof(TerrainQuery_s));
+  scan = (i16 *)TerI->scan_list_storage;
+  for (;;) {
+    while (scan[0] > 0) {
+      i32 count = scan[0];
+      TERRAIN_SHAPE **surfaces = (TERRAIN_SHAPE **)(scan + 2);
+      for (; count > 0; count--, surfaces++) {
+        i16 group = scan[1];
+        TERRAIN_SHAPE *surface = *surfaces;
+        if (CurTerr->groups[group].chunk_type == 0)
+          TerrDraw(surface, group);
+        else
+          TerrDrawPlat(surface, group);
+      }
+      scan = (i16 *)surfaces;
+    }
+    if (scan[0] >= 0)
+      break;
+    do {
+      scan = (i16 *)((u8 *)scan + abs(scan[0]) * 4 + 4);
+    } while (scan[0] < 0);
+  }
+  NuScratchRelease();
+}
+
+// STUB: LEGOBATMAN 0x00578d20
+// store scheduling: orig zeroes ecx after storing PlatSkinMem and keeps the
+// stores in this order; ours parks 0 in eax and moves the PlatSkinMax store.
+void PlatSkinMemRigister(void *start, void *end, i32 maximum) {
+  PlatSkinInfo = start;
+  PlatSkinMem = (u8 *)(PlatSkinInfo + maximum);
+  PlatSkinMax = maximum;
+  PlatSkinMaxSize = 0;
+  PlatSkinCnt = 0;
+  PlatSkinMemEnd = end;
+  PlatSkinResetTotal = CurTerr->group_count;
+}
+
+// FUNCTION: LEGOBATMAN 0x00578d70
+void PlatSkinMemReset(void) {
+  i32 i;
+  if (PlatSkinResetTotal >= 0) {
+    CurTerr->group_count = PlatSkinResetTotal;
+    for (i = 0; i < 16; i++)
+      CurTerr->index_levels[i].entry_count = 0;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00579600
+TERRAIN_GROUP *TerrainGetModelByInst(i32 instance) {
+  i32 i;
+  i32 found = -1;
+  if (CurTerr == NULL)
+    return NULL;
+  for (i = 0; i < CurTerr->max_platforms; i++) {
+    TERRAIN_PLATFORM *platform = &CurTerr->platforms[i];
+    if (platform->scene_object != NULL &&
+        (i16)platform->scene_object_index == instance) {
+      found = i;
+      break;
+    }
+  }
+  if (found == -1)
+    return NULL;
+  return &CurTerr->groups[CurTerr->platforms[found].terrain_group_index];
 }
 
 // FUNCTION: LEGOBATMAN 0x00579670
