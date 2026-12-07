@@ -91,7 +91,10 @@ def annotations(path, stubs=False):
             continue
         for j, nxt in enumerate(lines[i + 1:], i + 1):
             s = nxt.strip()
-            if not s or s.startswith("//") or (stubs and (s.startswith("#") or "(" not in s)):
+            # a STUB may sit above `#if 0`; skip only blank, comment and
+            # preprocessor lines (skipping every line without "(" let markers
+            # slide onto an unrelated prototype further down)
+            if not s or s.startswith("//") or (stubs and s.startswith("#")):
                 continue
             # clang-format may put a long return type on its own line
             k = j
@@ -105,6 +108,7 @@ def annotations(path, stubs=False):
                 SIG[(path, int(m.group(1), 16))] = params_of(rest[mm.end() - 1:])
             if not mm:
                 if stubs:
+                    print(f"match: warning: {path}:{i+1}: STUB not followed by a function", file=sys.stderr)
                     break
                 die(f"{path}:{i+1}: cannot find a function name after the annotation")
             out.append((int(m.group(1), 16), re.sub(r"\s+", "", untemplate(mm.group(1)))))

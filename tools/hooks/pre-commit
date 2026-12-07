@@ -6,7 +6,8 @@
 #   1. clang-format the staged sources (re-staged; files with unstaged edits
 #      are only checked, so nothing you didn't stage sneaks in)
 #   2. re-run the match harness on them (whole tree if a header changed);
-#      refuse the commit if a // FUNCTION: no longer matches
+#      refuse the commit if a // FUNCTION: no longer matches, or if
+#      tools/reloccheck.py finds a relocation that points elsewhere
 #   3. regenerate the README badge, docs/todo.md and site/data.json into it
 # Install once with `make hooks`. Emergency bypass: git commit --no-verify.
 set -euo pipefail
@@ -55,6 +56,14 @@ if [ -n "$code" ] && [ -f "$VC8/Bin/cl.exe" ]; then
     exit 1
   fi
   echo "pre-commit: $(tail -1 build/pre-commit-match.log)"
+  # match.py masks relocations; reloccheck verifies them (globals, callees,
+  # struct offsets in addends, float constants, strings, jump tables)
+  if ! NO_COLOR=1 tools/reloccheck.py $srcs > build/pre-commit-reloc.log 2>&1; then
+    grep -E '^BAD' build/pre-commit-reloc.log || tail -20 build/pre-commit-reloc.log
+    echo "pre-commit: relocations above point somewhere the original doesn't; fix them or mark the function // STUB:" >&2
+    exit 1
+  fi
+  echo "pre-commit: $(grep -E 'relocations checked' build/pre-commit-reloc.log)"
 elif [ -n "$code" ]; then
   echo "pre-commit: no VC8 toolchain (make vc8); skipping the match check" >&2
 fi

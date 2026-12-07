@@ -93,7 +93,10 @@ calling convention (`__thiscall` needs a member function).
 hooks`, once per clone) the message is pre-filled as `src: <names>` plus the
 saga files they came from, and every commit that touches `src/` is
 clang-formatted, re-checked with the harness (refused if a `FUNCTION` no
-longer matches), and regenerates the README badge, `docs/todo.md` and `site/data.json` (the
+longer matches, or if `tools/reloccheck.py` finds a relocation that points
+somewhere the original's doesn't: match.py masks relocations, so a wrong
+global, callee, struct offset or float constant would otherwise pass), and
+regenerates the README badge, `docs/todo.md` and `site/data.json` (the
 progress map at https://wasdhjklxyz.github.io/lbtvg/, published on push)
 into the same commit.
 
@@ -471,7 +474,7 @@ enough matched code for the percentage to mean something.
 - **Nested `if (v >= 28) { if (v < 29) ... }`** avoids the `lea/test/ja`
   range check that `&&` produces.
 - **The parser/version-in-a-register puzzle also shows as `eax` (ours) vs
-  stack (original)** (GizmoPickups_FixDrawDistance/Load), not just `ebx`.
+  stack (original)** (GizmoPickupsFixDrawDistanceUnk00634880, GizmoPickups_Load), not just `ebx`.
 - **`if (count == 0) { ...; return 1; } return 0;`** gives a separate
   early-out epilogue; `if (!count) return 1;` merges the epilogues.
 - **`if (b) x = 1; if (!b) y = 1;`** extracts a bitfield into a register; one
@@ -485,7 +488,7 @@ enough matched code for the percentage to mean something.
   array in a struct copied as a local adds /GS and can change a static's
   convention too; removing it restored `eax` (GizFlock).
 - **`ecx`/`edx` + stack with caller cleanup** also exists
-  (GizmoPickups_FixDrawDistance); `__fastcall` gets the registers but adds
+  (GizmoPickupsFixDrawDistanceUnk00634880); `__fastcall` gets the registers but adds
   `ret N`. Open.
 - **`case 0: return;`** gives the `sub eax, 0; je` chain; an explicit
   `return 0` per case keeps separate tails.
@@ -679,7 +682,7 @@ term order inside sums (NuMtxMul/MulR), pointer tie-breaks (Action_BigJump).
   nm marks those as local `b`/`d` (curr_dat, LEVELOBJECTMAX,
   pCurrentLoadDataMap, the traffic parse globals); fixed 8 stubs in run 37.
 - **A static's parameter order picks the stack arg**: the first parameter
-  went on the stack, later ones in registers (GizmoPickups_FixDrawDistance);
+  went on the stack, later ones in registers (GizmoPickupsFixDrawDistanceUnk00634880);
   order also decides eax vs edx (GizForce).
 - **An arg in `ebx` proves the TU does not include common.h** (see the ebx
   rule): the oa* SDK client is its own TU, and its globals are the Mac's

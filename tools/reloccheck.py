@@ -4,25 +4,29 @@
     tools/reloccheck.py [-v] [ADDR|NAME ...] [src/path/file.cpp ...]
 
 match.py compares bytes with the 4 bytes at each relocation masked, so a
-function that loads the wrong global, calls the wrong function or uses the
-wrong float constant still "matches". This resolves each relocation of every
-// FUNCTION and checks the original's operand against it:
+function that loads the wrong global, calls the wrong function, writes a
+struct field at the wrong offset (the offset is in the masked addend) or uses
+the wrong float constant still "matches". This resolves each relocation of
+every // FUNCTION and checks the original's operand against it:
 
-  - a symbol with a known address (// FUNCTION, STUB, SYNTHETIC or GLOBAL in
-    src/; a GLOBAL in the same file wins, so per-TU statics work): the
-    original's dword must be target + addend (DIR32) or
-    target + addend - (site + 4) (REL32)
-  - a label in the function's own section (jump tables, case labels): same,
-    with the function's own address as the base
+  - a function: by exact mangled name, from the TU that defines its
+    // FUNCTION or // SYNTHETIC (overloads can't be confused); a STUB, which
+    isn't compiled, by name when that name is unique
+  - a global: by its // GLOBAL; the same file's annotation wins, and a symbol
+    this object defines as a static (header statics: one copy per TU) or a
+    function-local static is only looked up in its own file
+  - a label in the function's own section (jump tables, case labels)
   - __real@<hex> float/double constants: the original's operand must point
     at those bytes
-  - string literals (??_C@..., $SG...): the original's operand must point at
-    the same bytes up to and including the NUL
+  - string literals (??_C@..., $SG...): the same bytes up to the NUL; our
+    __FILE__ strings are skipped (the build path is never TT's)
 
-Anything else (an extern nobody annotated, a TU-local static without a
-GLOBAL) is counted as unverified. Exit code = number of bad relocations.
+For a resolved target the original's dword must be target + addend (DIR32)
+or target + addend - (site + 4) (REL32), after following the re-link's
+incremental-link thunks. Anything unresolved counts as unverified.
+Exit code = number of bad relocations (capped at 255).
 """
-import re, struct, sys
+import hashlib, re, struct, sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -35,7 +39,11 @@ DIR32 = lief.COFF.Relocation.TYPE.I386_DIR32     # lief packs the arch into the 
 REL32 = lief.COFF.Relocation.TYPE.I386_REL32
 ILT_LO, ILT_HI = 0x401005, 0x402996  # the re-link's 1309 incremental-link jmp thunks
 GLOBAL = re.compile(r"//\s*GLOBAL:\s*" + match.MODULE + r"\s+0x([0-9a-fA-F]+)")
-ALT = re.compile(r"//\s*(?:STUB|SYNTHETIC):\s*" + match.MODULE + r"\s+0x([0-9a-fA-F]+)")
+CALLCONV = re.compile(r"(?:__cdecl|__stdcall|__thiscall|__fastcall)\s+([\w:~]+)\s*\(")
+
+
+def sources():
+    return sorted(list(match.SRC.rglob("*.cpp")) + list(match.SRC.rglob("*.c")))
 
 
 def decl_name(line):
@@ -51,14 +59,10 @@ def decl_name(line):
     return m.group(1) if m else None
 
 
-def known_addresses():
-    """({name: {addr}} over all files, {(file, name): {addr}} for GLOBALs)."""
+def globals_by_name():
+    """({name: {addr}} over all files, {(file, name): {addr}}) from // GLOBAL."""
     glob, local = defaultdict(set), defaultdict(set)
-    for src in sorted(list(match.SRC.rglob("*.c")) + list(match.SRC.rglob("*.cpp"))
-                      + list(match.SRC.rglob("*.h"))):
-        if src.suffix != ".h":
-            for a, n in match.annotations(src) + match.annotations(src, stubs=True):
-                glob[n].add(a)
+    for src in sources() + sorted(match.SRC.rglob("*.h")):
         lines = src.read_text(errors="ignore").splitlines()
         for i, line in enumerate(lines):
             m = GLOBAL.search(line)
@@ -75,21 +79,54 @@ def known_addresses():
     return glob, local
 
 
-def sym_key(dem, raw):
-    """Identifier a relocation symbol is known by: 'Name' / 'Class::name'."""
-    d = match.untemplate(dem.get(raw, raw))
-    if d == raw:                                   # C symbol: _name, _name@N, @name@N
+def data_key(d, raw):
+    """Identifier a data symbol is known by: 'name' / 'Class::name'."""
+    d = match.untemplate(d)
+    if d == raw:                                   # C symbol
         return re.sub(r"@\d+$", "", raw).lstrip("_@")
     if "`" in d:                                   # function-local static: `f'::`2'::name
         return d.rsplit("::", 1)[-1].strip()
     m = re.search(r"\(\s*(?:__\w+\s*)?\*\s*(?:const\s*)?([A-Za-z_][\w:]*)\s*\)\s*\(", d)
-    if m:                                          # function-pointer data
+    if m:                                          # function-pointer variable
         return m.group(1)
-    m = re.search(r"(?:__cdecl|__stdcall|__thiscall|__fastcall)\s+([\w:~]+)\s*\(", d)
-    if m:                                          # function
-        return m.group(1).lstrip("_")
     m = re.search(r"([A-Za-z_][\w:]*)\s*$", d)
     return m.group(1) if m else d
+
+
+def headers_hash():
+    """One hash over every header in src/ and the flag set: any change
+    invalidates every cached object (no per-TU include tracking)."""
+    h = hashlib.sha1(repr(match.CFLAGS).encode())
+    for p in sorted(match.SRC.rglob("*.h")):
+        h.update(p.as_posix().encode()); h.update(p.read_bytes())
+    return h.hexdigest()
+
+
+def compile_cached(src, hh):
+    """match.compile_tu, skipped when this source and all headers are unchanged."""
+    obj = match.BUILD / (src.relative_to(match.SRC).as_posix().replace("/", "__") + ".obj")
+    stamp = obj.with_suffix(".key")
+    key = hashlib.sha1(hh.encode() + src.read_bytes()).hexdigest()
+    if obj.exists() and stamp.exists() and stamp.read_text() == key:
+        return obj
+    obj = match.compile_tu(src)
+    stamp.write_text(key)
+    return obj
+
+
+class TU:
+    def __init__(self, src, hh):
+        self.src = src
+        self.obj = lief.COFF.parse(str(compile_cached(src, hh)))
+        self.secs = list(self.obj.sections)
+        self.dem = match.demangle(sorted({s.name for s in self.obj.symbols}))
+        self.funcs = {self.dem.get(s.name, s.name): s
+                      for s in self.obj.symbols if s.type == 32 and s.section_idx > 0}
+        self.ann = match.annotations(src)
+
+    def symbol(self, addr, name):
+        _, key = match.find({k: None for k in self.funcs}, name, match.SIG.get((self.src, addr)))
+        return self.funcs[key]
 
 
 def thunk(pe, base, va):
@@ -105,137 +142,157 @@ def thunk(pe, base, va):
     return va
 
 
-def string_at(pe, base, va, n):
+def read(pe, base, va, n):
     try:
         return pe.get_data(va - base, n)
     except Exception:
         return b""
 
 
-def check_tu(src, ann, pe, base, glob, local, verbose):
-    o = lief.COFF.parse(str(match.compile_tu(src)))
-    secs = list(o.sections)
-    syms = list(o.symbols)
-    fsyms = [s for s in syms if s.type == 32 and s.section_idx > 0]
-    names = {s.name for s in syms}
-    dem = match.demangle(sorted(names))
-    funcs = {dem.get(s.name, s.name): s for s in fsyms}
-    stats = defaultdict(int)
-    bad = []
-    for addr, name in ann:
+def literal(secs, sym, addend):
+    """Our bytes of a string literal symbol, terminator included."""
+    data = bytes(secs[sym.section_idx - 1].content)
+    st = sym.value + addend
+    if sym.name.startswith("??_C@_1"):             # wide
+        k = st
+        while k + 1 < len(data) and data[k:k + 2] != b"\0\0":
+            k += 2
+        return data[st:k + 2]
+    end = data.find(b"\0", st)
+    return data[st:end + 1 if end >= 0 else len(data)]
+
+
+class Checker:
+    def __init__(self, tus):
+        self.pe = pefile.PE(str(match.EXE))
+        self.base = self.pe.OPTIONAL_HEADER.ImageBase
+        self.glob, self.local = globals_by_name()
+        # functions: exact mangled name -> {addr}; STUBs (not compiled) by name
+        self.mangled = defaultdict(set)
+        self.by_name = defaultdict(set)            # compiled functions by name
+        self.mismatch = defaultdict(int)
+        for tu in tus:
+            for addr, name in tu.ann:
+                try:
+                    self.mangled[tu.symbol(addr, name).name].add(addr)
+                    self.by_name[name].add(addr)
+                except LookupError:
+                    pass
+        self.stubs = defaultdict(set)
+        for src in sources():
+            for addr, name in match.annotations(src, stubs=True):
+                self.stubs[name].add(addr)
+        self.stats = defaultdict(int)
+
+    def resolve(self, tu, sym):
+        """Expected target address of sym, or a reason it can't be checked."""
+        raw, d = sym.name, tu.dem.get(sym.name, sym.name)
+        if raw in self.mangled:
+            a = self.mangled[raw]
+            return next(iter(a)) if len(a) == 1 else "ambiguous"
+        m = None if "`" in d else CALLCONV.search(match.untemplate(d))
+        cname = re.sub(r"@\d+$", "", raw).lstrip("_@") if d == raw else None
+        if m or (cname and (cname in self.by_name or cname in self.stubs)):
+            name = m.group(1).lstrip("_") if m else cname
+            a = self.by_name.get(name, set()) | self.stubs.get(name, set())
+            if len(a) == 1 and name in self.by_name:
+                # defined under another mangled name: the caller's prototype
+                # disagrees with the definition (C vs C++ linkage, params);
+                # same function by its unique name, but a real link would fail
+                self.mismatch[name] += 1
+            return next(iter(a)) if len(a) == 1 else "ambiguous" if a else "unverified"
+        k = data_key(d, raw)
+        mine = self.local.get((tu.src.resolve(), k), set())
+        if len(mine) > 1:
+            return "ambiguous"
+        if mine:
+            return next(iter(mine))
+        if "`" in d or (sym.section_idx > 0 and str(sym.storage_class).endswith("STATIC")):
+            return "unverified"                    # a TU-local object: only its own file may name it
+        a = self.glob.get(k, set())
+        return next(iter(a)) if len(a) == 1 else "ambiguous" if a else "unverified"
+
+    def check(self, tu, addr, name, verbose):
+        bad = []
         try:
-            _, key = match.find({k: None for k in funcs}, name, match.SIG.get((src, addr)))
+            fs = tu.symbol(addr, name)
         except LookupError:
-            continue
-        fs = funcs[key]
-        sec = secs[fs.section_idx - 1]
+            return bad
+        sec = tu.secs[fs.section_idx - 1]
         content = bytes(sec.content)
+        pe, base = self.pe, self.base
         for r in sec.relocations:
             if r.address < fs.value or r.type not in (DIR32, REL32):
                 continue
-            sym = r.symbol
-            off = r.address - fs.value
+            sym, off = r.symbol, r.address - fs.value
             site = addr + off
             addend = struct.unpack_from("<i", content, r.address)[0]
-            got = struct.unpack("<I", pe.get_data(site - base, 4))[0]
-            as_target = (got if r.type == DIR32 else (got + site + 4)) & 0xffffffff
-            as_target = thunk(pe, base, as_target)
-            what = None
+            got = struct.unpack("<I", read(pe, base, site, 4))[0]
+            target = thunk(pe, base, (got if r.type == DIR32 else got + site + 4) & 0xffffffff)
             raw = sym.name
-            if sym.section_idx == fs.section_idx:                   # own section
-                exp = addr + (sym.value - fs.value) + addend
-                what = ("label", exp)
+            if sym.section_idx == fs.section_idx:                  # own section
+                label, exp = "label", addr + (sym.value - fs.value) + addend
             elif raw.startswith("__real@"):
-                hx = raw[len("__real@"):]
-                val = bytes.fromhex(hx)[::-1]
-                ok = string_at(pe, base, as_target - addend, len(val)) == val
-                stats["const"] += 1
-                if not ok:
-                    bad.append((addr, name, off, f"{raw}: original points at {as_target:#x}, "
-                                f"which holds {string_at(pe, base, as_target - addend, len(val)).hex()}"))
+                want = bytes.fromhex(raw[len("__real@"):])[::-1]
+                have = read(pe, base, target - addend, len(want))
+                self.stats["const"] += 1
+                if have != want:
+                    bad.append((off, f"{raw}: original points at {target:#x}, which holds {have.hex()}"))
                 continue
             elif (raw.startswith("??_C@") or raw.startswith("$SG")) and sym.section_idx > 0:
-                ssec = bytes(secs[sym.section_idx - 1].content)
-                st = sym.value + addend
-                end = ssec.find(b"\0", st)
-                want = ssec[st:end + 1 if end >= 0 else len(ssec)]
-                if raw.startswith("??_C@_1"):                       # wide string: up to L'\0'
-                    k = st
-                    while k + 1 < len(ssec) and ssec[k:k + 2] != b"\0\0":
-                        k += 2
-                    want = ssec[st:k + 2]
+                want = literal(tu.secs, sym, addend)
                 if str(match.ROOT).encode() in want.replace(b"\\", b"/"):
-                    stats["file"] += 1                  # our __FILE__ is never TT's path
+                    self.stats["file"] += 1
                     continue
-                have = string_at(pe, base, as_target, len(want))
-                stats["string"] += 1
+                have = read(pe, base, target, len(want))
+                self.stats["string"] += 1
                 if have != want:
-                    bad.append((addr, name, off, f"string {want[:40]!r}: original points at "
-                                f"{as_target:#x} = {have[:40]!r}"))
+                    bad.append((off, f"string {want[:40]!r}: original points at {target:#x} = {have[:40]!r}"))
                 continue
             else:
-                k = sym_key(dem, raw)
-                mine = local.get((src.resolve(), k), set())
-                if len(mine) > 1:                 # same-named statics in one file
-                    stats["ambiguous"] += 1
-                    continue
-                a = next(iter(mine)) if mine else None
-                # defined in this object as a static (header statics have one
-                # copy per TU), or a function-local static: only this file's
-                # annotation may name it
-                tu_static = ("`" in dem.get(raw, "") or
-                             sym.section_idx > 0 and str(sym.storage_class).endswith("STATIC"))
-                if a is None and not tu_static:
-                    cands = glob.get(k, set())
-                    if len(cands) == 1:
-                        a = next(iter(cands))
-                    elif len(cands) > 1:
-                        stats["ambiguous"] += 1
-                        if verbose:
-                            print(f"  ambiguous {k}: {sorted(hex(c) for c in cands)}")
-                        continue
-                if a is None:
-                    stats["unverified"] += 1
+                a = self.resolve(tu, sym)
+                if isinstance(a, str):
+                    self.stats[a] += 1
                     if verbose:
-                        print(f"  unverified {addr:08x}+{off:#x} {k}")
+                        print(f"  {a} {addr:08x}+{off:#x} {tu.dem.get(raw, raw)}")
                     continue
-                what = (k, a + addend)
-            label, exp = what
-            stats["checked"] += 1
-            if as_target != exp & 0xffffffff:
-                bad.append((addr, name, off, f"{label}: expected {exp & 0xffffffff:#x}, "
-                            f"original has {as_target:#x}"))
-    return stats, bad
+                label, exp = tu.dem.get(raw, raw), a + addend
+            self.stats["checked"] += 1
+            if target != exp & 0xffffffff:
+                bad.append((off, f"{label}: expected {exp & 0xffffffff:#x}, original has {target:#x}"))
+        return bad
 
 
 def main(argv):
     verbose = "-v" in argv
     only, only_names = match.parse_selectors(argv)
     files = {Path(a).resolve() for a in argv if a.endswith((".c", ".cpp"))}
-    pe = pefile.PE(str(match.EXE))
-    base = pe.OPTIONAL_HEADER.ImageBase
-    glob, local = known_addresses()
-    total = defaultdict(int)
-    allbad = []
-    for src in sorted(list(match.SRC.rglob("*.cpp")) + list(match.SRC.rglob("*.c"))):
-        if files and src.resolve() not in files:
+    # every TU with a FUNCTION is compiled: the mangled-name map needs them all
+    hh = headers_hash()
+    tus = [TU(src, hh) for src in sources()
+           if re.search(r"//\s*(FUNCTION|SYNTHETIC):", src.read_text(errors="ignore"))]
+    ck = Checker(tus)
+    nbad, funcs = 0, set()
+    for tu in tus:
+        if files and tu.src.resolve() not in files:
             continue
-        ann = [(a, n) for a, n in match.annotations(src)
-               if (not only and not only_names) or a in only or n in only_names
-               or n.split("::")[-1] in only_names]
-        if not ann:
-            continue
-        stats, bad = check_tu(src, ann, pe, base, glob, local, verbose)
-        for k, v in stats.items():
-            total[k] += v
-        for addr, name, off, msg in bad:
-            print(f"BAD  {addr:08x}+{off:#05x}  {name}: {msg}   [{src.relative_to(match.ROOT)}]")
-        allbad += bad
-    print(f"\n{total['checked']} symbol, {total['const']} constant, {total['string']} string "
-          f"relocations checked; {total['unverified']} unverified, {total['ambiguous']} ambiguous, "
-          f"{total['file']} __FILE__ skipped; {len(allbad)} bad in "
-          f"{len({(a, n) for a, n, _, _ in allbad})} function(s)")
-    return len(allbad)
+        for addr, name in tu.ann:
+            if (only or only_names) and not (addr in only or name in only_names
+                                             or name.split("::")[-1] in only_names):
+                continue
+            for off, msg in ck.check(tu, addr, name, verbose):
+                print(f"BAD  {addr:08x}+{off:#05x}  {name}: {msg}   [{tu.src.relative_to(match.ROOT)}]")
+                nbad += 1
+                funcs.add(addr)
+    s = ck.stats
+    print(f"\n{s['checked']} symbol, {s['const']} constant, {s['string']} string relocations checked; "
+          f"{s['unverified']} unverified, {s['ambiguous']} ambiguous, {s['file']} __FILE__ skipped; "
+          f"{nbad} bad in {len(funcs)} function(s)")
+    if ck.mismatch:
+        print(f"{sum(ck.mismatch.values())} calls to {len(ck.mismatch)} functions use a prototype "
+              f"that disagrees with the definition (a full link would fail): "
+              + ", ".join(sorted(ck.mismatch)[:12]) + (" ..." if len(ck.mismatch) > 12 else ""))
+    return nbad
 
 
 if __name__ == "__main__":
