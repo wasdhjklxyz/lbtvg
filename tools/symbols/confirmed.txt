@@ -3743,3 +3743,5 @@
 005bece0 FindNearestGameObject  Mac order between FindGameObject and FindNearestBoss; saga body minus first_match (Mac signature, 11 params); matched
 005c0340 SnapCreaturePos  Mac order between PortalGameObject and UpdateLastSafePosition; saga body (path_info copy / AISysGetCharacterPathPos); matched
 005c04c0 UpdateLastSafePosition  Mac order between SnapCreaturePos and GameObjectSetCanUse; saga move.cpp body with ClearLastSafeTakeoverSource inlined; matched
+005bf1c0 GameObjectOrigin  Mac order between GameObjectToCameraDistances and PortalGameObject (0x5bf600 sits between, see GameObjectRotation); saga body shape (0x100 flag, model/collision origin joints, bounds, terrain origin); stub
+005c09f0 TargetGameObject  Mac order SetCanUse..GetRealPos and 12-parameter Mac signature; saga body (bolt cones, hostility mask, NuCos cone test); stub

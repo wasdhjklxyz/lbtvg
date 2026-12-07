@@ -13,6 +13,10 @@
 
 // FUNCTION: LEGOBATMAN 0x005be5b0
 static f32 NuFabs(f32 f);
+// FUNCTION: LEGOBATMAN 0x005be5d0
+static f32 NuSinApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x005be670
+static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x005be680
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
@@ -20,6 +24,7 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // matched.
 void Unk_InlineUser_005be5b0(f32 *v, f32 a, i32 i) {
   v[2] = NuFabs(a);
+  v[1] = NuCosApprox(i);
   NuVec4Set(v, a, a, a, a);
 }
 
@@ -383,6 +388,115 @@ void GameObjectToCameraDistances() {
   }
 }
 
+// volatile: every product reads FRAMETIME as the fmul/fadd memory operand
+// (GameObjectOrigin, UpdateLastSafePosition); a plain extern is CSE'd and
+// loaded first.
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern volatile f32 FRAMETIME;
+// A character-context id (saga LEGOCONTEXT_*; which one is not proven).
+// GLOBAL: LEGOBATMAN 0x00960494
+extern i32 g_unk00960494;
+
+void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
+void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+
+// Mac order between GameObjectToCameraDistances and PortalGameObject; saga
+// body, but Batman's origin is always position + previous_velocity * dt.
+// STUB: LEGOBATMAN 0x005bf1c0
+// All but two lines: `top` loads v80.y then fadds height; the original loads
+// height first (as it does for radius in collision_max.x/z). Swaps, locals,
+// chained stores, declaration order and later statements don't move it.
+void GameObjectOrigin(GameObject_s *object) {
+  object->flags1f8 |= 0x100;
+  i32 locator;
+  if (object->b15c1 > 0 &&
+      (locator = object->p54->p24->model_origin_locator) != -1 &&
+      object->p50 != NULL && object->p50->locator_present[locator] != NULL) {
+    if (object->flags1310 & 0x20) {
+      object->v80.x = object->locator_mtx[locator].m[12] +
+                      object->previous_velocity.x * FRAMETIME;
+      object->v80.y =
+          object->locator_mtx[locator].m[13] +
+          object->previous_velocity.y * FRAMETIME +
+          (object->bottom1524 + object->top1528) * object->scale * 0.5f;
+      object->v80.z = object->locator_mtx[locator].m[14] +
+                      object->previous_velocity.z * FRAMETIME;
+    } else {
+      object->v80.x = 0.0f;
+      object->v80.y = -object->bottom1524;
+      object->v80.z = 0.0f;
+      NuVecMtxRotate(&object->v80, &object->v80,
+                     (numtx_s *)((u8 *)object + 0xb8));
+      NuVecAdd(&object->v80, &object->v80, &object->position);
+    }
+    object->v80.x += object->previous_velocity.x * FRAMETIME;
+    object->v80.y += object->previous_velocity.y * FRAMETIME;
+    object->v80.z += object->previous_velocity.z * FRAMETIME;
+  } else if (object->b15c1 > 0 && object->f11cc == 1.0f &&
+             object->p54->p24->collision_locator != -1 &&
+             object->p50
+                     ->locator_present[object->p54->p24->collision_locator] !=
+                 NULL &&
+             object->b258 != 0) {
+    object->v80 =
+        *(nuvec_s *)&object->locator_mtx[object->p54->p24->collision_locator]
+             .m[12];
+  } else {
+    object->flags1f8 ^= 0x100;
+    object->v80.x =
+        object->position.x + object->previous_velocity.x * FRAMETIME;
+    object->v80.y =
+        object->position.y + object->previous_velocity.y * FRAMETIME +
+        (object->bottom1524 + object->top1528) * object->scale * 0.5f;
+    object->v80.z =
+        object->position.z + object->previous_velocity.z * FRAMETIME;
+  }
+  object->collision_min.x = object->v80.x - object->radius;
+  object->collision_max.x = object->v80.x + object->radius;
+  object->collision_min.z = object->v80.z - object->radius;
+  object->collision_max.z = object->v80.z + object->radius;
+  f32 bottom = object->v80.y - object->height;
+  object->collision_min.y = bottom;
+  f32 top = object->v80.y + object->height;
+  object->collision_max.y = top;
+  object->upper_position.x =
+      object->position.x + object->previous_velocity.x * FRAMETIME;
+  object->upper_position.y = top;
+  object->upper_position.z =
+      object->position.z + object->previous_velocity.z * FRAMETIME;
+  object->lower_position.x =
+      object->position.x + object->previous_velocity.x * FRAMETIME;
+  object->lower_position.y = bottom;
+  object->lower_position.z =
+      object->position.z + object->previous_velocity.z * FRAMETIME;
+  object->collision_origin.x =
+      object->position.x + object->previous_velocity.x * FRAMETIME;
+  object->collision_origin.y = bottom + object->previous_velocity.y * FRAMETIME;
+  object->collision_origin.z =
+      object->position.z + object->previous_velocity.z * FRAMETIME;
+  ((AIPACKET_s *)object->process290)->pos14c = object->collision_origin;
+  if (g_unk00960494 != -1 && object->b9db == g_unk00960494 &&
+      object->b9dd == 5) {
+    ((AIPACKET_s *)object->process290)->pos14c = object->v958;
+    return;
+  }
+  unsigned __int64 flags = CInfo[object->b9db].flags;
+  if (flags & 0x2000000000) {
+    ((AIPACKET_s *)object->process290)->pos14c.y = object->f950;
+  } else if ((flags & 0x80000) && !(object->flags9e4 & 0x800)) {
+    ((AIPACKET_s *)object->process290)->pos14c.y += (f32)(top - bottom);
+  } else if (flags & 0x100000) {
+    ((AIPACKET_s *)object->process290)->pos14c = object->position;
+  } else {
+    ((AIPACKET_s *)object->process290)->pos14c.y =
+        ((AIPACKET_s *)object->process290)->pos14c.y -
+        object->terrain_origin_floor_offset;
+    if (((AIPACKET_s *)object->process290)->pos14c.y < object->f21c &&
+        object->f21c < object->collision_origin.y + object->scaled_height)
+      ((AIPACKET_s *)object->process290)->pos14c.y = object->f21c;
+  }
+}
+
 struct nugscn_s;
 i16 NuPortalWhichRoom(nugscn_s *scene, nuvec_s *pos);
 
@@ -472,9 +586,6 @@ extern i32 LevSafePlatID[2];
 extern i32 (*LastSafePosExtraFn)(GameObject_s *object);
 // GLOBAL: LEGOBATMAN 0x0095f624
 extern GAMECAMERA_s *GameCam;
-// GLOBAL: LEGOBATMAN 0x00a95fe0
-extern f32 FRAMETIME;
-
 i32 NoLayerKill(GameObject_s *object);
 
 // Inlined into UpdateLastSafePosition three times (saga
@@ -543,7 +654,7 @@ void UpdateLastSafePosition(GameObject_s *object) {
              shadow_platform == LevSafePlatID[1])) &&
           (LastSafePosExtraFn == NULL || !LastSafePosExtraFn(object)))
         break;
-      if (!(object->f1a0 > object->f21c - 0.1f) || unsafe)
+      if (!(object->lower_position.y > object->f21c - 0.1f) || unsafe)
         break;
       object->flags1414 |= 0x1000000;
       object->last_safe_position = object->position;
@@ -570,8 +681,7 @@ void UpdateLastSafePosition(GameObject_s *object) {
           (TerLayer[edge_layer].flags & 1) && !NoLayerKill(object)) {
         if (object->fall_recovery_timer <= 0.0f)
           object->fall_hover_height = object->position.y;
-        // A plain read loads FRAMETIME first and fadds the field.
-        object->fall_recovery_timer += *(volatile f32 *)&FRAMETIME;
+        object->fall_recovery_timer += FRAMETIME;
       } else {
         object->fall_recovery_timer = 0.0f;
       }
@@ -599,11 +709,168 @@ void GameObjectSetCanUse(GameObject_s *object, void *target, u8 action,
   object->use_action2 = action2;
 }
 
+// GLOBAL: LEGOBATMAN 0x00aca8f8
+extern i32 g_unk00aca8f8;
+// GLOBAL: LEGOBATMAN 0x0095fd2c
+extern nuvec_s v001;
+
+struct BTWorld_s;
+struct BoltTypeKw_s {
+  u8 pad0[0x58];
+  unsigned __int64 flags; // 0x58
+  u8 pad60[0x64 - 0x60];
+  f32 target_dist_near; // 0x64, squared
+  f32 target_dist_mid;  // 0x68, squared
+  u16 target_deg_near;  // 0x6c
+  u16 target_deg_mid;   // 0x6e
+  u16 target_deg_far;   // 0x70
+};
+BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
+i32 Arcade_GetMode(u32 *flags);
+
+struct Unk_WorldApiObjSys {
+  u8 pad0[8];
+  unsigned __int64 line_of_sight[64]; // 0x8, bit per object index
+};
+
+i32 Unk0062f3e0(GameObject_s *object);
+f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
+f32 NuVecDot(nuvec_s *a, nuvec_s *b);
+i32 NuAtan2D(f32 dx, f32 dy);
+void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+
+// Mac order (GameObjectSetCanUse, GameObj_GetName, TargetGameObject,
+// GameObjectGetRealPos) and Mac signature (12 parameters); saga body with
+// Batman's bolt-type cones, a minimum range and a single-target mode.
+// STUB: LEGOBATMAN 0x005c09f0
+// Everything but block placement: the original puts the any_side arm of the
+// model_mask if/else inline and tail-merges both arms' `je continue`; ours
+// moves that arm to the end of the function (ternary, == 0 first, goto and
+// nested forms tried).
+GameObject_s *TargetGameObject(GameObject_s *object, nuvec_s *position,
+                               nuvec_s *direction, f32 radius,
+                               f32 range_squared, u32 model_mask,
+                               i32 directional, i32 require_drawn, i32 bolt_id,
+                               f32 min_range_squared, GameObject_s *only,
+                               i32 any_side) {
+  GameObject_s *previous = NULL;
+  nuvec_s aim = *direction;
+  if (g_unk00aca8f8 != 0)
+    return NULL;
+  BoltTypeKw_s *bolt =
+      bolt_id != -1 ? BoltType_FindByID(bolt_id, (BTWorld_s *)g_unk00960894)
+                    : NULL;
+  f32 nearest_distance = range_squared;
+  GameObject_s *best = NULL;
+  nuvec_s min;
+  nuvec_s max;
+  min.x = position->x - radius;
+  min.z = position->z - radius;
+  max.x = position->x + radius;
+  max.z = position->z + radius;
+  if (directional != 0) {
+    aim = *direction;
+    if (bolt != NULL && (bolt->flags & 0x20000)) {
+      aim.y = 0.0f;
+      NuVecNorm(&aim, &aim);
+    }
+  }
+  if (Arcade_GetMode(NULL) == 0)
+    any_side = 1;
+  f32 near_distance;
+  f32 mid_distance;
+  f32 near_angle;
+  u16 mid_angle;
+  u16 far_angle;
+  if (bolt != NULL) {
+    near_distance = bolt->target_dist_near;
+    mid_distance = bolt->target_dist_mid;
+    near_angle = bolt->target_deg_near;
+    mid_angle = bolt->target_deg_mid;
+    far_angle = bolt->target_deg_far;
+  } else {
+    near_distance = 6.25f;
+    mid_angle = 0x2000;
+    far_angle = 0x1555;
+    mid_distance = 100.0f;
+    near_angle = 10922.0f;
+  }
+  GameObject_s *target = Obj;
+  for (i32 i = 0; i < HIGHGAMEOBJECT; i++, target++) {
+    if (only != NULL) {
+      target = only;
+      i = HIGHGAMEOBJECT;
+    }
+    if (target == object || !(target->flags1fc & 0x1000) || target->b257 != 0 ||
+        (require_drawn != 0 && target->b254 == 0) || (target->flags1414 & 8))
+      continue;
+    if (bolt != NULL && (bolt->flags & 0x1000000000) &&
+        !(target->flags140c & 0x80000000))
+      continue;
+    if (g_unk009604c0 != -1 && target->b9db == g_unk009604c0)
+      continue;
+    if (g_unk00960524 != -1 && target->b9db == g_unk00960524)
+      continue;
+    if (g_unk009604c4 != -1 && target->b9db == g_unk009604c4)
+      continue;
+    if (CInfo[target->b9db].flags & 0x8000)
+      continue;
+    if (model_mask != 0) {
+      if (!(target->p54->model_flags & model_mask))
+        continue;
+    } else if (any_side == 0 &&
+               !((target->flags1f8 ^ object->flags1f8) & 0x10001))
+      continue;
+    if (any_side == 0 && (object->b1fc & 0x80) &&
+        !(target->flags1414 & 0x2000000) &&
+        !(((Unk_WorldApiObjSys *)g_unk00960894->api_object_sys)
+              ->line_of_sight[object->b259] &
+          ((unsigned __int64)1 << target->b259)))
+      continue;
+    if (Unk0062f3e0(target))
+      continue;
+    if (target->v80.x < min.x || target->v80.x > max.x ||
+        target->v80.z < min.z || target->v80.z > max.z)
+      continue;
+    if ((object->i1164 == 2 || object->i1164 == 1) &&
+        (object->coupled_trailer == target ||
+         target->coupled_trailer == object))
+      continue;
+    nuvec_s delta;
+    f32 distance = NuVecDistSqr(&target->v80, position, &delta);
+    if (distance < nearest_distance && distance > min_range_squared) {
+      if (directional == 0)
+        NuVecRotateY(
+            &aim, &v001,
+            NuAtan2D(target->v80.x - position->x, target->v80.z - position->z));
+      if (bolt != NULL && (bolt->flags & 0x20000))
+        delta.y = 0.0f;
+      NuVecNorm(&delta, &delta);
+      f32 dot = NuVecDot(&delta, &aim);
+      u16 angle = distance < near_distance && directional != 0
+                      ? (u16)near_angle
+                      : (mid_distance > distance ? mid_angle : far_angle);
+      if (dot > NuCosApprox(angle)) {
+        if (target == object->target1150)
+          previous = target;
+        else {
+          nearest_distance = distance;
+          best = target;
+        }
+      }
+    }
+  }
+  if (best == NULL && previous != NULL)
+    best = previous;
+  return best;
+}
+
 // FUNCTION: LEGOBATMAN 0x005c0f30
 void GameObjectGetRealPos(GameObject_s *object, nuvec_s *position) {
   position->x = object->position.x;
   position->y = object->bottom1524 * object->scale + object->position.y +
-                (object->f188 - object->f17c) * 0.5f;
+                (object->collision_max.y - object->collision_min.y) * 0.5f;
   position->z = object->position.z;
 }
 

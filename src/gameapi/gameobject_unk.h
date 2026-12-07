@@ -56,7 +56,10 @@ struct Unk_GameObject54_24 {
   u8 b1dc[1]; // 0x1dc
   u8 pad1dd[0x213 - 0x1dd];
   i8 collision_locator; // 0x213, GameObjectDimensions: -1 = none
-  u8 pad214[0x217 - 0x214];
+  u8 pad214[0x215 - 0x214];
+  i8 model_origin_locator; // 0x215, GameObjectOrigin: -1 = none (saga
+                           // model_origin_joint)
+  u8 pad216[0x217 - 0x216];
   i8 hat_locator2; // 0x217, LoseHat fallback locator
   i8 hat_locator;  // 0x218
   u8 pad219[0x226 - 0x219];
@@ -117,23 +120,23 @@ struct GameObject_s {
   i16 facing_angle;      // 0x5a
   nuvec_s position;      // 0x5c
   nuvec_s velocity;      // 0x68
-  u8 pad1b[0x80 - 0x74];
-  nuvec_s v80;          // 0x80
-  nuvec_s v8c;          // 0x8c, SnapToOrigin: copy of v80
-  nuvec_s v98;          // 0x98, SnapToOrigin: copy of position
-  f32 scaled_radius;    // 0xa4, ScaleGameObject
-  f32 scale;            // 0xa8
-  f32 collision_radius; // 0xac, ScaleGameObject
-  f32 collision_height; // 0xb0, ScaleGameObject
-  f32 scaled_height;    // 0xb4, ScaleGameObject
-  u8 pad2[0x17c - 0xb8];
-  f32 f17c; // 0x17c, GameObjectGetRealPos: (f188 - f17c) / 2 above bottom
-  u8 pad180[0x188 - 0x180];
-  f32 f188; // 0x188
-  u8 pad18c[0x1a0 - 0x18c];
-  f32 f1a0; // 0x1a0, UpdateLastSafePosition: above f21c - 0.1 (saga
-            // lower_position.y)
-  u8 pad1a4[0x1b4 - 0x1a4];
+  nuvec_s previous_velocity; // 0x74, GameObjectOrigin: times FRAMETIME
+  nuvec_s v80;               // 0x80
+  nuvec_s v8c;               // 0x8c, SnapToOrigin: copy of v80
+  nuvec_s v98;               // 0x98, SnapToOrigin: copy of position
+  f32 scaled_radius;         // 0xa4, ScaleGameObject
+  f32 scale;                 // 0xa8
+  f32 collision_radius;      // 0xac, ScaleGameObject
+  f32 collision_height;      // 0xb0, ScaleGameObject
+  f32 scaled_height;         // 0xb4, ScaleGameObject
+  u8 pad2[0x178 - 0xb8];
+  // GameObjectOrigin: v80 -/+ radius and height, then the three points below
+  // (saga names).
+  nuvec_s collision_min;      // 0x178
+  nuvec_s collision_max;      // 0x184
+  nuvec_s upper_position;     // 0x190
+  nuvec_s lower_position;     // 0x19c
+  nuvec_s collision_origin;   // 0x1a8
   nuvec_s last_safe_position; // 0x1b4, SetToLastSafePos
   nuvec_s v1c0;               // 0x1c0, UpdateLastSafePosition: copy of position
   nuvec_s respawn_position;   // 0x1cc, SnapCreaturePos (saga respawn_position)
@@ -242,7 +245,11 @@ struct GameObject_s {
   u16 sock_mid_rot_y; // 0x896
   u8 pad898[0x89c - 0x898];
   f32 sock_distance; // 0x89c, distance along the current sock
-  u8 pad8a0[0x988 - 0x8a0];
+  u8 pad8a0[0x950 - 0x8a0];
+  f32 f950; // 0x950, GameObjectOrigin: terrain origin y for one context
+  u8 pad954[0x958 - 0x954];
+  nuvec_s v958; // 0x958, GameObjectOrigin: terrain origin for one context
+  u8 pad964[0x988 - 0x964];
   f32 f988; // 0x988
   f32 f98c; // 0x98c
   u8 pad8[0x998 - 0x990];
@@ -262,7 +269,8 @@ struct GameObject_s {
   u8 b9d9;   // 0x9d9
   u8 b9da;   // 0x9da
   char b9db; // 0x9db
-  u8 pad11[0x9de - 0x9dc];
+  u8 pad11[0x9dd - 0x9dc];
+  u8 b9dd; // 0x9dd, GameObjectOrigin: 5 with context 0x960494 = use v958
   char special_move; // 0x9de, -1 = none
   u8 b9df;           // 0x9df
   u8 b9e0;           // 0x9e0
@@ -302,11 +310,13 @@ struct GameObject_s {
       *p1144; // 0x1144, byte 0x14 bit 2: Player_HasDeflectBolts
   u8 pad1148[0x114c - 0x1148];
   struct TORPEDOPACKET_s *torpedo; // 0x114c
-  u8 pad13a[0x1158 - 0x1150];
+  GameObject_s *target1150; // 0x1150, TargetGameObject: kept only as fallback
+  u8 pad1154[0x1158 - 0x1154];
   GameObject_s *p1158;           // 0x1158
   GameObject_s *last_takeover;   // 0x115c, Action_TakeOver "last"
   GameObject_s *coupled_trailer; // 0x1160, Action_UncoupleVehicles
-  u8 pad13b[0x11b0 - 0x1164];
+  i32 i1164; // 0x1164, TargetGameObject: 1 or 2 = skip coupled vehicles
+  u8 pad13b[0x11b0 - 0x1168];
   i32 i11b0; // 0x11b0
   u8 pad11b4[0x11bc - 0x11b4];
   i32 i11bc; // 0x11bc
@@ -324,9 +334,10 @@ struct GameObject_s {
   f32 f1204; // 0x1204
   f32 f1208; // 0x1208
   f32 f120c; // 0x120c, PauseGame clears
-  u8 pad1210[0x1228 - 0x1210];
-  f32 f1228;               // 0x1228
-  f32 fall_recovery_timer; // 0x122c, UpdateLastSafePosition (saga name)
+  u8 pad1210[0x1224 - 0x1210];
+  f32 terrain_origin_floor_offset; // 0x1224, GameObjectOrigin (saga name)
+  f32 f1228;                       // 0x1228
+  f32 fall_recovery_timer;         // 0x122c, UpdateLastSafePosition (saga name)
   u8 pad1230[0x1234 - 0x1230];
   f32 f1234; // 0x1234, PauseGame sets the toggle hold time
   f32 f1238; // 0x1238, UpdateLastSafePosition: camera copy needs <= 0
