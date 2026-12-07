@@ -3,6 +3,7 @@
 #include "../nu2api/nucore/common.h"
 #include <stddef.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -833,6 +834,29 @@ void SaveSceneObjectAnimTFactors(nugscn_s *scene) {
   } while (count != 0);
 }
 
+struct WORLDINFO_s;
+WORLDINFO_s *WorldInfo_CurrentlyActive(void);
+
+// Raw view of the WORLDINFO_s level-object table (0x2b04): 16-byte entries,
+// drawn only when the byte at +0xe is set.
+struct LevelObjectUnk {
+  nuhspecial_s special; // 0x00
+  u8 pad0c[0xe - 0xc];
+  u8 active; // 0x0e
+  u8 pad0f;
+};
+
+struct LevelObjectWorldUnk {
+  u8 pad0[0x2b04];
+  LevelObjectUnk *objects; // 0x2b04
+};
+
+int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
+extern "C" void NuMtxMulVU0(numtx_s *out, numtx_s *a, numtx_s *b);
+// Names after saga (0x7163a0, 0x6edd70).
+numtx_s *NuCameraGetMtx(void);
+void NuSpecialDrawAtAlpha(nuhspecial_s *special, numtx_s *matrix, f32 alpha);
+
 // GLOBAL: LEGOBATMAN 0x00ab0584
 extern i32 texanimbits;
 
@@ -841,3 +865,53 @@ void NuTexAnimSetSignals(i32 bits);
 
 // FUNCTION: LEGOBATMAN 0x005b1500
 void SetTexAnimSignals(void) { NuTexAnimSetSignals(texanimbits); }
+
+// FUNCTION: LEGOBATMAN 0x005b1600
+i32 Draw3DObjectMtx(WORLDINFO_s *world, i32 object_index, numtx_s *mtx) {
+  numtx_s aligned;
+  if (object_index == -1)
+    return 1;
+  if (world == NULL) {
+    world = WorldInfo_CurrentlyActive();
+    if (world == NULL)
+      return 1;
+  }
+  if (((LevelObjectWorldUnk *)world)->objects[object_index].active != 0) {
+    if ((u32)mtx & 0xf) {
+      aligned = *mtx;
+      mtx = &aligned;
+    }
+    return NuSpecialDrawAt(
+        &((LevelObjectWorldUnk *)world)->objects[object_index].special, mtx);
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x005b1870
+i32 DrawPanel3DObjectMtx(nuhspecial_s *special, numtx_s *matrix, float alpha) {
+  if (alpha <= 0.0f)
+    return 0;
+  numtx_s aligned;
+  if ((u32)matrix & 0xf) {
+    aligned = *matrix;
+    matrix = &aligned;
+  }
+  if (special != NULL && NuSpecialExistsFn(special) != 0) {
+    NuMtxMulVU0(matrix, matrix, NuCameraGetMtx());
+    NuSpecialDrawAtAlpha(special, matrix, alpha);
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x005b18e0
+i32 DrawPanel3DObjectMtxNoAlpha(nuhspecial_s *special, numtx_s *matrix) {
+  numtx_s aligned;
+  if ((u32)matrix & 0xf) {
+    aligned = *matrix;
+    matrix = &aligned;
+  }
+  if (special == NULL || NuSpecialExistsFn(special) == 0)
+    return 0;
+  NuMtxMulVU0(matrix, matrix, NuCameraGetMtx());
+  return NuSpecialDrawAt(special, matrix);
+}
