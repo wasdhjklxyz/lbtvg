@@ -705,3 +705,16 @@ term order inside sums (NuMtxMul/MulR), pointer tie-breaks (Action_BigJump).
 - **RegisterGizmo slot stores in slot order**, whatever saga's order.
 - **A STUB marker binds to the next non-preprocessor line**: put it directly
   above the definition (or above its `#if 0`); match.py warns otherwise.
+- **`extern volatile f32 FRAMETIME`** made it the fmul/fadd memory operand
+  and fixed GameObjectOrigin's sibling UpdateLastSafePosition (game_object
+  TU only). Caveat: `volatile` is part of a C++ data symbol's mangled name
+  (`?FRAMETIME@@3MC` vs `3MA` in the 16 other TUs), so this is byte-correct
+  but would not link; treat it as a stand-in for an unknown real cause.
+- **A dead pointer local** (`AIPATHINFO *path_info`) moved a store ahead of
+  a test (UpdateLastSafePosition).
+- **`if (u && A && B && x > 0.0f) u = 0;`** matched where `u = !(x > 0.0f)`
+  did not.
+- **Polynomial terms want parentheses around each product** to keep `faddp`
+  with negative constants (NuASin, a header static: 16 identical copies).
+- **Check-then-reload of an indexed field**: write `CDataList[model].name_id`
+  out at every use (GameObj_GetName).
