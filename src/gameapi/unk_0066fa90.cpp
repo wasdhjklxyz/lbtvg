@@ -104,7 +104,7 @@ void GizRandom_Activate(GIZMO *gizmo, i32 active) {
   if (active != 0) {
     random->active = 1;
     random->selected_output = -1;
-    i32 roll = 1 - (i32)(qrand() * (1.0 / 65535.0) * -100.0);
+    i32 roll = 1 - (i32)((qrand() * (1.0f / 65535.0f)) * -100.0f);
     for (i32 i = 0; i < random->output_count; i++) {
       if (roll >= cumulative &&
           roll <= cumulative + random->output_weights[i]) {
@@ -162,6 +162,9 @@ ADDGIZMOTYPE *GizRandom_RegisterGizmo(i32 type_id) {
   addtype.progress_size = 0;
   addtype.fns[0] = (void *)GizRandom_GetMaxGizmos;
   addtype.fns[1] = (void *)GizRandom_AddGizmos;
+  addtype.fns[2] = NULL;
+  addtype.fns[3] = NULL;
+  addtype.fns[4] = NULL;
   addtype.fns[5] = NULL;
   addtype.fns[6] = (void *)GizRandom_GetGizmoName;
   addtype.fns[7] = (void *)GizRandom_GetOutput;
@@ -182,9 +185,6 @@ ADDGIZMOTYPE *GizRandom_RegisterGizmo(i32 type_id) {
   addtype.fns[22] = NULL;
   addtype.fns[23] = (void *)GizRandom_ReserveBufferSpace;
   addtype.fns[24] = NULL;
-  addtype.fns[25] = NULL;
-  addtype.fns[26] = NULL;
-  addtype.fns[27] = NULL;
   gizrandom_gizmotype_id = type_id;
   return &addtype;
 }

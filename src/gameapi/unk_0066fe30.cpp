@@ -109,7 +109,7 @@ i32 GizTimer_GetNumOutputs(GIZMO *gizmo) { return 1; }
 void GizTimer_Activate(GIZMO *gizmo, i32 active) {
   GIZTIMER *timer = (GIZTIMER *)gizmo->object;
   if (timer->random_time)
-    timer->time_remaining = qrand() * (1.0 / 65535.0) * timer->start_time;
+    timer->time_remaining = qrand() * (1.0f / 65535.0f) * timer->start_time;
   else
     timer->time_remaining = timer->start_time;
   if (active)
