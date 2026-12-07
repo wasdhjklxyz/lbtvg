@@ -119,7 +119,7 @@ GameObject_s *GetNamedAPIObject(AISYS_s *sys, char *name) {
     return NULL;
   }
 found:
-  return obj != NULL ? (GameObject_s *)obj->pad0 : NULL;
+  return obj != NULL ? obj : NULL;
 }
 
 struct LEVELSCRIPTPROCESS_s {

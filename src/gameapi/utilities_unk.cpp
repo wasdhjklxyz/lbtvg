@@ -599,9 +599,9 @@ f32 BlobShadowFade(NUVEC *position, f32 fade_start, f32 fade_end, f32 alpha) {
 }
 
 // STUB: LEGOBATMAN 0x005af1d0
-// differs: orig convention is eax=spline, edx=index, looping/pitch/angle on
-// the stack; ours moves looping into a register (the open register-args
-// puzzle). Control flow and float code otherwise line up.
+// differs: orig passes spline in eax (copied to esi, later reused for
+// angle) and current in edi; ours keeps spline in edi for the whole body and
+// so passes it in edi. index (edx) and the stack args agree.
 static void SplinePointAngles(nugspline_s *spline, i32 index, i32 looping,
                               u16 *pitch, u16 *angle) {
   if (pitch == NULL && angle == NULL)
@@ -638,7 +638,7 @@ static void SplinePointAngles(nugspline_s *spline, i32 index, i32 looping,
 }
 
 // STUB: LEGOBATMAN 0x005af300
-// differs: follows SplinePointAngles' convention (ours pushes 2 args, orig 3).
+// differs: follows SplinePointAngles' convention (spline in edi, not eax).
 void PointAlongSpline(nugspline_s *spline, f32 along, NUVEC *position,
                       u16 *angle, u16 *pitch, i32 looping) {
   if (angle != NULL)
