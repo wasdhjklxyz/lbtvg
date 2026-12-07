@@ -47,21 +47,21 @@ typedef struct GIZOBSTACLE_s {
   u8 pad3c[0x40 - 0x3c];
   char name40[0x10]; // 0x40
   f32 f50;           // 0x50
-  u8 pad54[0x58 - 0x54];
-  f32 f58;     // 0x58
-  f32 control; // 0x5c
-  f32 f60;     // 0x60
-  f32 f64;     // 0x64
-  f32 f68;     // 0x68
-  f32 f6c;     // 0x6c
-  f32 f70;     // 0x70
-  f32 f74;     // 0x74
-  f32 f78;     // 0x78
-  f32 f7c;     // 0x7c
-  f32 f80;     // 0x80
-  nuvec_s v84; // 0x84
-  u32 flags90; // 0x90
-  i32 i94;     // 0x94
+  f32 f54;           // 0x54
+  f32 f58;           // 0x58
+  f32 control;       // 0x5c
+  f32 f60;           // 0x60
+  f32 f64;           // 0x64
+  f32 f68;           // 0x68
+  f32 f6c;           // 0x6c
+  f32 f70;           // 0x70
+  f32 f74;           // 0x74
+  f32 f78;           // 0x78
+  f32 f7c;           // 0x7c
+  f32 f80;           // 0x80
+  nuvec_s v84;       // 0x84
+  u32 flags90;       // 0x90
+  i32 i94;           // 0x94
   u8 pad98[0x9c - 0x98];
   i32 i9c;     // 0x9c
   i32 ia0;     // 0xa0
@@ -362,15 +362,19 @@ void *GizObstacles_ReserveBufferSpace(void *world_ptr) {
   return sys;
 }
 
+// FUNCTION: LEGOBATMAN 0x005b72c0
+static void GizObstacle_SetVisibilityUnk005b72c0(GIZOBSTACLE *obstacle,
+                                                 i32 visible) {
+  if (obstacle != NULL) {
+    Unk00604f10(obstacle->parts, visible);
+    obstacle->visible = visible != 0;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x005b72f0
 void GizmoObstacle_SetVisibility(GIZMO *gizmo, i32 visible) {
-  if (gizmo != NULL) {
-    GIZOBSTACLE *obstacle = (GIZOBSTACLE *)gizmo->object;
-    if (obstacle != NULL) {
-      Unk00604f10(obstacle->parts, visible);
-      obstacle->visible = visible != 0;
-    }
-  }
+  if (gizmo != NULL)
+    GizObstacle_SetVisibilityUnk005b72c0((GIZOBSTACLE *)gizmo->object, visible);
 }
 
 // FUNCTION: LEGOBATMAN 0x005b7330
@@ -467,6 +471,44 @@ void GizObstacles_Reset(void *world_ptr, void *sys_ptr, void *progress_ptr) {
 void GizObstacle_Stop(GIZOBSTACLE *obstacle) {
   if (obstacle != NULL)
     Unk00604a80(obstacle->parts);
+}
+
+i32 GameAnimSet_SetRepeating(GAMEANIMOBJ *set, i32 repeating);
+i32 GameAnimSet_Play(GAMEANIMOBJ *set, f32 speed, i32 evaluate_state);
+
+// FUNCTION: LEGOBATMAN 0x005b76d0
+void GizObstacle_PlayForwards(GIZOBSTACLE *obstacle) {
+  if (obstacle == NULL)
+    return;
+  GameAnimSet_SetRepeating(obstacle->parts,
+                           obstacle->bc4 == 2 && !obstacle->b20);
+  if (obstacle->control < 0.0f) {
+    GameAnimSet_Play(obstacle->parts, obstacle->control * obstacle->f64, 0);
+  } else {
+    GameAnimSet_Play(obstacle->parts, obstacle->control * obstacle->f60, 0);
+    if (obstacle->bc4 != 4)
+      obstacle->f54 = obstacle->f50;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x005b7770
+void GizObstacle_PlayBackwards(GIZOBSTACLE *obstacle) {
+  if (obstacle == NULL)
+    return;
+  GameAnimSet_SetRepeating(obstacle->parts,
+                           obstacle->bc4 == 2 && !obstacle->b20);
+  if (obstacle->control < 0.0f)
+    GameAnimSet_Play(obstacle->parts, -obstacle->control * obstacle->f60, 0);
+  else
+    GameAnimSet_Play(obstacle->parts, -obstacle->control * obstacle->f64, 0);
+}
+
+// FUNCTION: LEGOBATMAN 0x005b7800
+void GizObstacle_StopLooping(GIZOBSTACLE *obstacle, i32 looping) {
+  if (obstacle == NULL)
+    return;
+  obstacle->b20 = looping;
+  GameAnimSet_SetRepeating(obstacle->parts, looping == 0);
 }
 
 // FUNCTION: LEGOBATMAN 0x005b8990
