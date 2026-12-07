@@ -92,7 +92,8 @@ struct WORLDINFO_s {
   u8 pad5[0x29cc - 0x2978];
   struct SOCKSYS_s *sock_sys;                // 0x29cc
   struct Unk_WorldApiObjSys *api_object_sys; // 0x29d0, APIOBJECTSYS_s
-  u8 pad5x[0x2adc - 0x29d4];
+  u8 pad5x[0x2ad8 - 0x29d4];
+  u8 *p2ad8;     // 0x2ad8, one byte per portal room (GizObstacles_Draw)
   i32 page_pp;   // 0x2adc
   i32 page_part; // 0x2ae0
   u8 pad5a[0x2aec - 0x2ae4];

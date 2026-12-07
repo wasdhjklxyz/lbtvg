@@ -1805,6 +1805,8 @@ pc_addr,mac_addr,mac_name,demangled,method,round
 005b8990,002d295e,__Z23GizObstacles_AddTriggerP7nuvec_si,"GizObstacles_AddTrigger(nuvec_s*, int)",confirmed,0
 005b89c0,002d2996,__Z31GizObstacle_SetTechnoControlledP13GIZOBSTACLE_sf,"GizObstacle_SetTechnoControlled(GIZOBSTACLE_s*, float)",confirmed,0
 005b89e0,002d29ac,__Z29GizObstacle_SetPushControlledP13GIZOBSTACLE_sP12GameObject_sf,"GizObstacle_SetPushControlled(GIZOBSTACLE_s*, GameObject_s*, float)",confirmed,0
+005b8a20,002d29e6,__Z23GizObstacle_FindNearestP16GIZOBSTACLESYS_sP7nuvec_sP12GameObject_sPfi,"GizObstacle_FindNearest(GIZOBSTACLESYS_s*, nuvec_s*, GameObject_s*, float*, int)",confirmed,0
+005b8b20,002d2b1a,__Z17GizObstacles_DrawPvS_f,"GizObstacles_Draw(void*, void*, float)",confirmed,0
 005b8bc0,002d2be8,__Z25GizObstacles_GetMaxGizmosPv,GizObstacles_GetMaxGizmos(void*),confirmed,0
 005b8be0,002d2c04,__Z22GizObstacles_AddGizmosP10GIZMOSYS_siPvS1_,"GizObstacles_AddGizmos(GIZMOSYS_s*, int, void*, void*)",confirmed,0
 005b8c40,002d2c6a,__Z26GizmoObstacle_GetGizmoNameP7GIZMO_s,GizmoObstacle_GetGizmoName(GIZMO_s*),confirmed,0
