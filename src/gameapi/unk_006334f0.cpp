@@ -273,7 +273,7 @@ extern f32 AreaPickupScale;
 extern f32 AreaPickupGravity;
 
 // FUNCTION: LEGOBATMAN 0x006347e0
-static f32 GizmoPickups_AreaScale(i32 area) {
+static f32 GizmoPickupsAreaScaleUnk006347e0(i32 area) {
   if (area >= 0 && area < AREACOUNT) {
     u32 flags = ADataList[area].flags;
     if (flags & 0x200)
@@ -288,7 +288,7 @@ static f32 GizmoPickups_AreaScale(i32 area) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00634830
-static f32 GizmoPickups_AreaGravity(i32 area, i32 level) {
+static f32 GizmoPickupsAreaGravityUnk00634830(i32 area, i32 level) {
   if (area >= 0 && area < AREACOUNT) {
     u32 flags = ADataList[area].flags;
     if ((flags & 0x200) && !(LDataList[level].flags & 0x400000))
@@ -303,7 +303,8 @@ static f32 GizmoPickups_AreaGravity(i32 area, i32 level) {
 // version is on the stack, area/dist in ecx/edx: version must be the first
 // parameter (last, it lands in eax). Mac inlines it; order of the other two
 // is unproven.
-static void GizmoPickups_FixDrawDistance(i32 version, i32 area, f32 *dist) {
+static void GizmoPickupsFixDrawDistanceUnk00634880(i32 version, i32 area,
+                                                   f32 *dist) {
   if (version > 6)
     return;
   if (version <= 5 && *dist < 10.0f)
@@ -319,8 +320,9 @@ void GizmoPickups_SetAreaGlobals(WORLDINFO_s *world) {
     AreaPickupScale = world->p5220->pickup_scale;
     AreaPickupGravity = world->p5220->gravity;
   } else {
-    AreaPickupScale = GizmoPickups_AreaScale(world->i124);
-    AreaPickupGravity = GizmoPickups_AreaGravity(world->i124, world->level_idx);
+    AreaPickupScale = GizmoPickupsAreaScaleUnk006347e0(world->i124);
+    AreaPickupGravity =
+        GizmoPickupsAreaGravityUnk00634830(world->i124, world->level_idx);
   }
 }
 
@@ -533,14 +535,15 @@ i32 GizmoPickups_Load(void *world_ptr, void *unused) {
       world->p5220->draw_distance = EdFileReadFloat();
       world->p5220->pickup_scale = EdFileReadFloat();
       if (version == 5)
-        world->p5220->pickup_scale = GizmoPickups_AreaScale(world->i124);
+        world->p5220->pickup_scale =
+            GizmoPickupsAreaScaleUnk006347e0(world->i124);
     } else {
       world->p5220->pickup_scale = 1.0f;
     }
-    GizmoPickups_FixDrawDistance(version, world->i124,
-                                 &world->p5220->draw_distance);
+    GizmoPickupsFixDrawDistanceUnk00634880(version, world->i124,
+                                           &world->p5220->draw_distance);
     world->p5220->gravity =
-        GizmoPickups_AreaGravity(world->i124, world->level_idx);
+        GizmoPickupsAreaGravityUnk00634830(world->i124, world->level_idx);
     Unk_WorldInfo5220Entry *pickup = world->p5220->list;
     for (i32 i = 0; i < world->p5220->count; i++, pickup++) {
       EdFileRead(pickup->name, 8);
