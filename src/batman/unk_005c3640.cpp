@@ -39,6 +39,24 @@ static void NuVecMtxTransformInline(f32 *out, f32 *v, f32 *m);
 // FUNCTION: LEGOBATMAN 0x005c3a60
 static void NuMtxSetTransInline(f32 *m, f32 *v);
 
+// Mac: class VuVec (16 bytes, 16-aligned); only what is used here.
+struct __declspec(align(16)) VuVec {
+  f32 x, y, z, w;
+  VuVec operator^(const VuVec &v) const;
+};
+
+// The cross product (Mac `VuVec::operator^(VuVec const&) const`): the one
+// out-of-line copy of this inline method landed in this TU.
+// FUNCTION: LEGOBATMAN 0x005c3d90
+inline VuVec VuVec::operator^(const VuVec &v) const {
+  VuVec r;
+  NuVecCross((struct nuvec_s *)&r, (struct nuvec_s *)this,
+             (struct nuvec_s *)&v);
+  return r;
+}
+
+void Unk_InlineUser_VuVec_005c3d90(VuVec *a, const VuVec *b) { *a = *a ^ *b; }
+
 // Keeps the header-static copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_005c3640(f32 *v, f32 a, i32 i) {
