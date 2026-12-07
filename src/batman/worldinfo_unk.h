@@ -70,7 +70,9 @@ struct WORLDINFO_s {
   variptr_u buf104;       // 0x104
   variptr_u bufEnd108;    // 0x108
   i32 config_count;       // 0x10c
-  u8 pad1[0x11c - 0x110];
+  u8 pad1[0x114 - 0x110];
+  i32 i114; // 0x114, nonzero: Game_Exit dumps this world
+  u8 pad118[0x11c - 0x118];
   u8 reset_flags; // 0x11c, bit 0 kill bombs on reset
   u8 pad11d[0x120 - 0x11d];
   i32 level_idx; // 0x120
@@ -193,6 +195,7 @@ struct WORLDINFO_s {
   u8 pad528c[0x52f8 - 0x528c];
   struct PLUGSYS_s *plug_sys;     // 0x52f8
   struct PUZZLESYS_s *puzzle_sys; // 0x52fc
+  u8 pad5300[0x53c8 - 0x5300];    // WorldInfo[] stride is 0x53c8
 };
 
 // GLOBAL: LEGOBATMAN 0x00960894
