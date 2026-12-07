@@ -3369,7 +3369,7 @@
 00604d50 GameAnimSet_SetAnimPos saga body matches
 00604ec0 GameAnimSet_GetVisibility 2 all visible, 1 some, 0 none (saga GetVisibility)
 00604f10 GameAnimSet_SetVisibility NuSpecialSetVisibility per object (saga SetVisibility)
-00604f40 GameAnimSet_EvalAnim SetAnimFrame(special, ltime) per object (saga EvalAnim)
+00604f40 GameAnimSet_EvalAnim EvalAnim2(special, ltime) per object (saga EvalAnim calls SetAnimFrame there)
 00604150 GameAnimSet_SetTFactor tfactor = fparam1*factor*dir or dir*factor (saga SetTFactor)
 00604690 GameAnimSet_IsAnimationReset saga body shape (repeating/playing/ltime vs start)
 00604db0 GameAnimSet_SetOffset copies each object's mtx, adds the offset, NuSpecialSetDrawMtx (saga SetOffset)
@@ -3736,3 +3736,7 @@
 00579810 PlaySfxByIdAndSetVolume PlaySfxByIdEx(id, pos, volume, 1.0f), after PlaySfxById; called by GameAudio_PlaySfxAndSetVolume; matched
 00579840 PlaySfxByIdAndSetPitch PlaySfxByIdEx(id, pos, 1.0f, pitch); matched
 00579870 PlaySfxByIdAndSetVolumeAndPitch PlaySfxByIdEx(id, pos, volume, pitch); matched
+00727d90 NuMtlCreate    count, g_nuMtlRenderPlane, is3d 0 into 0x727b60; reverse Mac order (Ex3D, 3D, Ex, Create)
+00727db0 NuMtlCreateEx  count, render_plane arg, is3d 0 into 0x727b60; reverse Mac order
+00727dd0 NuMtlCreate3D  count, g_nuMtlRenderPlane, is3d 1 into 0x727b60; called by CreateUsefulMaterials; reverse Mac order
+00727df0 NuMtlCreateEx3D count, render_plane arg, is3d 1 into 0x727b60; reverse Mac order

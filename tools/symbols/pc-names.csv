@@ -4265,6 +4265,10 @@ pc_addr,mac_addr,mac_name,demangled,method,round
 0071fe30,00133596,_NuDisplayListEndCriticalSection,_NuDisplayListEndCriticalSection,confirmed,0
 007227b0,0013dd8e,_NuLgtLaser,_NuLgtLaser,gapfill,2
 00727b40,00133cfe,_NuMtlUpdate,_NuMtlUpdate,calls,3
+00727d90,00142962,_NuMtlCreate,_NuMtlCreate,confirmed,0
+00727db0,00142950,_NuMtlCreateEx,_NuMtlCreateEx,confirmed,0
+00727dd0,00142930,_NuMtlCreate3D,_NuMtlCreate3D,confirmed,0
+00727df0,0014291c,_NuMtlCreateEx3D,_NuMtlCreateEx3D,confirmed,0
 00727f20,0012c0fe,_NuMtlSetCurrentRenderPlane,_NuMtlSetCurrentRenderPlane,calls,1
 00728920,00149898,__ZN15NuMainFilterGenC2Ev,NuMainFilterGen::NuMainFilterGen(),confirmed,0
 007289b0,0013856e,__ZN15NuMainFilterGen13initResourcesEv,NuMainFilterGen::initResources(),confirmed,0

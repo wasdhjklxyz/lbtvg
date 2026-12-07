@@ -85,7 +85,7 @@ void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 i32 qrand(void);
 i32 EdFileReadInt();
-u16 EdFileReadUnsignedShort();
+i16 EdFileReadShort();
 void EdFileRead(void *buf, i32 len);
 void EdFileReadNuVec(nuvec_s *v);
 void NuMtxSetRotationY(numtx_s *m, i32 a);
@@ -121,8 +121,8 @@ i32 Shards_Load(void *world_ptr, void *unused) {
       EdFileRead(world->shards[i].name, 0x10);
       EdFileReadNuVec(&world->shards[i].position);
       if (version >= 2) {
-        world->shards[i].rot36 = EdFileReadUnsignedShort();
-        world->shards[i].rot38 = EdFileReadUnsignedShort();
+        world->shards[i].rot36 = EdFileReadShort();
+        world->shards[i].rot38 = EdFileReadShort();
       } else {
         world->shards[i].rot36 = 0;
         world->shards[i].rot38 = 0;

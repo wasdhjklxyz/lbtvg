@@ -47,6 +47,16 @@ public:
                            PreInterpretor &interp);
 };
 
+// The filter overload, called non-virtually from HLSLShaderBuilder's
+// (0x69c830); its address lies in this TU. 5.7 KB of FUNC_UVSET_* /
+// varying_uvSet* symbol setup; not attempted. Kept out of the compiler's sight
+// so the caller still sees an opaque call.
+// STUB: LEGOBATMAN 0x0069b0a0
+#if 0
+void ShaderBuilderGen::buildHeader(ShaderMtlDescFilter const *filter,
+                                   PreInterpretor &interp) {}
+#endif
+
 // FUNCTION: LEGOBATMAN 0x0069c7f0
 void HLSLShaderBuilder::buildHeader(nushadermtldesc_s const *desc,
                                     PreInterpretor &interp) {

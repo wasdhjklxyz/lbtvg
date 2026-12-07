@@ -122,7 +122,7 @@ void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 // GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
-void SetAnimFrame(nuhspecial_s *special, f32 frame);
+void EvalAnim2(nuhspecial_s *special, f32 frame);
 
 // FUNCTION: LEGOBATMAN 0x00603a50
 void GameAnimSys_AllocateLevelProgressData(variptr_u *buf, variptr_u *buf_end,
@@ -704,7 +704,7 @@ void GameAnimSet_EvalAnim(GAMEANIMSET *set) {
   if (set != NULL) {
     for (obj = set->objects; obj != NULL; obj = obj->next) {
       if (obj->instance_anim != NULL)
-        SetAnimFrame(&obj->special, obj->instance_anim->ltime);
+        EvalAnim2(&obj->special, obj->instance_anim->ltime);
     }
   }
 }
