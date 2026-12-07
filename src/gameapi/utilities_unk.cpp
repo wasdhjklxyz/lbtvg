@@ -20,6 +20,80 @@ void NuVecRotateX(NUVEC *v, NUVEC *v0, i32 a);
 // GLOBAL: LEGOBATMAN 0x00aa055c
 i16 temp_zrot;
 
+// FUNCTION: LEGOBATMAN 0x005ae2e0
+void CapVec(nuvec_s *input, float maximum, nuvec_s *output) {
+  f32 length_squared =
+      input->x * input->x + input->y * input->y + input->z * input->z;
+  if (length_squared > maximum * maximum) {
+    f32 factor = maximum / NuFsqrt(length_squared);
+    output->x *= factor;
+    output->y *= factor;
+    output->z *= factor;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x005ae370
+i32 SphereSphereOverlap(NUVEC *a, f32 radius_a, NUVEC *b, f32 radius_b) {
+  f32 x = b->x - a->x;
+  f32 y = b->y - a->y;
+  f32 z = b->z - a->z;
+  f32 radius = radius_b + radius_a;
+  return x * x + y * y + z * z <= radius * radius;
+}
+
+// FUNCTION: LEGOBATMAN 0x005ae3e0
+i32 SphereSphereOverlapScaleY(nuvec_s *position_a, float radius_a,
+                              float y_radius_a, nuvec_s *position_b,
+                              float radius_b, float y_radius_b) {
+  f32 dx = position_b->x - position_a->x;
+  f32 dz = position_b->z - position_a->z;
+  f32 dy = position_b->y - position_a->y;
+  if (radius_a != y_radius_a || radius_b != y_radius_b) {
+    dy *= (radius_b + radius_a) / (y_radius_b + y_radius_a);
+  }
+  f32 radius = radius_b + radius_a;
+  return dx * dx + dy * dy + dz * dz <= radius * radius;
+}
+
+void NuVecScale(nuvec_s *out, nuvec_s *v, float s);
+void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+
+// FUNCTION: LEGOBATMAN 0x005ae490
+i32 OnOrInsidePlane(nuvec_s *point, nuvec_s *plane_point, nuvec_s *plane_normal,
+                    nuvec_s *corrected_point, float normal_offset,
+                    float *distance_out) {
+  NUVEC test_point;
+  if (normal_offset == 0.0f) {
+    test_point = *point;
+  } else {
+    NuVecScale(&test_point, plane_normal, normal_offset);
+    NuVecAdd(&test_point, &test_point, point);
+  }
+
+  f32 distance = (test_point.x - plane_point->x) * plane_normal->x +
+                 (test_point.y - plane_point->y) * plane_normal->y +
+                 (test_point.z - plane_point->z) * plane_normal->z;
+  if (distance_out != NULL) {
+    *distance_out = distance;
+  }
+  if (distance <= 0.0f) {
+    if (corrected_point != NULL) {
+      NuVecScale(corrected_point, plane_normal, -(distance - 0.5f));
+      NuVecAdd(corrected_point, corrected_point, point);
+    }
+    return 1;
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x005ae580
+i32 OnOrOutsidePlane(nuvec_s *point, nuvec_s *plane_point, nuvec_s *normal) {
+  return (point->x - plane_point->x) * normal->x +
+             (point->y - plane_point->y) * normal->y +
+             (point->z - plane_point->z) * normal->z >=
+         0.0f;
+}
+
 // FUNCTION: LEGOBATMAN 0x005ae5c0
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation) {
   u16 x_angle = NuAtan2D(normal->z, normal->y);

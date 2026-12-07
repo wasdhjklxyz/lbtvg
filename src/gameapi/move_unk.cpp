@@ -31,3 +31,15 @@ f32 SeekValF(f32 current, f32 target, f32 rate) {
   rate = current + (target - current) * rate;
   return rate;
 }
+
+#include "../nu2api/numath/nuvec.h"
+
+// FUNCTION: LEGOBATMAN 0x005ae280
+void SeekVec(NUVEC *result, NUVEC *current, NUVEC *target, f32 rate) {
+  rate = FRAMETIME * rate;
+  if (rate > 1.0f)
+    rate = 1.0f;
+  result->x = current->x + (target->x - current->x) * rate;
+  result->y = current->y + (target->y - current->y) * rate;
+  result->z = current->z + (target->z - current->z) * rate;
+}
