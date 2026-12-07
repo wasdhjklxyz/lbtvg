@@ -287,9 +287,12 @@ struct GameObject_s {
   u8 pad11f4[0x1204 - 0x11f4];
   f32 f1204; // 0x1204
   f32 f1208; // 0x1208
-  u8 pad120c[0x1228 - 0x120c];
+  f32 f120c; // 0x120c, PauseGame clears
+  u8 pad1210[0x1228 - 0x1210];
   f32 f1228; // 0x1228
-  u8 pad122c[0x123c - 0x122c];
+  u8 pad122c[0x1234 - 0x122c];
+  f32 f1234; // 0x1234, PauseGame sets the toggle hold time
+  u8 pad1238[0x123c - 0x1238];
   f32 f123c; // 0x123c
   u8 pad1240[0x1250 - 0x1240];
   f32 f1250; // 0x1250
@@ -338,7 +341,8 @@ struct GameObject_s {
   u8 pad13e4[0x13ec - 0x13e4];
   f32 run_speed_override;  // 0x13ec, Action_SetRunSpeed (1e9 = none)
   f32 walk_speed_override; // 0x13f0
-  u8 pad13f4[0x1404 - 0x13f4];
+  u8 pad13f4[0x1400 - 0x13f4];
+  f32 f1400;               // 0x1400, PauseGame clears
   f32 max_y_rot_seek;      // 0x1404
   u32 ignore_trigger_sets; // 0x1408, bit per trigger set 1..31
   union {

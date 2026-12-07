@@ -13,8 +13,6 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // matched.
 void Unk_InlineUser_005bd720(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
-typedef struct TIMER_s TIMER;
-void ResetTimer(TIMER *timer, f32 reset_time);
 void Cheats_TurnOff(i32 cheat);
 
 // GLOBAL: LEGOBATMAN 0x00ab093c
@@ -24,11 +22,115 @@ extern i32 NetPaused;
 
 struct MusicManager {
   void SetFader(f32 volume, f32 time);
+  void PauseTrack(i32 classes);
   void ResumeTrack(i32 classes);
 };
 
 // GLOBAL: LEGOBATMAN 0x00a95dc0
 extern MusicManager music_man;
+
+class InteractiveDisplay;
+class InteractiveDisplayManager {
+public:
+  static InteractiveDisplay *GetTransitioningDisplay();
+};
+
+void Unk0070a4c0(i32 a);
+void NuSound3StopRumble(void);
+extern "C" void NewMenuBatte(i32 a, i32 b, i32 c);
+typedef struct TIMER_s TIMER;
+void ResetTimer(TIMER *timer, f32 reset_time);
+struct nuvec_s;
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+void Unk0051f530(i32 pad_index);
+
+// GLOBAL: LEGOBATMAN 0x00ad7400
+extern i32 memcard_autosaveenabled;
+// GLOBAL: LEGOBATMAN 0x00ad73a4
+extern i32 memcard_autosavedisabled;
+// GLOBAL: LEGOBATMAN 0x0096308c
+extern i32 g_unk0096308c;
+// GLOBAL: LEGOBATMAN 0x00a95fc0
+extern TIMER PauseTimer;
+// GLOBAL: LEGOBATMAN 0x00a96008
+extern f32 DoubleScoreTime;
+// GLOBAL: LEGOBATMAN 0x00a9600c
+extern TIMER JoinInTimer;
+// GLOBAL: LEGOBATMAN 0x00960308
+extern i32 pause_i_pad;
+// GLOBAL: LEGOBATMAN 0x00ab3960
+extern GameObject_s *Player[8];
+// GLOBAL: LEGOBATMAN 0x0096069c
+extern f32 TOGGLEHOLDTIME;
+// GLOBAL: LEGOBATMAN 0x00ab0948
+extern void (*PauseGame_ExtraCodeFn)(void);
+// GLOBAL: LEGOBATMAN 0x00ab0944
+extern i32 g_unk00ab0944;
+
+// from saga legoapi/menus/screens/gamestructure.cpp
+// FUNCTION: LEGOBATMAN 0x005bd740
+void PauseGame(i32 pad_index) {
+  if (InteractiveDisplayManager::GetTransitioningDisplay() != NULL)
+    return;
+  Paused = 1;
+  Unk0070a4c0(1);
+  music_man.SetFader(0.0f, 0.5f);
+  music_man.PauseTrack(0x10);
+  NuSound3StopRumble();
+  if (memcard_autosaveenabled != 0 && memcard_autosavedisabled != 0)
+    NewMenuBatte(0x3f3, 0, -1);
+  else
+    NewMenuBatte(g_unk0096308c, 0, -1);
+  ResetTimer(&PauseTimer, 0.0f);
+  GameAudio_PlaySfx(0x49, NULL, 0, 0);
+  DoubleScoreTime = 0.0f;
+  ResetTimer(&JoinInTimer, 0.0f);
+  pause_i_pad = pad_index;
+  Unk0051f530(pad_index);
+  for (i32 i = 0; i < 8; i++) {
+    if (Player[i] != NULL) {
+      Player[i]->f120c = 0.0f;
+      Player[i]->f1234 = TOGGLEHOLDTIME;
+      Player[i]->f1400 = 0.0f;
+    }
+  }
+  if (PauseGame_ExtraCodeFn != NULL)
+    PauseGame_ExtraCodeFn();
+  g_unk00ab0944 = 1;
+}
+
+void NeedScreenGrab(i32 needed);
+
+// GLOBAL: LEGOBATMAN 0x00acb7b8
+extern i32 CutInstEndCount;
+// GLOBAL: LEGOBATMAN 0x00963090
+extern i32 g_unk00963090;
+
+// from saga legoapi/menus/screens/gamestructure.cpp
+// FUNCTION: LEGOBATMAN 0x005bd980
+void NetworkSyncPause() {
+  if (Paused == 0)
+    NeedScreenGrab(1);
+  Paused = 1;
+  CutInstEndCount = 0;
+  Unk0070a4c0(1);
+  NewMenuBatte(g_unk00963090, 0, -1);
+  ResetTimer(&PauseTimer, 0.0f);
+  music_man.SetFader(0.0f, 0.5f);
+  music_man.PauseTrack(0x10);
+  NuSound3StopRumble();
+  DoubleScoreTime = 0.0f;
+  ResetTimer(&JoinInTimer, 0.0f);
+  for (i32 i = 0; i < 8; i++) {
+    if (Player[i] != NULL) {
+      Player[i]->f120c = 0.0f;
+      Player[i]->f1234 = TOGGLEHOLDTIME;
+      Player[i]->f1400 = 0.0f;
+    }
+  }
+  if (PauseGame_ExtraCodeFn != NULL)
+    PauseGame_ExtraCodeFn();
+}
 
 struct GAMEMENU_s {
   u8 pad0[0xe0];
@@ -41,11 +143,8 @@ extern i32 GameMenuLevel;
 // GLOBAL: LEGOBATMAN 0x00ab094c
 extern void (*ResumeGame_ExtraCodeFn)(void);
 
-struct nuvec_s;
-void Unk0070a4c0(i32 a);
 void MenuRememberCursor(GAMEMENU_s *menu);
 void MenuReset(void);
-void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void Unk005d50e0(void);
 void Unk00647eb0(void);
 
