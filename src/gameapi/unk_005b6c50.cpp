@@ -91,7 +91,8 @@ typedef struct GIZOBSTACLE_s {
       u32 b12 : 1;
       u32 b13 : 1; // bit 13
       u32 b14 : 1; // bit 14
-      u32 b15 : 2;
+      u32 b15 : 1; // bit 15
+      u32 b16 : 1;
       u32 b17 : 1; // bit 17
       u32 b18 : 1; // bit 18
       u32 b19 : 1; // bit 19
@@ -730,9 +731,62 @@ i32 GizObstacles_Hit(void *world, GIZOBSTACLE *obstacle, nuvec_s *position,
   return 0;
 }
 
+// Raw views of what the bolt_hit_plat slot reads.
+typedef struct BOLT_s {
+  u8 pad0[4];
+  GameObject_s *owner; // 0x04
+  u8 pad8[0x88 - 8];
+  nuvec_s position; // 0x88
+  u8 pad94[0x100 - 0x94];
+  i16 plat_id; // 0x100
+  u8 pad102;
+  u8 type_id; // 0x103
+} BOLT_s;
+
+typedef struct OBSTACLEGIZMOSET_s {
+  u32 pad0;
+  GIZMO **gizmos; // 0x04
+  u32 pad8;
+  u16 count; // 0x0c
+} OBSTACLEGIZMOSET;
+
+struct BoltTypeKw_s {
+  u8 pad0[0x3a];
+  u8 b3a; // 0x3a
+};
+
+BoltTypeKw_s *BoltType_FindByID(i32 id, void *world);
+
+// FUNCTION: LEGOBATMAN 0x005b91a0
+i32 GizObstacles_BoltHitPlat(void *world, void *set_ptr, BOLT_s *bolt,
+                             u8 *unk) {
+  OBSTACLEGIZMOSET *set = (OBSTACLEGIZMOSET *)set_ptr;
+  GIZOBSTACLE *obstacle;
+  if (set != NULL) {
+    for (i32 i = 0; i < set->count; i++) {
+      obstacle = (GIZOBSTACLE *)set->gizmos[i]->object;
+      if (obstacle->visible && obstacle->active && obstacle->b15 &&
+          !obstacle->b18) {
+        OBSTACLEANIMOBJ *obj = (OBSTACLEANIMOBJ *)obstacle->parts->object_data;
+        if (obj != NULL) {
+          for (; obj != NULL; obj = obj->next) {
+            if (obj->object_data[1] == bolt->plat_id)
+              goto found;
+          }
+        }
+      }
+    }
+  }
+  return 0;
+found:
+  BoltTypeKw_s *type = BoltType_FindByID(bolt->type_id, world);
+  GizObstacles_Hit(world, obstacle, &bolt->position,
+                   bolt->owner != NULL ? bolt->owner->b24c : -1, type->b3a);
+  return 1;
+}
+
 void GizmoObstacle_Activate(GIZMO *gizmo, i32 active);
 i32 GizmoObstacle_ActivateRev(GIZMO *gizmo, i32 value, i32 query);
-void GizObstacles_BoltHitPlat(void);
 void GizObstacles_GetBestBoltTarget(void);
 void GizObstacles_BoltHit(void);
 

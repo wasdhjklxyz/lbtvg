@@ -1817,6 +1817,7 @@ pc_addr,mac_addr,mac_name,demangled,method,round
 005b8f40,002d301a,__Z21GizObstacle_JumpToEndP13GIZOBSTACLE_s,GizObstacle_JumpToEnd(GIZOBSTACLE_s*),confirmed,0
 005b8f60,002d3036,__Z26GizObstacles_StoreProgressPvS_S_,"GizObstacles_StoreProgress(void*, void*, void*)",confirmed,0
 005b9070,002d3b66,__Z16GizObstacles_HitPvP13GIZOBSTACLE_sP7nuvec_sii,"GizObstacles_Hit(void*, GIZOBSTACLE_s*, nuvec_s*, int, int)",confirmed,0
+005b91a0,002d4042,__Z24GizObstacles_BoltHitPlatPvS_P6BOLT_sPh,"GizObstacles_BoltHitPlat(void*, void*, BOLT_s*, unsigned char*)",confirmed,0
 005b9cd0,002d382e,__Z26GizObstacles_RegisterGizmoi,GizObstacles_RegisterGizmo(int),confirmed,0
 005b9fd0,0030250c,__Z11Levers_LoadPvS_,"Levers_Load(void*, void*)",confirmed,0
 005ba330,003028de,__Z18Levers_InitTerrainP11WORLDINFO_s,Levers_InitTerrain(WORLDINFO_s*),confirmed,0
