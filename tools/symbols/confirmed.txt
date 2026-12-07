@@ -3690,3 +3690,5 @@
 005b5ac0 GizSpinner_GetOutput  get_output slot of Spinner_RegisterGizmo; WithinOutput(spinner) == output, as the Mac body
 005b4150 GizSpinner_WithinOutput  eax-convention static called by GetOutput and GizSpinners_Update: output index whose frame is within range/40 of the anim frame (Mac 't', file order)
 005b4b20 GizSpinner_StoreProgressData  store_progress slot of Spinner_RegisterGizmo
+005b5900 GizSpinner_Find  (world, pos, int): nearest usable spinner within 1.25 (1.5625 squared), skipping pushed ones unless asked; Mac body, called from another TU
+005b59e0 GizSpinner_FindNearest  (pos, world, f32 *): nearest usable spinner, distance out; called by Spinners_UpdateHint as on the Mac

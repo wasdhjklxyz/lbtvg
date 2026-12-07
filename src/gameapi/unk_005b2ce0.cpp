@@ -382,6 +382,53 @@ void GizSpinner_GetSpinnerPos(SPINNER *spinner, nuvec_s *position) {
     *position = spinner->position;
 }
 
+f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+
+// FUNCTION: LEGOBATMAN 0x005b5900
+SPINNER *GizSpinner_Find(WORLDINFO_s *world, nuvec_s *position,
+                         i32 include_pushed) {
+  f32 best = 1.5625f;
+  SPINNER *found = NULL;
+  nuvec_s spinner_pos;
+  for (i32 i = 0; i < world->current_level->max_spinners; i++) {
+    SPINNER *spinner = &world->spinners[i];
+    if ((spinner->uflagsaa & 1) && !(spinner->uflagsaa & 0x26) &&
+        (include_pushed || !(spinner->flags84 & 8))) {
+      spinner_pos = spinner->position;
+      f32 distance = NuVecDistSqr(position, &spinner_pos, NULL);
+      if (distance < best) {
+        best = distance;
+        found = spinner;
+      }
+    }
+  }
+  return found;
+}
+
+// FUNCTION: LEGOBATMAN 0x005b59e0
+SPINNER *GizSpinner_FindNearest(nuvec_s *position, WORLDINFO_s *world,
+                                f32 *distance_out) {
+  f32 best = 1000000000.0f;
+  SPINNER *found = NULL;
+  nuvec_s spinner_pos;
+  if (world->spinners == NULL)
+    return NULL;
+  for (i32 i = 0; i < world->current_level->max_spinners; i++) {
+    SPINNER *spinner = &world->spinners[i];
+    if ((spinner->uflagsaa & 1) && !(spinner->uflagsaa & 0x26)) {
+      spinner_pos = spinner->position;
+      f32 distance = NuVecDistSqr(position, &spinner_pos, NULL);
+      if (distance < best) {
+        best = distance;
+        found = spinner;
+      }
+    }
+  }
+  if (distance_out != NULL)
+    *distance_out = best;
+  return found;
+}
+
 // FUNCTION: LEGOBATMAN 0x005b5ac0
 i32 GizSpinner_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
   SPINNER *spinner = (SPINNER *)gizmo->object;
