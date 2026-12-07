@@ -284,7 +284,7 @@ void GameAISysReset(AISYS_s *system) {
 }
 
 f32 NuVecDistSqr(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
-f32 NuFsqrt(f32 f);
+extern "C" f32 NuFsqrt(f32 f);
 void NuVecScale(nuvec_s *v, nuvec_s *v0, f32 k);
 i32 LineIntersectSphere(nuvec_s *origin, nuvec_s *direction, nuvec_s *center,
                         f32 radius_squared, f32 *distance_squared);
@@ -2857,7 +2857,7 @@ f32 Condition_PlayerOnElephantInWater(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 extern void *CurTerr;
 
 i32 NuSpecialGetInstanceix(nuhspecial_s *special);
-i32 FindPlatInst(i32 instance);
+extern "C" i32 FindPlatInst(i32 instance);
 
 // FUNCTION: LEGOBATMAN 0x0044eaa0
 void *Condition_OnObjectInit(AISYS_s *sys, char *name, AISCRIPT_s *script) {

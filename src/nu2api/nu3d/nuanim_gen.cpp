@@ -134,8 +134,8 @@ typedef struct nuanimbuff_s {
 // GLOBAL: LEGOBATMAN 0x029f3ef8
 extern NUANIMBUFF *globalbuffer;
 
-void *NuScratchAlloc32(int size);
-void NuScratchRelease(void);
+extern "C" void *NuScratchAlloc32(int size);
+extern "C" void NuScratchRelease(void);
 
 // FUNCTION: LEGOBATMAN 0x0070b6c0
 void NuAnimBuffCreateScratch(NUANIMBUFF *buffer) {

@@ -19,7 +19,7 @@ static u8 *ps2_scratch_free;
 void NuScratchReset(void) { ps2_scratch_free = PS2_SCRATCH_BASE; }
 
 // FUNCTION: LEGOBATMAN 0x005288b0
-void *NuScratchAlloc32(i32 size) {
+extern "C" void *NuScratchAlloc32(i32 size) {
   u8 *previous = ps2_scratch_free;
   u8 *allocation = (u8 *)(((u32)ps2_scratch_free + 3) & ~3);
   ps2_scratch_free = allocation + ((size + 3) & ~3);
@@ -49,7 +49,7 @@ void *NuScratchAlloc128(i32 size) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00528940
-void NuScratchRelease(void) {
+extern "C" void NuScratchRelease(void) {
   ps2_scratch_free = *(u8 **)((u32)ps2_scratch_free - sizeof(ps2_scratch_free));
 }
 

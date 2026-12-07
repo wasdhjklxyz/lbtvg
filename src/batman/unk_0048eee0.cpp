@@ -64,9 +64,9 @@ typedef struct GIZMO_s {
   void *object;
 } GIZMO;
 
-void DeletePlatinst(i32 id);
-i16 NewPlatPickupInst(void *m, i32 type);
-void PlatInstRotate(i32 id, i32 rotate);
+extern "C" void DeletePlatinst(i32 id);
+extern "C" i16 NewPlatPickupInst(void *m, i32 type);
+extern "C" void PlatInstRotate(i32 id, i32 rotate);
 
 // FUNCTION: LEGOBATMAN 0x0048efd0
 static void GizPanel_CreateTerrain(GIZPANEL *panel) {

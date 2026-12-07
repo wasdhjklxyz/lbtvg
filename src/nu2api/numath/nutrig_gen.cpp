@@ -30,7 +30,7 @@ i32 NuAtan2D(f32 dx, f32 dy) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0068fae0
-i32 NuAtan2DA(f32 dx, f32 dy) {
+extern "C" i32 NuAtan2DA(f32 dx, f32 dy) {
   if (dx == 0.0f)
     return dy < 0.0f ? 0x8000 : 0;
   if (dy == 0.0f)

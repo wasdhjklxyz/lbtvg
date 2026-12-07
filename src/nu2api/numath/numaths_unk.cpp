@@ -3,7 +3,7 @@
 
 #include "numath.h"
 
-f32 NuFsqrt(f32 f);
+extern "C" f32 NuFsqrt(f32 f);
 
 // Same-TU copy: NuVecDist only matches with this inlined, not hand-expanded.
 static void NuVecSub(nuvec_s *v, nuvec_s *v0, nuvec_s *v1) {

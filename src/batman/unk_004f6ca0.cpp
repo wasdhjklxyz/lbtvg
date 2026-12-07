@@ -24,7 +24,7 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 struct WORLDINFO_s;
 union variptr_u;
 
-f32 NuFsqrt(f32 f);
+extern "C" f32 NuFsqrt(f32 f);
 
 // Mac: class VuVec (16 bytes, the display corners and axes).
 struct VuVec {

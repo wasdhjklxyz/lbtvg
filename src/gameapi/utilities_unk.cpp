@@ -111,7 +111,7 @@ i32 NuAtan2D(f32 dx, f32 dy);
 
 i32 i_temp_xrot;
 
-f32 NuFsqrt(f32 f);
+extern "C" f32 NuFsqrt(f32 f);
 
 i16 temp_xrot;
 
@@ -526,7 +526,7 @@ extern i32 VehicleArea;
 // GLOBAL: LEGOBATMAN 0x0095fd44
 extern u32 LAYER_HOVERIGNORE;
 
-void PlatOnOff(i32 index, i32 enabled);
+extern "C" void PlatOnOff(i32 index, i32 enabled);
 extern "C" f32 NewShadowEx(nuvec_s *position, f32 unk, f32 height_above,
                            f32 height_below, i32 terrain_mask);
 

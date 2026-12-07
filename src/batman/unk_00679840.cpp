@@ -61,7 +61,7 @@ struct WMAREA_s {
   i8 b8e; // 0x8e
 };
 
-f32 NuFsqrt(f32 f);
+extern "C" f32 NuFsqrt(f32 f);
 
 // Mac: class VuVec.
 struct __declspec(align(16)) VuVec {

@@ -124,7 +124,7 @@ extern numtx_s numtx_identity;
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 void *GizmoBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
-void PlatOnOff(i32 id, i32 on);
+extern "C" void PlatOnOff(i32 id, i32 on);
 
 // FUNCTION: LEGOBATMAN 0x005d8990
 i32 InitGizmoBlowupTypes(WORLDINFO_s *world) {
@@ -878,7 +878,7 @@ i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
 extern "C" void NuSpecialGetBounds(nuhspecial_s *special, nuvec_s *min,
                                    nuvec_s *max);
 void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
-f32 NuFsqrt(f32 f);
+extern "C" f32 NuFsqrt(f32 f);
 
 // FUNCTION: LEGOBATMAN 0x005da440
 void UpdateMidPos(GIZMOBLOWUP_s *blowup) {
@@ -1195,7 +1195,7 @@ i32 qrand(void);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-i32 NewShadowOnPlatform(void);
+extern "C" i32 NewShadowOnPlatform(void);
 extern "C" void AddVariableShotDebrisEffect(i32 effect, nuvec_s *pos, i32 count,
                                             i32 a, i32 b);
 void Unk005d4220(void);
@@ -1382,12 +1382,12 @@ i32 GizmoBlowupTypeNameBlank(char *name) {
   return 1;
 }
 
-void DeletePlatinst(i32 id);
+extern "C" void DeletePlatinst(i32 id);
 i32 NuSpecialGetInstanceix(nuhspecial_s *special);
-i32 FindPlatInst(i32 instance);
-i16 NewPlatPickupInst(void *m, i32 type);
+extern "C" i32 FindPlatInst(i32 instance);
+extern "C" i16 NewPlatPickupInst(void *m, i32 type);
 i16 Unk00573890(void *object, i32 instance);
-void PlatInstRotate(i32 id, i32 rotate);
+extern "C" void PlatInstRotate(i32 id, i32 rotate);
 
 typedef struct UNK005EE030_s {
   u8 pad0[0xf8];

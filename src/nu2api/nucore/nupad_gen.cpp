@@ -4129,7 +4129,7 @@ typedef struct _nugenericpad_s {
 extern char UseCorrectDeadZoning;
 // GLOBAL: LEGOBATMAN 0x0099f2ac
 float ramp_rate = 0.1f;
-float NuFsqrt(float f);
+extern "C" float NuFsqrt(float f);
 
 // FUNCTION: LEGOBATMAN 0x006d55b0
 static void DeadZoneValueXYProper(int *x_value, int *y_value, int deadzone) {

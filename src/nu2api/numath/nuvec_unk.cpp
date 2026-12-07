@@ -23,7 +23,7 @@ static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x00684330
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-float NuFsqrt(float f);
+extern "C" float NuFsqrt(float f);
 
 // FUNCTION: LEGOBATMAN 0x00684620
 void NuVecMtxTranslate(nuvec_s *out, nuvec_s *v, numtx_s *m) {

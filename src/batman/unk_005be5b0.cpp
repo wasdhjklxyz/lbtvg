@@ -372,7 +372,7 @@ struct GAMECAMERA_s {
   f32 blend_duration; // 0x1c0
 };
 
-f32 NuFsqrt(f32 f);
+extern "C" f32 NuFsqrt(f32 f);
 
 // FUNCTION: LEGOBATMAN 0x005bf0f0
 void GameObjectToCameraDistances() {

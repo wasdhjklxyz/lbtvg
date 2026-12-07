@@ -12,7 +12,7 @@
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // FUNCTION: LEGOBATMAN 0x00691b30
-f32 NuFsqrt(f32 f) {
+extern "C" f32 NuFsqrt(f32 f) {
   if (f < 0.0f)
     return 0.0f;
   return sqrtf(f);

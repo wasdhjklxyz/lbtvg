@@ -62,7 +62,13 @@ static void NuVecScaleInline(f32 *dst, f32 *src, f32 s) {
   dst[2] = src[2] * s;
 }
 
+#ifdef __cplusplus
+extern "C" {
+#endif
 f32 NuFsqrt(f32 f);
+#ifdef __cplusplus
+}
+#endif
 
 // 46 bytes, v in eax; name unproven.
 static f32 NuVecMagInline(f32 *v) {

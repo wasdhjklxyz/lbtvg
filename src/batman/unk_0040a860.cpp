@@ -117,7 +117,7 @@ i32 Attractos_Load(void *context, void *unused) {
   return 0;
 }
 
-i16 NewPlatPickupInst(numtx_s *m, i32 type);
+extern "C" i16 NewPlatPickupInst(numtx_s *m, i32 type);
 
 // FUNCTION: LEGOBATMAN 0x0040aab0
 void Attractos_InitTerrain(WORLDINFO_s *world) {
@@ -150,8 +150,8 @@ void Attracto_Activate(GIZMO *gizmo, i32 active) {
 
 struct nuhspecial_s;
 i32 NuSpecialGetInstanceix(nuhspecial_s *special);
-i32 FindPlatInst(i32 instance);
-void DeletePlatinst(i32 id);
+extern "C" i32 FindPlatInst(i32 instance);
+extern "C" void DeletePlatinst(i32 id);
 void NuMtxSetIdentity(numtx_s *m);
 void NuMtxSetRotationY(numtx_s *m, i32 a);
 void NuMtxRotateY(numtx_s *m, i32 a);
