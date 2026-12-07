@@ -1867,6 +1867,9 @@ pc_addr,mac_addr,mac_name,demangled,method,round
 005bc290,002c3cdc,__Z12GizmoSysDrawP10GIZMOSYS_sPvf,"GizmoSysDraw(GIZMOSYS_s*, void*, float)",confirmed,0
 005bc300,002c3d52,__Z17GizmoSysPanelDrawP10GIZMOSYS_sPvf,"GizmoSysPanelDraw(GIZMOSYS_s*, void*, float)",confirmed,0
 005bc370,002c3dc8,__Z20GizmoGetTypeIDByNameP10GIZMOSYS_sPc,"GizmoGetTypeIDByName(GIZMOSYS_s*, char*)",confirmed,0
+005bc3d0,002c3e3e,__Z14ResetGizmoTypeP10GIZMOSYS_siPc,"ResetGizmoType(GIZMOSYS_s*, int, char*)",confirmed,0
+005bc430,002c4312,__Z8AddGizmoP10GIZMOSYS_siPcPv,"AddGizmo(GIZMOSYS_s*, int, char*, void*)",confirmed,0
+005bc4a0,002c43aa,__Z15GizmoFindByDataP10GIZMOSYS_siPv,"GizmoFindByData(GIZMOSYS_s*, int, void*)",confirmed,0
 005bc570,002c447a,__Z15GizmoFindByNameP10GIZMOSYS_siPc,"GizmoFindByName(GIZMOSYS_s*, int, char*)",confirmed,0
 005bc670,002c45a0,__Z12GizmoGetNameP7GIZMO_s,GizmoGetName(GIZMO_s*),confirmed,0
 005bc6b0,002c4e86,__Z18GizmoGetNumOutputsP10GIZMOSYS_sP7GIZMO_s,"GizmoGetNumOutputs(GIZMOSYS_s*, GIZMO_s*)",confirmed,0

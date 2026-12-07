@@ -171,15 +171,15 @@ extern GIZMOTYPES *gizmotypes;
 
 typedef struct GIZMO_s {
   void *object; // 0x00
-  u8 pad4[2];
-  u8 type_id; // 0x06
+  u16 unk4;     // 0x04
+  u8 type_id;   // 0x06
   u8 pad7;
 } GIZMO;
 
 typedef struct GIZMOSET_s {
   u32 pad0;
-  i32 count; // 0x04
-  u32 pad8;
+  i32 count;     // 0x04
+  i32 max_count; // 0x08
   GIZMO *gizmos; // 0x0c
   void *data;    // 0x10
 } GIZMOSET;
@@ -342,6 +342,75 @@ i32 GizmoGetTypeIDByName(GIZMOSYS_s *gizmo_sys, char *name) {
   }
 
   return -1;
+}
+
+// from saga legoapi/gizmo/base/gizmo.cpp
+// FUNCTION: LEGOBATMAN 0x005bc3d0
+i32 ResetGizmoType(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name) {
+  if (type_id == -1 && name != NULL)
+    type_id = GizmoGetTypeIDByName(gizmo_sys, name);
+  if (type_id != -1) {
+    GIZMOSET *set = &gizmo_sys->sets[type_id];
+    set->count = 0;
+    memset(set->gizmos, 0, set->max_count * sizeof(GIZMO));
+    return 1;
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x005bc430
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object) {
+  if (gizmotypes == NULL || gizmo_sys == NULL)
+    return NULL;
+  if (name != NULL)
+    type_id = GizmoGetTypeIDByName(gizmo_sys, name);
+  if (type_id >= 0 && type_id < gizmotypes->count) {
+    GIZMOSET *set = &gizmo_sys->sets[type_id];
+    if (set->count < set->max_count) {
+      GIZMO *gizmo = &set->gizmos[set->count];
+      if (gizmo != NULL) {
+        if (object != NULL)
+          gizmo->object = object;
+        gizmo->unk4 = 0;
+        gizmo->type_id = (u8)type_id;
+        set->count++;
+        return gizmo;
+      }
+    }
+  }
+  return NULL;
+}
+
+// FUNCTION: LEGOBATMAN 0x005bc4a0
+GIZMO *GizmoFindByData(GIZMOSYS_s *gizmo_sys, i32 type_id, void *data) {
+  if (gizmotypes != NULL && gizmo_sys != NULL && data != NULL) {
+    if (type_id >= 0 && type_id <= gizmotypes->count) {
+      GIZMOTYPE &type = gizmotypes->types[type_id];
+      GIZMOSET &set = gizmo_sys->sets[type_id];
+      if (type.get_gizmo_name_fn != NULL) {
+        GIZMO *gizmo = set.gizmos;
+        for (i32 i = 0; i < set.count; ++i, ++gizmo) {
+          if (gizmo->object == data)
+            return gizmo;
+        }
+        return NULL;
+      }
+    } else {
+      GIZMOTYPE *type = gizmotypes->types;
+      GIZMOSET *set = gizmo_sys->sets;
+      for (i32 type_index = 0; type_index < gizmotypes->count;
+           ++type_index, ++type, ++set) {
+        if (type->get_gizmo_name_fn != NULL) {
+          GIZMO *gizmo = set->gizmos;
+          for (i32 i = 0; i < set->count; ++i, ++gizmo) {
+            if (gizmo->object == data)
+              return gizmo;
+          }
+        }
+      }
+    }
+  }
+  return NULL;
 }
 
 int NuStrICmp(const char *a, const char *b);

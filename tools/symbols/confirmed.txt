@@ -3727,3 +3727,6 @@
 005bc8b0 GizmoGetPos             get_pos slot (0x64), saga body
 005bc8f0 GizmoGetGizmosUsingSpecial using_special slot (0x68) loop, saga body
 005bc980 GizmoGetGuid            returns -1; Mac order after GizmoGetGizmosUsingSpecial
+005bc3d0 ResetGizmoType          saga body: type by name when -1, count = 0, memset gizmos max_count*8
+005bc430 AddGizmo                saga body: appends GIZMO {object, 0, type_id} to sets[type_id]
+005bc4a0 GizmoFindByData         saga body: same shape as GizmoFindByName comparing gizmo->object
