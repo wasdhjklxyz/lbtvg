@@ -3740,3 +3740,4 @@
 00727db0 NuMtlCreateEx  count, render_plane arg, is3d 0 into 0x727b60; reverse Mac order
 00727dd0 NuMtlCreate3D  count, g_nuMtlRenderPlane, is3d 1 into 0x727b60; called by CreateUsefulMaterials; reverse Mac order
 00727df0 NuMtlCreateEx3D count, render_plane arg, is3d 1 into 0x727b60; reverse Mac order
+005bece0 FindNearestGameObject  Mac order between FindGameObject and FindNearestBoss; saga body minus first_match (Mac signature, 11 params); matched

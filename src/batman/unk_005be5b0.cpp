@@ -239,6 +239,77 @@ GameObject_s *FindGameObject(i32 character_id, u32 required_flags,
   }
   return NULL;
 }
+
+// saga legoapi/items/objects/gameobjects.cpp, without first_match (Mac
+// signature has 11 parameters)
+// FUNCTION: LEGOBATMAN 0x005bece0
+GameObject_s *FindNearestGameObject(nuvec_s *position, GameObject_s *exclude,
+                                    u32 required_flags, f32 radius,
+                                    f32 extra_radius, i32 animation,
+                                    i32 character_id, i32 player_index,
+                                    f32 *distance_squared, i32 horizontal_only,
+                                    i32 (*filter)(GameObject_s *)) {
+  f32 radius_squared = radius * radius;
+  GameObject_s *nearest = NULL;
+  f32 nearest_distance = 100000000.0f;
+  GameObject_s *object = Obj;
+  for (i32 i = 0; i < HIGHGAMEOBJECT; i++, object++) {
+    if (!(object->flags1fc & 1) || !(object->flags1fc & 0x1000) ||
+        object->b257 != 0 || (object->flags130c & 0x20) ||
+        (CInfo[object->b9db].flags & 0x8000))
+      continue;
+    if (character_id != -1 && object->type15b0 != character_id)
+      continue;
+    if (player_index >= 0) {
+      if (player_index < 2) {
+        if (object->b24c != player_index)
+          continue;
+      } else if (player_index == 99) {
+        if (object->b24c == -1)
+          continue;
+      } else if (player_index == 100) {
+        if (object->b24c != -1)
+          continue;
+      }
+    }
+    if (exclude && object == exclude)
+      continue;
+    if (required_flags &&
+        (object->p54->model_flags & required_flags) != required_flags)
+      continue;
+    if (animation != -1 && ((void **)object->p50->p0c)[animation] == NULL)
+      continue;
+    if (filter && !filter(object))
+      continue;
+    f32 x = object->v80.x - position->x;
+    f32 y = object->v80.y - position->y;
+    f32 z = object->v80.z - position->z;
+    f32 distance;
+    if (horizontal_only)
+      distance = x * x + z * z;
+    else
+      distance = x * x + y * y + z * z;
+    if (exclude) {
+      if (radius_squared <= 0.0f || distance < radius_squared) {
+        f32 combined_radius =
+            exclude->collision_radius + object->collision_radius + extra_radius;
+        if (distance < combined_radius * combined_radius &&
+            distance < nearest_distance) {
+          nearest_distance = distance;
+          nearest = object;
+        }
+      }
+    } else if ((radius_squared <= 0.0f || distance < radius_squared) &&
+               distance < nearest_distance) {
+      nearest_distance = distance;
+      nearest = object;
+    }
+  }
+  if (nearest && distance_squared)
+    *distance_squared = nearest_distance;
+  return nearest;
+}
+
 f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 // FUNCTION: LEGOBATMAN 0x005bef30
