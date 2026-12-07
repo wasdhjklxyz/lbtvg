@@ -39,7 +39,7 @@
 006dd2d0 NuFParInterpretWord: same cmp [mem],0-then-reload as NuFParInterpretWordCTX
 006da8d0 NuFParGetWord: tangled state machine, not attempted
 00712030 NuTexAnimProgParseFile: end param enregistered, see STUB
-005b0510 InitSplinePosition: x87 + idiv spline math, not attempted
+005b0510 Unk005b0510: x87 + idiv nearest-point spline search, not attempted
 006a2730 AIScriptCopyConditions: ebx push placement, see STUB
 004e34b0 UpdateRadios: same-TU static FUN_004e3390 with custom clobbers
 005bd2d0 LoadGizmoSys: edx register-arg static callees

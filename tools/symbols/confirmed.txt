@@ -3677,3 +3677,7 @@
 006e3f60 NuPSFileOpen  nupad_gen's NuFileOpen calls it with (path, mode); CreateFileA over the getpointer slot table, mode 0 read/1 create/2 open-always
 00458c40 OpponentShouldntBeAttacked  Mac static 't' in Mac order before Action_AttackOpponent; esi-convention static called only by AttackOpponent/EngageOpponent
 00458cd0 Action_AttackOpponent  strings goalrange/range/jediGoodie_attack/attack_override/PUNCH_* as saga's body
+005b2c20 InitSplinePosition  saga body (memset, length <= 1, NuVecDist of the first two points, MoveSplinePosition); the Mac pairing to 0x5b0510 was off by one
+005b13c0 InitTexAnimScripts  Mac order between DrawRectRGBA and SetTexAnimSignals; (dir, file, variptr_u *, variptr_u) builds names and calls NuTexAnimProgReadScript
+005b2bb0 FindReflectionNoPlatforms  saga body: NewTerrPlatformsOff, inlined GameShadow(NULL, pos), TerSurface[ShadowInfo()].flags & 2
+005b1e50 CreateUsefulMaterials  saga body: NuMtlCreate/NuMtlCreate3D(1) into SolidMtl/SolidMtl3D, z_mode 0, NuMtlUpdate

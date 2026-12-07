@@ -1036,3 +1036,116 @@ i32 DrawPanel3DObjectMtxNoAlpha(nuhspecial_s *special, numtx_s *matrix) {
   NuMtxMulVU0(matrix, matrix, NuCameraGetMtx());
   return NuSpecialDrawAt(special, matrix);
 }
+
+struct USEFULMTL_s {
+  u8 pad0[0x40];
+  u32 filter_mode : 4; // 0x40
+  u32 attrib4 : 10;
+  u32 z_mode : 2;
+  u32 attrib16 : 2;
+  u32 attrib18 : 1;
+  u32 attrib19 : 13;
+};
+
+// Names after saga (0x727d90, 0x727dd0).
+USEFULMTL_s *NuMtlCreate(i32 count);
+USEFULMTL_s *NuMtlCreate3D(i32 count);
+void NuMtlUpdate(USEFULMTL_s *mtl);
+
+// GLOBAL: LEGOBATMAN 0x00ab05a4
+USEFULMTL_s *SolidMtl;
+
+// GLOBAL: LEGOBATMAN 0x00ab05a8
+USEFULMTL_s *SolidMtl3D;
+
+// FUNCTION: LEGOBATMAN 0x005b1e50
+void CreateUsefulMaterials(void) {
+  SolidMtl = NuMtlCreate(1);
+  SolidMtl->z_mode = 0;
+  SolidMtl->filter_mode = 0;
+  SolidMtl->attrib18 = 1;
+  NuMtlUpdate(SolidMtl);
+
+  SolidMtl3D = NuMtlCreate3D(1);
+  SolidMtl3D->z_mode = 0;
+  SolidMtl3D->filter_mode = 0;
+  SolidMtl3D->attrib18 = 1;
+  NuMtlUpdate(SolidMtl3D);
+}
+
+// FUNCTION: LEGOBATMAN 0x005b2b30
+u8 StreakTimeCharFromFloat(f32 time) {
+  if (time < 0.0f)
+    time = 0.0f;
+  else if (time > 1.0f)
+    time = 1.0f;
+  return (u8)(time * 128.0f);
+}
+
+// FUNCTION: LEGOBATMAN 0x005b2b90
+f32 StreakTimeFloatFromChar(u8 time) { return time * 0.0078125f; }
+
+struct TERRSURFACE_s {
+  f32 f0;
+  u32 flags; // 0x04
+  u32 pad8[5];
+};
+
+// GLOBAL: LEGOBATMAN 0x009623c8
+extern TERRSURFACE_s TerSurface[32];
+
+// GLOBAL: LEGOBATMAN 0x009ca98c
+extern f32 g_unk009ca98c;
+
+extern "C" void NewTerrPlatformsOff(void);
+extern "C" i32 ShadowInfo(void);
+extern "C" f32 NewShadowEx(nuvec_s *position, f32 unk, f32 height_above,
+                           f32 height_below, i32 terrain_mask);
+
+// FUNCTION: LEGOBATMAN 0x005b2bb0
+f32 FindReflectionNoPlatforms(nuvec_s *position) {
+  NewTerrPlatformsOff();
+  f32 height = NewShadowEx(position, 0.0f, g_unk009ca98c, g_unk009ca98c, -1);
+  if (height != 2000000.0f) {
+    u32 surface = ShadowInfo();
+    if (surface <= 31 && (TerSurface[surface].flags & 2) != 0)
+      return height;
+  }
+  return 2000000.0f;
+}
+
+struct SPLINEPOS_s {
+  nugspline_s *spline; // 0x00
+  i16 segment;         // 0x04
+  u8 looping;          // 0x06
+  u8 finished;         // 0x07
+  f32 distance;        // 0x08
+  f32 segment_length;  // 0x0c
+  nuvec_s position;    // 0x10
+  f32 along;           // 0x1c
+};
+
+f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
+void MoveSplinePosition(SPLINEPOS_s *position, f32 distance);
+
+// FUNCTION: LEGOBATMAN 0x005b2c20
+void InitSplinePosition(SPLINEPOS_s *position, nugspline_s *spline,
+                        f32 distance, i32 looping) {
+  nuvec_s delta;
+  if (position == NULL)
+    return;
+  memset(position, 0, sizeof(*position));
+  if (spline == NULL || spline->length <= 1)
+    return;
+  position->spline = spline;
+  position->looping = (u8)looping;
+  nuvec_s *first = spline->pts;
+  nuvec_s *second = (nuvec_s *)((u8 *)spline->pts + (i16)spline->pt_size);
+  position->segment_length = NuVecDist(second, first, &delta);
+  if (distance > 0.0f) {
+    MoveSplinePosition(position, distance);
+  } else {
+    position->position = *first;
+    position->along = 0.0f;
+  }
+}
