@@ -1,7 +1,9 @@
 # Uploads an objdiff progress report for decomp.dev (https://decomp.dev).
 # decomp.dev reads artifacts named <version>_report holding report.json
-# (objdiff report format). Built from site/data.json, which the pre-commit
-# hook regenerates, so CI needs no exe and no compiler.
+# (objdiff report format). Built from site/data.json, so CI needs no exe and
+# no compiler. site/data.json is now committed by progress.yml with
+# GITHUB_TOKEN, which doesn't trigger workflows: in practice this only runs
+# from workflow_dispatch.
 name: report
 
 on:

@@ -1,0 +1,50 @@
+# Regenerates the README badge, docs/todo.md and site/data.json on every push
+# to main, commits them if they changed, and publishes site/ to GitHub Pages.
+# Nobody else writes those files (the pre-commit hook doesn't), so PRs never
+# conflict on them. No exe or compiler here: tools/progress.py reads the
+# sizes/fuzzy caches the hook keeps in tools/symbols/.
+# Pushes made with GITHUB_TOKEN don't trigger workflows, so the bot commit
+# doesn't loop, and Pages is deployed from this job rather than on its push.
+# One-time setup: repo Settings > Pages > Source: GitHub Actions.
+name: progress
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: progress
+  cancel-in-progress: false
+
+jobs:
+  progress:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true # ref/saga: the todo list's "saga has a body" column
+      - run: python3 tools/progress.py --write
+      - name: commit
+        run: |
+          git add README.md docs/todo.md site/data.json
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'progress: regenerate'
+          # main moved on: the run for that newer push regenerates instead
+          git push origin HEAD:main || echo '::notice::main moved on; skipped'
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

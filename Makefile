@@ -100,11 +100,13 @@ names: ghidra-check
 		-scriptPath $(SCRIPTS) \
 		-preScript ApplyNames.java $(abspath tools/symbols/pc-names.csv)
 
-# regenerate the badge, docs/todo.md and site/data.json (the hook does this on commit)
+# print progress and refresh tools/symbols/{sizes,fuzzy}.tsv (the hook does this
+# on commit). The badge, docs/todo.md and site/data.json are CI's job
+# (.github/workflows/progress.yml); `tools/progress.py --write` to preview them.
 progress:
-	tools/progress.py --write
+	tools/progress.py
 
-# once per clone: pre-commit hook (match check + progress) and submodules that
+# once per clone: pre-commit hook (format + match check + progress caches) and submodules that
 # follow pull/checkout (ref/saga stays on the pinned commit)
 hooks:
 	git config core.hooksPath tools/hooks
