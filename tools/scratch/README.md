@@ -66,3 +66,7 @@ are not lost. Run inside `nix develop` from the repo root.
 - `subvar.py FILE ADDR VARFILE`: try text substitutions ("old\n----\nnew"
   blocks split by "\n====\n") one at a time against one address, printing
   bytes matched and the diff-line count; the file is restored afterwards.
+- `families.py [-a] [-n N] [LO HI]`: groups of byte-identical functions
+  (call targets masked; `-a` also masks base-relocated dwords), ranked by
+  unannotated bytes, with the already-matched copy's name and file. Finds
+  header-static / inline-copy families.

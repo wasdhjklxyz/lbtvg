@@ -718,3 +718,17 @@ term order inside sums (NuMtxMul/MulR), pointer tie-breaks (Action_BigJump).
   with negative constants (NuASin, a header static: 16 identical copies).
 - **Check-then-reload of an indexed field**: write `CDataList[model].name_id`
   out at every use (GameObj_GetName).
+- **RotateX/Z matrix builders want the first row as `-(B) + A`**; that also
+  flips the next row's operand order (NuMtxRotateX/ZInline, 18 copies).
+- **A dead store survives only through an inlined helper**: SetTrans has to
+  call NuVec4Copy and then set `w`; writing the fields directly drops a store.
+- **Writes through a global vertex cursor**: NuPrim2DAddXYZ matched writing
+  `(*g)->f` at every use, NuPrim2DAddUV needed a local pointer. Try both.
+- **Two branches share a tail only through the variable**: with
+  `pause_i_pad != player` (player an i32), cl tail-merged the P0/P1 code;
+  a constant in its place kept them apart (LoseHitPoints).
+- **Header-static families**: `tools/scratch/families.py` ranks groups of
+  byte-identical functions (calls masked) and names the copy already
+  matched, so each remaining copy is an annotation in its own TU. A
+  prototype used from C and C++ TUs wants `struct tag` parameter types
+  (NuVecNorm).
