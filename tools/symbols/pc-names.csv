@@ -1773,14 +1773,17 @@ pc_addr,mac_addr,mac_name,demangled,method,round
 005b4070,002d650e,__Z23GizSpinner_GetGizmoNameP7GIZMO_s,GizSpinner_GetGizmoName(GIZMO_s*),confirmed,0
 005b4090,002d6522,__Z24GizSpinner_GetOutputNameP7GIZMO_si,"GizSpinner_GetOutputName(GIZMO_s*, int)",confirmed,0
 005b4140,002d65d2,__Z24GizSpinner_GetNumOutputsP7GIZMO_s,GizSpinner_GetNumOutputs(GIZMO_s*),confirmed,0
+005b4150,002d7534,__Z23GizSpinner_WithinOutputP12GIZSPINNER_s,GizSpinner_WithinOutput(GIZSPINNER_s*),confirmed,0
 005b4560,002d65e4,__Z19GizSpinner_GetStateP12GIZSPINNER_s,GizSpinner_GetState(GIZSPINNER_s*),confirmed,0
 005b4590,002d6614,__Z20GizSpinner_LookAtPosP12GameObject_sP7nuvec_s,"GizSpinner_LookAtPos(GameObject_s*, nuvec_s*)",confirmed,0
+005b4b20,002d6b7c,__Z28GizSpinner_StoreProgressDataPvS_S_,"GizSpinner_StoreProgressData(void*, void*, void*)",confirmed,0
 005b4c10,002d6c84,__Z31GizSpinner_AllocateProgressDataP9variptr_uS0_,"GizSpinner_AllocateProgressData(variptr_u*, variptr_u*)",confirmed,0
 005b4c30,002d6ca6,__Z24GizSpinner_ClearProgressPvS_,"GizSpinner_ClearProgress(void*, void*)",confirmed,0
 005b4dc0,002d6cce,__Z19GizSpinner_ActivateP7GIZMO_si,"GizSpinner_Activate(GIZMO_s*, int)",confirmed,0
 005b4e20,002d6d32,__Z17GizSpinner_GetPosP7GIZMO_s,GizSpinner_GetPos(GIZMO_s*),confirmed,0
 005b5090,002d6d4c,__Z24GizSpinner_SetVisibilityP12GIZSPINNER_si,"GizSpinner_SetVisibility(GIZSPINNER_s*, int)",confirmed,0
 005b50b0,002d61f4,__Z24GizSpinner_GetSpinnerPosP12GIZSPINNER_sP7nuvec_s,"GizSpinner_GetSpinnerPos(GIZSPINNER_s*, nuvec_s*)",confirmed,0
+005b5ac0,002d7638,__Z20GizSpinner_GetOutputP7GIZMO_sii,"GizSpinner_GetOutput(GIZMO_s*, int, int)",confirmed,0
 005b6a70,002d82de,__Z19Spinners_UpdateHintP6HINT_s,Spinners_UpdateHint(HINT_s*),confirmed,0
 005b6af0,002d82d6,__Z21GizSpinner_HasBoltHitPvS_S_P7nuvec_sifS1_S1_P6BOLT_sjPh,"GizSpinner_HasBoltHit(void*, void*, void*, nuvec_s*, int, float, nuvec_s*, nuvec_s*, BOLT_s*, unsigned int, unsigned char*)",confirmed,0
 005b6b00,002d738e,__Z21Spinner_RegisterGizmoi,Spinner_RegisterGizmo(int),confirmed,0

@@ -63,11 +63,12 @@ typedef struct SPINNER_s {
   nuhspecial_s special; // 0x50
   nuvec_s position;     // 0x5c
   void *parts;          // 0x68
-  u8 pad6c[0x70 - 0x6c];
-  f32 f70; // 0x70
+  void *anim_obj;       // 0x6c
+  f32 f70;              // 0x70
   u8 pad74[0x7c - 0x74];
   u16 s7c; // 0x7c
-  u8 pad7e[0x82 - 0x7e];
+  u16 s7e; // 0x7e
+  u8 pad80[0x82 - 0x80];
   u16 s82;     // 0x82
   u32 flags84; // 0x84
   u8 pad88[0xa8 - 0x88];
@@ -77,14 +78,17 @@ typedef struct SPINNER_s {
     struct {
       u16 add_gizmo : 1; // 0xaa
       u16 paused : 1;    // 0xaa bit 1
-      u16 baa_2 : 3;     // 0xaa bits 2-4
+      u16 baa_2 : 1;     // 0xaa bit 2
+      u16 baa_3 : 2;     // 0xaa bits 3-4
       u16 baa_5 : 1;     // 0xaa bit 5
       u16 baa_6 : 1;     // 0xaa bit 6
       u16 baa_7 : 1;     // 0xaa bit 7
     };
-    i16 flagsaa; // 0xaa
+    i16 flagsaa;  // 0xaa
+    u16 uflagsaa; // 0xaa
   };
-  u8 padac[0x314 - 0xac];
+  u8 padac[0x2e0 - 0xac];
+  f32 output_frames[(0x314 - 0x2e0) / 4]; // 0x2e0
 } SPINNER;
 
 typedef struct SPINNERPROGRESS_s {
@@ -240,6 +244,90 @@ i32 GizSpinner_LookAtPos(GameObject_s *object, nuvec_s *position) {
                                    position, 2, 1, 1);
 }
 
+typedef struct SPINNERSAVE_s {
+  f32 anim_pos;  // 0x00
+  u16 s7e;       // 0x04
+  u8 stored : 1; // 0x06
+  u8 b6_1 : 1;
+  u8 b6_2 : 1;
+  u8 b6_3 : 5;
+  u8 pad7;
+} SPINNERSAVE;
+
+f32 GameAnimSet_GetAnimPos(void *object);
+
+typedef struct SPINNERANIM_s {
+  u8 pad0[0x4c];
+  f32 frame; // 0x4c
+} SPINNERANIM;
+
+typedef struct SPINNERANIMOBJ_s {
+  u8 pad0[0x10];
+  SPINNERANIM *anim; // 0x10
+  u8 pad14[0x18 - 0x14];
+  f32 f18; // 0x18
+  f32 f1c; // 0x1c
+} SPINNERANIMOBJ;
+
+static inline f32 MaxFrameUnk(SPINNERANIMOBJ *obj) {
+  return obj->f18 > obj->f1c ? obj->f18 : obj->f1c;
+}
+static inline f32 MinFrameUnk(SPINNERANIMOBJ *obj) {
+  return obj->f18 < obj->f1c ? obj->f18 : obj->f1c;
+}
+
+// STUB: LEGOBATMAN 0x005b4150
+// differs only by orig's `mov eax, ecx` before each min/max compare (the
+// compares read the anim object through eax, the selects through ecx).
+static i32 GizSpinner_WithinOutput(SPINNER *spinner) {
+  SPINNERANIMOBJ *obj;
+  SPINNERANIM *anim;
+  if (spinner == NULL || spinner->parts == NULL ||
+      (obj = (SPINNERANIMOBJ *)spinner->anim_obj) == NULL ||
+      (anim = obj->anim) == NULL)
+    return -1;
+  f32 hi = MaxFrameUnk(obj);
+  f32 lo = MinFrameUnk(obj);
+  f32 range = hi - lo + 1.0f;
+  f32 tolerance = range / 40.0f;
+  i32 i;
+  for (i = 0; i < spinner->num_outputs - 1; i++) {
+    f32 frame = spinner->output_frames[i];
+    if (anim->frame < frame + tolerance && anim->frame > frame - tolerance)
+      return i;
+  }
+  if (anim->frame < range + tolerance && anim->frame > range - tolerance)
+    return spinner->num_outputs - 1;
+  return -1;
+}
+
+// STUB: LEGOBATMAN 0x005b4b20
+// differs: orig reads the 0xaa flags as `movzx eax, word; shr eax, n` before
+// the bit inserts, ours narrows to 16-bit `mov ax, word; shr ax, n`; also
+// `push edi` / `add esi, 6` swapped. Everything else lines up.
+void GizSpinner_StoreProgressData(void *world_ptr, void *unused,
+                                  void *progress_ptr) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  SPINNERSAVE *save = (SPINNERSAVE *)progress_ptr;
+  if (save == NULL || world->spinners == NULL)
+    return;
+  for (i32 i = 0; i < world->current_level->max_spinners; i++, save++) {
+    if (world->spinners[i].add_gizmo) {
+      SPINNER *spinner = &world->spinners[i];
+      save->stored = 1;
+      save->s7e = spinner->s7e;
+      save->b6_2 = spinner->paused == 0;
+      save->b6_1 = spinner->baa_2 == 0;
+      if (GameAnimSet_IsAnimationReset((struct GAMEANIMSET_s *)spinner->parts))
+        save->anim_pos = 0.0f;
+      if (((struct GAMEANIMSET_s *)spinner->parts)->state == 2)
+        save->anim_pos = 1.0f;
+      else if (spinner->parts != NULL)
+        save->anim_pos = GameAnimSet_GetAnimPos(spinner->anim_obj);
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x005b4c10
 void *GizSpinner_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
   return GameBufferAllocProgressUnk005bbaf0(buf, buf_end,
@@ -294,12 +382,18 @@ void GizSpinner_GetSpinnerPos(SPINNER *spinner, nuvec_s *position) {
     *position = spinner->position;
 }
 
+// FUNCTION: LEGOBATMAN 0x005b5ac0
+i32 GizSpinner_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
+  SPINNER *spinner = (SPINNER *)gizmo->object;
+  if (spinner != NULL)
+    return GizSpinner_WithinOutput(spinner) == output;
+  return 0;
+}
+
 i32 GizSpinner_Load(void *world, void *unused);
 void GizSpinner_ResetAll(void *world, void *unused, void *progress);
-void GizSpinner_StoreProgressData(void *world, void *unused, void *progress);
 void GizSpinners_Update(void *world, void *unused, f32 dt);
 void GizSpinner_Draw(void *world, void *unused, f32 dt);
-i32 GizSpinner_GetOutput(GIZMO *gizmo, i32 output, i32 b);
 i32 GizSpinner_UsingSpecial(void);
 void GizSpinner_BoltHitPlat(void);
 void GizSpinner_GetBestBoltTarget(void);

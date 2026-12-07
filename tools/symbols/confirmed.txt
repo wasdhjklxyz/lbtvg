@@ -3687,3 +3687,6 @@
 005b3ce0 GizSpinner_FindBySpecialName  (world, name): spinner whose special's name NuStrCmp-matches, as the Mac body
 005b6a70 Spinners_UpdateHint  players' GizSpinner_FindNearest within 1.5 (2.25 squared) of a pushable spinner, as the Mac body
 005b6af0 GizSpinner_HasBoltHit  bolt_hit slot of Spinner_RegisterGizmo; Mac body is an 8-byte return 0
+005b5ac0 GizSpinner_GetOutput  get_output slot of Spinner_RegisterGizmo; WithinOutput(spinner) == output, as the Mac body
+005b4150 GizSpinner_WithinOutput  eax-convention static called by GetOutput and GizSpinners_Update: output index whose frame is within range/40 of the anim frame (Mac 't', file order)
+005b4b20 GizSpinner_StoreProgressData  store_progress slot of Spinner_RegisterGizmo
