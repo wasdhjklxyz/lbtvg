@@ -1032,6 +1032,57 @@ i32 CheckForPlatInst(i32 instance) {
   return 1;
 }
 
+// FUNCTION: LEGOBATMAN 0x00573e30
+i32 NewPlatPickupInst(void *object, i32 type) {
+  TERRSET *terrain = CurTerr;
+  i16 source;
+  i32 i;
+  i32 index;
+  TERRAIN_GROUP *group;
+  if (terrain == NULL)
+    return -1;
+  if (terrain->group_index_count >= terrain->max_group_indices ||
+      terrain->group_count >= terrain->max_groups)
+    return -1;
+  if (object == NULL)
+    return -1;
+  source = PickupTerr->group_for_type[type];
+  if (source == -1)
+    return -1;
+  index = -1;
+  for (i = 0; i < terrain->max_platforms; i++) {
+    if (terrain->platforms[i].scene_object == NULL) {
+      index = i;
+      break;
+    }
+  }
+  if (index == -1)
+    return -1;
+  group = &terrain->groups[terrain->group_count];
+  *group = PickupTerr->groups[source];
+  group->chunk_type = 1;
+  group->scene_index = index;
+  CurTerr->platforms[index].scene_object = object;
+  CurTerr->platforms[index].rotating = 0;
+  group->origin.x = ((f32 *)object)[12];
+  group->origin.y = ((f32 *)object)[13];
+  group->origin.z = ((f32 *)object)[14];
+  CurTerr->platforms[index].terrain_group_index = CurTerr->group_count;
+  CurTerr->platforms[index].scene_object_index = 0;
+  CurTerr->platforms[index].scene_transform = NULL;
+  CurTerr->group_indices[CurTerr->group_index_count] = CurTerr->group_count;
+  CurTerr->group_index_count++;
+  CurTerr->platforms[index].bounce_impulse = 0.0f;
+  CurTerr->platforms[index].bounce_offset = 0.0f;
+  CurTerr->platforms[index].bounce_velocity = 0.0f;
+  CurTerr->platforms[index].bounce_damping = 0.0f;
+  CurTerr->platforms[index].bounce_spring = 0.0f;
+  CurTerr->platforms[index].hit = 0;
+  CurTerr->group_count++;
+  CurTerr->cells[256].group_count++;
+  return index;
+}
+
 // FUNCTION: LEGOBATMAN 0x00574010
 void ReassignPickupInst(i32 index, i32 type) {
   i16 source_index;

@@ -16,7 +16,7 @@ from a weak Mac pairing (order/gapfill): check the code agrees; fix it in
 | [near pcbatman.cpp](#near-pcbatmancpp) | 41 | 37 |
 | [near rtleditor.cpp](#near-rtleditorcpp) | 41 | 32 |
 | [Action](#action) | 31 | 19 |
-| [near terrain.c](#near-terrainc) | 25 | 11 |
+| [near terrain.c](#near-terrainc) | 24 | 11 |
 | [near AIBugPit.cpp](#near-aibugpitcpp) | 10 | 6 |
 | [near nupad_gen.cpp](#near-nupad_gencpp) | 5 | 5 |
 | [Condition](#condition) | 6 | 4 |
@@ -344,7 +344,6 @@ from a weak Mac pairing (order/gapfill): check the code agrees; fix it in
 - [ ] `0057be20` 321 B `_DebFreeInstantly`  **hint** name (gapfill)
 - [ ] `00567180` 338 B `_TerrainSkinAllocate`  **hint** name (gapfill) · **saga** `legoapi/render/core/terrain_stubs.cpp`
 - [ ] `00572be0` 389 B `_NewRayCast`  **hint** name (gapfill)
-- [ ] `00573e30` 470 B `_NewPlatPickupInst`
 - [ ] `00572d90` 473 B `_NewRayCastScaleYMask`  **hint** name (gapfill)
 - [ ] `00583200` 737 B `_AddFiniteShotDebrisEffect2`  **hint** name (gapfill)
 - [ ] `0056cbb0` 963 B `_HitTerrain`  **saga** `legoapi/render/core/terrain.cpp`
