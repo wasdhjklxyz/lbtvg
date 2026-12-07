@@ -133,7 +133,6 @@ from a weak Mac pairing (order/gapfill): check the code agrees; fix it in
 | [FadeSystem](#fadesystem) | 1 | 0 |
 | [Flight](#flight) | 2 | 0 |
 | [FortBloxHero](#fortbloxhero) | 2 | 0 |
-| [Game](#game) | 1 | 0 |
 | [GizActions](#gizactions) | 3 | 0 |
 | [GizFlock](#gizflock) | 2 | 0 |
 | [GraphBuilder](#graphbuilder) | 3 | 0 |
@@ -934,10 +933,6 @@ from a weak Mac pairing (order/gapfill): check the code agrees; fix it in
 
 - [ ] `00502b60` 197 B `FortBloxHero_B_Reset(WORLDINFO_s*)`  **stub**
 - [ ] `005026f0` 221 B `FortBloxHero_B_Init(WORLDINFO_s*)`  **stub**
-
-## Game
-
-- [ ] `005be3a0` 525 B `Game_Configure(char*, variptr_u*, variptr_u, int)`
 
 ## GizActions
 

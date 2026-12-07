@@ -5,6 +5,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
+#include <string.h>
 
 // FUNCTION: LEGOBATMAN 0x005bd720
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -24,6 +25,7 @@ struct MusicManager {
   void SetFader(f32 volume, f32 time);
   void PauseTrack(i32 classes);
   void ResumeTrack(i32 classes);
+  i32 GetTrackHandle(u32 classes, const char *name);
 };
 
 // GLOBAL: LEGOBATMAN 0x00a95dc0
@@ -544,10 +546,13 @@ void MenuDrawEndChallenge(MENU_s *menu) {
 typedef struct nufpar_s {
   u32 pad0[0x90c / 4];
   char *line_buf; // 0x90c
+  char *word_buf; // 0x910
 } NUFPAR;
 
 NUFPAR *NuFParCreate(char *filename);
 i32 NuFParGetLine(NUFPAR *parser);
+i32 NuFParGetWord(NUFPAR *parser);
+f32 NuFParGetFloat(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 i32 NuStrLen(const char *s);
 i32 NuStrCpy(char *dst, const char *src);
@@ -584,4 +589,84 @@ i32 TrueHeroBarActive() {
     return g_unk00960894->area->i98[mode];
   }
   return 0;
+}
+
+typedef struct SUPERCOUNTER {
+  u8 data[0x51c];
+} SUPERCOUNTER;
+
+i32 SuperCounterConfig_ParseLine(SUPERCOUNTER *counter, NUFPAR *parser);
+void SuperCounterConfig_Reset(SUPERCOUNTER *counter);
+i32 NuStrICmp(const char *a, const char *b);
+
+// GLOBAL: LEGOBATMAN 0x00ab096c
+extern SUPERCOUNTER *g_unk00ab096c;
+// GLOBAL: LEGOBATMAN 0x00ab09b4
+extern i32 g_unk00ab09b4;
+// GLOBAL: LEGOBATMAN 0x0096549c
+extern f32 g_unk0096549c;
+// GLOBAL: LEGOBATMAN 0x0095ed7c
+extern i32 g_unk0095ed7c;
+// GLOBAL: LEGOBATMAN 0x0095ed80
+extern i32 g_unk0095ed80;
+// GLOBAL: LEGOBATMAN 0x0095ed84
+extern i32 g_unk0095ed84;
+// GLOBAL: LEGOBATMAN 0x0095ed88
+extern i32 g_unk0095ed88;
+// GLOBAL: LEGOBATMAN 0x0095ed8c
+extern i32 g_unk0095ed8c;
+// GLOBAL: LEGOBATMAN 0x0095ed90
+extern i32 g_unk0095ed90;
+// GLOBAL: LEGOBATMAN 0x00adf738
+extern f32 g_unk00adf738;
+
+// FUNCTION: LEGOBATMAN 0x005be3a0
+void Game_Configure(char *file, variptr_u *buf, variptr_u buf_end,
+                    i32 max_supercounters) {
+  NUFPAR *parser = NuFParCreate(file);
+  i32 in_supercounter = 0;
+  if (parser != NULL) {
+    i32 supercounter_count = 0;
+    g_unk00ab096c = NULL;
+    g_unk00ab09b4 = max_supercounters;
+    if (max_supercounters > 0) {
+      buf->addr = (buf->addr + 3) & ~3;
+      g_unk00ab096c = (SUPERCOUNTER *)buf->addr;
+      i32 size = g_unk00ab09b4 * sizeof(SUPERCOUNTER);
+      memset(g_unk00ab096c, 0, size);
+      buf->addr += size;
+    }
+    while (NuFParGetLine(parser) != 0) {
+      if (NuFParGetWord(parser) == 0)
+        continue;
+      if (in_supercounter) {
+        i32 result = SuperCounterConfig_ParseLine(
+            &g_unk00ab096c[supercounter_count], parser);
+        if (result != 0) {
+          if (result == 2)
+            supercounter_count++;
+          in_supercounter = 0;
+        }
+      } else if (NuStrICmp(parser->word_buf, "supercounter_start") == 0) {
+        if (g_unk00ab096c != NULL && supercounter_count < g_unk00ab09b4) {
+          SuperCounterConfig_Reset(&g_unk00ab096c[supercounter_count]);
+          in_supercounter = 1;
+        }
+      } else if (NuStrICmp(parser->word_buf, "buck_clearance") == 0) {
+        g_unk0096549c = NuFabs(NuFParGetFloat(parser));
+      } else if (NuStrICmp(parser->word_buf, "music") == 0) {
+        if (NuFParGetWord(parser) != 0) {
+          g_unk0095ed7c = g_unk0095ed80 =
+              music_man.GetTrackHandle(1, parser->word_buf);
+          g_unk0095ed84 = g_unk0095ed88 =
+              music_man.GetTrackHandle(2, parser->word_buf);
+          g_unk0095ed8c = g_unk0095ed90 =
+              music_man.GetTrackHandle(0x20, parser->word_buf);
+        }
+      } else if (NuStrICmp(parser->word_buf, "specular_spread_scale") == 0) {
+        g_unk00adf738 = NuFabs(NuFParGetFloat(parser));
+      }
+    }
+    NuFParDestroy(parser);
+  }
 }
