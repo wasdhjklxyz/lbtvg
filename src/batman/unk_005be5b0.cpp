@@ -2,10 +2,12 @@
 // copies; saga keeps this code in legoapi/items/base/game_object.cpp (Mac:
 // ClearGameObjects .. GameObjectRotation).
 
+#include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "leveldata_unk.h"
 #include "worldinfo_unk.h"
 #include <string.h>
 
@@ -360,6 +362,9 @@ i32 GameObjectNearFloor(GameObject_s *object, f32 height, f32 *distance) {
 struct GAMECAMERA_s {
   u8 pad0[0x11c];
   nuvec_s pos; // 0x11c
+  u8 pad128[0x1bc - 0x128];
+  f32 blend_time;     // 0x1bc
+  f32 blend_duration; // 0x1c0
 };
 
 f32 NuFsqrt(f32 f);
@@ -395,6 +400,194 @@ void PortalGameObject(GameObject_s *object, i32 enabled, i32 update_room,
   } else {
     object->portal_enabled = 0;
   }
+}
+
+// GLOBAL: LEGOBATMAN 0x00ab3790
+extern nuvec_s plr_lastpos;
+// GLOBAL: LEGOBATMAN 0x00ab056c
+extern nuvec_s v000;
+
+void InitSurfaceInfo(GameObject_s *object);
+void SetObjOnSurface(GameObject_s *object, i32 a);
+void AISysGetCharacterPathPos(AISYS_s *sys, GameObject_s *object, void *ai,
+                              i32 a, i32 b);
+
+// Mac order between PortalGameObject and UpdateLastSafePosition; saga body.
+// FUNCTION: LEGOBATMAN 0x005c0340
+void SnapCreaturePos(GameObject_s *object, nuvec_s *position, i32 angle,
+                     AIPATHINFO *path_info, i32 set_on_surface) {
+  object->position = *position;
+  object->u246 = angle;
+  object->yaw58 = angle;
+  object->facing_angle = angle;
+  object->v80 = object->position;
+  object->v98 = object->position;
+  plr_lastpos = object->v80;
+  object->v8c = object->v80;
+  object->respawn_position = object->position;
+  object->last_safe_position = object->position;
+  object->saved_position = object->position;
+  object->reset_velocity = v000;
+  object->velocity = object->reset_velocity;
+  InitSurfaceInfo(object);
+  if (set_on_surface != 0)
+    SetObjOnSurface(object, 0);
+  if (path_info != NULL)
+    *(AIPATHINFO *)((u8 *)object + 0x3e8) = *path_info;
+  else
+    AISysGetCharacterPathPos(g_unk00960894->aiSys2bf8, object,
+                             object->process290, 0xff, 1);
+}
+
+// Batman's character-context ids (saga LEGOCONTEXT_*; which is which is not
+// proven).
+// GLOBAL: LEGOBATMAN 0x00960488
+extern i32 g_unk00960488;
+// GLOBAL: LEGOBATMAN 0x009604c0
+extern i32 g_unk009604c0;
+// GLOBAL: LEGOBATMAN 0x009604c4
+extern i32 g_unk009604c4;
+// GLOBAL: LEGOBATMAN 0x00960524
+extern i32 g_unk00960524;
+// GLOBAL: LEGOBATMAN 0x00960574
+extern i32 g_unk00960574;
+
+struct TERRSURFACE_s {
+  f32 f0;
+  u32 flags; // 0x04
+  u32 pad8[5];
+};
+
+// GLOBAL: LEGOBATMAN 0x009623c8
+extern TERRSURFACE_s TerSurface[32];
+// GLOBAL: LEGOBATMAN 0x00962748
+extern TERRSURFACE_s TerLayer[17];
+// GLOBAL: LEGOBATMAN 0x00aca574
+extern i32 VehicleArea;
+// GLOBAL: LEGOBATMAN 0x00aca578
+extern i32 BonusArea;
+// GLOBAL: LEGOBATMAN 0x00963244
+extern i32 LevSafePlatID[2];
+// GLOBAL: LEGOBATMAN 0x00ab3654
+extern i32 (*LastSafePosExtraFn)(GameObject_s *object);
+// GLOBAL: LEGOBATMAN 0x0095f624
+extern GAMECAMERA_s *GameCam;
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 FRAMETIME;
+
+i32 NoLayerKill(GameObject_s *object);
+
+// Inlined into UpdateLastSafePosition three times (saga
+// ClearLastSafeTakeoverSource).
+static __forceinline void ClearLastSafeTakeoverSource(GameObject_s *object) {
+  if (object->last_takeover != NULL && !(object->flags1580 & 8) &&
+      (g_unk009604c4 == -1 || object->b9db != g_unk009604c4) &&
+      (g_unk009604c0 == -1 || object->b9db != g_unk009604c0))
+    object->last_takeover = NULL;
+}
+
+// Mac order between SnapCreaturePos and GameObjectSetCanUse; saga body (saga
+// keeps it in move.cpp) with ClearLastSafeTakeoverSource inlined.
+// FUNCTION: LEGOBATMAN 0x005c04c0
+void UpdateLastSafePosition(GameObject_s *object) {
+  object->flags1414 &= ~0x1000000;
+  if (object->b257 == 0 &&
+      (g_unk00960488 == -1 || object->b9db != g_unk00960488) &&
+      !(object->b1fc & 4)) {
+    object->v1c0 = object->position;
+    GameObject_s *terrain_object = object->p1158 != NULL &&
+                                           g_unk009604c0 != -1 &&
+                                           object->b9db == g_unk009604c0
+                                       ? object->p1158
+                                       : object;
+    i8 surface = terrain_object->surface;
+    i32 unsafe;
+    if (surface != -1 && (TerSurface[surface].flags & 0x8e041)) {
+      unsafe = 1;
+    } else {
+      i8 layer = terrain_object->b24f;
+      if (layer != -1 && ((TerLayer[layer].flags & 1) || layer == 9))
+        unsafe = 1;
+      else if (TerLayer[layer].flags & 0x700000)
+        unsafe = 1;
+      else
+        unsafe = 0;
+    }
+    if (unsafe && VehicleArea != 0 && BonusArea != 0 &&
+        terrain_object->p54->p24->fbc > 0.0f)
+      unsafe = 0;
+    do {
+      if (object->flags1414 & 0x20)
+        break;
+      char context = object->b9db;
+      if (CInfo[context].flags & 0x800000000)
+        break;
+      if (object->b24d == 0 &&
+          (context == -1 ||
+           (context != g_unk009604c0 && context != g_unk00960524 &&
+            context != g_unk009604c4 && context != g_unk00960574)) &&
+          VehicleArea == 0) {
+        u32 flags = object->p54->model_flags;
+        if (((flags & 0x2000) == 0 || !(object->p54->p24->fbc > 0.0f)) &&
+            ((flags & 0x8000) == 0 || object->b131c != 1))
+          break;
+      }
+      if (object->f21c == 2000000.0f)
+        break;
+      i16 platform = object->s15b8;
+      i16 shadow_platform;
+      if (!((platform == -1 || platform == LevSafePlatID[0] ||
+             platform == LevSafePlatID[1]) &&
+            ((shadow_platform = object->supporting_platform_id) == -1 ||
+             shadow_platform == LevSafePlatID[0] ||
+             shadow_platform == LevSafePlatID[1])) &&
+          (LastSafePosExtraFn == NULL || !LastSafePosExtraFn(object)))
+        break;
+      if (!(object->f1a0 > object->f21c - 0.1f) || unsafe)
+        break;
+      object->flags1414 |= 0x1000000;
+      object->last_safe_position = object->position;
+      object->fall_recovery_timer = 0.0f;
+      if ((((AIPATHINFO *)((u8 *)object + 0x3e8))->flags & 1) &&
+          (((u32 *)((AIPATHINFO *)((u8 *)object + 0x3e8))->connection)[1] |
+           ((u32 *)((AIPATHINFO *)((u8 *)object + 0x3e8))->connection)[0]) ==
+              0) {
+        ClearLastSafeTakeoverSource(object);
+        object->respawn_position = object->position;
+        object->flags1fc |= 0x2000;
+      }
+      if ((object->b24c == 0 || object->b24c == 1) && object->f1238 <= 0.0f &&
+          GameCam->blend_time >= GameCam->blend_duration &&
+          object->sock_id != -1) {
+        ClearLastSafeTakeoverSource(object);
+        object->last_safe_camera_position = object->position;
+      }
+      goto done;
+    } while (0);
+    {
+      i8 edge_layer;
+      if ((object->b1fc & 0x80) && (edge_layer = object->b24f) != -1 &&
+          (TerLayer[edge_layer].flags & 1) && !NoLayerKill(object)) {
+        if (object->fall_recovery_timer <= 0.0f)
+          object->fall_hover_height = object->position.y;
+        // A plain read loads FRAMETIME first and fadds the field.
+        object->fall_recovery_timer += *(volatile f32 *)&FRAMETIME;
+      } else {
+        object->fall_recovery_timer = 0.0f;
+      }
+      if (g_unk00960894->current_level->flags & 0x40000)
+        object->last_safe_position = object->position;
+    }
+  }
+done:
+  if (!(object->flags1414 & 0x4000000) && !(object->flags1fc & 0x80) &&
+      (g_unk00960524 == -1 || object->b9db != g_unk00960524) &&
+      (object->flags1fc & 0x2000)) {
+    if (((AIPATHINFO *)((u8 *)object + 0x3e8))->flags & 1)
+      ClearLastSafeTakeoverSource(object);
+    object->last_safe_position = object->respawn_position;
+  }
+  object->flags1414 &= ~0x20;
 }
 
 // FUNCTION: LEGOBATMAN 0x005c09c0

@@ -3741,3 +3741,5 @@
 00727dd0 NuMtlCreate3D  count, g_nuMtlRenderPlane, is3d 1 into 0x727b60; called by CreateUsefulMaterials; reverse Mac order
 00727df0 NuMtlCreateEx3D count, render_plane arg, is3d 1 into 0x727b60; reverse Mac order
 005bece0 FindNearestGameObject  Mac order between FindGameObject and FindNearestBoss; saga body minus first_match (Mac signature, 11 params); matched
+005c0340 SnapCreaturePos  Mac order between PortalGameObject and UpdateLastSafePosition; saga body (path_info copy / AISysGetCharacterPathPos); matched
+005c04c0 UpdateLastSafePosition  Mac order between SnapCreaturePos and GameObjectSetCanUse; saga move.cpp body with ClearLastSafeTakeoverSource inlined; matched

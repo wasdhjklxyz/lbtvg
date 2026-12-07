@@ -130,9 +130,14 @@ struct GameObject_s {
   f32 f17c; // 0x17c, GameObjectGetRealPos: (f188 - f17c) / 2 above bottom
   u8 pad180[0x188 - 0x180];
   f32 f188; // 0x188
-  u8 pad18c[0x1b4 - 0x18c];
+  u8 pad18c[0x1a0 - 0x18c];
+  f32 f1a0; // 0x1a0, UpdateLastSafePosition: above f21c - 0.1 (saga
+            // lower_position.y)
+  u8 pad1a4[0x1b4 - 0x1a4];
   nuvec_s last_safe_position; // 0x1b4, SetToLastSafePos
-  u8 pad1c0[0x1dc - 0x1c0];
+  nuvec_s v1c0;               // 0x1c0, UpdateLastSafePosition: copy of position
+  nuvec_s respawn_position;   // 0x1cc, SnapCreaturePos (saga respawn_position)
+  u8 pad1d8[0x1dc - 0x1d8];
   f32 radius; // 0x1dc, PartyMemberInWay: sphere radius - 0.125
   f32 height; // 0x1e0, GameObjectDimensions
   u8 pad1e4[0x1e8 - 0x1e4];
@@ -157,9 +162,10 @@ struct GameObject_s {
   f32 f224; // 0x224, AddGameObject: 2000000
   u8 pad228[0x246 - 0x228];
   u16 u246; // 0x246, MovingBackwards: facing compared with pad input
-  u8 pad248[0x24c - 0x248];
-  char b24c; // 0x24c
-  i8 b24d;   // 0x24d, AISysGetCharacterPathPos last argument
+  u8 pad248[0x24a - 0x248];
+  i16 supporting_platform_id; // 0x24a, UpdateLastSafePosition (saga name)
+  char b24c;                  // 0x24c
+  i8 b24d;                    // 0x24d, AISysGetCharacterPathPos last argument
   u8 pad24e[0x24f - 0x24e];
   i8 b24f;    // 0x24f, 9 = in swamp (Condition_InSwamp)
   i8 b250;    // 0x250, AddGameObject: -1
@@ -286,8 +292,10 @@ struct GameObject_s {
   u8 pad12c[0xb98 - 0xb8c];
   struct {
     f32 m[16];
-  } locator_mtx[22]; // 0xb98
-  u8 pad1118[0x112c - 0x1118];
+  } locator_mtx[21]; // 0xb98
+  u8 pad10d8[0x10fc - 0x10d8];
+  nuvec_s last_safe_camera_position; // 0x10fc, UpdateLastSafePosition
+  u8 pad1108[0x112c - 0x1108];
   Unk_GameObject112c *p112c; // 0x112c
   u8 pad13[0x1144 - 0x1130];
   struct Unk_GameObject1144
@@ -317,12 +325,15 @@ struct GameObject_s {
   f32 f1208; // 0x1208
   f32 f120c; // 0x120c, PauseGame clears
   u8 pad1210[0x1228 - 0x1210];
-  f32 f1228; // 0x1228
-  u8 pad122c[0x1234 - 0x122c];
+  f32 f1228;               // 0x1228
+  f32 fall_recovery_timer; // 0x122c, UpdateLastSafePosition (saga name)
+  u8 pad1230[0x1234 - 0x1230];
   f32 f1234; // 0x1234, PauseGame sets the toggle hold time
-  u8 pad1238[0x123c - 0x1238];
+  f32 f1238; // 0x1238, UpdateLastSafePosition: camera copy needs <= 0
   f32 f123c; // 0x123c
-  u8 pad1240[0x1250 - 0x1240];
+  u8 pad1240[0x1244 - 0x1240];
+  f32 fall_hover_height; // 0x1244, UpdateLastSafePosition (saga name)
+  u8 pad1248[0x1250 - 0x1248];
   f32 f1250; // 0x1250
   f32 f1254; // 0x1254, Action_SetCurrentSpeed sets 1 for RUN
   u8 pad1258[0x1264 - 0x1258];
@@ -331,7 +342,8 @@ struct GameObject_s {
   f32 f1270; // 0x1270
   f32 f1274; // 0x1274
   f32 f1278; // 0x1278, > 0 grants every Player_Has* power
-  u8 pad14a[0x1298 - 0x127c];
+  u8 pad14a[0x128c - 0x127c];
+  nuvec_s reset_velocity;      // 0x128c, SnapCreaturePos: v000, then velocity
   i32 dynamic_light_id;        // 0x1298
   GameObjectLight_s lights[2]; // 0x129c
   u8 pad14a2[0x12fc - 0x12f4];
@@ -558,8 +570,9 @@ struct GameObject_s {
   u8 pad18[0x15b0 - 0x1588];
   i16 type15b0; // 0x15b0
   u8 pad15b2[0x15b6 - 0x15b2];
-  i16 room; // 0x15b6, PortalGameObject
-  u8 pad15b8[0x15bc - 0x15b8];
+  i16 room;  // 0x15b6, PortalGameObject
+  i16 s15b8; // 0x15b8, platform id compared with LevSafePlatID
+  u8 pad15ba[0x15bc - 0x15ba];
   i16 platform_id; // 0x15bc, -1 = none (PlatOnOff index)
   u8 pad15be[0x15bf - 0x15be];
   u8 dont_draw_frames; // 0x15bf
