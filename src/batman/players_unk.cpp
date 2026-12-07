@@ -138,7 +138,16 @@ typedef struct GIZMOTYPE_s {
   GIZMOUPDATEFN draw_fn;                   // 0x3c
   GIZMOUPDATEFN panel_draw_fn;             // 0x40
   char *(*get_gizmo_name_fn)(void *gizmo); // 0x44
-  u32 pad48[(0x7c - 0x48) / 4];
+  i32 (*get_output_fn)(void *gizmo, i32 a, i32 b);                      // 0x48
+  char *(*get_output_name_fn)(void *gizmo, i32 output);                 // 0x4c
+  i32 (*get_num_outputs_fn)(void *gizmo);                               // 0x50
+  void (*activate_fn)(void *gizmo, i32 active);                         // 0x54
+  void *activate_rev_fn;                                                // 0x58
+  void (*set_visibility_fn)(void *gizmo, i32 visible);                  // 0x5c
+  i32 (*get_visibility_fn)(void *gizmo);                                // 0x60
+  void *(*get_pos_fn)(void *gizmo);                                     // 0x64
+  i32 (*using_special_fn)(void *out, void *world, i32 max, char *name); // 0x68
+  u32 pad6c[(0x7c - 0x6c) / 4];
   void (*clear_progress_fn)(void *world, void *progress);             // 0x7c
   void (*store_progress_fn)(void *world, void *data, void *progress); // 0x80
   void (*reset_fn)(void *world, void *data, void *progress);          // 0x84
@@ -161,7 +170,10 @@ typedef struct GIZMOTYPES_s {
 extern GIZMOTYPES *gizmotypes;
 
 typedef struct GIZMO_s {
-  u32 data[2];
+  void *object; // 0x00
+  u8 pad4[2];
+  u8 type_id; // 0x06
+  u8 pad7;
 } GIZMO;
 
 typedef struct GIZMOSET_s {
@@ -369,6 +381,120 @@ GIZMO *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name) {
   }
   return 0;
 }
+
+// FUNCTION: LEGOBATMAN 0x005bc670
+char *GizmoGetName(GIZMO *gizmo) {
+  GIZMOTYPES *types = gizmotypes;
+  if (types == NULL || gizmo == NULL || gizmo->type_id >= types->count)
+    return NULL;
+  char *(*get_name)(void *) = types->types[gizmo->type_id].get_gizmo_name_fn;
+  if (get_name == NULL)
+    return NULL;
+  return get_name(gizmo);
+}
+
+// FUNCTION: LEGOBATMAN 0x005bc6b0
+i32 GizmoGetNumOutputs(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo) {
+  if (gizmotypes == NULL || gizmo_sys == NULL || gizmo == NULL)
+    return 0;
+  if (gizmo->type_id >= gizmotypes->count ||
+      gizmotypes->types[gizmo->type_id].get_num_outputs_fn == NULL)
+    return 1;
+  return gizmotypes->types[gizmo->type_id].get_num_outputs_fn(gizmo);
+}
+
+// FUNCTION: LEGOBATMAN 0x005bc700
+i32 GizmoGetOutput(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo, i32 a, i32 b) {
+  if (gizmotypes == NULL || gizmo_sys == NULL || gizmo == NULL)
+    return 0;
+  if (gizmo->type_id >= gizmotypes->count ||
+      gizmotypes->types[gizmo->type_id].get_output_fn == NULL)
+    return 0;
+  return gizmotypes->types[gizmo->type_id].get_output_fn(gizmo, a, b);
+}
+
+// FUNCTION: LEGOBATMAN 0x005bc750
+char *GizmoGetOutputName(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo, i32 output) {
+  if (gizmotypes == NULL || gizmo_sys == NULL || gizmo == NULL)
+    return NULL;
+  if (gizmo->type_id >= gizmotypes->count ||
+      gizmotypes->types[gizmo->type_id].get_output_name_fn == NULL)
+    return "default";
+  return gizmotypes->types[gizmo->type_id].get_output_name_fn(gizmo, output);
+}
+
+// FUNCTION: LEGOBATMAN 0x005bc7a0
+void GizmoActivate(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo, i32 active, i32 b) {
+  if (gizmotypes == NULL || gizmo_sys == NULL || gizmo == NULL ||
+      gizmo->type_id >= gizmotypes->count)
+    return;
+  if (gizmotypes->types[gizmo->type_id].activate_fn == NULL)
+    return;
+  GIZMOTYPE *type = &gizmotypes->types[gizmo->type_id];
+  if (active != 0 && type->set_visibility_fn != NULL)
+    type->set_visibility_fn(gizmo, 1);
+  type->activate_fn(gizmo, active);
+}
+
+// FUNCTION: LEGOBATMAN 0x005bc800
+void GizmoSetVisibility(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo, i32 visible,
+                        i32 b) {
+  if (gizmotypes == NULL || gizmo_sys == NULL || gizmo == NULL ||
+      gizmo->type_id >= gizmotypes->count ||
+      gizmotypes->types[gizmo->type_id].set_visibility_fn == NULL)
+    return;
+  if (visible == 0 && gizmotypes->types[gizmo->type_id].activate_fn != NULL)
+    gizmotypes->types[gizmo->type_id].activate_fn(gizmo, visible);
+  gizmotypes->types[gizmo->type_id].set_visibility_fn(gizmo, visible);
+}
+
+// FUNCTION: LEGOBATMAN 0x005bc870
+i32 GizmoGetVisibility(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo) {
+  if (gizmotypes == NULL || gizmo_sys == NULL || gizmo == NULL ||
+      gizmo->type_id >= gizmotypes->count ||
+      gizmotypes->types[gizmo->type_id].get_visibility_fn == NULL)
+    return 0;
+  return gizmotypes->types[gizmo->type_id].get_visibility_fn(gizmo);
+}
+
+// FUNCTION: LEGOBATMAN 0x005bc8b0
+void *GizmoGetPos(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo) {
+  if (gizmotypes != NULL && gizmo != NULL) {
+    void *(*get_pos)(void *) = gizmotypes->types[gizmo->type_id].get_pos_fn;
+    if (get_pos != NULL)
+      return get_pos(gizmo);
+  }
+  return NULL;
+}
+
+// FUNCTION: LEGOBATMAN 0x005bc8f0
+i32 GizmoGetGizmosUsingSpecial(GIZMOSYS_s *gizmo_sys, void *world,
+                               GIZMO **result, i32 capacity, char *name) {
+  i32 count = 0;
+  if (gizmo_sys != NULL && gizmotypes != NULL && result != NULL) {
+    for (i32 i = 0; i < gizmotypes->count && count < capacity; i++) {
+      i32 (*using_special)(void *, void *, i32, char *) =
+          gizmotypes->types[i].using_special_fn;
+      if (using_special != NULL) {
+        i32 added =
+            using_special(result + count, world, capacity - count, name);
+        if (added == -1) {
+          count = capacity;
+        } else {
+          count += added;
+          if (count > capacity) {
+            NuErrorUnk005bba50();
+            return capacity;
+          }
+        }
+      }
+    }
+  }
+  return count;
+}
+
+// FUNCTION: LEGOBATMAN 0x005bc980
+i32 GizmoGetGuid(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo) { return -1; }
 
 // GLOBAL: LEGOBATMAN 0x00960114
 extern i32 gizmoerrorlogsize;

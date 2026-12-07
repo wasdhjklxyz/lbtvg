@@ -3716,3 +3716,14 @@
 005bc220 GizmoSysLateUpdate      late_update slot (0x38) loop, saga body
 005bc290 GizmoSysDraw            draw slot (0x3c) loop, saga body
 005bc300 GizmoSysPanelDraw       panel_draw slot (0x40) loop, saga body
+005bd2d0 LoadGizmoSys            already paired by strings; body matches saga gizmo_sys.cpp ("%s.giz", load_fn 0x8c)
+005bc670 GizmoGetName            get_gizmo_name slot (0x44) through gizmo->type_id, saga body
+005bc6b0 GizmoGetNumOutputs      get_num_outputs slot (0x50), returns 1 when unset, saga body
+005bc700 GizmoGetOutput          get_output slot (0x48), saga body
+005bc750 GizmoGetOutputName      get_output_name slot (0x4c), "default" when unset, saga body
+005bc7a0 GizmoActivate           activate (0x54) after set_visibility(1) (0x5c), saga body
+005bc800 GizmoSetVisibility      set_visibility (0x5c), activate(0) first when hiding, saga body
+005bc870 GizmoGetVisibility      get_visibility slot (0x60), saga body
+005bc8b0 GizmoGetPos             get_pos slot (0x64), saga body
+005bc8f0 GizmoGetGizmosUsingSpecial using_special slot (0x68) loop, saga body
+005bc980 GizmoGetGuid            returns -1; Mac order after GizmoGetGizmosUsingSpecial
