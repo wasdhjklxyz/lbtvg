@@ -416,6 +416,89 @@ void QuatInterpolateRotationMatrix(NUMTX *result, NUMTX *first, NUMTX *second,
   NuQuatToMtx(&interpolated, result);
 }
 
+// Only the matrix is known; the camera position is its row 3 (+0x30).
+typedef struct nucamera_s {
+  NUMTX mtx;
+} NUCAMERA;
+
+// GLOBAL: LEGOBATMAN 0x00a96128
+extern NUCAMERA *pNuCam;
+
+// FUNCTION: LEGOBATMAN 0x005af110
+f32 BlobShadowFade(NUVEC *position, f32 fade_start, f32 fade_end, f32 alpha) {
+  if (alpha <= 0.0f) {
+    return 0.0f;
+  }
+
+  NUVEC camera_delta;
+  NuVecSub(&camera_delta, position, (NUVEC *)&pNuCam->mtx.m30);
+  f32 distance_squared = camera_delta.x * camera_delta.x +
+                         camera_delta.y * camera_delta.y +
+                         camera_delta.z * camera_delta.z;
+
+  if (distance_squared < fade_end * fade_end) {
+    if (distance_squared > fade_start * fade_start) {
+      f32 distance = NuFsqrt(distance_squared);
+      return (1.0f - (distance - fade_start) / (fade_end - fade_start)) * alpha;
+    }
+    return alpha;
+  }
+  return 0.0f;
+}
+
+// FUNCTION: LEGOBATMAN 0x005af5d0
+i32 InsideLineXZ(f32 x, f32 z, f32 x0, f32 z0, f32 x1, f32 z1) {
+  return (x - x0) * (z1 - z0) + (z - z0) * (x0 - x1) >= 0.0f;
+}
+
+// STUB: LEGOBATMAN 0x005af620
+// differs: orig returns 2 as `lea eax, [ecx+1]` from the parked 1 and keeps a
+// separate `mov eax, ecx` tail; ours stores 2 to ecx and shares the tail.
+i32 LineCrossedXZ(f32 ax, f32 az, f32 bx, f32 bz, f32 cx, f32 cz, f32 dx,
+                  f32 dz) {
+  if (!((bx - cx) * (dz - cz) + (bz - cz) * (cx - dx) >= 0.0f)) {
+    if ((ax - cx) * (dz - cz) + (az - cz) * (cx - dx) >= 0.0f) {
+      i32 result = 1;
+      if ((bx - ax) * (cz - az) + (bz - az) * (ax - cx) >= 0.0f &&
+          (bx - dx) * (az - dz) + (bz - dz) * (dx - ax) >= 0.0f)
+        result++;
+      return result;
+    }
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x005af700
+f32 RatioAlongLineXZ(nuvec_s *point, nuvec_s *start, nuvec_s *end) {
+  f32 dx = end->x - start->x;
+  f32 dz = end->z - start->z;
+  u16 angle = -NuAtan2D(dx, dz);
+  f32 sine = NuSinApprox(angle);
+  f32 cosine = NuCosApprox(angle);
+  f32 along = (point->z - start->z) * cosine - (point->x - start->x) * sine;
+  if (along <= 0.0f)
+    return 0.0f;
+  f32 length = dz * cosine - dx * sine;
+  if (along >= length)
+    return 1.0f;
+  return along / length;
+}
+
+// FUNCTION: LEGOBATMAN 0x005af7e0
+f32 DistanceToLineXZ(NUVEC *position, NUVEC *first, NUVEC *second) {
+  u16 angle = -NuAtan2D(second->x - first->x, second->z - first->z);
+  return NuFabs((position->x - first->x) * NuCosApprox(angle) +
+                (position->z - first->z) * NuSinApprox(angle));
+}
+
+// FUNCTION: LEGOBATMAN 0x005af870
+f32 RatioBetweenEdgesXZ(nuvec_s *point, nuvec_s *edge_a0, nuvec_s *edge_a1,
+                        nuvec_s *edge_b0, nuvec_s *edge_b1) {
+  f32 distance_a = DistanceToLineXZ(point, edge_a0, edge_a1);
+  f32 distance_b = DistanceToLineXZ(point, edge_b0, edge_b1);
+  return distance_a / (distance_a + distance_b);
+}
+
 // from saga legoapi/misc/utilities.cpp
 // FUNCTION: LEGOBATMAN 0x005b0000
 i32 LineIntersectSphere(NUVEC *origin, NUVEC *direction, NUVEC *center,
