@@ -3799,3 +3799,13 @@
 00577480 TerrainPlatId  saga body (returns plathitid 0x9f7800); matched
 00577490 TerrainPlatGetMtx  saga body (&platforms[i].previous_matrix, platforms[i].scene_object); matched
 00579670 TerrErrorString  saga body (errstr[-error], 7 strings ERR_UNKNOWN..ERR_NOINSTANCE at 0x95df9c); matched
+00567910 InsideLineF  2D side-of-line test returning i16, the shape saga's InsideLineF callers use; Mac order DerotateMovementVector, InsideLineF, ScanTerrId; matched
+00567e90 ScanTerrId  saga body (64 track slots at TERRSET+0x198, id compare); Mac order ScanTerrId, ScanTerrIDRemovePlat, AllocTerrId, TerrainFreeId, TerrainTrackFlush = PC 0x567e90..0x567f80; matched
+00567ed0 ScanTerrIDRemovePlat  saga body (clears slots whose platform_index matches); Mac order; matched
+00567f10 AllocTerrId  saga body (first slot with id NULL); Mac order; matched
+00567f40 TerrainFreeId  saga body; Mac order; matched
+00567f80 TerrainTrackFlush  clears all 64 slot ids; Mac order; matched
+0056ffb0 PlatformConnect  saga body (CurTrackInfo connect or AllocTerrId, castnum = platform group); matched
+00572100 AddPickupTerr  saga body (PickupTerr group copied to groups[max_groups + curPickInst], origin = position); Mac order after AddCollisionSphere; matched
+00572b10 NewTerrainOnAPlatform  saga body (ScanTerrId inlined, returns platform_contact_state); matched
+005737c0 NewTerrAxisFreedom  saga body (TerrShape, TerrShapeAdjCnt = 2, axis from shape angle, TerrainSideClamp); Mac order before NewShapeInit; matched

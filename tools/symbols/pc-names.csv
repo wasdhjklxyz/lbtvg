@@ -1459,6 +1459,12 @@ pc_addr,mac_addr,mac_name,demangled,method,round
 00567180,00205182,_TerrainSkinAllocate,_TerrainSkinAllocate,gapfill,2
 005672e0,001fe858,_DerotateMovementVector,_DerotateMovementVector,calls,2
 00567390,00211bc0,_RotateVec,_RotateVec,confirmed,0
+00567910,001fe90e,_InsideLineF,_InsideLineF,confirmed,0
+00567e90,001fe954,_ScanTerrId,_ScanTerrId,confirmed,0
+00567ed0,001fe990,_ScanTerrIDRemovePlat,_ScanTerrIDRemovePlat,confirmed,0
+00567f10,001fe9ce,_AllocTerrId,_AllocTerrId,confirmed,0
+00567f40,001fea06,_TerrainFreeId,_TerrainFreeId,confirmed,0
+00567f80,001fea4e,_TerrainTrackFlush,_TerrainTrackFlush,confirmed,0
 0056b0a0,00206d72,_NewShadowEx,_NewShadowEx,gapfill,5
 0056b190,00206e88,_NewShadow,_NewShadow,confirmed,0
 0056c4a0,00204402,_HitWallSpline,_HitWallSpline,gapfill,2
@@ -1469,6 +1475,7 @@ pc_addr,mac_addr,mac_name,demangled,method,round
 0056fd10,0020eb10,_TerrainMoveImpactData,_TerrainMoveImpactData,confirmed,0
 0056fd80,00214ae2,_TerrainImpactNorm,_TerrainImpactNorm,calls,2
 0056fef0,00214d10,_RayImpact,_RayImpact,calls,2
+0056ffb0,0020c5da,_PlatformConnect,_PlatformConnect,confirmed,0
 00571ee0,001ff4c6,_TerrainIntensityInfo,_TerrainIntensityInfo,confirmed,0
 00571f10,001ff4fa,_TerrainInfo,_TerrainInfo,confirmed,0
 00571f40,001ff52a,_TerrainInfoExtra,_TerrainInfoExtra,confirmed,0
@@ -1482,7 +1489,9 @@ pc_addr,mac_addr,mac_name,demangled,method,round
 00572050,001ff64c,_NewShadowOnPlatform,_NewShadowOnPlatform,confirmed,0
 00572090,001ff686,_NewShadowOnMSitu,_NewShadowOnMSitu,confirmed,0
 005720b0,001ff6a8,_AddCollisionSphere,_AddCollisionSphere,confirmed,0
+00572100,001ff70c,_AddPickupTerr,_AddPickupTerr,confirmed,0
 00572490,001ffbcc,_NewTerrHitInfo,_NewTerrHitInfo,confirmed,0
+00572b10,0020bea6,_NewTerrainOnAPlatform,_NewTerrainOnAPlatform,confirmed,0
 00572b60,001ffebe,_NewRayCastGetTOFI,_NewRayCastGetTOFI,confirmed,0
 00572b70,001ffed6,_NewRayCastGetImpactTerrainType,_NewRayCastGetImpactTerrainType,confirmed,0
 00572b90,001ffef8,_NewRayCastGetImpactNormal,_NewRayCastGetImpactNormal,confirmed,0
@@ -1491,6 +1500,7 @@ pc_addr,mac_addr,mac_name,demangled,method,round
 00572be0,002158ec,_NewRayCast,_NewRayCast,gapfill,1
 00572d70,00215a90,_NewRayCastEx,_NewRayCastEx,confirmed,0
 00572d90,002156a6,_NewRayCastScaleYMask,_NewRayCastScaleYMask,gapfill,1
+005737c0,002003e0,_NewTerrAxisFreedom,_NewTerrAxisFreedom,confirmed,0
 00573820,0020044e,_NewShapeInit,_NewShapeInit,confirmed,0
 00573830,00200460,_CrashDataPtr,_CrashDataPtr,confirmed,0
 00573840,00200472,_CheckForPlatInst,_CheckForPlatInst,confirmed,0

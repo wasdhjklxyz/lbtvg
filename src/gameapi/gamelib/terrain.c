@@ -120,11 +120,29 @@ typedef struct TERRAIN_PLATFORM {
   void *scene_transform; // 0x68
 } TERRAIN_PLATFORM;
 
+typedef struct TERRAIN_TRACK_SLOT {
+  void *id;
+  i16 platform_index; // 0x04
+  u16 flags;
+  i16 platform_contact_state;
+  i16 wall_contact_state;
+  NUVEC impact_normal; // 0x0c
+} TERRAIN_TRACK_SLOT;
+
+typedef struct TERRAIN_AXIS_FREEDOM_SHAPE {
+  NUVEC offset;
+  f32 angle; // 0x0c
+  f32 radius;
+} TERRAIN_AXIS_FREEDOM_SHAPE;
+
 typedef struct TERRSET {
   TERRAIN_GROUP *groups; // 0x00
   u32 pad04[(0x68 - 4) / 4];
   TERRAIN_PLATFORM *platforms; // 0x68
-  u32 pad6c[(0xa48c - 0x6c) / 4];
+  u32 pad6c[(0x198 - 0x6c) / 4];
+  TERRAIN_TRACK_SLOT track_slots[64]; // 0x198
+  u32 pad798[(0xa488 - 0x798) / 4];
+  i32 max_groups;    // 0xa488
   i32 max_platforms; // 0xa48c
 } TERRSET;
 
@@ -234,6 +252,12 @@ static PLATCALLBACK PlatCallback[8];
 static f32 g_unk_00a0f874;
 // GLOBAL: LEGOBATMAN 0x009f7800
 static i32 plathitid;
+// GLOBAL: LEGOBATMAN 0x00a0fa4c
+static i32 curPickInst;
+// GLOBAL: LEGOBATMAN 0x00a0f8c8
+static TERRAIN_TRACK_SLOT *CurTrackInfo;
+// GLOBAL: LEGOBATMAN 0x009e953c
+static TERRAIN_AXIS_FREEDOM_SHAPE *TerrShape;
 // GLOBAL: LEGOBATMAN 0x0095df9c
 static char *errstr[] = {"ERR_UNKNOWN",   "ERR_NOTERR", "ERR_MAXTERLIST",
                          "ERR_MAXTERR",   "ERR_INOUT",  "ERR_PLATSKINMAX",
@@ -377,6 +401,73 @@ void RotateVec(NUVEC *source, NUVEC *destination) {
                    rotated_z * NuSinApprox((i32)query->movement_yaw);
 }
 
+// FUNCTION: LEGOBATMAN 0x00567910
+i16 InsideLineF(f32 px, f32 pz, f32 ax, f32 az, f32 bx, f32 bz) {
+  if ((px - ax) * (bz - az) + (pz - az) * (ax - bx) < 0.0f)
+    return 0;
+  return 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x00567e90
+TERRAIN_TRACK_SLOT *ScanTerrId(void *id) {
+  i32 i;
+  if (CurTerr == NULL)
+    return NULL;
+  for (i = 0; i < 64; i++) {
+    if (CurTerr->track_slots[i].id == id)
+      return &CurTerr->track_slots[i];
+  }
+  return NULL;
+}
+
+// FUNCTION: LEGOBATMAN 0x00567ed0
+void ScanTerrIDRemovePlat(i32 platform_index) {
+  i32 i;
+  for (i = 0; i < 64; i++) {
+    if (CurTerr->track_slots[i].platform_index == platform_index)
+      CurTerr->track_slots[i].id = NULL;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00567f10
+TERRAIN_TRACK_SLOT *AllocTerrId(void) {
+  TERRSET *terrain = CurTerr;
+  i32 i;
+  if (terrain == NULL)
+    return NULL;
+  for (i = 0; i < 64; i++) {
+    if (terrain->track_slots[i].id == NULL)
+      return &terrain->track_slots[i];
+  }
+  return NULL;
+}
+
+// FUNCTION: LEGOBATMAN 0x00567f40
+i32 TerrainFreeId(void *id) {
+  TERRSET *terrain = CurTerr;
+  i32 i;
+  if (terrain == NULL)
+    return 0;
+  {
+    for (i = 0; i < 64; i++) {
+      if (CurTerr->track_slots[i].id == id) {
+        CurTerr->track_slots[i].id = NULL;
+        return 1;
+      }
+    }
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x00567f80
+void TerrainTrackFlush(void) {
+  i32 i;
+  if (CurTerr != NULL) {
+    for (i = 0; i < 64; i++)
+      CurTerr->track_slots[i].id = NULL;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0056b190
 f32 NewShadow(NUVEC *position, f32 a, f32 height, i32 terrain_mask) {
   return NewShadowEx(position, a, height, height, terrain_mask);
@@ -495,6 +586,27 @@ void RayImpact(NUVEC *movement) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x0056ffb0
+void PlatformConnect(char *track_id, NUVEC *position_delta,
+                     NUVEC *movement_delta, i32 platform_index) {
+  if (CurTrackInfo != NULL) {
+    CurTrackInfo->flags |= 1;
+    CurTrackInfo->platform_index = (i16)platform_index;
+    CurTrackInfo->platform_contact_state = 4;
+  } else {
+    CurTrackInfo = AllocTerrId();
+    if (CurTrackInfo != NULL) {
+      CurTrackInfo->id = track_id;
+      CurTrackInfo->flags |= 1;
+      CurTrackInfo->platform_index = (i16)platform_index;
+      CurTrackInfo->platform_contact_state = 4;
+      position_delta->y = 0.0f;
+      movement_delta->y = 0.0f;
+    }
+  }
+  castnum = CurTerr->platforms[platform_index].terrain_group_index;
+}
+
 // FUNCTION: LEGOBATMAN 0x00570050
 void SetUnk00a0f874(f32 value) { g_unk_00a0f874 = value; }
 
@@ -589,12 +701,37 @@ void AddCollisionSphere(NUVEC *position, f32 radius) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x00572100
+void AddPickupTerr(i32 type, NUVEC *position) {
+  i16 source;
+  TERRAIN_GROUP *group;
+  if (CurTerr == NULL)
+    return;
+  source = PickupTerr->group_for_type[type];
+  if (source == -1 || curPickInst >= 128)
+    return;
+  CurTerr->groups[CurTerr->max_groups + curPickInst] =
+      PickupTerr->groups[source];
+  CurTerr->groups[CurTerr->max_groups + curPickInst].origin = *position;
+  curPickInst++;
+}
+
 // FUNCTION: LEGOBATMAN 0x00572490
 void NewTerrHitInfo(u8 *info) {
   info[0] = TerrPolyInfo.material[0];
   info[1] = TerrPolyInfo.material[1];
   info[2] = TerrPolyInfo.flags;
   info[3] = TerrPolyInfo.normal_flags;
+}
+
+// FUNCTION: LEGOBATMAN 0x00572b10
+i32 NewTerrainOnAPlatform(void *id) {
+  if (CurTerr == NULL)
+    return 0;
+  CurTrackInfo = ScanTerrId(id);
+  if (CurTrackInfo == NULL)
+    return 0;
+  return CurTrackInfo->platform_contact_state;
 }
 
 // FUNCTION: LEGOBATMAN 0x00572b60
@@ -620,6 +757,19 @@ i32 NewRayCastHitWallSpline(void) { return TerI->shape_adjusted; }
 // FUNCTION: LEGOBATMAN 0x00572d70
 i32 NewRayCastEx(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_flags) {
   return NewRayCast(position, movement, radius, scan_flags);
+}
+
+void TerrainSideClamp(NUVEC *axis, NUVEC *position);
+
+// FUNCTION: LEGOBATMAN 0x005737c0
+void NewTerrAxisFreedom(TERRAIN_AXIS_FREEDOM_SHAPE *shape, NUVEC *position) {
+  NUVEC axis;
+  TerrShape = shape;
+  TerrShapeAdjCnt = 2;
+  axis.x = NuCosApprox((i32)shape->angle);
+  axis.y = 0.0f;
+  axis.z = -NuSinApprox((i32)shape->angle);
+  TerrainSideClamp(&axis, position);
 }
 
 // FUNCTION: LEGOBATMAN 0x00573820
