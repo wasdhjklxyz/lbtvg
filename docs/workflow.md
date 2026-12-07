@@ -633,3 +633,13 @@ term order inside sums (NuMtxMul/MulR), pointer tie-breaks (Action_BigJump).
   (GizSpinner_PushFail).
 - **x87 pair compare**: flipping to `anim->frame < t + tol` fixed the load
   order (GizSpinner_WithinOutput, still a stub for an unrelated `mov eax, ecx`).
+- **An empty static varargs hook called with no arguments** is kept, and
+  treated as clobbering nothing, only if an earlier call in the TU passes it
+  a pointer (LoadGizmoSys; the real earlier caller is RegisterGizmoTypes
+  0x5bbb40, stood in for by `Unk_InlineUser_RegisterGizmoTypes` until it is
+  matched). Declaring the hook `extern` keeps the call but assumes eax dies.
+- **`if (...) { T *p = &arr[i]; if (fn(p->f)) { ...; continue; } }`** gives
+  the separate `lea` + `mov [+0x10]` (LoadGizmoSys).
+- **`nuvec_s *p = &v[i - 1]; NuVec4Set(dst, p->x, p->y, p->z, 1)`** gives the
+  y/z stack temporaries (DrawRopeCurvedDC).
+- **A 16-byte aligned local array** is `__declspec(align(16)) f32 a[32][4]`.
