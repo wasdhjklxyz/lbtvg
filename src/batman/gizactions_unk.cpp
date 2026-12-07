@@ -404,25 +404,27 @@ struct AREADATA_s {
   u32 flags7c; // 0x7c
 };
 
-// STUB: LEGOBATMAN 0x004864a0
-// register-arg puzzle: orig takes size on the stack, ours in ecx.
-static char *GizForceUnk004864a0(char *src, char *dst, i32 size) {
+// FUNCTION: LEGOBATMAN 0x004864a0
+// No Mac symbol; strncpy order (dst, src, size) is the one whose caller
+// matches (src before dst loads the argument registers the other way round).
+static char *GizForceUnk004864a0(char *dst, char *src, i32 size) {
   i32 i = 0;
+  char *ret = dst;
   if (dst == NULL || src == NULL)
     return NULL;
-  char *ret = dst;
-  while (i++ < size - 1) {
+  do {
+    if (i++ >= size - 1)
+      break;
     char c = *src;
     *dst++ = c;
     src++;
-    if (c == '_' || *src == 0)
+    if (c == '_')
       break;
-  }
+  } while (*src != 0);
   return ret;
 }
 
-// STUB: LEGOBATMAN 0x004864f0
-// matches except the 0x4864a0 call (ours passes size in ecx, orig pushes it).
+// FUNCTION: LEGOBATMAN 0x004864f0
 static void GizForceUnk004864f0(GIZFORCE_s *force) {
   char name[0x40];
   if (force == NULL)
@@ -435,7 +437,7 @@ static void GizForceUnk004864f0(GIZFORCE_s *force) {
     char *special_name = NuSpecialGetName((nuhspecial_s *)obj->special);
     if (special_name != NULL) {
       memset(name, 0, sizeof(name));
-      if (GizForceUnk004864a0(special_name, name, sizeof(name))) {
+      if (GizForceUnk004864a0(name, special_name, sizeof(name))) {
         NuStrCat(name, "b");
         if (NuSpecialFind(*(void **)obj->special,
                           (nuhspecial_s *)force->special2c, name, 1))
