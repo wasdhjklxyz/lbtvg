@@ -354,8 +354,6 @@ void LevChatterSfx(char *name, nuvec_s *position) {
 // STUB: LEGOBATMAN 0x0059f8d0
 // skipped: switch on jump type compiles to a jump table; not attempted.
 #if 0
-void PlaySfxByIdAndSetVolume(i32 sfx_id, nuvec_s *position, f32 volume);
-
 // from saga legoapi/audio/sfx.cpp
 void PlayJumpSfx(GameObject_s *object, i32 type) {
     i32 sfx;

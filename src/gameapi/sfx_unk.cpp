@@ -40,6 +40,24 @@ void PlaySfxById(i32 sfx_id, nuvec_s *position) {
   PlaySfxByIdEx(sfx_id, position, 1.0f, 1.0f);
 }
 
+// PlaySfxByIdEx with pitch 1 (Mac PlaySfxByIdAndSetVolume)
+// FUNCTION: LEGOBATMAN 0x00579810
+void PlaySfxByIdAndSetVolume(i32 sfx_id, nuvec_s *position, f32 volume) {
+  PlaySfxByIdEx(sfx_id, position, volume, 1.0f);
+}
+
+// PlaySfxByIdEx with volume 1 (Mac PlaySfxByIdAndSetPitch)
+// FUNCTION: LEGOBATMAN 0x00579840
+void PlaySfxByIdAndSetPitch(i32 sfx_id, nuvec_s *position, f32 pitch) {
+  PlaySfxByIdEx(sfx_id, position, 1.0f, pitch);
+}
+
+// FUNCTION: LEGOBATMAN 0x00579870
+void PlaySfxByIdAndSetVolumeAndPitch(i32 sfx_id, nuvec_s *position, f32 volume,
+                                     f32 pitch) {
+  PlaySfxByIdEx(sfx_id, position, volume, pitch);
+}
+
 i32 GetSfxId(const char *name);
 
 // from saga legoapi/audio/sfx.cpp

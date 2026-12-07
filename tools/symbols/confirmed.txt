@@ -3733,3 +3733,6 @@
 005bced0 GizmoIsNameUnique       saga body: NuStrICmp against every gizmo name; Mac order after GizmoGetGuid
 005bcf60 GizmoNameUsesPrefix     saga body: NuToUpper char compare over name
 005bd130 GizmoSys_BoltHitPlat    bolt_hit_plat slot (0x6c) loop returning 1 on first hit, saga body
+00579810 PlaySfxByIdAndSetVolume PlaySfxByIdEx(id, pos, volume, 1.0f), after PlaySfxById; called by GameAudio_PlaySfxAndSetVolume; matched
+00579840 PlaySfxByIdAndSetPitch PlaySfxByIdEx(id, pos, 1.0f, pitch); matched
+00579870 PlaySfxByIdAndSetVolumeAndPitch PlaySfxByIdEx(id, pos, volume, pitch); matched
