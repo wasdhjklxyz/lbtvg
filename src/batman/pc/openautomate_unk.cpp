@@ -2,17 +2,14 @@
 // linked between d3dCalls.cpp and nusound.cpp, in the Mac's order. Every
 // entry point checks the init flag and forwards through the function table
 // the OA runtime filled in. C++ (the Mac's static Cleanup is mangled), with
-// the oa* API extern "C".
+// the oa* API extern "C". Its own TU without common.h: ParseInitString
+// takes an argument in ebx, which <xmmintrin.h> rules out. The globals are
+// the Mac's file statics (local bss names; Opt paired by elimination).
 
-#include "../../nu2api/numath/nuinline_unk.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <windows.h>
-
-// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
-// FUNCTION: LEGOBATMAN 0x00532960
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 typedef int oaBool;
 typedef double oaFloat;
@@ -54,9 +51,9 @@ struct oaiFunctionTable {
 };
 
 // GLOBAL: LEGOBATMAN 0x009d6d68
-extern int g_oaInitialized;
+static int InitFlag;
 // GLOBAL: LEGOBATMAN 0x009d6d14
-extern oaiFunctionTable g_oaFuncTable;
+static oaiFunctionTable FuncTable;
 
 struct oaVersion {
   int major;
@@ -66,30 +63,30 @@ struct oaVersion {
 };
 
 // GLOBAL: LEGOBATMAN 0x009d6d44
-extern oaVersion g_oaPluginVersion;
+static oaVersion PluginVersion;
 // GLOBAL: LEGOBATMAN 0x009d6d54
-extern oaVersion g_oaVersion;
+static oaVersion HarnessVersion;
 // GLOBAL: LEGOBATMAN 0x009d6d64
-extern oaiFunctionTable *(*g_oaPluginInit)(const oaChar *init_str,
+static oaiFunctionTable *(*PluginInitFunc)(const oaChar *init_str,
                                            oaVersion *plugin_version,
                                            oaVersion version);
 // GLOBAL: LEGOBATMAN 0x009d6d6c
-extern char *g_oaPluginPath;
+static char *PluginPath;
 // GLOBAL: LEGOBATMAN 0x009d6d70
-extern char *g_oaUnk009d6d70;
+static char *Opt;
 // GLOBAL: LEGOBATMAN 0x009d6d74
-extern HMODULE g_oaModule;
+static HMODULE PluginHandle;
 
 static void OaError(const char *msg) { fprintf(stderr, "ERROR: %s\n", msg); }
 
 // FUNCTION: LEGOBATMAN 0x00533490
 extern "C" const struct oaNamedOption *oaGetNextOption() {
-  if (!g_oaInitialized) {
+  if (!InitFlag) {
     OaError("OA not initialized.");
     return 0;
   }
-  if (g_oaFuncTable.GetNextOption)
-    return g_oaFuncTable.GetNextOption();
+  if (FuncTable.GetNextOption)
+    return FuncTable.GetNextOption();
   return 0;
 }
 
@@ -101,55 +98,55 @@ extern "C" void oaInitOption(struct oaNamedOption *option) {
 
 // FUNCTION: LEGOBATMAN 0x005334f0
 extern "C" void oaAddOption(const struct oaNamedOption *option) {
-  if (!g_oaInitialized) {
+  if (!InitFlag) {
     OaError("OA not initialized.");
     return;
   }
-  if (g_oaFuncTable.AddOption)
-    g_oaFuncTable.AddOption(option);
+  if (FuncTable.AddOption)
+    FuncTable.AddOption(option);
 }
 
 // FUNCTION: LEGOBATMAN 0x00533520
 extern "C" void oaAddOptionValue(const oaChar *name, oaOptionDataType type,
                                  const union oaValue *value) {
-  if (!g_oaInitialized) {
+  if (!InitFlag) {
     OaError("OA not initialized.");
     return;
   }
-  if (g_oaFuncTable.AddOptionValue)
-    g_oaFuncTable.AddOptionValue(name, type, value);
+  if (FuncTable.AddOptionValue)
+    FuncTable.AddOptionValue(name, type, value);
 }
 
 // FUNCTION: LEGOBATMAN 0x00533550
 extern "C" void oaAddBenchmark(const oaChar *name) {
-  if (!g_oaInitialized) {
+  if (!InitFlag) {
     OaError("OA not initialized.");
     return;
   }
-  if (g_oaFuncTable.AddBenchmark)
-    g_oaFuncTable.AddBenchmark(name);
+  if (FuncTable.AddBenchmark)
+    FuncTable.AddBenchmark(name);
 }
 
 // FUNCTION: LEGOBATMAN 0x00533580
 extern "C" void oaAddResultValue(const oaChar *name, oaOptionDataType type,
                                  const union oaValue *value) {
-  if (!g_oaInitialized) {
+  if (!InitFlag) {
     OaError("OA not initialized.");
     return;
   }
-  if (g_oaFuncTable.AddResultValue)
-    g_oaFuncTable.AddResultValue(name, type, value);
+  if (FuncTable.AddResultValue)
+    FuncTable.AddResultValue(name, type, value);
 }
 
 // FUNCTION: LEGOBATMAN 0x005335b0
 extern "C" oaBool oaSendSignal(oaSignalType signal, struct oaMessage *message,
                                void *params) {
-  if (!g_oaInitialized) {
+  if (!InitFlag) {
     OaError("OA not initialized.");
     return 0;
   }
-  if (g_oaFuncTable.SendSignal)
-    return g_oaFuncTable.SendSignal(signal, message, params);
+  if (FuncTable.SendSignal)
+    return FuncTable.SendSignal(signal, message, params);
   return 0;
 }
 
@@ -160,60 +157,60 @@ extern "C" void oaInitMessage(struct oaMessage *message) {
 
 // FUNCTION: LEGOBATMAN 0x00533600
 extern "C" void oaStartBenchmark() {
-  if (!g_oaInitialized) {
+  if (!InitFlag) {
     OaError("OA not initialized.");
     return;
   }
-  if (g_oaFuncTable.StartBenchmark)
-    g_oaFuncTable.StartBenchmark();
+  if (FuncTable.StartBenchmark)
+    FuncTable.StartBenchmark();
 }
 
 // FUNCTION: LEGOBATMAN 0x00533630
 extern "C" void oaDisplayFrame(oaFloat t) {
-  if (!g_oaInitialized) {
+  if (!InitFlag) {
     OaError("OA not initialized.");
     return;
   }
-  if (g_oaFuncTable.DisplayFrame)
-    g_oaFuncTable.DisplayFrame(t);
+  if (FuncTable.DisplayFrame)
+    FuncTable.DisplayFrame(t);
 }
 
 // FUNCTION: LEGOBATMAN 0x00533670
 extern "C" void oaEndBenchmark() {
-  if (!g_oaInitialized) {
+  if (!InitFlag) {
     OaError("OA not initialized.");
     return;
   }
-  if (g_oaFuncTable.EndBenchmark)
-    g_oaFuncTable.EndBenchmark();
+  if (FuncTable.EndBenchmark)
+    FuncTable.EndBenchmark();
 }
 
 // FUNCTION: LEGOBATMAN 0x005336a0
 static void Cleanup() {
-  if (g_oaPluginPath) {
-    free(g_oaPluginPath);
-    g_oaPluginPath = NULL;
+  if (PluginPath) {
+    free(PluginPath);
+    PluginPath = NULL;
   }
-  if (g_oaUnk009d6d70) {
-    free(g_oaUnk009d6d70);
-    g_oaUnk009d6d70 = NULL;
+  if (Opt) {
+    free(Opt);
+    Opt = NULL;
   }
-  g_oaInitialized = 0;
-  g_oaPluginInit = 0;
-  memset(&g_oaFuncTable, 0, sizeof(g_oaFuncTable));
-  if (g_oaModule) {
-    FreeLibrary(g_oaModule);
-    g_oaModule = NULL;
+  InitFlag = 0;
+  PluginInitFunc = 0;
+  memset(&FuncTable, 0, sizeof(FuncTable));
+  if (PluginHandle) {
+    FreeLibrary(PluginHandle);
+    PluginHandle = NULL;
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x005339b0
 extern "C" int oaGetNextCommand(struct oaCommand *command) {
-  if (!g_oaInitialized) {
+  if (!InitFlag) {
     OaError("OA not initialized.");
     return 0;
   }
-  int type = g_oaFuncTable.GetNextCommand(command);
+  int type = FuncTable.GetNextCommand(command);
   if (type == 0)
     Cleanup();
   *(int *)command = type;
@@ -224,7 +221,10 @@ extern "C" int oaGetNextCommand(struct oaCommand *command) {
 // search restarts repl's length past each hit, and strcpy_s gets the whole
 // buffer size: both as shipped.
 // STUB: LEGOBATMAN 0x00533710
-// register convention: orig takes str in eax; ours compiles it cdecl
+// orig keeps str in ebx and out in ebp, ours the other way round; str's home
+// in ebp is why ours takes it on the stack instead of in eax. 16 spellings
+// tried (size expression order, count/out/buf locals, loop forms, a second
+// str copy, statement order, non-const params): none moved it.
 static char *ReplaceAllUnk00533710(const char *str, const char *find,
                                    const char *repl) {
   size_t str_len = strlen(str);
@@ -252,8 +252,8 @@ static char *ReplaceAllUnk00533710(const char *str, const char *find,
 // FUNCTION: LEGOBATMAN 0x00533810
 static int LoadPluginUnk00533810() {
   wchar_t path[0x800];
-  if (!MultiByteToWideChar(CP_UTF8, 0, g_oaPluginPath,
-                           strlen(g_oaPluginPath) + 1, path, 0x800)) {
+  if (!MultiByteToWideChar(CP_UTF8, 0, PluginPath, strlen(PluginPath) + 1, path,
+                           0x800)) {
     DWORD error = GetLastError();
     if (error == ERROR_INSUFFICIENT_BUFFER)
       fprintf(stderr, "OpenAutomate MultiByteToWideChar returned error: "
@@ -267,19 +267,19 @@ static int LoadPluginUnk00533810() {
     else if (error == ERROR_NO_UNICODE_TRANSLATION)
       fprintf(stderr, "OpenAutomate MultiByteToWideChar returned error: "
                       "ERROR_NO_UNICODE_TRANSLATION\n");
-    if (strlen(g_oaPluginPath) == 0)
+    if (strlen(PluginPath) == 0)
       fprintf(stderr, "OpenAutomate PluginPath was undefined\n");
     return 0;
   }
-  g_oaModule = LoadLibraryW(path);
-  if (!g_oaModule) {
-    fprintf(stderr, "OpenAutomate Failed loading: '%s'\n", g_oaPluginPath);
+  PluginHandle = LoadLibraryW(path);
+  if (!PluginHandle) {
+    fprintf(stderr, "OpenAutomate Failed loading: '%s'\n", PluginPath);
     return 0;
   }
-  g_oaPluginInit =
+  PluginInitFunc =
       (oaiFunctionTable * (*)(const oaChar *, oaVersion *, oaVersion))
-          GetProcAddress(g_oaModule, "oaPluginInit");
-  if (!g_oaPluginInit) {
+          GetProcAddress(PluginHandle, "oaPluginInit");
+  if (!PluginInitFunc) {
     OaError("Plugin does not have the correct entry point.");
     return 0;
   }
@@ -289,8 +289,8 @@ static int LoadPluginUnk00533810() {
 // Splits "path;init" (with %20 decoded) into the two buffers. The decoded
 // copy leaks.
 // STUB: LEGOBATMAN 0x00533a00
-// register convention: orig takes init_str in eax and path in ebx (!);
-// ours compiles it cdecl
+// Matches (init_str in eax, path in ebx) except the ReplaceAll call, which
+// waits on ReplaceAllUnk00533710's convention.
 static int ParseInitStringUnk00533a00(const char *init_str, char *path,
                                       char *rest) {
   char *s = ReplaceAllUnk00533710(init_str, "%20", " ");
@@ -307,37 +307,36 @@ static int ParseInitStringUnk00533a00(const char *init_str, char *path,
   return 1;
 }
 
-// STUB: LEGOBATMAN 0x00533a80
-// register convention: orig keeps the path buffer in ebx for the
-// ParseInitString call; the version copy-out schedules differently too
+// FUNCTION: LEGOBATMAN 0x00533a80
+// InitFlag is stored before the copy-out: the other order shares one
+// `mov eax, 1` between the store and the return.
 extern "C" oaBool oaInit(const oaChar *init_str, oaVersion *version) {
-  if (g_oaInitialized) {
+  if (InitFlag) {
     OaError("oaInit() called more than once.");
     Cleanup();
     return 0;
   }
   size_t len = strlen(init_str) + 1;
-  g_oaPluginPath = (char *)malloc(len);
-  g_oaUnk009d6d70 = (char *)malloc(len);
-  if (!ParseInitStringUnk00533a00(init_str, g_oaPluginPath, g_oaUnk009d6d70)) {
+  PluginPath = (char *)malloc(len);
+  Opt = (char *)malloc(len);
+  if (!ParseInitStringUnk00533a00(init_str, PluginPath, Opt)) {
     OaError("Couldn't parse initialization string.");
     Cleanup();
     return 0;
   }
-  g_oaPluginInit = NULL;
-  memset(&g_oaFuncTable, 0, sizeof(g_oaFuncTable));
+  PluginInitFunc = NULL;
+  memset(&FuncTable, 0, sizeof(FuncTable));
   if (!LoadPluginUnk00533810()) {
     OaError("Couldn't load the plugin.");
     Cleanup();
     return 0;
   }
-  g_oaVersion.major = 0;
-  g_oaVersion.minor = 5;
-  g_oaVersion.custom = 0;
-  g_oaVersion.build = 7;
-  oaiFunctionTable *table =
-      g_oaPluginInit(g_oaUnk009d6d70, &g_oaPluginVersion, g_oaVersion);
-  if (g_oaPluginVersion.major != 0) {
+  HarnessVersion.major = 0;
+  HarnessVersion.minor = 5;
+  HarnessVersion.custom = 0;
+  HarnessVersion.build = 7;
+  oaiFunctionTable *table = PluginInitFunc(Opt, &PluginVersion, HarnessVersion);
+  if (PluginVersion.major != 0) {
     OaError("Plugin version mismatch.");
     Cleanup();
     return 0;
@@ -347,16 +346,10 @@ extern "C" oaBool oaInit(const oaChar *init_str, oaVersion *version) {
     Cleanup();
     return 0;
   }
-  memcpy(&g_oaFuncTable, table,
-         table->table_size > sizeof(g_oaFuncTable) ? sizeof(g_oaFuncTable)
-                                                   : table->table_size);
-  *version = g_oaVersion;
-  g_oaInitialized = 1;
+  memcpy(&FuncTable, table,
+         table->table_size > sizeof(FuncTable) ? sizeof(FuncTable)
+                                               : table->table_size);
+  InitFlag = 1;
+  *version = HarnessVersion;
   return 1;
-}
-
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_openautomate_unk(f32 *v, f32 a, i32 i) {
-  NuVec4Set(v, a, a, a, a);
 }

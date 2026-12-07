@@ -149,7 +149,6 @@ from a weak Mac pairing (order/gapfill): check the code agrees; fix it in
 | [LoadAreaData](#loadareadata) | 1 | 0 |
 | [MemoryManager](#memorymanager) | 2 | 0 |
 | [MovePlayer](#moveplayer) | 1 | 0 |
-| [near d3dCalls.cpp](#near-d3dcallscpp) | 1 | 0 |
 | [near listman_gen.cpp](#near-listman_gencpp) | 1 | 0 |
 | [near nugraph_gen.cpp](#near-nugraph_gencpp) | 1 | 0 |
 | [near numtl_dlist.cpp](#near-numtl_dlistcpp) | 1 | 0 |
@@ -1004,10 +1003,6 @@ from a weak Mac pairing (order/gapfill): check the code agrees; fix it in
 ## MovePlayer
 
 - [ ] `00632a00` 2390 B `MovePlayer_Rails(GameObject_s*)`
-
-## near d3dCalls.cpp
-
-- [ ] `00533a80` 358 B `_oaInit`  **stub**
 
 ## near listman_gen.cpp
 
