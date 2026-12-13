@@ -150,10 +150,7 @@ def insert(path, addr, block):
 def compiles(path):
     obj = ROOT / "build/new-check.obj"
     obj.parent.mkdir(exist_ok=True)
-    cmd = ["wibo", str(match.VC8 / "Bin/cl.exe")] + \
-        match.cflags(path) + \
-        [f'/I"Z:{match.VC8 / "INCLUDE"}"', f'/I"Z:{match.DXSDK / "Include"}"', f'/I"Z:{match.WINSDK6 / "Include"}"', f'/Fo"Z:{obj}"', f'"Z:{path}"']
-    r = subprocess.run(" ".join(cmd), shell=True, capture_output=True, text=True)
+    r = match.cl(path, f"/FoZ:{obj}")
     errs = [l for l in (r.stdout + r.stderr).splitlines() if " error " in l]
     return r.returncode == 0, errs
 

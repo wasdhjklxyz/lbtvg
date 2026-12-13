@@ -22,7 +22,7 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_32
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM
 
 ROOT = Path(__file__).resolve().parent.parent
-EXE = ROOT / "orig/LEGOBatman.exe"
+EXE = Path(os.environ.get("EXE", ROOT / "orig/LEGOBatman.exe"))
 SRC = ROOT / "src"
 BUILD = ROOT / "build"
 VC8 = Path(os.environ.get("VC8", ROOT / "toolchain/vc8"))
@@ -115,17 +115,35 @@ def annotations(path, stubs=False):
             break
     return out
 
+def cl(src, *args):
+    """Run VC8's cl.exe on src. No shell: a file name must never be able to run
+    anything (CI compiles PRs); wibo builds the guest command line from argv."""
+    cmd = ["wibo", str(VC8 / "Bin/cl.exe")] + cflags(src) + [
+        f"/IZ:{VC8 / 'INCLUDE'}", f"/IZ:{DXSDK / 'Include'}", f"/IZ:{WINSDK6 / 'Include'}",
+        *args, f"Z:{src}"]
+    return subprocess.run(cmd, capture_output=True, text=True)
+
 def compile_tu(src):
     BUILD.mkdir(exist_ok=True)
     obj = BUILD / (src.relative_to(SRC).as_posix().replace("/", "__") + ".obj")
-    cmd = ["wibo", str(VC8 / "Bin/cl.exe")] + cflags(src) + [
-        f'/I"Z:{VC8 / "INCLUDE"}"', f'/I"Z:{DXSDK / "Include"}"', f'/I"Z:{WINSDK6 / "Include"}"',
-        f'/Fo"Z:{obj}"', f'"Z:{src}"']
-    # wibo wants a single guest command line; join and let it parse quotes.
-    r = subprocess.run(" ".join(cmd), shell=True, capture_output=True, text=True)
+    r = cl(src, f"/FoZ:{obj}")
     if r.returncode != 0 or not obj.exists():
         die(f"compile failed for {src}:\n{r.stdout}{r.stderr}")
     return obj
+
+def preprocess(src):
+    """[(file, line)] of the TU after the preprocessor; file is a host path."""
+    r = cl(src, "/E")
+    if r.returncode != 0:
+        raise LookupError("preprocessor: " + next((l for l in r.stderr.splitlines() if " error " in l), "failed")[:200])
+    out, cur = [], None
+    for line in r.stdout.splitlines():
+        m = re.match(r'#line \d+ "(.*)"', line)
+        if m:
+            cur = m.group(1).replace("\\\\", "/").replace("\\", "/").removeprefix("Z:").removeprefix("z:")
+        elif line.strip():
+            out.append((cur, line))
+    return out
 
 def demangle(names):
     r = subprocess.run(["llvm-undname"], input="\n".join(names) + "\n", capture_output=True, text=True)
