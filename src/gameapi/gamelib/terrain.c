@@ -253,6 +253,8 @@ f32 NuFsqrt(f32 f);
 i32 NewRayCast(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_flags);
 f32 NewShadowEx(NUVEC *position, f32 a, f32 height_above, f32 height_below,
                 i32 terrain_mask);
+void NewScanRot(NUVEC *position, i32 terrain_mask);
+f32 NewCast(NUVEC *position, f32 height_above, f32 roof_range);
 
 // GLOBAL: LEGOBATMAN 0x009f78f4
 TERRSET *CurTerr;
@@ -358,6 +360,20 @@ static PLATCALLBACK PlatCallback[8];
 static TERRAIN_SHAPE **TerrOverRideScan;
 // GLOBAL: LEGOBATMAN 0x009f7a44
 NUVEC ShadNorm;
+// GLOBAL: LEGOBATMAN 0x00a28b18
+NUVEC EShadNorm;
+// GLOBAL: LEGOBATMAN 0x009e81c4
+f32 EShadY;
+// GLOBAL: LEGOBATMAN 0x009e9560
+f32 ShadRoofY;
+// GLOBAL: LEGOBATMAN 0x009eaebc
+f32 EShadRoofY;
+// GLOBAL: LEGOBATMAN 0x009f788c
+static i16 ecastnum;
+// GLOBAL: LEGOBATMAN 0x00a0f9cc
+static u16 shadhit;
+// GLOBAL: LEGOBATMAN 0x009f7a98
+static u16 eshadhit;
 // GLOBAL: LEGOBATMAN 0x00a0f874
 static f32 wallover;
 // GLOBAL: LEGOBATMAN 0x009f7800
@@ -920,6 +936,36 @@ void TerrainTrackFlush(void) {
     for (i = 0; i < 64; i++)
       CurTerr->track_slots[i].id = NULL;
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x0056b0a0
+f32 NewShadowEx(NUVEC *position, f32 a, f32 height_above, f32 height_below,
+                i32 terrain_mask) {
+  NUVEC local;
+  EShadRoofY = 2000000.0f;
+  EShadY = 2000000.0f;
+  EShadNorm.y = 1.0f;
+  TerrPolyObj = -1;
+  ShadRoofY = 2000000.0f;
+  castnum = -1;
+  ecastnum = -1;
+  ShadNorm.y = 1.0f;
+  EShadRoofPoly = NULL;
+  eshadhit = 0;
+  EShadPoly = NULL;
+  ShadRoofPoly = NULL;
+  shadhit = 0;
+  ShadPoly = NULL;
+  if (CurTerr == NULL)
+    return 2000000.0f;
+  TerI = (TerrainQuery_s *)NuScratchAlloc32(0x948);
+  ScaleTerrain = ScaleTerrainT1;
+  local = *position;
+  NewScanRot(&local, terrain_mask);
+  NewCast(&local, height_above, height_below);
+  NuScratchRelease();
+  NuTerrPlatsOff = 0;
+  return local.y;
 }
 
 // FUNCTION: LEGOBATMAN 0x0056b190

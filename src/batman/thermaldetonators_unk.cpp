@@ -29,7 +29,7 @@ extern TERRSURFACE_s TerSurface[32];
 // GLOBAL: LEGOBATMAN 0x00962748
 extern TERRSURFACE_s TerLayer[17];
 // GLOBAL: LEGOBATMAN 0x009e81c4
-extern f32 EShadY;
+extern "C" f32 EShadY; // C data in terrain.c (Mac: _EShadY)
 // GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
 
