@@ -1,5 +1,7 @@
 # branches and returns
 
+saga-pc's notes on the same compiler: [`control-flow.md`](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/control-flow.md), [`instruction-order.md`](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/instruction-order.md) (local copy under `ref/saga-pc/docs/compiler/`).
+
 How if/else, ternaries, early returns and boolean expressions decide block layout, epilogue sharing and tail merging.
 
 - [confirmed] **Branch order is source order.** `x = a; if (c) x = b;` and

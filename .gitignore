@@ -6,8 +6,9 @@ orig/*.exe
 /toolchain/
 /build/
 /orig/donors/
-# reference repos are local clones; saga is a pinned submodule
+# reference repos are local clones; saga and saga-pc are pinned submodules
 /ref/*
 !/ref/saga
+!/ref/saga-pc
 __pycache__/
 /play/

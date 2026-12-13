@@ -1,5 +1,7 @@
 # reloads, CSE and addressing
 
+saga-pc's notes on the same compiler: [`registers.md`](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/registers.md), [`instruction-order.md`](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/instruction-order.md), [`symbol-ids.md`](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/symbol-ids.md) (local copy under `ref/saga-pc/docs/compiler/`).
+
 When VC8 reloads memory or keeps it in a register, how expression spelling changes register allocation, and addressing-mode choices.
 
 - [confirmed] **Argument pushes are reused** across consecutive calls with identical

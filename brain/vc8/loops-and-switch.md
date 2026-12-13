@@ -1,5 +1,7 @@
 # loops and switch
 
+saga-pc's notes on the same compiler: [`control-flow.md`](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/control-flow.md) (local copy under `ref/saga-pc/docs/compiler/`).
+
 Loop guards, rotation, unrolling, search loops, and switch/case lowering.
 
 - [confirmed] **A loop guard read straight from memory** (`cmp [count]`) means no explicit

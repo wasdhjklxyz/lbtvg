@@ -20,6 +20,7 @@ Inputs (all tracked, so this works on a fresh clone, without the exe):
   docs/linkmap.md               leaked source-file anchors
   src/**                        // FUNCTION: / // STUB: annotations
   ref/saga/src (optional)       marks todo items that already have a saga body
+  ref/saga-pc/matching.json     (optional) the same for saga-pc, with its match status
 
 Library functions (FID/EH-named by ghidra) are excluded from the denominator.
 """
@@ -131,6 +132,40 @@ def saga_bodies():
     return defs
 
 
+def msvc_short(sym):
+    """An MSVC symbol as our names read: '?Set@Cls@@QAEXH@Z' -> 'Cls::Set',
+    '??1Cls@@QAE@XZ' -> 'Cls::~Cls', '_NuStrLen' -> 'NuStrLen'. None for
+    operators and other special names."""
+    if not sym.startswith("?"):
+        return sym.lstrip("_")
+    parts = sym[1:].split("@@")[0].split("@")
+    if parts[0][:2] in ("?0", "?1"):
+        cls = parts[0][2:]
+        scope = "::".join(reversed([cls] + parts[1:]))
+        return f"{scope}::{'~' if parts[0][1] == '1' else ''}{cls}"
+    if parts[0].startswith("?"):
+        return None
+    return "::".join(reversed(parts))
+
+
+def saga_pc():
+    """{short name: (unit, status, size)} from opensagadev/saga-pc, the TCS PC
+    decomp built with our compiler (VC8 SP1, same flags): its matching.json
+    lists every function with its source unit and whether it's byte-exact
+    there. An exact one is VC8 source for the same engine, often a drop-in."""
+    p = ROOT / "ref/saga-pc/matching.json"
+    if not p.exists():
+        return {}
+    out = {}
+    for f in json.loads(p.read_text())["functions"]:
+        s = msvc_short(f["name"])
+        if not s or not f.get("units"):
+            continue
+        if s not in out or (f["status"] == "exact" and out[s][1] != "exact"):
+            out[s] = (f["units"][0], f["status"], f.get("target_size"))
+    return out
+
+
 def anchors():
     out = []
     p = ROOT / "docs/linkmap.md"
@@ -180,8 +215,12 @@ def todo(funcs, state, names, saga):
     return groups
 
 
-def write_todo(out, funcs, state, names, saga, by, claims):
+def write_todo(out, funcs, state, names, saga, by, claims, pc=None):
     groups = todo(funcs, state, names, saga)
+    pc = pc or {}
+
+    def pc_of(n):
+        return pc.get(n.split("(")[0].lstrip("_"))
     lines = [
         "# todo",
         "",
@@ -191,20 +230,24 @@ def write_todo(out, funcs, state, names, saga, by, claims):
         "known (paired from the Mac build) are listed; the other "
         f"{by[UNKNOWN][0]:,} are in `tools/symbols/functions.tsv`.",
         "",
-        "Smallest first inside each group. **saga** = opensagadev/saga has a body",
-        "for it under `ref/saga/src/` (a starting point, not a guaranteed match).",
+        "Smallest first inside each group. **saga-pc** = opensagadev/saga-pc (TCS PC,",
+        "same compiler and flags) has it under `ref/saga-pc/`; *exact* there means",
+        "VC8 source for the same engine, so try it first. **saga** = opensagadev/saga",
+        "(TCS Android) has a body under `ref/saga/src/` (a starting point, not VC8).",
         "**stub** = written but not byte-identical yet. **hint** = the name comes",
         "from a weak Mac pairing (order/gapfill): check the code agrees; fix it in",
         "`tools/symbols/confirmed.txt` or `rejected.txt`. **claimed** = someone's on it",
         "(that issue); pick something else or ask there.",
         "",
     ]
-    order = sorted(groups.items(), key=lambda kv: (-sum(1 for x in kv[1] if x[4]), kv[0].lower()))
-    lines.append("| group | todo | with saga body |")
-    lines.append("|---|---|---|")
+    def exact(items):
+        return sum(1 for x in items if (pc_of(x[2]) or (0, ""))[1] == "exact")
+    order = sorted(groups.items(), key=lambda kv: (-exact(kv[1]), -sum(1 for x in kv[1] if x[4]), kv[0].lower()))
+    lines.append("| group | todo | exact in saga-pc | with saga body |")
+    lines.append("|---|---|---|---|")
     for g, items in order:
         slug = re.sub(r"[^a-z0-9 _-]", "", g.lower()).replace(" ", "-")
-        lines.append(f"| [{g}](#{slug}) | {len(items)} | {sum(1 for x in items if x[4])} |")
+        lines.append(f"| [{g}](#{slug}) | {len(items)} | {exact(items)} | {sum(1 for x in items if x[4])} |")
     lines.append("")
     for g, items in order:
         lines.append(f"## {g}")
@@ -215,6 +258,9 @@ def write_todo(out, funcs, state, names, saga, by, claims):
                 tags.append("**stub**")
             if METHOD.get(a) in WEAK:
                 tags.append(f"**hint** name ({METHOD[a]})")
+            p = pc_of(n)
+            if p:
+                tags.append(f"**saga-pc** {'*exact*' if p[1] == 'exact' else p[1]} `{p[0]}`")
             if sg:
                 tags.append(f"**saga** `{sg}`")
             if a in claims:
@@ -379,10 +425,11 @@ def main(argv):
         out = Path(argv[i]) if i < len(argv) and not argv[i].startswith("--") else ROOT / "build/site"
         out.mkdir(parents=True, exist_ok=True)
         saga = saga_bodies()
+        pc = saga_pc()
         path = argv[argv.index("--claims") + 1] if "--claims" in argv else None
         claims = claimed(funcs, fetch_claims(path))
         write_site(out, funcs, lib, names, state, saga, total, by, pct, claims)
-        write_todo(out, funcs, state, names, saga, by, claims)
+        write_todo(out, funcs, state, names, saga, by, claims, pc)
         print(f"map: {out}/index.html, todo: {out}/todo.md")
 
 

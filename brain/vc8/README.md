@@ -4,6 +4,14 @@ What VC8 (MSVC 2005 SP1) does, and how to make it emit the original's bytes.
 Find the card for what your diff looks like. Add what you learn to the right
 card with the address you saw it at, tagged as in [`../README.md`](../README.md).
 
+[saga-pc](https://github.com/opensagadev/saga-pc) decompiles TCS PC with the
+same compiler and flags, and its
+[`docs/compiler/`](https://github.com/opensagadev/saga-pc/tree/main/docs/compiler)
+explains VC8 from the compiler's own internals (`c2.dll`). Those notes are
+deeper than these cards, so read them first; each card links its matching
+note. Keep the cards for what's specific to LEGO Batman or not covered
+there, and offer saga-pc what's new to them.
+
 - [`x87.md`](x87.md): x87 code generation, float literals, float compares and conversions, and operand order.
 - [`branches-and-returns.md`](branches-and-returns.md): How if/else, ternaries, early returns and boolean expressions decide block layout, epilogue sharing and tail merging.
 - [`locals-and-frame.md`](locals-and-frame.md): Stack frame size, local ordering, dead parameter slots, and how local declarations change stores and addressing.

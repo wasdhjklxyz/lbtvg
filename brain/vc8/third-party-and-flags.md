@@ -1,5 +1,7 @@
 # third-party libs and per-TU flags
 
+saga-pc's notes on the same compiler: [`README.md`](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/README.md) (local copy under `ref/saga-pc/docs/compiler/`).
+
 Vendored libraries, per-TU compiler flags, and code that cannot be matched from C.
 
 - [confirmed] **Third-party libs** (libvorbis 1.2.0, libogg 1.1.3): match them from the

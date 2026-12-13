@@ -13,6 +13,11 @@ make new FUNC=0x6dc300    # put it in its file (saga's body if there is one)
 make match FUNC=0x6dc300  # repeat until it says matched
 ```
 
+`make brief` says when [saga-pc](https://github.com/opensagadev/saga-pc)
+(TCS PC, our compiler and flags) has the function. *Exact there, same size*
+usually means their source drops in with names and types adjusted: start
+from it. `make next` ranks those first.
+
 `make next` skips functions someone has claimed. Taking on a file or a
 `deep` function? Claim it first (`CONTRIBUTING.md` section 2) so nobody
 duplicates you. Then commit and open a PR that says `Closes #<claim>`
@@ -25,8 +30,8 @@ the short path.
 
 - `quick` (64 B or less): write it, match it, move on. Little to think about.
 - `normal`: read the diff, then the `brain/vc8/` card that fits it.
-- `deep` (over 400 B): worth real thought. Read saga's body, the callers,
-  and `brain/fn/<addr>.md` if there is one.
+- `deep` (over 400 B): worth real thought. Read saga-pc's or saga's body,
+  the callers, and `brain/fn/<addr>.md` if there is one.
 
 Read `make brief` plus the one card you need, not the repo. Don't skip
 `make match`, and tag every note `[confirmed]`/`[likely]`/`[guess]`/`[open]`

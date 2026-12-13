@@ -2,14 +2,15 @@
 """What to know before matching a function, in one go (for agents and humans).
 
     tools/brief.py ADDR          one function: name and how sure, size, state,
-                                 likely file, saga body, calls / called by,
+                                 likely file, saga-pc / saga bodies, calls / called by,
                                  globals, brain/ notes      (make brief FUNC=)
     tools/brief.py --next [N]    the N todo functions most ready to match, and
                                  why; what the rest wait on  (make next)
 
 Reads tracked files only (no exe): src/ annotations via tools/progress.py,
 tools/symbols/pc-names.csv, the call graph in tools/symbols/manifest.tsv
-(relocation targets), ref/saga, brain/fn/<addr>.md; open claims (#6) via gh,
+(relocation targets), ref/saga-pc/matching.json, ref/saga, brain/fn/<addr>.md;
+open claims (#6) via gh,
 when it's installed and logged in.
 
 "Ready" is a heuristic: every function it calls is already matched, so their
@@ -48,6 +49,7 @@ class World:
         self.funcs, self.lib, self.names, self.state = progress.load()
         self.man = manifest()
         self.saga = progress.saga_bodies()
+        self.sagapc = progress.saga_pc()
         self.where = {}  # addr -> file, for annotated functions
         self.globals = {}
         for f in sorted(list(ROOT.glob("src/**/*.c")) + list(ROOT.glob("src/**/*.cpp"))):
@@ -90,6 +92,20 @@ class World:
             return "library"
         return {progress.MATCHED: "matched", progress.STUB: "stub"}.get(self.state.get(a), "todo")
 
+    def pc(self, a):
+        """(unit, status, size) of this function in saga-pc, or None."""
+        return self.sagapc.get(self.name(a).split("(")[0].lstrip("_"))
+
+    def pc_rank(self, a):
+        """0 exact in saga-pc at our size (likely a drop-in), 1 exact, 2 there
+        but not exact, 3 not there."""
+        p = self.pc(a)
+        if not p:
+            return 3
+        if p[1] != "exact":
+            return 2
+        return 0 if p[2] == self.size(a) else 1
+
     def size(self, a):
         return self.funcs.get(a, (self.man.get(a, (0,))[0],))[0]
 
@@ -130,6 +146,11 @@ def brief(w, a):
         out.append(f"  file: {w.where[a]}")
     else:
         out.append(f"  file: {w.home(a)}")
+    p = w.pc(a)
+    if p:
+        how = "exact there" if p[1] == "exact" else f"{p[1]} there"
+        same = ", same size: likely a drop-in" if p[1] == "exact" and p[2] == w.size(a) else ""
+        out.append(f"  saga-pc: ref/saga-pc/{p[0]}: {how} (TCS PC, VC8, our flags; {p[2]} B vs {w.size(a)} B{same})")
     short = w.name(a).split("(")[0].lstrip("_")
     if short in w.saga:
         out.append(f"  saga: ref/saga/src/{w.saga[short]} has a body (a starting point; TCS Android, not VC8)")
@@ -166,7 +187,7 @@ def ranked(w):
 
     def key(a):
         short = w.names[a].split("(")[0].lstrip("_")
-        return (len(w.blockers(a)), short not in w.saga, -fuzzy.get(a, 0), w.size(a))
+        return (len(w.blockers(a)), w.pc_rank(a), short not in w.saga, -fuzzy.get(a, 0), w.size(a))
     return sorted(todo, key=key), fuzzy
 
 
@@ -180,7 +201,10 @@ def next_up(w, n):
         b = w.blockers(a)
         why.append(f"waits on {len(b)} unmatched callee{'s' if len(b) > 1 else ''} ({', '.join(f'{c:#x}' for c in b[:3])})"
                    if b else "calls nothing unmatched")
-        if w.names[a].split("(")[0].lstrip("_") in w.saga:
+        r = w.pc_rank(a)
+        if r < 3:
+            why.append(("saga-pc exact, same size", "saga-pc exact", "in saga-pc, not exact")[r])
+        elif w.names[a].split("(")[0].lstrip("_") in w.saga:
             why.append("saga has a body")
         if a in fuzzy:
             why.append(f"stub at {fuzzy[a]:.0f}%")

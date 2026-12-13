@@ -1,5 +1,7 @@
 # inlining and translation units
 
+saga-pc's notes on the same compiler: [`inlining.md`](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/inlining.md), [`fragile-flips.md`](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/fragile-flips.md) (local copy under `ref/saga-pc/docs/compiler/`).
+
 Same-TU inlining, header statics, what VC8 knows about the rest of the TU, and TU boundaries found so far.
 
 - [confirmed] **Callees from another file that appear inlined** (`NuStrCpy`, small file

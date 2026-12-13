@@ -1,5 +1,7 @@
 # C++ classes, vtables and EH
 
+saga-pc's notes on the same compiler: [`idioms.md`](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/idioms.md) (local copy under `ref/saga-pc/docs/compiler/`).
+
 Constructors, destructors, vtable layout, virtual calls and EH frames.
 
 - [confirmed] **Vtables point at incremental-link `jmp` thunks**: a plain pointer search
