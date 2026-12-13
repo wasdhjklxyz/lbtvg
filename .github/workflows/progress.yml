@@ -9,6 +9,10 @@ name: progress
 on:
   push:
     branches: [main]
+  # merges made by auto-merge (.github/workflows/pr.yml) are pushed with the
+  # Actions token, which starts no workflows: rebuild hourly as well
+  schedule:
+    - cron: "41 * * * *"
   workflow_dispatch:
 
 permissions:
