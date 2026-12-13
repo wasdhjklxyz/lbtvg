@@ -33,6 +33,10 @@ functions, an address range, or a source file. `make next`, the
 
 - Your PR says `Closes #<claim>`; merging it closes the claim.
 - 14 quiet days marks it stale, 3 more frees it. Any comment keeps it.
+- `make next` sees claims live. The map and todo list pick up new ones only
+  when main changes, so check the
+  [open claims](https://github.com/wasdhjklxyz/lbtvg/issues?q=is%3Aissue+is%3Aopen+label%3Aclaim)
+  before starting on something you found there.
 
 ## 3. match
 
