@@ -448,19 +448,19 @@ int NuStrNCmp(const char *a, const char *b, int n) {
   return 0;
 }
 
-// Loop top is unaligned in the original; every form tried emits a pad.
-// STUB: LEGOBATMAN 0x006d7900
+// from saga-pc nu2api/nucore_includes.c
+// FUNCTION: LEGOBATMAN 0x006d7900
 int NuStrCpyW(unsigned short *dst, const unsigned short *src) {
-  int n = 0;
-  if (!src) {
-    *dst = n;
-    return n;
+  int count = 0;
+  if (src == NULL) {
+    *dst = 0;
+  } else {
+    do {
+      *dst++ = *src;
+      ++count;
+    } while (*src++ != 0);
   }
-  do {
-    *dst++ = *src;
-    n++;
-  } while (*src++);
-  return n;
+  return count;
 }
 
 // FUNCTION: LEGOBATMAN 0x006d79f0
@@ -1161,22 +1161,26 @@ __int64 NuFilePos(int file) {
 // --- more string helpers
 // ------------------------------------------------------
 
-// STUB: LEGOBATMAN 0x006d7540
+// from saga-pc nu2api/nucore_includes.c
+// FUNCTION: LEGOBATMAN 0x006d7540
 int NuStrNCat(char *dst, const char *src, int n) {
-  int count = 0;
-  while (*dst)
+  int count;
+
+  while (*dst != '\0') {
     dst++;
-  if (src) {
-    while (n) {
+  }
+  count = 0;
+
+  if (src != NULL) {
+    do {
+      if (n == 0) {
+        break;
+      }
       *dst = *src;
-      char c = *src;
       dst++;
       count++;
       n--;
-      src++;
-      if (!c)
-        break;
-    }
+    } while (*(src++) != '\0');
   }
   return count;
 }
@@ -1207,42 +1211,41 @@ int NuStrNCpy(char *dst, const char *src, int n) {
   return count - 1;
 }
 
-// STUB: LEGOBATMAN 0x006d7690
-int NuPadUtf8StrLen(const char *s) {
-  int n = 0;
-  int i = 0;
-  if (*s) {
-    do {
-      unsigned char c = s[i + 1];
-      i++;
-      n++;
-      while (c >= 0x80 && c <= 0xbf) {
-        c = s[i + 1];
-        i++;
-      }
-    } while (s[i]);
+// from saga-pc nu2api/nucore_includes.c
+// FUNCTION: LEGOBATMAN 0x006d7690
+int NuStrLenU(u8 *str) {
+  int offset = 0;
+  int characters = 0;
+
+  while (str[offset] != 0) {
+    characters++;
+    offset++;
+    while (str[offset] >= 0x80 && str[offset] <= 0xbf) {
+      offset++;
+    }
   }
-  return n;
+  return characters;
 }
 
-// STUB: LEGOBATMAN 0x006d76d0
-int NuPadUtf8ByteLen(const char *s, int maxChars) {
-  int i = 0;
-  int n = 0;
-  if (!maxChars)
-    return i;
-  if (*s) {
-    do {
-      unsigned char c = s[i + 1];
-      i++;
-      n++;
-      while (c >= 0x80 && c <= 0xbf) {
-        c = s[i + 1];
-        i++;
-      }
-    } while (maxChars != n && s[i]);
+// from saga-pc nu2api/nucore_includes.c
+// FUNCTION: LEGOBATMAN 0x006d76d0
+int NuStrFindPosU(u8 *text, int character_index) {
+  int index = 0;
+  int count = 0;
+  if (character_index == 0) {
+    return 0;
   }
-  return i;
+  while (text[index] != 0) {
+    index++;
+    count++;
+    while (text[index] >= 0x80 && text[index] <= 0xbf) {
+      index++;
+    }
+    if (character_index == count) {
+      break;
+    }
+  }
+  return index;
 }
 
 // FUNCTION: LEGOBATMAN 0x006d7d60
@@ -1894,7 +1897,7 @@ extern "C" int NuFileExtRemove(char *dest, char *path) {
   return -1;
 }
 
-void NuMemCpy(unsigned char *dst, unsigned char *src, int n);
+void NuMemCpy(void *destination, const void *source, u32 count);
 
 // Small-file (pak item, ids 0x2000..) slot, close, read, seek and size;
 // Mac NuFileSmallFileManager::GetNextSlot/Close/Read/Seek/Size.
@@ -3857,9 +3860,8 @@ u16 NuFileReadWChar(int file) {
   return value;
 }
 
-// STUB: LEGOBATMAN 0x006e0650
-// Register choice for the switch value (orig cx) and the order of the
-// default/blank cases and the comment loop differ.
+// from saga-pc nu2api/nucore_includes.c
+// FUNCTION: LEGOBATMAN 0x006e0650
 int GetLineW(u16 *line, int file) {
   int length = 0;
   int end_of_line;
@@ -3872,71 +3874,70 @@ int GetLineW(u16 *line, int file) {
     switch (character) {
     case '\r':
       NuFileReadWChar(file);
-      // Fall through.
+      /* fall through */
     case '\n':
       if (length == 0 || has_text == 0) {
         has_text = 0;
         break;
       }
-      // Fall through.
+      /* fall through */
     case '\0':
       line[length] = 0;
       return length;
-
     case '"':
       quoted = 1 - quoted;
       has_text = 1;
       line[length++] = character;
       break;
-
     case ';':
-      if (quoted != 0)
-        goto append_character;
+      if (quoted == 0) {
+        if (length == 0 || has_text == 0) {
+          end_of_line = 0;
+          do {
+            character = NuFileReadWChar(file);
+            switch (character) {
+            case '\r':
+              NuFileReadWChar(file);
+              /* fall through */
+            case '\n':
+            case '\0':
+              end_of_line = 1;
+              break;
+            default:
+              break;
+            }
+          } while (end_of_line == 0);
+          length = 0;
+          has_text = 0;
+          break;
+        }
 
-      if (length == 0 || has_text == 0) {
-        end_of_line = 0;
         do {
           character = NuFileReadWChar(file);
           switch (character) {
-          case '\n':
-          case '\0':
-            end_of_line = 1;
-            break;
           case '\r':
             NuFileReadWChar(file);
-            end_of_line = 1;
+            /* fall through */
+          case '\n':
+          case '\0':
+            line[length] = 0;
+            return length;
+          default:
             break;
           }
-        } while (end_of_line == 0);
-        length = 0;
-        has_text = 0;
-        break;
+        } while (1);
+
+        return length;
       }
-
-      do {
-        character = NuFileReadWChar(file);
-        switch (character) {
-        case '\n':
-        case '\0':
-          line[length] = 0;
-          return length;
-        case '\r':
-          NuFileReadWChar(file);
-          line[length] = 0;
-          return length;
-        }
-      } while (true);
-
+      /* fall through */
     default:
-    append_character:
       has_text = 1;
-      line[length++] = character;
-      break;
-
+      /* fall through */
     case ' ':
     case '\t':
-      if (has_text != 0)
+      if (has_text != 0) {
         line[length++] = character;
+      }
       break;
     }
   }
@@ -4192,15 +4193,16 @@ static void DeadZoneValueXY(int *x_value, int *y_value, int deadzone) {
   }
 }
 
-// STUB: LEGOBATMAN 0x006d5880
-// x87 stack scheduling of the MIN/MAX clamps differs (ours 1039 B).
+// from saga-pc nu2api/nucore_includes.c
+// FUNCTION: LEGOBATMAN 0x006d5880
 void NuPadProcessReadData(NUGENERICPAD *pad) {
   float ramp_rate_normal;
 
   pad->digital_buttons_pressed =
-      pad->digital_buttons & ~pad->digital_buttons_prev;
+      (pad->digital_buttons ^ pad->digital_buttons_prev) & pad->digital_buttons;
   pad->digital_buttons_released =
-      ~pad->digital_buttons & pad->digital_buttons_prev;
+      (pad->digital_buttons ^ pad->digital_buttons_prev) &
+      pad->digital_buttons_prev;
   pad->digital_buttons_prev = pad->digital_buttons;
 
   pad->digital_left_x = pad->analog_left_x - ANALOG_CENTER;
@@ -6759,7 +6761,7 @@ typedef struct nufilepakitem_s {
 // GLOBAL: LEGOBATMAN 0x00b038b4
 static i32 fpk_err;
 
-void NuMemCpy(unsigned char *dst, unsigned char *src, int n);
+void NuMemCpy(void *destination, const void *source, u32 count);
 i32 NuFileLoadBuffer(char *name, void *buffer, i32 size);
 
 // FUNCTION: LEGOBATMAN 0x006d3c20

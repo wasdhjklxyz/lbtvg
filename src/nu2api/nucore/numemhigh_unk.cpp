@@ -28,10 +28,8 @@ void NuAllocHighInit(u32 buffer, u32 size) {
   freep->units = size;
 }
 
-// Original keeps freep in esi and previous in edx, reuses the >= flags for
-// the == test and duplicates the return tail; neither saga nor K&R order
-// reproduces it.
-// STUB: LEGOBATMAN 0x006d4440
+// from saga-pc nu2api/nucore_includes.c
+// FUNCTION: LEGOBATMAN 0x006d4440
 void *NuAllocHigh(u32 size) {
   NUMEMHIGHBLOCK *block;
   NUMEMHIGHBLOCK *previous;
@@ -39,22 +37,22 @@ void *NuAllocHigh(u32 size) {
 
   units = (size + sizeof(NUMEMHIGHBLOCK) - 1) / sizeof(NUMEMHIGHBLOCK) + 1;
   previous = freep;
-  block = previous->next;
-  while (block->units < units) {
-    if (block == freep)
+  for (block = previous->next;; previous = block, block = block->next) {
+    if (block->units >= units) {
+      if (block->units == units) {
+        previous->next = block->next;
+      } else {
+        block->units -= units;
+        block += block->units;
+        block->units = units;
+      }
+      freep = previous;
+      return block + 1;
+    }
+    if (block == freep) {
       return 0;
-    previous = block;
-    block = block->next;
+    }
   }
-  if (block->units == units) {
-    previous->next = block->next;
-  } else {
-    block->units -= units;
-    block += block->units;
-    block->units = units;
-  }
-  freep = previous;
-  return block + 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x006d44a0

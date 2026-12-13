@@ -391,23 +391,23 @@ void NuSpecialGetNext(nuhspecial_s *special) {
     special->display_special++;
 }
 
-// STUB: LEGOBATMAN 0x0070f860
-// register pick only: orig keeps the handle in ecx (an "int i = 0" at the top
-// gets ecx but hoists the xor too early).
-int NuSpecialGetInstanceix(nuhspecial_s *special) {
-  int i;
-  nuspecial_s *legacy = special->special;
-  if (legacy != 0) {
-    nugscn_s *scene = special->scene;
-    i = 0;
-    for (; i < scene->instance_count; ++i) {
-      if (&scene->instances[i] == legacy->instance)
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0070f860
+i32 NuSpecialGetInstanceix(nuhspecial_s *handle) {
+  i32 i;
+  if (handle->special != NULL) {
+    for (i = 0; i < handle->scene->instance_count; ++i) {
+      if (&handle->scene->instances[i] ==
+          ((nuspecial_s *)handle->special)->instance) {
         return i;
+      }
     }
     return -1;
   }
-  NUDISPLAYSPECIAL *display = special->display_special;
-  return display != 0 ? display->instance_ix : -1;
+  if (handle->display_special != NULL) {
+    return handle->display_special->instance_ix;
+  }
+  return -1;
 }
 
 // FUNCTION: LEGOBATMAN 0x0070f8b0
@@ -692,20 +692,24 @@ nugspline_s *NuSplineFind(nugscn_s *scene, char *name) {
 char *NuStrIStr(char *str, const char *sub);
 int NuStrNICmp(const char *a, const char *b, int n);
 
-// STUB: LEGOBATMAN 0x00710030
-// esi/edi swapped (count vs spline) against orig; FindAllBeg, same shape,
-// matches.
-int NuSplineFindAllSub(nugscn_s *scene, char *name, nugspline_s **results,
-                       int capacity) {
-  if (capacity <= 0 || scene == 0)
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00710030
+i32 NuSplineFindAllSub(nugscn_s *scene, char *name, nugspline_s **results,
+                       i32 capacity) {
+  i32 count;
+  nugspline_s *spline;
+  i32 index;
+  if (capacity <= 0 || scene == NULL) {
     return 0;
-  nugspline_s *spline = scene->splines;
-  int count = 0;
-  for (int i = 0; i < scene->numsplines; spline++, i++) {
-    if (NuStrIStr(spline->name, name) != 0) {
+  }
+  count = 0;
+  spline = scene->splines;
+  for (index = 0; index < scene->numsplines; ++spline, ++index) {
+    if (NuStrIStr(spline->name, name) != NULL) {
       results[count++] = spline;
-      if (count >= capacity)
-        break;
+      if (count >= capacity) {
+        return count;
+      }
     }
   }
   return count;

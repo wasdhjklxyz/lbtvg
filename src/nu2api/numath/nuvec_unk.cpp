@@ -89,16 +89,17 @@ void NuVecInvScale(nuvec_s *v, nuvec_s *v0, f32 k) {
   v->z = v0->z * ki;
 }
 
-// x87 operand order of two products differs; VC ignores source operand order.
-// STUB: LEGOBATMAN 0x00684d30
-void NuVecCross(nuvec_s *v, nuvec_s *v0, nuvec_s *v1) {
-  f32 y, z;
-  y = v0->z * v1->x - v1->z * v0->x;
-  z = v0->x * v1->y - v1->x * v0->y;
-  v->x = v0->y * v1->z - v1->y * v0->z;
+// from saga-pc nu2api/numath_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00684d30
+void NuVecCross(nuvec_s *out, const nuvec_s *left, const nuvec_s *right) {
+  f32 y;
+  f32 z;
 
-  v->y = y;
-  v->z = z;
+  y = (left->z * right->x) - (left->x * right->z);
+  z = left->x * right->y - left->y * right->x;
+  out->x = left->y * right->z - left->z * right->y;
+  out->y = y;
+  out->z = z;
 }
 
 // FUNCTION: LEGOBATMAN 0x00684df0
@@ -623,121 +624,133 @@ void NuMtxInvR(numtx_s *m, numtx_s *m0) {
   m->m33 = 1.0f;
 }
 
-// saga body; x87 product operand order differs (VC reorders per term).
-// STUB: LEGOBATMAN 0x00686620
+// from saga-pc nu2api/numath_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00686620
 void NuMtxMul(numtx_s *m, numtx_s *m0, numtx_s *m1) {
   numtx_s gm;
 
   if ((m == m0) || (m == m1)) {
-    gm.m00 = m1->m00 * m0->m00 + m1->m10 * m0->m01 + m1->m20 * m0->m02;
-    gm.m01 = m1->m01 * m0->m00 + m1->m11 * m0->m01 + m1->m21 * m0->m02;
-    gm.m02 = m1->m02 * m0->m00 + m1->m12 * m0->m01 + m1->m22 * m0->m02;
+    gm.m00 = (m0->m00 * m1->m00) + (m0->m01 * m1->m10) + (m0->m02 * m1->m20);
+    gm.m01 = (m0->m00 * m1->m01) + (m0->m01 * m1->m11) + (m0->m02 * m1->m21);
+    gm.m02 = (m0->m00 * m1->m02) + (m0->m01 * m1->m12) + (m0->m02 * m1->m22);
     gm.m03 = 0.0f;
-    gm.m10 = m1->m00 * m0->m10 + m1->m10 * m0->m11 + m1->m20 * m0->m12;
-    gm.m11 = m1->m01 * m0->m10 + m1->m11 * m0->m11 + m1->m21 * m0->m12;
-    gm.m12 = m1->m02 * m0->m10 + m1->m12 * m0->m11 + m1->m22 * m0->m12;
+    gm.m10 = (m0->m10 * m1->m00) + (m0->m11 * m1->m10) + (m0->m12 * m1->m20);
+    gm.m11 = (m0->m10 * m1->m01) + (m0->m11 * m1->m11) + (m0->m12 * m1->m21);
+    gm.m12 = (m0->m10 * m1->m02) + (m0->m11 * m1->m12) + (m0->m12 * m1->m22);
     gm.m13 = 0.0f;
-    gm.m20 = m1->m00 * m0->m20 + m1->m10 * m0->m21 + m1->m20 * m0->m22;
-    gm.m21 = m1->m01 * m0->m20 + m1->m11 * m0->m21 + m1->m21 * m0->m22;
-    gm.m22 = m1->m02 * m0->m20 + m1->m12 * m0->m21 + m1->m22 * m0->m22;
+    gm.m20 = (m0->m20 * m1->m00) + (m0->m21 * m1->m10) + (m0->m22 * m1->m20);
+    gm.m21 = (m0->m20 * m1->m01) + (m0->m21 * m1->m11) + (m0->m22 * m1->m21);
+    gm.m22 = (m0->m20 * m1->m02) + (m0->m21 * m1->m12) + (m0->m22 * m1->m22);
     gm.m23 = 0.0f;
-    gm.m30 =
-        m1->m00 * m0->m30 + m1->m10 * m0->m31 + m1->m20 * m0->m32 + m1->m30;
-    gm.m31 =
-        m1->m01 * m0->m30 + m1->m11 * m0->m31 + m1->m21 * m0->m32 + m1->m31;
-    gm.m32 =
-        m1->m02 * m0->m30 + m1->m12 * m0->m31 + m1->m22 * m0->m32 + m1->m32;
+    gm.m30 = (m0->m30 * m1->m00) + (m0->m31 * m1->m10) + (m0->m32 * m1->m20) +
+             m1->m30;
+    gm.m31 = (m0->m30 * m1->m01) + (m0->m31 * m1->m11) + (m0->m32 * m1->m21) +
+             m1->m31;
+    gm.m32 = (m0->m30 * m1->m02) + (m0->m31 * m1->m12) + (m0->m32 * m1->m22) +
+             m1->m32;
     gm.m33 = 1.0f;
     *m = gm;
   } else {
-    m->m00 = m1->m00 * m0->m00 + m1->m10 * m0->m01 + m1->m20 * m0->m02;
-    m->m01 = m1->m01 * m0->m00 + m1->m11 * m0->m01 + m1->m21 * m0->m02;
-    m->m02 = m1->m02 * m0->m00 + m1->m12 * m0->m01 + m1->m22 * m0->m02;
+    m->m00 = (m0->m00 * m1->m00) + (m0->m01 * m1->m10) + (m0->m02 * m1->m20);
+    m->m01 = (m0->m00 * m1->m01) + (m0->m01 * m1->m11) + (m0->m02 * m1->m21);
+    m->m02 = (m0->m00 * m1->m02) + (m0->m01 * m1->m12) + (m0->m02 * m1->m22);
     m->m03 = 0.0f;
-    m->m10 = m1->m00 * m0->m10 + m1->m10 * m0->m11 + m1->m20 * m0->m12;
-    m->m11 = m1->m01 * m0->m10 + m1->m11 * m0->m11 + m1->m21 * m0->m12;
-    m->m12 = m1->m02 * m0->m10 + m1->m12 * m0->m11 + m1->m22 * m0->m12;
+    m->m10 = (m0->m10 * m1->m00) + (m0->m11 * m1->m10) + (m0->m12 * m1->m20);
+    m->m11 = (m0->m10 * m1->m01) + (m0->m11 * m1->m11) + (m0->m12 * m1->m21);
+    m->m12 = (m0->m10 * m1->m02) + (m0->m11 * m1->m12) + (m0->m12 * m1->m22);
     m->m13 = 0.0f;
-    m->m20 = m1->m00 * m0->m20 + m1->m10 * m0->m21 + m1->m20 * m0->m22;
-    m->m21 = m1->m01 * m0->m20 + m1->m11 * m0->m21 + m1->m21 * m0->m22;
-    m->m22 = m1->m02 * m0->m20 + m1->m12 * m0->m21 + m1->m22 * m0->m22;
+    m->m20 = (m0->m20 * m1->m00) + (m0->m21 * m1->m10) + (m0->m22 * m1->m20);
+    m->m21 = (m0->m20 * m1->m01) + (m0->m21 * m1->m11) + (m0->m22 * m1->m21);
+    m->m22 = (m0->m20 * m1->m02) + (m0->m21 * m1->m12) + (m0->m22 * m1->m22);
     m->m23 = 0.0f;
-    m->m30 =
-        m1->m00 * m0->m30 + m1->m10 * m0->m31 + m1->m20 * m0->m32 + m1->m30;
-    m->m31 =
-        m1->m01 * m0->m30 + m1->m11 * m0->m31 + m1->m21 * m0->m32 + m1->m31;
-    m->m32 =
-        m1->m02 * m0->m30 + m1->m12 * m0->m31 + m1->m22 * m0->m32 + m1->m32;
+    m->m30 = (m0->m30 * m1->m00) + (m0->m31 * m1->m10) + (m0->m32 * m1->m20) +
+             m1->m30;
+    m->m31 = (m0->m30 * m1->m01) + (m0->m31 * m1->m11) + (m0->m32 * m1->m21) +
+             m1->m31;
+    m->m32 = (m0->m30 * m1->m02) + (m0->m31 * m1->m12) + (m0->m32 * m1->m22) +
+             m1->m32;
     m->m33 = 1.0f;
   }
 }
 
-// saga body; x87 product operand order differs (VC reorders per term).
-// STUB: LEGOBATMAN 0x006868f0
+// from saga-pc nu2api/numath_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006868f0
 void NuMtxMulR(numtx_s *m, numtx_s *m0, numtx_s *m1) {
   numtx_s gm;
 
   if ((m == m0) || (m == m1)) {
-    gm.m00 = m1->m00 * m0->m00 + m1->m10 * m0->m01 + m1->m20 * m0->m02;
-    gm.m01 = m1->m01 * m0->m00 + m1->m11 * m0->m01 + m1->m21 * m0->m02;
-    gm.m02 = m1->m02 * m0->m00 + m1->m12 * m0->m01 + m1->m22 * m0->m02;
+    gm.m00 = (m0->m00 * m1->m00) + (m0->m01 * m1->m10) + (m0->m02 * m1->m20);
+    gm.m01 = (m0->m00 * m1->m01) + (m0->m01 * m1->m11) + (m0->m02 * m1->m21);
+    gm.m02 = (m0->m00 * m1->m02) + (m0->m01 * m1->m12) + (m0->m02 * m1->m22);
     gm.m03 = 0.0;
-    gm.m10 = m1->m00 * m0->m10 + m1->m10 * m0->m11 + m1->m20 * m0->m12;
-    gm.m11 = m1->m01 * m0->m10 + m1->m11 * m0->m11 + m1->m21 * m0->m12;
-    gm.m12 = m1->m02 * m0->m10 + m1->m12 * m0->m11 + m1->m22 * m0->m12;
+    gm.m10 = (m0->m10 * m1->m00) + (m0->m11 * m1->m10) + (m0->m12 * m1->m20);
+    gm.m11 = (m0->m10 * m1->m01) + (m0->m11 * m1->m11) + (m0->m12 * m1->m21);
+    gm.m12 = (m0->m10 * m1->m02) + (m0->m11 * m1->m12) + (m0->m12 * m1->m22);
     gm.m13 = 0.0;
-    gm.m20 = m1->m00 * m0->m20 + m1->m10 * m0->m21 + m1->m20 * m0->m22;
-    gm.m21 = m1->m01 * m0->m20 + m1->m11 * m0->m21 + m1->m21 * m0->m22;
-    gm.m22 = m1->m02 * m0->m20 + m1->m12 * m0->m21 + m1->m22 * m0->m22;
+    gm.m20 = (m0->m20 * m1->m00) + (m0->m21 * m1->m10) + (m0->m22 * m1->m20);
+    gm.m21 = (m0->m20 * m1->m01) + (m0->m21 * m1->m11) + (m0->m22 * m1->m21);
+    gm.m22 = (m0->m20 * m1->m02) + (m0->m21 * m1->m12) + (m0->m22 * m1->m22);
     gm.m23 = 0.0;
     gm.m30 = gm.m31 = gm.m32 = 0.0f;
     gm.m33 = 1.0;
     *m = gm;
   } else {
-    m->m00 = m1->m00 * m0->m00 + m1->m10 * m0->m01 + m1->m20 * m0->m02;
-    m->m01 = m1->m01 * m0->m00 + m1->m11 * m0->m01 + m1->m21 * m0->m02;
-    m->m02 = m1->m02 * m0->m00 + m1->m12 * m0->m01 + m1->m22 * m0->m02;
+    m->m00 = (m0->m00 * m1->m00) + (m0->m01 * m1->m10) + (m0->m02 * m1->m20);
+    m->m01 = (m0->m00 * m1->m01) + (m0->m01 * m1->m11) + (m0->m02 * m1->m21);
+    m->m02 = (m0->m00 * m1->m02) + (m0->m01 * m1->m12) + (m0->m02 * m1->m22);
     m->m03 = 0.0;
-    m->m10 = m1->m00 * m0->m10 + m1->m10 * m0->m11 + m1->m20 * m0->m12;
-    m->m11 = m1->m01 * m0->m10 + m1->m11 * m0->m11 + m1->m21 * m0->m12;
-    m->m12 = m1->m02 * m0->m10 + m1->m12 * m0->m11 + m1->m22 * m0->m12;
+    m->m10 = (m0->m10 * m1->m00) + (m0->m11 * m1->m10) + (m0->m12 * m1->m20);
+    m->m11 = (m0->m10 * m1->m01) + (m0->m11 * m1->m11) + (m0->m12 * m1->m21);
+    m->m12 = (m0->m10 * m1->m02) + (m0->m11 * m1->m12) + (m0->m12 * m1->m22);
     m->m13 = 0.0;
-    m->m20 = m1->m00 * m0->m20 + m1->m10 * m0->m21 + m1->m20 * m0->m22;
-    m->m21 = m1->m01 * m0->m20 + m1->m11 * m0->m21 + m1->m21 * m0->m22;
-    m->m22 = m1->m02 * m0->m20 + m1->m12 * m0->m21 + m1->m22 * m0->m22;
+    m->m20 = (m0->m20 * m1->m00) + (m0->m21 * m1->m10) + (m0->m22 * m1->m20);
+    m->m21 = (m0->m20 * m1->m01) + (m0->m21 * m1->m11) + (m0->m22 * m1->m21);
+    m->m22 = (m0->m20 * m1->m02) + (m0->m21 * m1->m12) + (m0->m22 * m1->m22);
     m->m23 = 0.0;
     m->m30 = m->m31 = m->m32 = 0.0f;
     m->m33 = 1.0;
   }
 }
 
-// saga body; x87 product operand order differs (VC reorders per term).
-// STUB: LEGOBATMAN 0x00686d80
-void NuMtxInvRSS(numtx_s *inv, numtx_s *T) {
-  numtx_s gm;
+// from saga-pc nu2api/numath_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00686d80
+void NuMtxInvRSS(numtx_s *inverse, numtx_s *matrix) {
+  numtx_s result;
+  f32 determinant;
+  f32 inverse_determinant;
 
-  f32 det = T->m00 * (T->m11 * T->m22 - T->m12 * T->m21) -
-            T->m01 * (T->m10 * T->m22 - T->m12 * T->m20) +
-            T->m02 * (T->m10 * T->m21 - T->m11 * T->m20);
-  f32 invdet = det == 0.0f ? 0.0f : 1.0f / det;
+  determinant =
+      (matrix->m00 * (matrix->m11 * matrix->m22 - matrix->m12 * matrix->m21)) -
+      (matrix->m01 * (matrix->m10 * matrix->m22 - matrix->m12 * matrix->m20)) +
+      (matrix->m02 * (matrix->m10 * matrix->m21 - matrix->m11 * matrix->m20));
+  inverse_determinant = determinant != 0.0f ? 1.0f / determinant : 0.0f;
 
-  gm.m00 = (T->m11 * T->m22 - T->m12 * T->m21) * invdet;
-  gm.m10 = (T->m10 * T->m22 - T->m12 * T->m20) * -invdet;
-  gm.m20 = (T->m10 * T->m21 - T->m11 * T->m20) * invdet;
-  gm.m01 = (T->m01 * T->m22 - T->m02 * T->m21) * -invdet;
-  gm.m11 = (T->m00 * T->m22 - T->m02 * T->m20) * invdet;
-  gm.m21 = (T->m00 * T->m21 - T->m01 * T->m20) * -invdet;
-  gm.m02 = (T->m01 * T->m12 - T->m02 * T->m11) * invdet;
-  gm.m12 = (T->m00 * T->m12 - T->m02 * T->m10) * -invdet;
-  gm.m22 = (T->m00 * T->m11 - T->m01 * T->m10) * invdet;
-  gm.m03 = 0.0f;
-  gm.m13 = 0.0f;
-  gm.m23 = 0.0f;
-  gm.m33 = 1.0f;
-  gm.m30 = 0.0f;
-  gm.m31 = 0.0f;
-  gm.m32 = 0.0f;
-  *inv = gm;
+  result.m00 = (matrix->m11 * matrix->m22 - matrix->m12 * matrix->m21) *
+               inverse_determinant;
+  result.m10 = (matrix->m10 * matrix->m22 - matrix->m12 * matrix->m20) *
+               -inverse_determinant;
+  result.m20 = (matrix->m10 * matrix->m21 - matrix->m11 * matrix->m20) *
+               inverse_determinant;
+  result.m01 = (matrix->m01 * matrix->m22 - matrix->m02 * matrix->m21) *
+               -inverse_determinant;
+  result.m11 = (matrix->m00 * matrix->m22 - matrix->m02 * matrix->m20) *
+               inverse_determinant;
+  result.m21 = (matrix->m00 * matrix->m21 - matrix->m01 * matrix->m20) *
+               -inverse_determinant;
+  result.m02 = (matrix->m01 * matrix->m12 - matrix->m02 * matrix->m11) *
+               inverse_determinant;
+  result.m12 = (matrix->m00 * matrix->m12 - matrix->m02 * matrix->m10) *
+               -inverse_determinant;
+  result.m22 = (matrix->m00 * matrix->m11 - matrix->m01 * matrix->m10) *
+               inverse_determinant;
+  result.m03 = 0.0f;
+  result.m13 = 0.0f;
+  result.m23 = 0.0f;
+  result.m33 = 1.0f;
+  result.m30 = 0.0f;
+  result.m31 = 0.0f;
+  result.m32 = 0.0f;
+  *inverse = result;
 }
 
 void NuMtxAlignX(numtx_s *m, nuvec_s *v);
@@ -844,17 +857,18 @@ void NuMtxGetTranslation(numtx_s *m, nuvec_s *t) {
   t->z = m->m32;
 }
 
-// saga body (NuFdiv inline); one product loads its operands the other way.
-// STUB: LEGOBATMAN 0x006876d0
+// from saga-pc nu2api/numath_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006876d0
 void NuMtxAlignX(numtx_s *m, nuvec_s *v) {
+  f32 s;
   m->m00 = v->x;
   m->m01 = v->y;
   m->m02 = v->z;
-  m->m20 = m->m01 * m->m12 - m->m02 * m->m11;
-  m->m21 = m->m02 * m->m10 - m->m00 * m->m12;
-  m->m22 = m->m00 * m->m11 - m->m01 * m->m10;
+  m->m20 = (m->m01 * m->m12) - (m->m02 * m->m11);
+  m->m21 = (m->m02 * m->m10) - (m->m00 * m->m12);
+  m->m22 = (m->m00 * m->m11) - (m->m01 * m->m10);
 
-  f32 s = NuFsqrt(m->m20 * m->m20 + m->m21 * m->m21 + m->m22 * m->m22);
+  s = NuFsqrt(m->m20 * m->m20 + m->m21 * m->m21 + m->m22 * m->m22);
   s = NuFdiv(1.0f, s);
 
   m->m20 = m->m20 * s;
@@ -865,25 +879,26 @@ void NuMtxAlignX(numtx_s *m, nuvec_s *v) {
   m->m12 = m->m20 * m->m01 - m->m21 * m->m00;
 }
 
-// saga body (NuFdiv inline); one product loads its operands the other way.
-// STUB: LEGOBATMAN 0x006877e0
+// from saga-pc nu2api/numath_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006877e0
 void NuMtxAlignY(numtx_s *m, nuvec_s *v) {
+  f32 s;
   m->m10 = v->x;
   m->m11 = v->y;
   m->m12 = v->z;
-  m->m00 = m->m11 * m->m22 - m->m12 * m->m21;
-  m->m01 = m->m12 * m->m20 - m->m10 * m->m22;
-  m->m02 = m->m10 * m->m21 - m->m11 * m->m20;
+  m->m00 = (m->m11 * m->m22) - (m->m12 * m->m21);
+  m->m01 = (m->m12 * m->m20) - (m->m10 * m->m22);
+  m->m02 = (m->m10 * m->m21) - (m->m11 * m->m20);
 
-  f32 s = NuFsqrt(m->m00 * m->m00 + m->m01 * m->m01 + m->m02 * m->m02);
+  s = NuFsqrt(m->m00 * m->m00 + m->m01 * m->m01 + m->m02 * m->m02);
   s = NuFdiv(1.0f, s);
 
   m->m00 = m->m00 * s;
   m->m01 = m->m01 * s;
   m->m02 = m->m02 * s;
-  m->m20 = m->m01 * m->m12 - m->m02 * m->m11;
-  m->m21 = m->m02 * m->m10 - m->m00 * m->m12;
-  m->m22 = m->m00 * m->m11 - m->m01 * m->m10;
+  m->m20 = (m->m01 * m->m12) - (m->m02 * m->m11);
+  m->m21 = (m->m02 * m->m10) - (m->m00 * m->m12);
+  m->m22 = (m->m00 * m->m11) - (m->m01 * m->m10);
 }
 
 // FUNCTION: LEGOBATMAN 0x00687f10
