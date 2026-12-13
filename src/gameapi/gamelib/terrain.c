@@ -706,7 +706,72 @@ NUVEC TerCrossProduct(NUVEC *a, NUVEC *b) {
   return result;
 }
 
-void TerrDraw(TERRAIN_SHAPE *terrain, i16 index);
+void NuRndrLine3dDbg(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1,
+                     i32 colour);
+
+// STUB: LEGOBATMAN 0x00564da0
+void TerrDraw(TERRAIN_SHAPE *terrain, i16 index) {
+  NUVEC *origin;
+  i32 i;
+  f32 t;
+  f64 x;
+  f64 y;
+  f64 z;
+  u8 blue = index & 0x80;
+  u8 green = index << 6;
+
+  if (!(terrain->normals[1].y > 65535.0)) {
+    for (i = 0; i <= 1; ++i) {
+      t = (f32)i;
+      NuRndrLine3dDbg(CurTerr->groups[index].origin.x + terrain->vectors[0].x +
+                          (terrain->vectors[1].x - terrain->vectors[0].x) * t,
+                      CurTerr->groups[index].origin.y + terrain->vectors[0].y +
+                          (terrain->vectors[1].y - terrain->vectors[0].y) * t,
+                      CurTerr->groups[index].origin.z + terrain->vectors[0].z +
+                          (terrain->vectors[1].z - terrain->vectors[0].z) * t,
+                      CurTerr->groups[index].origin.x + terrain->vectors[2].x +
+                          (terrain->vectors[3].x - terrain->vectors[2].x) * t,
+                      CurTerr->groups[index].origin.y + terrain->vectors[2].y +
+                          (terrain->vectors[3].y - terrain->vectors[2].y) * t,
+                      CurTerr->groups[index].origin.z + terrain->vectors[2].z +
+                          (terrain->vectors[3].z - terrain->vectors[2].z) * t,
+                      (green << 8) + blue);
+    }
+    for (i = 0; i <= 1; ++i) {
+      t = (f32)i;
+      NuRndrLine3dDbg(CurTerr->groups[index].origin.x + terrain->vectors[0].x +
+                          (terrain->vectors[2].x - terrain->vectors[0].x) * t,
+                      CurTerr->groups[index].origin.y + terrain->vectors[0].y +
+                          (terrain->vectors[2].y - terrain->vectors[0].y) * t,
+                      CurTerr->groups[index].origin.z + terrain->vectors[0].z +
+                          (terrain->vectors[2].z - terrain->vectors[0].z) * t,
+                      CurTerr->groups[index].origin.x + terrain->vectors[1].x +
+                          (terrain->vectors[3].x - terrain->vectors[1].x) * t,
+                      CurTerr->groups[index].origin.y + terrain->vectors[1].y +
+                          (terrain->vectors[3].y - terrain->vectors[1].y) * t,
+                      CurTerr->groups[index].origin.z + terrain->vectors[1].z +
+                          (terrain->vectors[3].z - terrain->vectors[1].z) * t,
+                      (green << 8) + blue);
+    }
+  }
+  origin = &CurTerr->groups[index].origin;
+  z = (f64)origin->z + terrain->vectors[0].z;
+  y = (f64)origin->y + terrain->vectors[0].y;
+  x = (f64)origin->x + terrain->vectors[0].x;
+  NuRndrLine3dDbg(x, y, z, x + terrain->normals[0].x * (f64)0.4f,
+                  y + terrain->normals[0].y * (f64)0.4f,
+                  z + terrain->normals[0].z * (f64)0.4f, (green << 8) + blue);
+  if (terrain->normals[1].y < 65536.0) {
+    origin = &CurTerr->groups[index].origin;
+    z = (f64)origin->z + terrain->vectors[3].z;
+    y = (f64)origin->y + terrain->vectors[3].y;
+    x = (f64)origin->x + terrain->vectors[3].x;
+    NuRndrLine3dDbg(x, y, z, x + terrain->normals[1].x * (f64)0.4f,
+                    y + terrain->normals[1].y * (f64)0.4f,
+                    z + terrain->normals[1].z * (f64)0.4f, (green << 8) + blue);
+  }
+}
+
 void TerrDrawPlat(TERRAIN_SHAPE *terrain, i16 index);
 void SphereDrawEx(NUVEC *centre, f32 radius, f32 vertical_scale, i32 colour);
 void NuVec4MtxTransformVU0(NUVEC4 *out, NUVEC4 *in, void *m);
