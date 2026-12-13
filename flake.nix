@@ -60,33 +60,25 @@
             ];
           };
 
-          default = pkgs.mkShell {
-            name = "lbtvg";
+          # what make check, make fmt-check and the toolchain scripts need, and
+          # nothing else: CI uses this one (.github/workflows/check.yml)
+          ci = pkgs.mkShell {
+            name = "lbtvg-ci";
 
             packages = [
-              ghidra
               python
               wibo
             ]
             ++ (with pkgs; [
               gnumake
               curl
-              file
-              binutils # objdump/strings on PE
-              llvmPackages.bintools-unwrapped # llvm-objdump/llvm-ar on COFF .obj and .lib
+              llvmPackages.bintools-unwrapped # llvm-objdump/llvm-ar/llvm-undname on COFF .obj and .lib
               llvmPackages.clang-unwrapped # clangd + clang-format, unwrapped: no host headers leak into the LSP
-              objdiff
-              depotdownloader
               p7zip # tools/vc8.sh
               msitools # tools/vc8.sh
               cabextract # tools/vc8.sh, tools/dxsdk.sh
               unzip # tools/dxsdk.sh
             ]);
-
-            env = {
-              ANALYZE_HEADLESS = "ghidra-analyzeHeadless";
-              GHIDRA_RUN = "ghidra";
-            };
 
             # where tools/vc8.sh puts the compiler (repo-local, gitignored);
             # export LBTVG_TOOLCHAIN before nix develop to keep it elsewhere
@@ -96,6 +88,26 @@
               export WINSDK6="$LBTVG_TOOLCHAIN/winsdk6"
               export DXSDK="$LBTVG_TOOLCHAIN/dxsdk"
             '';
+          };
+
+          default = pkgs.mkShell {
+            name = "lbtvg";
+            inputsFrom = [ self.devShells.${system}.ci ];
+
+            packages = [
+              ghidra
+            ]
+            ++ (with pkgs; [
+              file
+              binutils # objdump/strings on PE
+              objdiff
+              depotdownloader
+            ]);
+
+            env = {
+              ANALYZE_HEADLESS = "ghidra-analyzeHeadless";
+              GHIDRA_RUN = "ghidra";
+            };
           };
         }
       );
