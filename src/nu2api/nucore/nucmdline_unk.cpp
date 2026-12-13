@@ -15,10 +15,11 @@ struct nucmdline_s {
 // GLOBAL: LEGOBATMAN 0x00b038e0
 nucmdline_s nucmdline;
 
-// Original loads both values before either store; neither plain globals nor
-// this struct reproduce that ordering.
-// STUB: LEGOBATMAN 0x006d5540
-void NuCommandLine(int *argc, char ***argv) {
+// __restrict: without it VC8 reloads through argv after the first store,
+// unlike the original.
+// from saga-pc nu2api/nucore_includes.c
+// FUNCTION: LEGOBATMAN 0x006d5540
+void NuCommandLine(int *__restrict argc, char ***__restrict argv) {
   nucmdline.argc = *argc;
   nucmdline.argv = *argv;
 }

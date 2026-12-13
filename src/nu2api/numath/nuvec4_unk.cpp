@@ -32,3 +32,13 @@ void Unk_InlineUser_nuvec4_unk(f32 *v, f32 a, i32 i) {
   v[1] = NuCosApprox(i);
   NuVec4Set(v, a, a, a, a);
 }
+
+// d3dx9math.h
+extern "C" numtx_s *__stdcall
+D3DXMatrixMultiply(numtx_s *out, const numtx_s *m1, const numtx_s *m2);
+
+// from saga-pc nu2api/numaths.c
+// FUNCTION: LEGOBATMAN 0x00691ed0
+void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right) {
+  D3DXMatrixMultiply(result, left, right);
+}

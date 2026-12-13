@@ -68,18 +68,19 @@ char g_texAnmVars[0x100][0x15];
 // GLOBAL: LEGOBATMAN 0x029e3b20
 int g_texAnmNameOp[0x40];
 
-// Line number of the allocation in TT's file is 564; it is an immediate. Only
-// esi/edi are swapped against the original; not matched yet.
-// STUB: LEGOBATMAN 0x00711580
-NuTexAnm *NuTexAnmCreate(int *heap, int p2, int p3, int p4) {
+// Line number of the allocation in TT's file is 564; it is an immediate.
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00711580
+NuTexAnm *NuTexAnimEnvCreate(int *heap, int p2, int p3, int p4) {
   NuTexAnm *anm;
-  if (heap) {
-    anm = (NuTexAnm *)((*heap + 3) & ~3);
-    *heap = (int)anm + 0xec;
+  if (heap != NULL) {
+    *heap = (*heap + 3) & ~3u;
+    anm = (NuTexAnm *)*heap;
+    *heap += sizeof(NuTexAnm);
   } else {
-    anm = (NuTexAnm *)NuMemAllocUnk006e1d50(0xec, __FILE__, 564);
+    anm = (NuTexAnm *)NuMemAllocUnk006e1d50(sizeof(NuTexAnm), __FILE__, 564);
   }
-  if (anm) {
+  if (anm != NULL) {
     anm->f0 = p4;
     anm->f4 = 0;
     anm->f88 = 0;
@@ -90,10 +91,11 @@ NuTexAnm *NuTexAnmCreate(int *heap, int p2, int p3, int p4) {
     anm->fdc = p2;
     anm->fe0 = p3;
     anm->fe4 = 0;
-    if (heap)
-      anm->flags &= ~1;
-    else
+    if (heap != NULL) {
+      anm->flags &= ~1u;
+    } else {
       anm->flags |= 1;
+    }
   }
   return anm;
 }

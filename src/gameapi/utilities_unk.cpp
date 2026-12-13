@@ -779,17 +779,28 @@ i32 LineIntersectSphere(NUVEC *origin, NUVEC *direction, NUVEC *center,
 
 // name is a Mac pairing hint (order): verify
 // from saga legoapi/misc/utilities.cpp
-// STUB: LEGOBATMAN 0x005b00d0
-// skipped: x87 scheduling differs (orig keeps deltas on the stack, spills dot
-// products); not attempted.
-bool LineIntersectCircle(NUVEC *origin, NUVEC *direction, NUVEC *center,
-                         f32 radius_squared) {
-  f32 x = center->x - origin->x;
-  f32 z = center->z - origin->z;
-  f32 projection = direction->x * x + direction->z * z;
-  if (projection >= 0.0f)
-    return x * x + z * z - projection * projection <= radius_squared;
-  return false;
+// from saga-pc legoapi/utilities.cpp
+// FUNCTION: LEGOBATMAN 0x005b00d0
+i32 LineIntersectCircle(NUVEC *origin, NUVEC *direction, NUVEC *center,
+                        f32 radius_squared) {
+  NUVEC delta;
+  f32 projection;
+  f32 point_squared;
+  f32 projection_squared;
+  f32 distance;
+  delta.x = center->x - origin->x;
+  delta.z = center->z - origin->z;
+  projection = direction->x * delta.x + direction->z * delta.z;
+  if (projection < 0.0f) {
+    return 0;
+  }
+  point_squared = delta.x * delta.x + delta.z * delta.z;
+  projection_squared = projection * projection;
+  distance = point_squared - projection_squared;
+  if (distance <= radius_squared) {
+    return 1;
+  }
+  return 0;
 }
 
 #if 0

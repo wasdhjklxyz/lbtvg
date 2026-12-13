@@ -1131,18 +1131,18 @@ i32 Condition_InLayerInit(AISYS_s *sys, char *str, AISCRIPT_s *script) {
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x00451980
-// return-block layout differs (original orders the shared epilogues 2, 1, -1,
-// 0)
+// from saga-pc legogame/gameaiscript.cpp
+// FUNCTION: LEGOBATMAN 0x00451980
 i32 Condition_SideInit(AISYS_s *sys, char *str, AISCRIPT_s *script) {
-  if (!str)
-    return 0;
-  if (!NuStrICmp(str, "baddy") || !NuStrICmp(str, "baddie"))
-    return -1;
-  if (!NuStrICmp(str, "goody") || !NuStrICmp(str, "goodie"))
-    return 1;
-  if (!NuStrICmp(str, "goodybaddy") || !NuStrICmp(str, "goodiebaddie"))
-    return 2;
+  if (str != NULL) {
+    if (NuStrICmp(str, "baddy") == 0 || NuStrICmp(str, "baddie") == 0)
+      return -1;
+    if (NuStrICmp(str, "goody") == 0 || NuStrICmp(str, "goodie") == 0)
+      return 1;
+    if (NuStrICmp(str, "goodybaddy") == 0 ||
+        NuStrICmp(str, "goodiebaddie") == 0)
+      return 2;
+  }
   return 0;
 }
 

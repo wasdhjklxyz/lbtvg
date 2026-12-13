@@ -632,23 +632,25 @@ i32 FullDeflectTest(NUVEC *normal, NUVEC *movement, NUVEC *result) {
   return deflection > 0.0f;
 }
 
-// STUB: LEGOBATMAN 0x0056fa50
-// frame only: orig keeps original_length in the dead `movement` slot (no
-// own locals); ours gives it a 4-byte local (push ecx) and shifts offsets.
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0056fa50
 void FullDeflectSize(NUVEC *normal, NUVEC *movement, NUVEC *result) {
-  f32 deflection = (-movement->y * normal->y) + (-movement->x * normal->x) +
-                   (-movement->z * normal->z);
-  f32 original_length =
-      NuFsqrt(movement->x * movement->x + movement->y * movement->y +
-              movement->z * movement->z);
+  const f32 reverse_x = -movement->x;
+  const f32 reverse_y = -movement->y;
+  const f32 reverse_z = -movement->z;
+  f32 deflection =
+      reverse_y * normal->y + reverse_x * normal->x + reverse_z * normal->z;
+  f32 original_length = (movement->z * movement->z) +
+                        (movement->y * movement->y + movement->x * movement->x);
   f32 deflected_length;
-  result->x = normal->x * deflection + movement->x;
-  result->y = normal->y * deflection + movement->y;
-  result->z = normal->z * deflection + movement->z;
+  original_length = NuFsqrt(original_length);
+  result->x = (normal->x * deflection) + movement->x;
+  result->y = (normal->y * deflection) + movement->y;
+  result->z = (normal->z * deflection) + movement->z;
   deflected_length = NuFsqrt(result->x * result->x + result->y * result->y +
                              result->z * result->z);
   if (deflected_length != 0.0f) {
-    f32 scale = (original_length * 0.75f) / deflected_length + 0.25f;
+    f32 scale = (original_length * 0.75) / deflected_length + 0.25;
     result->x *= scale;
     result->y *= scale;
     result->z *= scale;
@@ -664,19 +666,21 @@ void FullReflect(NUVEC *normal, NUVEC *movement, NUVEC *result) {
   result->z = normal->z * reflection * 2.0f + movement->z;
 }
 
-// STUB: LEGOBATMAN 0x0056fbb0
-// frame only: orig keeps original_length in the dead `movement` slot (no
-// own locals); ours gives it a 4-byte local (push ecx) and shifts offsets.
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0056fbb0
 void FullReflectTest(NUVEC *normal, NUVEC *movement, NUVEC *result) {
-  f32 deflection = (-movement->y * normal->y) + (-movement->x * normal->x) +
-                   (-movement->z * normal->z);
-  f32 original_length =
-      NuFsqrt(movement->x * movement->x + movement->y * movement->y +
-              movement->z * movement->z);
+  const f32 reverse_x = -movement->x;
+  const f32 reverse_y = -movement->y;
+  const f32 reverse_z = -movement->z;
+  f32 deflection =
+      reverse_y * normal->y + reverse_x * normal->x + reverse_z * normal->z;
+  f32 original_length = movement->y * movement->y + movement->x * movement->x +
+                        movement->z * movement->z;
   f32 deflected_length;
-  result->x = normal->x * deflection * 2.0f + movement->x;
-  result->y = normal->y * deflection * 2.0f + movement->y;
-  result->z = normal->z * deflection * 2.0f + movement->z;
+  original_length = NuFsqrt(original_length);
+  result->x = (normal->x * deflection) * 2.0 + movement->x;
+  result->y = (normal->y * deflection) * 2.0 + movement->y;
+  result->z = (normal->z * deflection) * 2.0 + movement->z;
   deflected_length = NuFsqrt(result->x * result->x + result->y * result->y +
                              result->z * result->z);
   if (deflected_length != 0.0f) {
@@ -938,26 +942,32 @@ void NewTerrHitInfo(u8 *info) {
   info[3] = TerrPolyInfo.normal_flags;
 }
 
-#define TER_MIN(a, b) ((a) < (b) ? (a) : (b))
-#define TER_MAX(a, b) ((a) > (b) ? (a) : (b))
-
-// STUB: LEGOBATMAN 0x005724c0
-// x87: the MIN/MAX clamps and the final position/offset sums compare and
-// load in a different order; first products also swap operands.
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x005724c0
 void TerrainSideClamp(NUVEC *axis, NUVEC *position) {
+  f32 forward = axis->x * TerrShape->offset.x + TerrShape->offset.z * axis->z;
+  f32 side = axis->z * TerrShape->offset.x - axis->x * TerrShape->offset.z;
   TERRAIN_AXIS_FREEDOM_SHAPE *shape = TerrShape;
-  f32 forward = axis->x * shape->offset.x + shape->offset.z * axis->z;
-  f32 side = axis->z * shape->offset.x - axis->x * shape->offset.z;
   f32 negative_radius;
-  forward = TER_MIN(shape->radius, forward);
+  if (forward > shape->radius) {
+    forward = shape->radius;
+  }
   negative_radius = -shape->radius;
-  forward = TER_MAX(negative_radius, forward);
-  side = TER_MIN(shape->radius * 0.2f, side);
-  side = TER_MAX(negative_radius * 0.2f, side);
-  position->x -= (axis->x * forward + axis->z * side) - shape->offset.x;
-  position->z -= (axis->z * forward - axis->x * side) - shape->offset.z;
-  shape->offset.x = axis->x * forward + axis->z * side;
-  shape->offset.z = axis->z * forward - axis->x * side;
+  if (forward < negative_radius) {
+    forward = negative_radius;
+  }
+  if (side > shape->radius * (f64)0.2f) {
+    side = shape->radius * (f64)0.2f;
+  }
+  if (side < negative_radius * (f64)0.2f) {
+    side = negative_radius * (f64)0.2f;
+  }
+
+  position->x -= axis->x * forward + side * axis->z - shape->offset.x;
+  position->z -= forward * axis->z - axis->x * side - shape->offset.z;
+
+  shape->offset.x = axis->x * forward + side * axis->z;
+  shape->offset.z = forward * axis->z - side * axis->x;
 }
 
 // FUNCTION: LEGOBATMAN 0x00572b10
@@ -1202,16 +1212,18 @@ void UpdatePlatinst(i32 index, void *object) {
 // FUNCTION: LEGOBATMAN 0x005743f0
 void OffPlat(void) {}
 
-// STUB: LEGOBATMAN 0x00574400
-// orig loads PlatImpactId into eax and stores an immediate -1 at the end;
-// ours CSEs -1 into ecx and (static) hoists the store above the copies.
-void PlatImpactInfo(NUVEC *normal, i32 *material0, i32 *material1) {
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00574400
+i32 PlatImpactInfo(NUVEC *normal, i32 *material0, i32 *material1) {
+  i32 id;
   if (PlatImpactId != -1) {
     *normal = PlatImpactNorm;
     *material0 = PlatImpactTer.material[0];
     *material1 = PlatImpactTer.material[1];
   }
+  id = PlatImpactId;
   PlatImpactId = -1;
+  return id;
 }
 
 // FUNCTION: LEGOBATMAN 0x00574450
