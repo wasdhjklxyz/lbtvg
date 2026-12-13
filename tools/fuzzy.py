@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Fuzzy match scores for STUBs: how close a stub's compiled code is to the
-original, as a percentage (for decomp.dev's "fuzzy match" bar).
+original, as a percentage (the progress map's stub bars).
 
     tools/fuzzy.py [--force]     print "addr pct name" for every stub
 

@@ -1,4 +1,4 @@
-# Regenerates the README badge, docs/todo.md and site/data.json on every push
+# Regenerates docs/todo.md and site/data.json on every push
 # to main, commits them if they changed, and publishes site/ to GitHub Pages.
 # Nobody else writes those files (the pre-commit hook doesn't), so PRs never
 # conflict on them. No exe or compiler here: tools/progress.py reads the
@@ -35,7 +35,7 @@ jobs:
       - run: python3 tools/progress.py --write
       - name: commit
         run: |
-          git add README.md docs/todo.md site/data.json
+          git add docs/todo.md site/data.json
           git diff --cached --quiet && exit 0
           git -c user.name='github-actions[bot]' \
               -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \

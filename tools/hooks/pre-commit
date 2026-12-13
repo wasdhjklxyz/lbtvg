@@ -9,8 +9,8 @@
 #      refuse the commit if a // FUNCTION: no longer matches, or if
 #      tools/reloccheck.py finds a relocation that points elsewhere
 #   3. refresh tools/symbols/sizes.tsv and fuzzy.tsv (what CI can't compute
-#      without the exe/compiler). The README badge, docs/todo.md and
-#      site/data.json are NOT touched: CI regenerates them on push to main
+#      without the exe/compiler). docs/todo.md and site/data.json are
+#      NOT touched: CI regenerates them on push to main
 #      (.github/workflows/progress.yml), so PRs never conflict on them.
 # Install once with `make hooks`. Emergency bypass: git commit --no-verify.
 set -euo pipefail

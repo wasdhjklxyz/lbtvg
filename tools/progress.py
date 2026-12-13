@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Progress: badge, map and todo list, all derived from src/ annotations.
+"""Progress: map and todo list, all derived from src/ annotations.
 
     tools/progress.py            print the summary (and refresh sizes.tsv if
                                  orig/ has the exe; the pre-commit hook runs this)
-    tools/progress.py --write    also rewrite README badge, docs/todo.md,
-                                 site/data.json (CI does this on push to main:
+    tools/progress.py --write    also rewrite docs/todo.md and site/data.json (CI does this on push to main:
                                  .github/workflows/progress.yml)
 
 Inputs (all tracked, so this works on a fresh clone, without the exe):
@@ -143,16 +142,6 @@ def summary(funcs, lib, state):
         by[state[a]][1] += s
     pct = 100.0 * by[MATCHED][1] / total if total else 0.0
     return total, by, pct
-
-
-# --- README badge -------------------------------------------------------------
-def write_badge(pct):
-    color = ("brightgreen" if pct >= 90 else "green" if pct >= 70 else
-             "yellow" if pct >= 50 else "orange" if pct >= 30 else "red")
-    badge = f"https://img.shields.io/badge/match%20progress-{pct:.2f}%25-{color}"
-    readme = ROOT / "README.md"
-    t = re.sub(r"https://img\.shields\.io/badge/match%20progress-[^)]*", badge, readme.read_text())
-    readme.write_text(t)
 
 
 # --- docs/todo.md: named functions not done yet --------------------------------
@@ -318,7 +307,6 @@ def main(argv):
           f"({pct:.2f}%); {by[STUB][0]} stubs; {by[NAMED][0]} named todo; {by[UNKNOWN][0]} unnamed todo.")
     refresh_fuzzy(funcs)
     if "--write" in argv or "--readme" in argv:
-        write_badge(pct)
         saga = saga_bodies()
         write_todo(funcs, state, names, saga, by)
         write_site(funcs, lib, names, state, saga, total, by, pct)

@@ -1,9 +1,10 @@
 # lbtvg
 
-[![match progress](https://img.shields.io/badge/match%20progress-20.32%25-red)](https://wasdhjklxyz.github.io/lbtvg/)
-
 A [work-in-progress](https://wasdhjklxyz.github.io/lbtvg) decompilation of LEGO®
 Batman™: The Videogame (2008, PC).
+
+**Want to help?** Read [CONTRIBUTING.md](CONTRIBUTING.md), then claim something in
+[#2](https://github.com/wasdhjklxyz/lbtvg/issues/2).
 
 Huge thanks to [saga](https://github.com/opensagadev/saga), the LEGO® Star Wars™:
 The Complete Saga decomp: it turns out to be built from the same code tree as

@@ -101,7 +101,7 @@ names: ghidra-check
 		-preScript ApplyNames.java $(abspath tools/symbols/pc-names.csv)
 
 # print progress and refresh tools/symbols/{sizes,fuzzy}.tsv (the hook does this
-# on commit). The badge, docs/todo.md and site/data.json are CI's job
+# on commit). docs/todo.md and site/data.json are CI's job
 # (.github/workflows/progress.yml); `tools/progress.py --write` to preview them.
 progress:
 	tools/progress.py

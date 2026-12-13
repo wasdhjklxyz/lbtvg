@@ -52,7 +52,7 @@ make match FUNC=0x5b2ce0 # until it says matched
 - Commit through the hooks (`make hooks`). They format, re-check every
   matched function you touched (the whole tree if a header changed), and
   refresh `tools/symbols/sizes.tsv` / `fuzzy.tsv`. Don't use `--no-verify`.
-- Don't commit `README.md`'s badge, `docs/todo.md` or `site/data.json`. CI
+- Don't commit `docs/todo.md` or `site/data.json`. CI
   regenerates them after merge, so PRs never conflict on them.
 - Smaller PRs merge faster: one file or subsystem is ideal.
 - Paste the last line of `make match` in the PR. Matches are verified locally
