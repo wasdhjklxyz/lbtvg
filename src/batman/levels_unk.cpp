@@ -1123,7 +1123,7 @@ i32 LevelObject_FindIndexFromName(char *name) {
 // GLOBAL: LEGOBATMAN 0x00aa0568
 extern char ConfigBuffer[];
 
-i32 NuFileLoadBuffer(char *name, void *buffer, i32 size);
+extern "C" i32 NuFileLoadBuffer(char *name, void *buffer, i32 size);
 i32 Text_StripComments(char *in, char *out, i32 flag);
 
 // from saga-pc legoapi/levels.cpp

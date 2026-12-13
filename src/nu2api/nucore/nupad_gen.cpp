@@ -6848,7 +6848,7 @@ typedef struct nufilepakitem_s {
 static i32 fpk_err;
 
 void NuMemCpy(void *destination, const void *source, u32 count);
-i32 NuFileLoadBuffer(char *name, void *buffer, i32 size);
+extern "C" i32 NuFileLoadBuffer(char *name, void *buffer, i32 size);
 
 // FUNCTION: LEGOBATMAN 0x006d3c20
 i32 NuFilePakGetLastError(void) { return fpk_err; }
@@ -7258,7 +7258,7 @@ void *NuFileLoad(char *filepath) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006e08b0
-int NuFileLoadBuffer(char *filepath, void *buf, int buf_size) {
+extern "C" int NuFileLoadBuffer(char *filepath, void *buf, int buf_size) {
   int file;
   int loaded;
 
@@ -7614,7 +7614,7 @@ static void NuQTFixAddress(nuqthdr_s *header) {
   }
 }
 
-int NuFileLoadBuffer(char *filepath, void *buf, int buf_size);
+extern "C" int NuFileLoadBuffer(char *filepath, void *buf, int buf_size);
 
 // FUNCTION: LEGOBATMAN 0x006e0e20
 extern "C" nuqthdr_s *NuQTRead(char *path, u8 **cursor, u8 **end) {
