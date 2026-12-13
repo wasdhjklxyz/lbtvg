@@ -260,6 +260,7 @@ i32 NewRayCast(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_flags);
 f32 NewShadowEx(NUVEC *position, f32 a, f32 height_above, f32 height_below,
                 i32 terrain_mask);
 void NewScanRot(NUVEC *position, i32 terrain_mask);
+void ScanTerrainHandel(i32 terrain_mask, i16 *handle);
 void SkinPlatform(TERRAIN_GROUP *group, u8 *stream, PLATSKININFO *info);
 f32 NewCast(NUVEC *position, f32 height_above, f32 roof_range);
 
@@ -2041,6 +2042,53 @@ i16 *NewScanHandel(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_type,
 
 // FUNCTION: LEGOBATMAN 0x005763f0
 void NewRaySetDisablePalt(i32 disabled) { TerrPlatDis = disabled; }
+
+// FUNCTION: LEGOBATMAN 0x00577320
+f32 NewShadowHandelEx(NUVEC *position, f32 a, f32 height_above,
+                      f32 height_below, i32 terrain_mask, i16 *handle) {
+  if (CurTerr == NULL)
+    return 2000000.0f;
+  if (handle == NULL)
+    return 0.0f;
+  EShadRoofY = 2000000.0f;
+  EShadY = 2000000.0f;
+  EShadNorm.y = 1.0f;
+  TerrPolyObj = -1;
+  ShadRoofY = 2000000.0f;
+  castnum = -1;
+  ecastnum = -1;
+  ShadNorm.y = 1.0f;
+  EShadRoofPoly = NULL;
+  eshadhit = 0;
+  EShadPoly = NULL;
+  ShadRoofPoly = NULL;
+  shadhit = 0;
+  ShadPoly = NULL;
+  TerI = (TerrainQuery_s *)NuScratchAlloc32(sizeof(TerrainQuery_s));
+  TerI->object_scale = 1.0f;
+  TerI->object_scale_sq = 1.0f;
+  TerI->inverse_object_scale = 1.0f;
+  TerI->inverse_object_scale_sq = 1.0f;
+  TerI->collision_radius = 0.1f;
+  TerI->inverse_collision_radius = 10.0f;
+  TerI->collision_radius_sq = 0.010000001f;
+  TerI->position.x = position->x;
+  TerI->position.y = position->y - 20.0;
+  TerI->position.z = position->z;
+  TerI->object_index = -1;
+  TerI->scan_result = 1;
+  TerI->movement.x = TerI->movement.z = 0.0f;
+  TerI->movement.y = 40.0f;
+  ScaleTerrain = ScaleTerrainT1;
+  {
+    NUVEC local = *position;
+    ScanTerrainHandel(terrain_mask, handle);
+    NewCast(&local, height_above, height_below);
+    NuScratchRelease();
+    NuTerrPlatsOff = 0;
+    return local.y;
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x00577480
 i32 TerrainPlatId(void) { return plathitid; }
