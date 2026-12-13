@@ -651,3 +651,305 @@ void Unk_InlineUser_doors_unk(f32 *v, f32 a, i32 i) {
   v[3] = NuFdiv(a, v[4]);
   v[1] = NuCosApprox(i);
 }
+
+#define MINICAM_COMMAND_SPLINE 17
+
+#define MINICAM_COMMAND_ROLL_RATE 15
+
+#define MINICAM_COMMAND_YAW_RATE 14
+
+#define MINICAM_COMMAND_PITCH_RATE 13
+
+#define MINICAM_COMMAND_POSITION 16
+
+#define MINICAM_COMMAND_ROLL 12
+
+#define MINICAM_COMMAND_YAW 11
+
+#define MINICAM_COMMAND_PITCH 10
+
+#define MINICAM_COMMAND_DISTANCE 9
+
+#define MINICAM_COMMAND_FOCUS 8
+
+#define MINICAM_COMMAND_HOLD 5
+
+#define MINICAM_COMMAND_BLEND 4
+
+#define MINICAM_COMMAND_END_TIME 3
+
+#define MINICAM_COMMAND_START 1 /* blend in */
+
+#define MINICAM_COMMAND_EASING 7
+
+#define MINICAM_COMMAND_MODE 6
+
+// TCS layout, from saga-pc nu2api/nu3d/nuspline.h
+typedef struct nugspline_s { // size 0xc
+  i16 length;                // 0x0
+  i16 pt_size;               // 0x2
+  char *name;                // 0x4
+  NUVEC *pts;                // 0x8
+} NUGSPLINE;
+
+// TCS layout, from saga-pc legoapi/cutscenes/minicamcut.h
+typedef struct MINICAM_COMMAND { // size 0x1c
+  i32 type;                      // 0x00
+  f32 duration;                  // 0x04
+  i32 argument;                  // 0x08
+  NUVEC position;                // 0x0c
+  NUVEC *target;                 // 0x18
+} MINICAM_COMMAND;
+
+// TCS layout, from saga-pc legoapi/cutscenes/minicamcut.h
+typedef union MINICAM { // size 0x3fc
+
+  struct {                        // size 0x3fc
+    MINICAM_COMMAND commands[32]; // 0x000
+    u8 command_count;             // 0x380
+    u8 current_command;           // 0x381
+    u8 mode;                      // 0x382
+    u8 easing;                    // 0x383
+    u8 borders;                   // 0x384
+    u8 unknown_385_b[0x3];        // 0x385
+    f32 distance;                 // 0x388
+    u16 pitch;                    // 0x38c
+    u16 yaw;                      // 0x38e
+    u16 roll;                     // 0x390
+    u8 unknown_392[0x2];          // 0x392
+    f32 target_distance;          // 0x394
+    u16 target_pitch;             // 0x398
+    u16 target_yaw;               // 0x39a
+    u16 target_roll;              // 0x39c
+    u8 unknown_39e[0x2];          // 0x39e
+    NUVEC focus_velocity;         // 0x3a0
+    NUVEC position_velocity;      // 0x3ac
+    f32 start_distance;           // 0x3b8
+    u16 start_pitch;              // 0x3bc
+    u16 start_yaw;                // 0x3be
+    u16 start_roll;               // 0x3c0
+    u8 unknown_3c2[0x2];          // 0x3c2
+    NUVEC *focus;                 // 0x3c4
+    NUVEC focus_offset;           // 0x3c8
+    NUVEC target;                 // 0x3d4
+    NUVEC position;               // 0x3e0
+    NUGSPLINE *position_spline;   // 0x3ec
+    f32 delta_time;               // 0x3f0
+    f32 duration;                 // 0x3f4
+    f32 elapsed_time;             // 0x3f8
+  };
+
+  MINICAM_COMMAND duplicate_search[33];
+} MINICAM;
+
+extern MINICAM MiniCam;
+
+// from saga-pc legoapi/minicamcut.cpp
+// FUNCTION: LEGOBATMAN 0x00616470
+void Minicam_AddCommand(i32 type, f32 duration, i32 argument, void *target,
+                        NUVEC position) {
+  if (type == MINICAM_COMMAND_MODE || type == MINICAM_COMMAND_EASING) {
+    i32 i;
+    for (i = MiniCam.command_count; i >= 0; --i) {
+      if (MiniCam.duplicate_search[i].type == type) {
+        if (MiniCam.duplicate_search[i].argument == argument) {
+          return;
+        }
+        i = -1;
+      }
+    }
+  }
+  if (MiniCam.command_count == 32) {
+    return;
+  }
+  switch (type) {
+  case MINICAM_COMMAND_START:
+    MiniCam.commands[MiniCam.command_count].type = MINICAM_COMMAND_START;
+    MiniCam.commands[MiniCam.command_count].duration = duration;
+    MiniCam.commands[MiniCam.command_count].argument = 0;
+    MiniCam.commands[MiniCam.command_count].position = v000;
+    MiniCam.commands[MiniCam.command_count].target = NULL;
+    break;
+  case MINICAM_COMMAND_END_TIME:
+    MiniCam.commands[MiniCam.command_count].type = MINICAM_COMMAND_END_TIME;
+    MiniCam.commands[MiniCam.command_count].duration = duration;
+    MiniCam.commands[MiniCam.command_count].argument = 0;
+    MiniCam.commands[MiniCam.command_count].position = v000;
+    MiniCam.commands[MiniCam.command_count].target = NULL;
+    break;
+  case MINICAM_COMMAND_BLEND:
+    MiniCam.commands[MiniCam.command_count].type = MINICAM_COMMAND_BLEND;
+    MiniCam.commands[MiniCam.command_count].duration = duration;
+    MiniCam.commands[MiniCam.command_count].argument = 0;
+    MiniCam.commands[MiniCam.command_count].position = v000;
+    MiniCam.commands[MiniCam.command_count].target = NULL;
+    break;
+  case MINICAM_COMMAND_HOLD:
+    MiniCam.commands[MiniCam.command_count].type = MINICAM_COMMAND_HOLD;
+    MiniCam.commands[MiniCam.command_count].duration = duration;
+    MiniCam.commands[MiniCam.command_count].argument = 0;
+    MiniCam.commands[MiniCam.command_count].position = v000;
+    MiniCam.commands[MiniCam.command_count].target = NULL;
+    break;
+  case MINICAM_COMMAND_MODE:
+    MiniCam.commands[MiniCam.command_count].type = MINICAM_COMMAND_MODE;
+    MiniCam.commands[MiniCam.command_count].duration = 0.0f;
+    MiniCam.commands[MiniCam.command_count].argument = argument;
+    MiniCam.commands[MiniCam.command_count].position = v000;
+    MiniCam.commands[MiniCam.command_count].target = NULL;
+    break;
+  case MINICAM_COMMAND_EASING:
+    MiniCam.commands[MiniCam.command_count].type = MINICAM_COMMAND_EASING;
+    MiniCam.commands[MiniCam.command_count].duration = 0.0f;
+    MiniCam.commands[MiniCam.command_count].argument = argument;
+    MiniCam.commands[MiniCam.command_count].position = v000;
+    MiniCam.commands[MiniCam.command_count].target = NULL;
+    break;
+  case MINICAM_COMMAND_FOCUS:
+    MiniCam.commands[MiniCam.command_count].type = MINICAM_COMMAND_FOCUS;
+    MiniCam.commands[MiniCam.command_count].duration = 0.0f;
+    MiniCam.commands[MiniCam.command_count].argument = 0;
+    MiniCam.commands[MiniCam.command_count].position = v000;
+    MiniCam.commands[MiniCam.command_count].target = (NUVEC *)target;
+    break;
+  case MINICAM_COMMAND_DISTANCE:
+    MiniCam.commands[MiniCam.command_count].type = MINICAM_COMMAND_DISTANCE;
+    MiniCam.commands[MiniCam.command_count].duration = duration;
+    MiniCam.commands[MiniCam.command_count].argument = 0;
+    MiniCam.commands[MiniCam.command_count].position = v000;
+    MiniCam.commands[MiniCam.command_count].target = NULL;
+    break;
+  case MINICAM_COMMAND_PITCH:
+    MiniCam.commands[MiniCam.command_count].type = MINICAM_COMMAND_PITCH;
+    MiniCam.commands[MiniCam.command_count].duration = 0.0f;
+    MiniCam.commands[MiniCam.command_count].argument = argument;
+    MiniCam.commands[MiniCam.command_count].position = v000;
+    MiniCam.commands[MiniCam.command_count].target = NULL;
+    break;
+  case MINICAM_COMMAND_YAW:
+    MiniCam.commands[MiniCam.command_count].type = MINICAM_COMMAND_YAW;
+    MiniCam.commands[MiniCam.command_count].duration = 0.0f;
+    MiniCam.commands[MiniCam.command_count].argument = argument;
+    MiniCam.commands[MiniCam.command_count].position = v000;
+    MiniCam.commands[MiniCam.command_count].target = NULL;
+    break;
+  case MINICAM_COMMAND_ROLL:
+    MiniCam.commands[MiniCam.command_count].type = MINICAM_COMMAND_ROLL;
+    MiniCam.commands[MiniCam.command_count].duration = 0.0f;
+    MiniCam.commands[MiniCam.command_count].argument = argument;
+    MiniCam.commands[MiniCam.command_count].position = v000;
+    MiniCam.commands[MiniCam.command_count].target = NULL;
+    break;
+  case MINICAM_COMMAND_POSITION:
+    MiniCam.commands[MiniCam.command_count].type = MINICAM_COMMAND_POSITION;
+    MiniCam.commands[MiniCam.command_count].duration = 0.0f;
+    MiniCam.commands[MiniCam.command_count].argument = 0;
+    MiniCam.commands[MiniCam.command_count].position = position;
+    MiniCam.commands[MiniCam.command_count].target = NULL;
+    break;
+  case MINICAM_COMMAND_PITCH_RATE:
+    MiniCam.commands[MiniCam.command_count].type = MINICAM_COMMAND_PITCH_RATE;
+    MiniCam.commands[MiniCam.command_count].duration = 0.0f;
+    MiniCam.commands[MiniCam.command_count].argument = argument;
+    MiniCam.commands[MiniCam.command_count].position = v000;
+    MiniCam.commands[MiniCam.command_count].target = NULL;
+    break;
+  case MINICAM_COMMAND_YAW_RATE:
+    MiniCam.commands[MiniCam.command_count].type = MINICAM_COMMAND_YAW_RATE;
+    MiniCam.commands[MiniCam.command_count].duration = 0.0f;
+    MiniCam.commands[MiniCam.command_count].argument = argument;
+    MiniCam.commands[MiniCam.command_count].position = v000;
+    MiniCam.commands[MiniCam.command_count].target = NULL;
+    break;
+  case MINICAM_COMMAND_ROLL_RATE:
+    MiniCam.commands[MiniCam.command_count].type = MINICAM_COMMAND_ROLL_RATE;
+    MiniCam.commands[MiniCam.command_count].duration = 0.0f;
+    MiniCam.commands[MiniCam.command_count].argument = argument;
+    MiniCam.commands[MiniCam.command_count].position = v000;
+    MiniCam.commands[MiniCam.command_count].target = NULL;
+    break;
+  case MINICAM_COMMAND_SPLINE:
+    MiniCam.commands[MiniCam.command_count].type = MINICAM_COMMAND_SPLINE;
+    MiniCam.commands[MiniCam.command_count].duration = 0.0f;
+    MiniCam.commands[MiniCam.command_count].argument = 0;
+    MiniCam.commands[MiniCam.command_count].position = v000;
+    MiniCam.commands[MiniCam.command_count].target = (NUVEC *)target;
+    break;
+  }
+  ++MiniCam.command_count;
+}
+
+#define MINICAM_MODE_SPLINE 2
+
+#define MINICAM_MODE_STATIC 1
+
+#define MINICAM_MODE_FOLLOW 0
+
+void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
+
+f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
+
+// from saga-pc legoapi/minicamcut.cpp
+// FUNCTION: LEGOBATMAN 0x006169d0
+void MiniCam_ChangeMode(i32 mode) {
+  if (mode == MINICAM_MODE_FOLLOW) {
+    NUVEC delta;
+    MiniCam.distance = NuVecDist(&MiniCam.target, &MiniCam.position, &delta);
+    FindAnglesXY(&delta, &MiniCam.pitch, &MiniCam.yaw);
+    MiniCam.yaw += 0x8000;
+    MiniCam.pitch = -MiniCam.pitch;
+    MiniCam.mode = MINICAM_MODE_FOLLOW;
+  } else if (mode == MINICAM_MODE_STATIC) {
+    MiniCam.mode = MINICAM_MODE_STATIC;
+  } else if (mode == MINICAM_MODE_SPLINE) {
+    MiniCam.mode = MINICAM_MODE_SPLINE;
+  }
+}
+
+// from saga-pc legoapi/minicamcut.cpp
+// FUNCTION: LEGOBATMAN 0x00616ed0
+void Minicam_ClearDeltas(void) {
+  MiniCam.start_distance = MiniCam.target_distance = MiniCam.distance;
+  MiniCam.start_pitch = MiniCam.target_pitch = MiniCam.pitch;
+  MiniCam.start_yaw = MiniCam.target_yaw = MiniCam.yaw;
+  MiniCam.start_roll = MiniCam.target_roll = MiniCam.roll;
+  MiniCam.focus_offset = MiniCam.focus_velocity = v000;
+}
+
+#include <string.h>
+
+// from saga-pc legoapi/minicamcut.cpp
+// FUNCTION: LEGOBATMAN 0x00616f50
+void Minicam_ResetForNextCommand(void) {
+  i32 i;
+  Minicam_ClearDeltas();
+  for (i = 0; MiniCam.current_command + i + 1 < MiniCam.command_count; i++) {
+    MiniCam.commands[i] = MiniCam.commands[MiniCam.current_command + i + 1];
+  }
+  MiniCam.command_count = (u8)i;
+  memset(&MiniCam.commands[MiniCam.command_count], 0,
+         (32 - MiniCam.command_count) * sizeof(MINICAM_COMMAND));
+  MiniCam.current_command = 0;
+  MiniCam.delta_time = 0.0f;
+}
+
+void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+
+extern i16 ObstacleCamRotZ;
+
+void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+
+void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
+
+// from saga-pc legoapi/minicamcut.cpp
+// FUNCTION: LEGOBATMAN 0x00617030
+void Minicam_CalcCamPos(void) {
+  if (MiniCam.mode == MINICAM_MODE_FOLLOW) {
+    MiniCam.position.y = MiniCam.position.x = 0.0f;
+    MiniCam.position.z = MiniCam.distance;
+    NuVecRotateX(&MiniCam.position, &MiniCam.position, MiniCam.pitch);
+    NuVecRotateY(&MiniCam.position, &MiniCam.position, MiniCam.yaw);
+    ObstacleCamRotZ = MiniCam.roll;
+    NuVecAdd(&MiniCam.position, &MiniCam.position, &MiniCam.target);
+  }
+}

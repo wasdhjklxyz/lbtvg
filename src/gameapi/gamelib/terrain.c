@@ -828,6 +828,68 @@ void PlatformConnect(char *track_id, NUVEC *position_delta,
 // FUNCTION: LEGOBATMAN 0x00570050
 void SetUnk00a0f874(f32 value) { g_unk_00a0f874 = value; }
 
+enum {
+  NUTRIGTABLE_COUNT = 32768,
+  TERRAIN_HIT_TYPE_NONE = 0,
+  TERRAIN_HIT_TYPE_FACE = 1,
+  TERRAIN_HIT_TYPE_CYLINDER = 2,
+  TERRAIN_HIT_TYPE_VERTEX = 3,
+  TERRAIN_HIT_TYPE_SPHERE = 4,
+  TERRAIN_HIT_TYPE_SECOND_NORMAL = 16,
+  TERRAIN_HIT_TYPE_CLASS_MASK = 15,
+  TERRAIN_TRACK_FLAG_CONNECTED = 1,
+  TERRAIN_TRACK_CONTACT_ACTIVE = 4,
+  TERRAIN_QUERY_FLAG_PREVIOUS_NORMAL = 1,
+  TERRAIN_SURFACE_CLASS_MASK = 0x7c,
+  TERRAIN_SURFACE_CLASS_WALL_OVERRIDE = 4,
+  TERRAIN_IMPACT_RESULT_WALL = 1,
+  TERRAIN_IMPACT_RESULT_GROUND = 2,
+  TERRAIN_IMPACT_RESULT_STATIC_WALL = 16
+};
+
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x005708d0
+i32 TerrainImpactPlatform(unsigned char *hit_flags) {
+  TerrainMoveImpactData();
+
+  switch (TerI->hit_type) {
+  case TERRAIN_HIT_TYPE_NONE:
+    hit_flags[0] = 0;
+    TerI->position.x += TerI->movement.x;
+    TerI->position.y += TerI->movement.y;
+    TerI->position.z += TerI->movement.z;
+    return 0;
+  case TERRAIN_HIT_TYPE_FACE:
+  case TERRAIN_HIT_TYPE_CYLINDER:
+  case TERRAIN_HIT_TYPE_VERTEX:
+  case TERRAIN_HIT_TYPE_SPHERE:
+    TerI->hit_time -= TerI->separation_epsilon;
+    if (TerI->hit_time < 0.0f) {
+      TerI->hit_time = 0.0f;
+    }
+
+    TerI->position.x += TerI->movement.x * TerI->hit_time;
+    TerI->position.y += TerI->movement.y * TerI->hit_time;
+    TerI->position.z += TerI->movement.z * TerI->hit_time;
+
+    if (TerI->impact_normal.y < 0.707f) {
+      hit_flags[0] = 0;
+      return 0;
+    }
+
+    hit_flags[0] = 1;
+    hit_flags[1] = 1;
+    TerI->position.y += TerI->movement_normal.y * 0.004f;
+    return 0;
+  case TERRAIN_HIT_TYPE_SECOND_NORMAL | TERRAIN_HIT_TYPE_FACE:
+  case TERRAIN_HIT_TYPE_SECOND_NORMAL | TERRAIN_HIT_TYPE_CYLINDER:
+  case TERRAIN_HIT_TYPE_SECOND_NORMAL | TERRAIN_HIT_TYPE_VERTEX:
+  case TERRAIN_HIT_TYPE_SECOND_NORMAL | TERRAIN_HIT_TYPE_SPHERE:
+    return 1;
+  }
+  return 1;
+}
+
 // FUNCTION: LEGOBATMAN 0x00571ee0
 i32 TerrainIntensityInfo(void) {
   if (TerrPoly != NULL)

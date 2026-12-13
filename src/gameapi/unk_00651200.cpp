@@ -18,3 +18,25 @@ void Unk_InlineUser_00651200(f32 *v, f32 a, i32 i) {
   v[0] = NuSinApprox(i);
   NuVec4Set(v, a, a, a, a);
 }
+
+#include <stddef.h>
+
+extern f32 CreditsAlpha;
+
+extern i32 CreditsFlag;
+
+static f32 Credits_Duration = 120.0f;
+
+// from saga-pc legoapi/credits.cpp
+// FUNCTION: LEGOBATMAN 0x00652200
+void Credits_GetInfo(f32 *duration, i32 *flag, f32 *alpha) {
+  if (duration != NULL) {
+    *duration = Credits_Duration;
+  }
+  if (flag != NULL) {
+    *flag = CreditsFlag;
+  }
+  if (alpha != NULL) {
+    *alpha = CreditsAlpha;
+  }
+}

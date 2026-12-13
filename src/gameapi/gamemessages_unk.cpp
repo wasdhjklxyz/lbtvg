@@ -145,6 +145,27 @@ void AddGameMsgCount(nuvec_s *position, i32 count, i32 total, unsigned char red,
   }
 }
 
+void AddFancyMessageRGB(char *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
+                        i32 arg5, u8 arg6, u8 arg7, u8 arg8);
+
+// from saga-pc legoapi/gamemessages.cpp
+// FUNCTION: LEGOBATMAN 0x005d41c0
+void AddFancyMessage(char *text, float x, float y, float scale, float duration,
+                     i32 message_id, i32 colour_type) {
+  u8 red;
+  u8 green;
+  u8 blue;
+  red = 0xff;
+  if (colour_type != 0) {
+    blue = 0xff;
+    green = 0xff;
+  } else {
+    green = 0xbf;
+    blue = 0;
+  }
+  AddFancyMessageRGB(text, x, y, scale, duration, message_id, red, green, blue);
+}
+
 // FUNCTION: LEGOBATMAN 0x005d5670
 void DetonatorSys_RegisterCallbacks(void (*callback)(DETONATOR_s *, float &)) {
   if (Detonator != 0)

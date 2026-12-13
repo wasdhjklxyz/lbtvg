@@ -87,6 +87,31 @@ void CharShadows_InitMaterial(variptr_u *buffer, variptr_u buffer_end) {
   NuMtlUpdate(CharShadowMtl);
 }
 
+#include "../nu2api/numath/nuvec.h"
+
+// TCS layout, from saga-pc legoapi/render/core/gameliball.h
+typedef struct CHARACTER_SHADOW_RESET_SLOT { // size 0x14
+  NUVEC position;                            // 0x00
+  u16 x_rotation;                            // 0x0c
+  u16 z_rotation;                            // 0x0e
+  f32 opacity;                               // 0x10
+} CHARACTER_SHADOW_RESET_SLOT;
+
+// TCS layout, from saga-pc legoapi/characters/motion/charshadows.h
+typedef struct CHARACTER_SHADOW_PACKET {  // size 0x64
+  CHARACTER_SHADOW_RESET_SLOT shadows[5]; // 0x00
+} CHARACTER_SHADOW_PACKET;
+
+// from saga-pc legoapi/charshadows.cpp
+// FUNCTION: LEGOBATMAN 0x0062d140
+void CharShadows_Reset(CHARACTER_SHADOW_PACKET *packet) {
+  packet->shadows[0].position.y = 2000000.0f;
+  packet->shadows[1].position.y = 2000000.0f;
+  packet->shadows[2].position.y = 2000000.0f;
+  packet->shadows[3].position.y = 2000000.0f;
+  packet->shadows[4].position.y = 2000000.0f;
+}
+
 // FUNCTION: LEGOBATMAN 0x0062db70
 void Mission_Clear(MISSIONSYS *ms) {
   if (ms == 0) {

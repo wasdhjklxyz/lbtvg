@@ -87,6 +87,109 @@ static i32 load_nparents;
 // GLOBAL: LEGOBATMAN 0x00ad1be8
 static i32 load_nchildren;
 
+#define LOG_INFO_IF(...)
+
+// TCS layout, from saga-pc legoapi/gizmo/base/gizmo.h
+typedef void (*GIZACTIONFN)(struct GIZFLOW *, struct FLOWBOX *, char **, i32);
+
+// TCS layout, from saga-pc legoapi/gizmo/base/gizmo.h
+typedef struct GIZACTIONDEF { // size 0x8
+  const char *name;           // 0x0
+  GIZACTIONFN action_fn;      // 0x4
+} GIZACTIONDEF;
+
+// TCS layout, from saga-pc legoapi/core/input/timer.h
+typedef struct TIMER_s {        // size 0x10
+  f32 time_elapsed;             // 0x0
+  f32 last_time_elapsed;        // 0x4
+  f32 time_elapsed_mod_seconds; // 0x8
+  u32 update_count;             // 0xc
+} TIMER;
+
+// TCS layout, from saga-pc legoapi/gizmo/base/gizflow.h
+typedef struct FLOWBOXACTION {     // size 0x10
+  struct FLOWBOXACTION *next;      // 0x0
+  char **parameters;               // 0x4
+  i32 parameter_count;             // 0x8
+  struct GIZACTIONDEF *definition; // 0xc
+} FLOWBOXACTION;
+
+// TCS layout, from saga-pc legoapi/gizmo/base/gizflow.h
+struct FLOWBOX {        // size 0x20
+  u8 parent_count;      // 0x00
+  u8 loop_parent_count; // 0x01
+  u8 child_count;       // 0x02
+  u8 type;              // 0x03
+
+  union { // size 0x4
+    i32 runtime_id;
+
+    struct {                          // size 0x4
+      u8 ai_trigger_group;            // 0x04
+      u8 unknown_05_trigger_group[3]; // 0x05
+    };
+  }; // 0x04
+
+  u8 last_process_frame; // 0x08
+  u8 loop_checksum;      // 0x09
+
+  union { // size 0x2
+    u16 state_flags;
+
+    struct {                     // size 0x2
+      u16 enabled : 1;           // 0x0a:0
+      u16 finished : 1;          // 0x0a:1
+      u16 start_invisible : 1;   // 0x0a:2
+      u16 end_invisible : 1;     // 0x0a:3
+      u16 end_deactivated : 1;   // 0x0a:4
+      u16 latched : 1;           // 0x0a:5
+      u16 reverse : 1;           // 0x0a:6
+      u16 reverse_invisible : 1; // 0x0a:7
+      u16 triggered : 1;         // 0x0a:8
+      u16 monitor_inputs : 1;    // 0x0a:9
+      u16 output_state : 1;      // 0x0a:10
+    };
+  }; // 0x0a
+
+  void *data;         // 0x0c
+  FLOWBOX **parents;  // 0x10
+  FLOWBOX **children; // 0x14
+  u8 *output_indices; // 0x18
+  char *name;         // 0x1c
+};
+
+// TCS layout, from saga-pc legoapi/gizmo/base/gizactions.h
+typedef struct GIZFLOW {     // size 0x10
+  void *gizmo_sys;           // 0x0
+  i32 flowbox_count;         // 0x4
+  struct FLOWBOX *flowboxes; // 0x8
+  u8 frame;                  // 0xc
+  u8 pointers_need_reset;    // 0xd
+} GIZFLOW;
+
+extern TIMER GameTimer;
+
+// from saga-pc legoapi/gizflow.cpp
+// FUNCTION: LEGOBATMAN 0x00653ce0
+void PerformActionFlowBox(GIZFLOW *system, FLOWBOX *box) {
+  FLOWBOXACTION *action;
+  if (box == NULL || box->type != 2) {
+    return;
+  }
+  for (action = (FLOWBOXACTION *)box->data; action != NULL;
+       action = action->next) {
+    if (action->definition != NULL && action->definition->action_fn != NULL) {
+      LOG_INFO_IF(GameTimer.update_count < 2,
+                  "Giz action before: definition=%p function=%p",
+                  action->definition, (void *)action->definition->action_fn);
+      action->definition->action_fn(system, box, action->parameters,
+                                    action->parameter_count);
+      LOG_INFO_IF(GameTimer.update_count < 2,
+                  "Giz action after: system=%p box=%p", system, box);
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00654020
 void xParent_Col(NUFPAR *parser) {
   if (load_nparents < 16) {
@@ -393,4 +496,43 @@ void xAction(NUFPAR *parser) {
 // matched.
 void Unk_InlineUser_gizflow_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
+}
+
+#define FLOWBOX_ENABLED 0x1
+
+void ProcessFlowBox(struct GIZFLOW *system, FLOWBOX *box, u8 output);
+
+// from saga-pc legoapi/gizflow.cpp
+// FUNCTION: LEGOBATMAN 0x00655550
+void ProcessGizFlow(GIZFLOW *system, f32 delta_time) {
+  FLOWBOX *box;
+  i32 i;
+  if (system == NULL) {
+    return;
+  }
+  ++system->frame;
+  box = system->flowboxes;
+  for (i = 0; i < system->flowbox_count; ++i, ++box) {
+    if (box->last_process_frame != system->frame &&
+        ((box->state_flags & FLOWBOX_ENABLED) != 0 ||
+         (box->state_flags & 0x100) != 0)) {
+      ProcessFlowBox(system, box, system->frame);
+    }
+    box->last_process_frame = system->frame;
+  }
+}
+
+// from saga-pc legoapi/gizflow.cpp
+// FUNCTION: LEGOBATMAN 0x006555b0
+FLOWBOX *FlowBoxFindByName(GIZFLOW *system, char *name) {
+  i32 i;
+  if (system == NULL || name == NULL) {
+    return NULL;
+  }
+  for (i = 0; i < system->flowbox_count; ++i) {
+    if (NuStrICmp(system->flowboxes[i].name, name) == 0) {
+      return &system->flowboxes[i];
+    }
+  }
+  return NULL;
 }

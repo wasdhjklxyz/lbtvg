@@ -1959,6 +1959,29 @@ void CC_backpack_layer(NUFPAR *parser) {
 extern i32 CHARCOUNT;
 extern CHARCONFIG_RUNTIME_s *g_unk00acb82c;
 
+#include <stddef.h>
+
+static f32 CharConfigFdiv(f32 a, f32 b) {
+  if (a == 0.0f || b == 0.0f) {
+    return 0.0f;
+  }
+  return a / b;
+}
+
+// from saga-pc legoapi/charconfig.cpp
+// FUNCTION: LEGOBATMAN 0x00628970
+void CharConfig_CalculateJumpStats(float jump_speed, float gravity,
+                                   float *duration, float *height) {
+  f32 ascent_time = CharConfigFdiv(0.0f - jump_speed, gravity);
+  if (duration != NULL) {
+    *duration = ascent_time * 2.0f;
+  }
+  if (height != NULL) {
+    *height =
+        jump_speed * ascent_time + gravity * 0.5 * ascent_time * ascent_time;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x006289f0
 void CharConfig_SetGCDataFlagsOnAll(u32 flags) {
   for (i32 i = 0; i < CHARCOUNT; i++)

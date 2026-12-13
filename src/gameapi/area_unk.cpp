@@ -100,6 +100,17 @@ extern i32 i_explosion;
 i32 qrand(void);
 i32 ObjHitObj_Flags(GameObject_s *object);
 
+#include <string.h>
+
+extern EXPLOSION Explosions[8];
+
+// from saga-pc legoapi/explosions.cpp
+// FUNCTION: LEGOBATMAN 0x005f6dd0
+void ResetExplosions(void) {
+  memset(Explosions, 0, sizeof(Explosions));
+  i_explosion = 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x005f6df0
 EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength,
                         GameObject_s *object, i32 effect, i32 flags, i32 b) {
@@ -166,6 +177,38 @@ void LoadPartFile(WORLDINFO_s *world) {
         InitPartDebris(&world->giz_buffer, &world->giz_end, 0x40, PDEBCOUNT,
                        PDebNameList, world->page_part);
   }
+}
+
+// TCS layout, from saga-pc legoapi/items/objects/objectsall.h
+typedef struct partdebrisentry_s { // size 0x14
+  i32 id;                          // 0x00
+  char name[16];                   // 0x04
+} PARTDEBRISENTRY;
+
+// TCS layout, from saga-pc legoapi/items/objects/objectsall.h
+typedef struct partdebrissys_s { // size 0xc
+  i32 named_count;               // 0x0
+  i32 capacity;                  // 0x4
+  PARTDEBRISENTRY *entries;      // 0x8
+} PARTDEBRISSYS;
+
+i32 AddFiniteShotPART(i32 effect, nuvec_s *position, i32 count);
+
+extern i32 part_debris_count;
+
+// from saga-pc legoapi/parts.c
+// FUNCTION: LEGOBATMAN 0x005f7b70
+void AddPartDebris(PARTDEBRISSYS *sys, i32 index, NUVEC *position) {
+  i32 effect;
+
+  if (sys == NULL || index < 0 || index >= part_debris_count) {
+    return;
+  }
+  effect = sys->entries[index].id;
+  if (effect == -1) {
+    return;
+  }
+  AddFiniteShotPART(effect, position, 1);
 }
 
 // FUNCTION: LEGOBATMAN 0x005f7cc0
@@ -309,4 +352,31 @@ void Unk_InlineUser_area_unk(f32 *v, f32 a, i32 i) {
   v[0] = NuSinApprox(i);
   v[1] = NuCosApprox(i);
   NuVec4Set(v, a, a, a, a);
+}
+
+// TCS layout, from saga-pc legoapi/characters/core/characters.h
+typedef struct apicharactermodellist_s { // size 0x4
+  i16 model_id;                          // 0x0
+  i16 count;                             // 0x2
+} APICHARACTERMODELLIST;
+
+extern struct apicharactermodellist_s *CurrentStoryCList;
+
+extern struct apicharactermodellist_s *CurrentCList;
+
+// from saga-pc legoapi/areas.cpp
+// FUNCTION: LEGOBATMAN 0x005fc3c0
+extern "C" i8 Area_CharIDInCurrentList(i32 character_id) {
+  i32 index;
+  if (CurrentCList != NULL) {
+    for (index = 0; CurrentStoryCList[index].model_id != -1; ++index) {
+      if (index >= 64) {
+        break;
+      }
+      if (CurrentStoryCList[index].model_id == character_id) {
+        return (i8)index;
+      }
+    }
+  }
+  return -1;
 }

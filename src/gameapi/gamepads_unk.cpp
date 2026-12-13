@@ -9,6 +9,22 @@
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0059ef50
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+extern VARIPTR superbuffer_end;
+
+extern VARIPTR permbuffer_end;
+
+extern VARIPTR permbuffer_base;
+
+extern VARIPTR permbuffer_ptr;
+
+// from saga-pc legoapi/buffers.cpp
+// FUNCTION: LEGOBATMAN 0x0059ef90
+void StartPerm(void) {
+  permbuffer_ptr.addr = permbuffer_base.addr;
+  permbuffer_end.addr = superbuffer_end.addr;
+}
+
 // FUNCTION: LEGOBATMAN 0x005a1650
 static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x005a2970
@@ -894,6 +910,20 @@ typedef struct SOCK_s {
 typedef struct SOCKSYS_s {
   SOCK *sock;
 } SOCKSYS;
+
+extern i32 readpads_always;
+
+i32 ReadPad(i32 port);
+
+// from saga-pc legoapi/gamepads.cpp
+// FUNCTION: LEGOBATMAN 0x005a34f0
+void ReadPads(void) {
+  i32 port;
+  for (port = 0; port < 2; ++port) {
+    ReadPad(port);
+  }
+  readpads_always = 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x005a3940
 u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad) {

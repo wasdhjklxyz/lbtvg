@@ -181,3 +181,16 @@ void Unk_InlineUser_terrain_unk(f32 *v, f32 a, i32 i) {
   v[0] = NuSinApprox(i);
   NuVec4Set(v, a, a, a, a);
 }
+
+#define LOG_INFO(...)
+
+void WorldInfo_Init(WORLDINFO *);
+
+// from saga-pc legoapi/worldinfo.cpp
+// FUNCTION: LEGOBATMAN 0x005c9600
+void WorldInfo_Activate(void) {
+  LOG_INFO("World activate begin: previous=%p next=%p", WORLD, LWORLD);
+  WORLD = LWORLD;
+  WorldInfo_Init(LWORLD);
+  LOG_INFO("WorldInfo_Activate complete: world=%p", WORLD);
+}
