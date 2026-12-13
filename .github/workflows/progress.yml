@@ -56,3 +56,8 @@ jobs:
           path: _site
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        env:
+          # deploy-pages names the deployment after GITHUB_SHA, and Pages keeps
+          # the old site for a name it has seen: issue and cron runs (same main
+          # commit) deployed nothing new. One name per run.
+          GITHUB_SHA: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
