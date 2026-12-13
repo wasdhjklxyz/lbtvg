@@ -3826,3 +3826,17 @@
 00578d70 PlatSkinMemReset  saga body (restore group_count, clear 16 index level counts); Mac order; no int3 gap after PlatSkinMemRigister; matched
 00579600 TerrainGetModelByInst  saga body (instance -> &groups[platform group]); Mac order before TerrErrorString; matched
 005762d0 NewScanHandel  saga body (TerI setup, NuFdiv(1, radius) inlined, NewScanHandelFull 0x574480 or NewScanHandelSubset 0x5755e0 with mask 0xff); matched
+00573890 NewPlatInst  saga body (free platform slot, copy the instance's group, rotating bit copied); Mac order CheckForPlatInst, NewPlatInst; matched
+00573aa0 NewPlatInstMSitu  saga body (group copied from the source group index, rotating cleared); Mac order after NewPlatInst; no int3 gap after it (ret at 0x573a9f); matched
+00573c60 NewMSituTerrEx  saga body (fills groups[group_count] from position/data/bounds/radius, returns group_count - 1); Mac order before NewPlatPickupInst; matched
+00564070 ReadTerrainPickup  saga body (gameliball.cpp: <path>.ter loaded, chunk switch 0/1 group, 2 spatial node, 3 crashdata); called only by terrainpickupinit; Mac order NuVecCheckForSNANs, ReadTerrainPickup, terrainpickupinit; matched
+00564210 terrainpickupinit  saga body (TERRPICKUPSET carve-out of the buffer, ReadTerrainPickup 0x564070, bounds/radius per group, PickupTerr = set); Mac order; stub
+00567460 RotateTerrain  saga body (rotates vectors[0..2] (+[3] when normals[1].y < 65536) by TerI pitch/yaw into transformed_vertices); called from HitPoly; Mac local after RotateVec; matched
+00567620 DeRotateTerrain  saga body (same with -pitch/-yaw relative to local_start); Mac order after RotateTerrain; matched
+00567830 DeRotatePoint  saga body (point relative to TerI->position, y + collision_radius); Mac local; matched
+00572be0 NewRayCast  saga body (reset cast globals, TerI scratch, ScanTerrain/DerotateMovementVector/HitTerrain, RayImpact + ShadNorm on a hit); already paired (gapfill), code agrees; stub
+00564d60 TerCrossProduct  saga body (NUVEC returned by value); Mac order TerrSetPlatScanDist, TerCrossProduct, TerrDraw; matched
+00566330 DrawPlatform  saga body (platform's group shapes through TerrDrawPlat 0x565490); Mac order TerrDrawImpactPol, DrawPlatform, DrawMSitu; matched
+005663b0 DrawMSitu  saga body (group shapes through TerrDraw 0x564da0); Mac order after DrawPlatform; matched
+00570050 TerrainWallAng  saga body (stores wallover 0xa0f874, which 0x570060 and 0x5829c0 test as the walkable-normal override right after the -1.1 default, as saga's wallover); Mac order NewTerrStoreAnyInfo, TerrainWallAng, TerrainIntensityInfo; matched (renamed from SetUnk00a0f874)
+005721a0 AddPickupTerrRot  saga body (AddPickupTerr for static pickups, else a platform from PickupTerr's group with previous matrix/rotating, active platform list at TERRSET+0x6c/0x12c); Mac order AddPickupTerr, AddPickupTerrRot, NewTerrHitInfo; matched
