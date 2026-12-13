@@ -63,7 +63,7 @@
   <div class="bar" id="bar"></div>
 
   <div class="controls">
-    <input type="search" id="q" placeholder="search a function name or address…" autocomplete="off">
+    <input type="search" id="q" placeholder="function name, address, @claimant or #claim…" autocomplete="off">
     <button class="chip" data-k="m" aria-pressed="true"><span class="dot" style="background:var(--m)"></span>matched</button>
     <button class="chip" data-k="s" aria-pressed="true"><span class="dot" style="background:var(--s)"></span>stub</button>
     <button class="chip" data-k="n" aria-pressed="true"><span class="dot" style="background:var(--n)"></span>named todo</button>
@@ -85,7 +85,7 @@
 <script>
 (async () => {
   const d = await (await fetch("data.json")).json();
-  const F = d.functions;                  // [addr, size, state, name, file, saga, name method]
+  const F = d.functions;                  // [addr, size, state, name, file, saga, name method, fuzzy %, claim issue]
   const [LO, HI] = d.text, ROW = 16384;
   const rows = Math.ceil((HI - LO) / ROW);
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -111,6 +111,8 @@
 
   const hit = r => {
     if (!query) return true;
+    if (query[0] === "#") return r[8] === +query.slice(1);
+    if (query[0] === "@") return r[8] != null && (d.claims[r[8]] || "").toLowerCase() === query.slice(1);
     if (/^(0x)?[0-9a-f]{3,8}$/i.test(query) && hex(r[0]).includes(query.replace(/^0x/i, "").toLowerCase())) return true;
     return (r[3] || "").toLowerCase().includes(query);
   };
@@ -179,6 +181,7 @@
       `<div class="name">${f[3] ? esc(f[3]) : "FUN_" + hex(f[0])}</div>` +
       `<div><span class="k">0x</span>${hex(f[0])} · ${fmt(f[1])} B · ${LABEL[f[2]]}</div>` +
       (f[4] ? `<div><span class="k">src</span> ${esc(f[4])}</div>` : "") +
+      (f[8] ? `<div><span class="k">claim</span> #${f[8]} by @${esc(d.claims[f[8]])}</div>` : "") +
       (f[5] ? `<div><span class="k">saga</span> ${esc(f[5])}</div>` : "") +
       (f[6] ? `<div><span class="k">name</span> ${["order", "gapfill"].includes(f[6]) ? "hint (" + f[6] + "), verify" : f[6]}</div>` : "");
     tip.style.display = "block";

@@ -13,8 +13,11 @@ make new FUNC=0x6dc300    # put it in its file (saga's body if there is one)
 make match FUNC=0x6dc300  # repeat until it says matched
 ```
 
-Then commit and open a PR (`CONTRIBUTING.md` section 4). Keep your own
-workflow if you have a better one; this is just the short path.
+`make next` skips functions someone has claimed. Taking on a file or a
+`deep` function? Claim it first (`CONTRIBUTING.md` section 2) so nobody
+duplicates you. Then commit and open a PR that says `Closes #<claim>`
+(section 4). Keep your own workflow if you have a better one; this is just
+the short path.
 
 ## spend effort where it pays
 
@@ -51,6 +54,6 @@ Read `make brief` plus the one card you need, not the repo. Don't skip
 
 ```
 You're contributing to lbtvg. Read AGENTS.md. Run `make next`, take the top
-function that nobody has claimed, and match it. Stop after 5 functions or
-when stuck; leave a brain/fn/ note for anything unfinished. Open one PR.
+function, and match it. Stop after 5 functions or when stuck; leave a
+brain/fn/ note for anything unfinished. Open one PR.
 ```

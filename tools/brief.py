@@ -9,7 +9,8 @@
 
 Reads tracked files only (no exe): src/ annotations via tools/progress.py,
 tools/symbols/pc-names.csv, the call graph in tools/symbols/manifest.tsv
-(relocation targets), ref/saga, brain/fn/<addr>.md.
+(relocation targets), ref/saga, brain/fn/<addr>.md; open claims (#6) via gh,
+when it's installed and logged in.
 
 "Ready" is a heuristic: every function it calls is already matched, so their
 prototypes exist in src/. It says nothing about struct layouts nobody has
@@ -57,6 +58,8 @@ class World:
             for a, decl in GLOBAL.findall(text):
                 self.globals.setdefault(int(a, 16), decl.split()[-1].lstrip("*&"))
         self.matched = sorted(a for a, s in self.state.items() if s == progress.MATCHED and a in self.where)
+        c = progress.fetch_claims()  # None: couldn't ask GitHub (no gh, offline)
+        self.claims = None if c is None else progress.claimed(self.funcs, c)
         self.callers = {}
         for a in self.man:
             for c in self.callees(a):
@@ -120,6 +123,9 @@ def brief(w, a):
         out.append(f"  name: from the Mac build ({how}{', weak: check the code agrees' if how in progress.WEAK else ''})")
     else:
         out.append("  name: none known (Mac pairing missing); name it by what it does")
+    if w.claims and a in w.claims:
+        n, who = w.claims[a]
+        out.append(f"  claim: #{n} by @{who}: https://github.com/{progress.REPO}/issues/{n}")
     if a in w.where:
         out.append(f"  file: {w.where[a]}")
     else:
@@ -154,7 +160,8 @@ def ranked(w):
     if skip.exists():
         bad = {int(line.split()[0], 16) for line in skip.read_text().splitlines()
                if line.strip() and not line.startswith("#")}
-    todo = [a for a in w.funcs if a in w.names and a not in bad and a not in w.lib and w.status(a) in ("todo", "stub")]
+    todo = [a for a in w.funcs if a in w.names and a not in bad and a not in w.lib and w.status(a) in ("todo", "stub")
+            and a not in (w.claims or ())]
     fuzzy = progress.fuzzy_scores()
 
     def key(a):
@@ -165,7 +172,9 @@ def ranked(w):
 
 def next_up(w, n):
     order, fuzzy = ranked(w)
-    out = [f"{len(order)} named todo functions; the {min(n, len(order))} most ready (make brief FUNC=0x... for one):"]
+    taken = "claims unknown without gh: check the claim issues" if w.claims is None else f"{len(w.claims)} claimed, skipped"
+    out = [f"{len(order)} named todo functions ({taken}); the {min(n, len(order))} most ready "
+           "(make brief FUNC=0x... for one):"]
     for a in order[:n]:
         why = []
         b = w.blockers(a)

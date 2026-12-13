@@ -8,6 +8,9 @@
                                  and todo.md. CI publishes it to GitHub Pages
                                  (.github/workflows/progress.yml); nothing
                                  generated is committed.
+        [--claims FILE]          open claims from a `gh issue list --json
+                                 number,author,title,body` dump (default: ask
+                                 gh, if it's installed and logged in)
 
 Inputs (all tracked, so this works on a fresh clone, without the exe):
   tools/symbols/functions.tsv   every function ghidra found in game code
@@ -20,12 +23,13 @@ Inputs (all tracked, so this works on a fresh clone, without the exe):
 
 Library functions (FID/EH-named by ghidra) are excluded from the denominator.
 """
-import csv, re, shutil, sys
+import bisect, csv, json, re, shutil, subprocess, sys
 from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TEXT_LO, TEXT_HI = 0x00401000, 0x0073C8FB  # game region of .text (docs/recon.md)
+REPO = "wasdhjklxyz/lbtvg"  # claims live here, also for forks
 ANNOT = re.compile(r"//\s*(FUNCTION|STUB|SYNTHETIC):\s*LEGOBATMAN\s+0x([0-9a-fA-F]+)")
 EXE = ROOT / "orig/LEGOBatman.exe"
 SIZES = ROOT / "tools/symbols/sizes.tsv"
@@ -176,7 +180,7 @@ def todo(funcs, state, names, saga):
     return groups
 
 
-def write_todo(out, funcs, state, names, saga, by):
+def write_todo(out, funcs, state, names, saga, by, claims):
     groups = todo(funcs, state, names, saga)
     lines = [
         "# todo",
@@ -191,7 +195,8 @@ def write_todo(out, funcs, state, names, saga, by):
         "for it under `ref/saga/src/` (a starting point, not a guaranteed match).",
         "**stub** = written but not byte-identical yet. **hint** = the name comes",
         "from a weak Mac pairing (order/gapfill): check the code agrees; fix it in",
-        "`tools/symbols/confirmed.txt` or `rejected.txt`.",
+        "`tools/symbols/confirmed.txt` or `rejected.txt`. **claimed** = someone's on it",
+        "(that issue); pick something else or ask there.",
         "",
     ]
     order = sorted(groups.items(), key=lambda kv: (-sum(1 for x in kv[1] if x[4]), kv[0].lower()))
@@ -212,6 +217,8 @@ def write_todo(out, funcs, state, names, saga, by):
                 tags.append(f"**hint** name ({METHOD[a]})")
             if sg:
                 tags.append(f"**saga** `{sg}`")
+            if a in claims:
+                tags.append(f"**claimed** #{claims[a][0]}")
             lines.append(f"- [ ] `{a:08x}` {s} B `{n}`" + ("  " + " · ".join(tags) if tags else ""))
         lines.append("")
     (out / "todo.md").write_text("\n".join(lines))
@@ -274,9 +281,59 @@ def fuzzy_scores():
     return out
 
 
+# --- claims (#6): open issues labelled `claim` --------------------------------
+# Only the issue title and the form's first answer ("What are you taking?")
+# count, so an address mentioned in a note claims nothing. A claim names
+# addresses (0x6dc300: the function containing it), ranges (0x5ae000-0x5b2000,
+# end exclusive)
+# or src/ files (every function between the file's first and last annotated
+# address: a .cpp is one contiguous run of the exe).
+CLAIM_SPAN = re.compile(r"\b0x([0-9a-fA-F]{5,8})(?:\s*(?:-|\.\.|to)\s*0x([0-9a-fA-F]{5,8}))?")
+CLAIM_FILE = re.compile(r"\bsrc/[\w./-]+\.(?:c|cpp)\b")
+
+
+def first_answer(body):
+    """The text under an issue form's first heading (the whole body if none)."""
+    parts = re.split(r"^### ", body, flags=re.M)
+    return parts[1] if len(parts) > 1 else parts[0]
+
+
+def fetch_claims(path=None):
+    """[(issue, login, text)] for open claims, from a gh JSON dump or gh
+    itself; None when there's no way to know (offline, no gh)."""
+    try:
+        raw = Path(path).read_text() if path else subprocess.run(
+            ["gh", "issue", "list", "-R", REPO, "-l", "claim", "-s", "open", "-L", "1000",
+             "--json", "number,author,title,body"],
+            capture_output=True, text=True, check=True, timeout=30).stdout
+        return [(i["number"], i["author"]["login"], i["title"] + "\n" + first_answer(i["body"] or ""))
+                for i in json.loads(raw)]
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+        return None
+
+
+def claimed(funcs, claims):
+    """{addr: (issue, login)} of claimed functions; the oldest claim wins."""
+    starts = sorted(funcs)
+    files = defaultdict(list)
+    for f in list(ROOT.glob("src/**/*.c")) + list(ROOT.glob("src/**/*.cpp")):
+        files[f.relative_to(ROOT).as_posix()] += [int(a, 16) for _, a in ANNOT.findall(f.read_text(errors="ignore"))]
+    out = {}
+    for n, who, text in sorted(claims or ()):
+        spans = [(int(lo, 16), int(hi, 16) if hi else int(lo, 16) + 1) for lo, hi in CLAIM_SPAN.findall(text)]
+        spans += [(min(files[f]), max(files[f]) + 1) for f in CLAIM_FILE.findall(text) if files.get(f)]
+        for lo, hi in spans:
+            i = bisect.bisect_right(starts, lo) - 1
+            if i >= 0 and lo < starts[i] + max(funcs[starts[i]][0], 1):
+                lo = starts[i]  # an address inside a function claims all of it
+            for a in starts[bisect.bisect_left(starts, lo):bisect.bisect_left(starts, hi)]:
+                out.setdefault(a, (n, who))
+    return out
+
+
 # --- data.json: everything the GitHub Pages map needs -------------------------
-def write_site(out, funcs, lib, names, state, saga, total, by, pct):
-    import json, datetime
+def write_site(out, funcs, lib, names, state, saga, total, by, pct, claims):
+    import datetime
     where, src_name = {}, {}
     decl = re.compile(r"//\s*(?:FUNCTION|STUB):\s*LEGOBATMAN\s+0x([0-9a-fA-F]+)\n(?:\s*//.*\n)*\s*([^\n{;]*?)\s*(?:\{|;|$)", re.M)
     for f in list(ROOT.glob("src/**/*.c")) + list(ROOT.glob("src/**/*.cpp")):
@@ -296,13 +353,15 @@ def write_site(out, funcs, lib, names, state, saga, total, by, pct):
         rows.append([a, s, st, name, where.get(a), saga.get(short) if name else None,
                      "confirmed" if METHOD.get(a) == "confirmed" else
                      None if a in src_name else METHOD.get(a),
-                     fuzzy.get(a) if state[a] == STUB else None])
+                     fuzzy.get(a) if state[a] == STUB else None,
+                     claims[a][0] if a in claims else None])
     data = {
         "generated": datetime.date.today().isoformat(),
         "text": [TEXT_LO, TEXT_HI], "total": total, "pct": round(pct, 3),
         "counts": {k: by[k][0] for k in (MATCHED, STUB, NAMED, UNKNOWN)},
         "bytes": {k: by[k][1] for k in (MATCHED, STUB, NAMED, UNKNOWN)},
         "anchors": anchors(),
+        "claims": {n: who for n, who in set(claims.values())},
         "functions": rows,
     }
     shutil.copytree(ROOT / "site", out, dirs_exist_ok=True)
@@ -317,11 +376,13 @@ def main(argv):
     refresh_fuzzy(funcs)
     if "--write" in argv:
         i = argv.index("--write") + 1
-        out = Path(argv[i]) if i < len(argv) else ROOT / "build/site"
+        out = Path(argv[i]) if i < len(argv) and not argv[i].startswith("--") else ROOT / "build/site"
         out.mkdir(parents=True, exist_ok=True)
         saga = saga_bodies()
-        write_site(out, funcs, lib, names, state, saga, total, by, pct)
-        write_todo(out, funcs, state, names, saga, by)
+        path = argv[argv.index("--claims") + 1] if "--claims" in argv else None
+        claims = claimed(funcs, fetch_claims(path))
+        write_site(out, funcs, lib, names, state, saga, total, by, pct, claims)
+        write_todo(out, funcs, state, names, saga, by, claims)
         print(f"map: {out}/index.html, todo: {out}/todo.md")
 
 
