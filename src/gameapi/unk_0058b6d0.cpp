@@ -206,8 +206,8 @@ typedef struct RTL_LIGHT { // size 0x8c
   i8 modifier;                    // 0x7b
   struct RTL_LIGHT *chain_lights; // 0x7c
   i16 led_file;
-      /* Placeable::CurrentLedFile when the editor creates it */ // 0x80
-  u8 unknown_82[10];                                             // 0x82
+  /* Placeable::CurrentLedFile when the editor creates it */ // 0x80
+  u8 unknown_82[10];                                         // 0x82
 } RTL_LIGHT;
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -292,10 +292,10 @@ typedef struct rtl_fog_migration_s { // size 0x4c
   f32 start_psp;           // 0x30
   f32 end_psp;             // 0x34
   i16 led_file;
-      /* Placeable::CurrentLedFile when the editor creates it */ // 0x38
-  u8 unknown_3a[2];                                              // 0x3a
-  f32 density_wii;                                               // 0x3c
-  u8 unknown_40[0xc];                                            // 0x40
+  /* Placeable::CurrentLedFile when the editor creates it */ // 0x38
+  u8 unknown_3a[2];                                          // 0x3a
+  f32 density_wii;                                           // 0x3c
+  u8 unknown_40[0xc];                                        // 0x40
 } RTL_FOG_MIGRATION;
 
 // TCS layout, from saga-pc legoapi/render/core/rtl.h
