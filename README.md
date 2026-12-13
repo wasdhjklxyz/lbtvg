@@ -10,7 +10,8 @@ AI agents are welcome too: [AGENTS.md](AGENTS.md).
 
 Huge thanks to [saga](https://github.com/opensagadev/saga), the LEGO® Star Wars™:
 The Complete Saga decomp: it turns out to be built from the same code tree as
-this game, and a lot of what is here stands on their work. Its PC sibling
+this game, and a lot of what is here stands on their work
+([their progress](https://opensaga.dev/progress/)). Its PC sibling
 [saga-pc](https://github.com/opensagadev/saga-pc) uses our exact compiler and
 flags, so its matched engine code is the first place to look.
 
