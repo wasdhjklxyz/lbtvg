@@ -590,7 +590,7 @@ char *NuStrRChr(char *s, char c) {
   return 0;
 }
 
-int NuPadWideToAnsi(char *dst, const unsigned short *src);
+void NuUnicodeToAscii(char *dst, const unsigned short *src);
 int NuAsciiToUnicode(unsigned short *dst, const char *src);
 int NuStrLenW(const unsigned short *s);
 
@@ -602,7 +602,7 @@ int NuSPrintfW(NUWCHAR *dest, NUWCHAR *format, ...) {
   va_list args;
   char text[256];
   char ascii_format[256];
-  NuPadWideToAnsi(ascii_format, format);
+  NuUnicodeToAscii(ascii_format, format);
   va_start(args, format);
   vsprintf(text, ascii_format, args);
   va_end(args);
@@ -1181,26 +1181,29 @@ int NuStrNCat(char *dst, const char *src, int n) {
   return count;
 }
 
-// STUB: LEGOBATMAN 0x006d75c0
+// from saga-pc nu2api/nucore_includes.c
+// FUNCTION: LEGOBATMAN 0x006d75c0
 int NuStrNCpy(char *dst, const char *src, int n) {
   int count = 0;
-  if (!src) {
-    *dst = 0;
+
+  if (src == NULL) {
+    *dst = '\0';
     return 0;
   }
-  char c;
+
   do {
     n--;
-    count++;
     if (n <= 0) {
-      *dst = 0;
-      return count - 1;
+      *dst = '\0';
+      count++;
+      break;
     }
+
     *dst = *src;
-    c = *src;
     dst++;
-    src++;
-  } while (c);
+    count++;
+  } while (*(src++) != '\0');
+
   return count - 1;
 }
 
@@ -1408,46 +1411,43 @@ unsigned char *NuUnicodeCharFromUTF8(unsigned short *dst, unsigned char *src) {
   return src;
 }
 
-// STUB: LEGOBATMAN 0x006d8440
-int NuPadWideToAnsi(char *dst, const unsigned short *src) {
-  int n = 0;
-  if (!src)
-    return n;
-  if (!dst)
-    return n;
-  *dst = 0;
-  if (*src) {
-    do {
-      unsigned short c = src[n];
-      if (c & 0xff00) {
-        switch (c) {
-        case 0x2018:
-          dst[n] = (char)0x91;
-          break;
-        case 0x2019:
-          dst[n] = (char)0x92;
-          break;
-        case 0x2013:
-          dst[n] = (char)0x96;
-          break;
-        case 0x2026:
-          dst[n] = (char)0x85;
-          break;
-        case 0x2122:
-          dst[n] = (char)0x99;
-          break;
-        default:
-          dst[n] = '?';
-          break;
-        }
-      } else {
-        dst[n] = (char)c;
-      }
-      n++;
-    } while (src[n]);
+// from saga-pc nu2api/nucore_includes.c
+// FUNCTION: LEGOBATMAN 0x006d8440
+void NuUnicodeToAscii(char *dst, const unsigned short *src) {
+  i32 index = 0;
+
+  if (src == NULL || dst == NULL) {
+    return;
   }
-  dst[n] = 0;
-  return n;
+
+  *dst = '\0';
+  for (; src[index] != 0; index++) {
+    if ((src[index] & 0xff00) != 0) {
+      switch (src[index]) {
+      case 0x2018:
+        dst[index] = (char)0x91;
+        break;
+      case 0x2019:
+        dst[index] = (char)0x92;
+        break;
+      case 0x2013:
+        dst[index] = (char)0x96;
+        break;
+      case 0x2026:
+        dst[index] = (char)0x85;
+        break;
+      case 0x2122:
+        dst[index] = (char)0x99;
+        break;
+      default:
+        dst[index] = '?';
+        break;
+      }
+    } else {
+      dst[index] = (char)src[index];
+    }
+  }
+  dst[index] = '\0';
 }
 
 // Same range tests as NuToUpper above (ASCII plus the Latin-1 letters).
@@ -6310,7 +6310,7 @@ int NuFParGetIntRDP(NUFPAR *parser) {
 
   NuFParGetWord(parser);
   if (parser->is_utf16)
-    NuPadWideToAnsi(buf, (unsigned short *)parser->word_buf);
+    NuUnicodeToAscii(buf, (unsigned short *)parser->word_buf);
   else
     NuStrCpy(buf, parser->word_buf);
   if (buf[0] != '\0')
@@ -6324,7 +6324,7 @@ float NuFParGetFloatRDP(NUFPAR *parser) {
 
   NuFParGetWord(parser);
   if (parser->is_utf16)
-    NuPadWideToAnsi(buf, (unsigned short *)parser->word_buf);
+    NuUnicodeToAscii(buf, (unsigned short *)parser->word_buf);
   else
     NuStrCpy(buf, parser->word_buf);
   if (buf[0] != '\0')
@@ -7652,7 +7652,7 @@ int NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end,
               len = NuStrLenW((NUWCHAR *)parser->word_buf) + 1;
               strings[i].id = buf->char_ptr;
               buf->addr += len * sizeof(char);
-              NuPadWideToAnsi(strings[i].id, (NUWCHAR *)parser->word_buf);
+              NuUnicodeToAscii(strings[i].id, (NUWCHAR *)parser->word_buf);
             }
             if (column == lang_column) {
               if (g_nuPadUnk099f308 == 1) {
@@ -7744,7 +7744,7 @@ int NuStringTableLoadTXT(char *filepath, VARIPTR *buf, VARIPTR buf_end) {
         len = NuStrLenW((NUWCHAR *)parser->word_buf) + 1;
         strings[i].id = buf->char_ptr;
         buf->addr += len;
-        NuPadWideToAnsi(strings[i].id, (NUWCHAR *)parser->word_buf);
+        NuUnicodeToAscii(strings[i].id, (NUWCHAR *)parser->word_buf);
         NuFParGetWord(parser);
         len = NuStrLenW((NUWCHAR *)parser->word_buf) + 1;
         strings[i].str_utf16 = (NUWCHAR *)((buf->addr + 1) & ~1);

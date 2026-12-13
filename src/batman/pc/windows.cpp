@@ -65,3 +65,7 @@ void PCCreateMouseCursorMaterial() {
   g_mouseCursorMtl->tid = g_mouseCursorTid;
   NuMtlUpdate(g_mouseCursorMtl);
 }
+
+// from saga-pc nu2api/pc_window.cpp
+// FUNCTION: LEGOBATMAN 0x00527ef0
+const char *GetPCStartupMessage(void) { return NULL; }
