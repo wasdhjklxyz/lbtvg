@@ -233,9 +233,11 @@ def stub_files():
 
 
 def refresh_fuzzy(funcs):
+    if not EXE.exists():
+        return  # CI: match.py needs lief/pefile, which CI doesn't install
     sys.path.insert(0, str(ROOT / "tools"))
     import match
-    if not (EXE.exists() and (match.VC8 / "Bin/cl.exe").exists()):
+    if not (match.VC8 / "Bin/cl.exe").exists():
         return  # without the compiler every stub would score 0
     try:
         from fuzzy import stub_scores
