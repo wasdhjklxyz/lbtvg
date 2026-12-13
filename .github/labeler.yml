@@ -1,4 +1,6 @@
 # actions/labeler, run by .github/workflows/pr.yml
+# any-glob-to-all-files: one glob must match every file, so src/ and brain/
+# share one glob; two globs would leave a PR touching both unlabelled.
 src-only:
   - changed-files:
-      - any-glob-to-all-files: ["src/**", "brain/**"]
+      - any-glob-to-all-files: ["{src,brain}/**"]
