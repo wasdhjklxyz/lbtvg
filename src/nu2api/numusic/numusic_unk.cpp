@@ -153,6 +153,22 @@ void NuMusic::TrackParseErrorFn(NUFPAR *parser) {
   Unk00536250(parser->word_buf, parser->line_num, parser->name);
 }
 
+int NuStrNCpy(char *dst, const char *src, int n);
+
+// from saga-pc nu2api/nusound_music.cpp
+// FUNCTION: LEGOBATMAN 0x00536ea0
+void NuMusic::SubstituteString(char *dst, char *src, char *find, char *subst) {
+  char *hit;
+  while ((hit = NuStrIStr(src, find)) != NULL) {
+    NuStrNCpy(dst, src, hit - src + 1);
+    dst += hit - src;
+    NuStrCpy(dst, subst);
+    src = hit + NuStrLen(find);
+    dst += NuStrLen(subst);
+  }
+  NuStrCpy(dst, src);
+}
+
 // FUNCTION: LEGOBATMAN 0x00538970
 void NuMusic::xsIndex(NUFPAR *parser, void *thisptr) {
   ((NuMusic *)thisptr)->xIndex(parser);

@@ -103,3 +103,16 @@ void NuDeferredFilter::template_blurLuminanceMap() {
   NuPostFilter::blur7x7(tex14, 0, tex18, 0, 1, program, true, 1.0f,
                         g_unk029f3e48);
 }
+
+#include <stddef.h>
+
+i32 NuRndrSwapScreen(i32 mode);
+
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006fb1c0
+extern "C" i32 NuRndrSwapScreenEx(i32 mode, void (*callback)(void)) {
+  if (callback != NULL) {
+    callback();
+  }
+  return NuRndrSwapScreen(mode);
+}

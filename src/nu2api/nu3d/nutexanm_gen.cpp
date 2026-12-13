@@ -425,6 +425,98 @@ void RndrStateSetReflection(i32 reflection);
 // GLOBAL: LEGOBATMAN 0x029f3f20
 extern i32 g_nuRndrUnk029f3f20;
 
+// TCS layout, from saga-pc nu2api/nu3d/nutexanm.h
+typedef struct PC_TEXTURE_ANIM_ENV { // size 0xec
+  void *program;                     // 0x00
+  i32 instruction_index;             // 0x04
+  i32 loop_counts[16];               // 0x08
+  i32 loop_starts[16];               // 0x48
+  i32 loop_depth;                    // 0x88
+  i32 return_stack[16];              // 0x8c
+  i32 call_depth;                    // 0xcc
+  i32 wait_base;                     // 0xd0
+  i32 wait_random;                   // 0xd4
+  i32 wait_remaining;                // 0xd8
+  struct numtl_s *material;          // 0xdc
+  u16 *texture_ids;                  // 0xe0
+  i32 texture_index;                 // 0xe4
+  u32 flags;                         // 0xe8
+} PC_TEXTURE_ANIM_ENV;
+
+// TCS layout, from saga-pc nu2api/nu3d/nutexanm.h
+struct TEXTURE_ANIMATION {          // size 0x20
+  TEXTURE_ANIMATION *next;          // 0x00
+  TEXTURE_ANIMATION *previous;      // 0x04
+  u16 *texture_ids;                 // 0x08
+  i16 texture_count;                // 0x0c
+  u8 flags;                         // 0x0e
+  u8 reserved_0f;                   // 0x0f
+  struct numtl_s *material;         // 0x10
+  PC_TEXTURE_ANIM_ENV *environment; // 0x14
+  char *name;                       // 0x18
+  char *program_name;               // 0x1c
+};
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00712cd0
+void NuTexAnimResetList(TEXTURE_ANIMATION *animation) {
+  while (animation != NULL) {
+    PC_TEXTURE_ANIM_ENV *environment = animation->environment;
+    if (environment != NULL) {
+      environment->instruction_index = 0;
+      environment->loop_depth = 0;
+      environment->call_depth = 0;
+      environment->wait_base = 0;
+      environment->wait_random = 0;
+      environment->wait_remaining = 0;
+      environment->texture_index = 0;
+    }
+    animation = animation->next;
+  }
+}
+
+// TCS layout, from saga-pc nu2api/nu3d/nutexanm.h
+typedef struct PC_TEXTURE_ANIM_LIST {    // size 0xc
+  void *first;                           // 0x0
+  struct PC_TEXTURE_ANIM_LIST *next;     // 0x4
+  struct PC_TEXTURE_ANIM_LIST *previous; // 0x8
+} PC_TEXTURE_ANIM_LIST;
+
+void NuThreadCriticalSectionEnd(i32 cs);
+
+void NuTexAnimEnvProc(PC_TEXTURE_ANIM_ENV *environment);
+
+extern PC_TEXTURE_ANIM_LIST *ntal_first;
+
+extern u16 script_mask;
+
+static u16 nta_script_mask = 0;
+
+static i32 nta_iframetime = 0;
+
+void NuThreadCriticalSectionBegin(i32 cs);
+
+static i32 nutexanm_critical_section = -1;
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00712e10
+void NuTexAnimProcess(f32 frame_time) {
+  PC_TEXTURE_ANIM_LIST *list;
+  NuThreadCriticalSectionBegin(nutexanm_critical_section);
+  nta_iframetime = (i32)(frame_time * 4096.0);
+  nta_script_mask = script_mask;
+  for (list = ntal_first; list != NULL; list = list->next) {
+    TEXTURE_ANIMATION *animation = (TEXTURE_ANIMATION *)list->first;
+    while (animation != NULL) {
+      if (animation->environment != NULL) {
+        NuTexAnimEnvProc(animation->environment);
+      }
+      animation = animation->next;
+    }
+  }
+  NuThreadCriticalSectionEnd(nutexanm_critical_section);
+}
+
 // name is a Mac pairing hint (gapfill): verify
 // from saga nu2api/nu3d/nurndr_plain.cpp
 // FUNCTION: LEGOBATMAN 0x00713e60

@@ -256,6 +256,19 @@ void NuMtlUpdatePS(numtl_s *mtl) {
 }
 #endif
 
+void NuMtlAnimateShaderMtlTextures(f32 frame_time);
+
+void NuDisplayListAnimateMtls(f32 frame_time);
+
+extern f32 FrameMaterialAnimationSpeed;
+
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006efb50
+void NuMtlAnimate(f32 frame_time) {
+  NuDisplayListAnimateMtls(frame_time * FrameMaterialAnimationSpeed);
+  NuMtlAnimateShaderMtlTextures(frame_time);
+}
+
 // FUNCTION: LEGOBATMAN 0x00727b40
 void NuMtlUpdate(NUMTL *mtl) {
   NuMtlUpdatePS(mtl);

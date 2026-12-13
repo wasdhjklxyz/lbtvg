@@ -747,3 +747,352 @@ nugspline_s *NuSplineFindNextBeg(nugscn_s *scene, char *name,
   }
   return 0;
 }
+
+extern u32 NuQFntMode;
+
+extern u32 NuQFntModeStack[16];
+
+extern i32 NuQFntModeStackIndex;
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x007101d0
+void NuQFntPushPrintMode(u32 mode) {
+  if (NuQFntModeStackIndex < 16) {
+    NuQFntModeStack[NuQFntModeStackIndex++] = NuQFntMode;
+  }
+  NuQFntMode = mode;
+}
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00710210
+void NuQFntPopPrintMode(void) {
+  if (NuQFntModeStackIndex > 0) {
+    NuQFntMode = NuQFntModeStack[--NuQFntModeStackIndex];
+  }
+}
+
+// TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
+typedef struct vucharidx_s { // size 0x4
+  u16 unicode;               // 0x0
+  u16 index;                 // 0x2
+} VUCHARIDX;
+
+// TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
+typedef struct vufntchar_s { // size 0xc
+  f32 x;                     // 0x0
+  f32 y;                     // 0x4
+  f32 width;                 // 0x8
+} VUFNTCHAR;
+
+// TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
+struct vufnt_s {                              // size 0x4c
+  u8 unknown_0000[6];                         // 0x00
+  u16 flags;                                  // 0x06
+  i32 size;                                   // 0x08
+  i32 glyph_count;                            // 0x0c
+  i32 unicode_count;                          // 0x10
+  f32 height;                                 // 0x14
+  f32 baseline;                               // 0x18
+  f32 space_width;                            // 0x1c
+  i32 mode;                                   // 0x20
+  f32 ic_gap;                                 // 0x24
+  void *legacy_font;                          // 0x28
+  f32 *x_scale;                               // 0x2c
+  f32 *y_scale;                               // 0x30
+  VUFNTCHAR *glyphs;                          // 0x34
+  VUCHARIDX *unicode_map;                     // 0x38
+  void *hdr;                                  // 0x3c
+  struct numtl_s *material;                   // 0x40
+  u32 *color_abgr;                            // 0x44
+  struct nuqfnt_render_data_s *platform_data; // 0x48
+};
+
+// TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
+typedef struct vufnt_s VUFNT;
+
+extern VUFNT *system_qfont;
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00710240
+void NuQFntSetICGap(VUFNT *font, f32 ic_gap) {
+  if (font == NULL) {
+    font = system_qfont;
+  }
+  if (font != NULL) {
+    font->ic_gap = ic_gap;
+  }
+}
+
+extern f32 nuqfnt_space_width;
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00710260
+void NuQFntSetSpaceWidth(VUFNT *font, f32 width) { nuqfnt_space_width = width; }
+
+#define NUQFNT_CS_UNIT_Y_DOWN 4 /* unit scale, y down */
+
+#define NUQFNT_CS_640X224                                                      \
+  3 /* a 640 by 224 screen, y down from the top left                           \
+     */
+
+#define NUQFNT_CS_HALF_HEIGHT 2 /* unit width, half height */
+
+extern f32 qfnt_height_scale;
+
+extern f32 qfnt_len_scale;
+
+extern f32 qfnt_offscale_y;
+
+extern f32 qfnt_offscale_x;
+
+extern f32 qfnt_rezscale_h;
+
+extern f32 qfnt_rezscale_w;
+
+extern i32 nuqfnt_cs_mode;
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00710290
+i32 NuQFntSetCoordinateSystem(i32 mode) {
+  i32 previous = nuqfnt_cs_mode;
+  nuqfnt_cs_mode = mode;
+  switch (mode) {
+  case NUQFNT_CS_HALF_HEIGHT:
+    qfnt_rezscale_w = 1.0f;
+    qfnt_rezscale_h = 0.5f;
+    qfnt_offscale_x = 1.0f;
+    qfnt_offscale_y = 1.0f;
+    qfnt_len_scale = 1.0f;
+    qfnt_height_scale = 1.0f;
+    break;
+  case NUQFNT_CS_640X224:
+    qfnt_rezscale_w = 320.0f;
+    qfnt_rezscale_h = -112.0f;
+    qfnt_offscale_x = 320.0f;
+    qfnt_offscale_y = 112.0f;
+    qfnt_len_scale = 0.003125f;
+    qfnt_height_scale = -0.008928572f;
+    break;
+  case NUQFNT_CS_UNIT_Y_DOWN:
+    qfnt_rezscale_w = 1.0f;
+    qfnt_rezscale_h = 1.0f;
+    qfnt_offscale_x = 0.0f;
+    qfnt_offscale_y = 0.0f;
+    qfnt_len_scale = 1.0f;
+    qfnt_height_scale = -1.0f;
+    break;
+  default:
+    qfnt_rezscale_w = 0.0625f;
+    qfnt_rezscale_h = 0.0625f;
+    qfnt_offscale_x = 0.0f;
+    qfnt_offscale_y = 0.0f;
+    qfnt_len_scale = 16.0f;
+    qfnt_height_scale = 16.0f;
+    break;
+  }
+  return previous;
+}
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x007103f0
+u16 UnicodeToIndexFast(VUCHARIDX *map, i32 count, u16 unicode) {
+  i32 middle = count / 2;
+  i32 low;
+  i32 high;
+  if (unicode > map[count - 1].unicode) {
+    return 0xffff;
+  }
+  low = 0;
+  high = count - 1;
+  while (map[middle].unicode != unicode) {
+    if (high == low + 1) {
+      if (map[high].unicode == unicode) {
+        return map[high].index;
+      }
+      if (map[low].unicode == unicode) {
+        return map[low].index;
+      }
+      return 0xffff;
+    }
+    if (map[middle].unicode > unicode) {
+      high = middle;
+      middle = (low + high) >> 1;
+    } else if (map[middle].unicode < unicode) {
+      low = middle;
+      middle = (low + high) >> 1;
+    } else if (high == low) {
+      return 0xffff;
+    }
+  }
+  return map[middle].index;
+}
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00710490
+u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character) {
+  if (font == NULL) {
+    font = system_qfont;
+  }
+  if (font == NULL) {
+    return 0xffff;
+  }
+  return UnicodeToIndexFast(font->unicode_map, font->unicode_count, character);
+}
+
+unsigned char *NuUnicodeCharFromUTF8(unsigned short *dst, unsigned char *src);
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00710510
+void NuQFntUTF8toQCode(VUFNT *font, char *text, u16 *encoded) {
+  if (font == NULL) {
+    font = system_qfont;
+  }
+  if (font == NULL) {
+    return;
+  }
+  while (*text != '\0') {
+    u16 character;
+    text = (char *)NuUnicodeCharFromUTF8(&character, (u8 *)text);
+    *encoded = NuQFntEncodeUnicodeChar(font, character);
+    if (*encoded == 0xffff) {
+      *encoded = NuQFntEncodeUnicodeChar(font, '?');
+    }
+    ++encoded;
+  }
+  *encoded = 0;
+}
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x007107d0
+f32 NuQFntHeight(VUFNT *font) {
+  if (font == NULL) {
+    font = system_qfont;
+  }
+  if (font == NULL) {
+    return 0.0f;
+  }
+  return *font->y_scale * font->height * qfnt_height_scale;
+}
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00710800
+f32 NuQFntBaseline(VUFNT *font) {
+  if (font == NULL) {
+    font = system_qfont;
+  }
+  if (font == NULL) {
+    return 0.0f;
+  }
+  return *font->y_scale * font->baseline * qfnt_height_scale;
+}
+
+extern f32 qfnt_justify_stretch;
+
+extern f32 qfnt_justify_squash;
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00710830
+void NuQFntSetJustifiedTolerances(f32 squash, f32 stretch) {
+  qfnt_justify_squash = 1.0f > squash ? 1.0f : squash;
+  qfnt_justify_stretch = 1.0f > stretch ? 1.0f : stretch;
+}
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00710900
+void NuQFntSet(VUFNT *font) {
+  if (font == NULL) {
+    font = system_qfont;
+  }
+  if (font != NULL) {
+    font->mode = 1;
+    nuqfnt_space_width = font->space_width;
+  }
+}
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00710930
+void NuQFntSetScale(VUFNT *font, f32 x_scale, f32 y_scale) {
+  if (font == NULL) {
+    font = system_qfont;
+  }
+  if (font != NULL) {
+    *font->x_scale = x_scale;
+    if ((NuQFntMode & 4) != 0) {
+      *font->y_scale = y_scale;
+    } else {
+      *font->y_scale = (f32)(y_scale * 0.5);
+    }
+  }
+}
+
+// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
+typedef struct nuqfnt_render_data_s { // size 0x58
+  u32 colour;                         // 0x00
+  f32 x;                              // 0x04
+  f32 y;                              // 0x08
+  f32 z;                              // 0x0c
+  NUMTX matrix;                       // 0x10
+  f32 x_scale;                        // 0x50
+  f32 y_scale;                        // 0x54
+} NUQFNT_RENDER_DATA;
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x007109b0
+void NuQFntSetColour(VUFNT *font, u32 colour) {
+  if (font == NULL) {
+    font = system_qfont;
+  }
+  if (font != NULL) {
+    font->platform_data->colour = colour;
+  }
+}
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00710a30
+void NuQFntMoveRS(void *stream, VUFNT *font, f32 x, f32 y, f32 z) {
+  if (nuqfnt_cs_mode != 4) {
+    x = x * qfnt_rezscale_w + qfnt_offscale_x;
+    y = y * qfnt_rezscale_h + qfnt_offscale_y - font->baseline * *font->y_scale;
+  }
+  font->platform_data->x = x;
+  font->platform_data->y = y;
+  font->platform_data->z = z;
+}
+
+// TCS layout, from saga-pc nu2api/nu3d/nutexanm.h
+struct TEXTURE_ANIM_PROGRAM {     // size 0x1bc
+  TEXTURE_ANIM_PROGRAM *next;     // 0x000
+  TEXTURE_ANIM_PROGRAM *previous; // 0x004
+  char name[32];                  // 0x008
+  i32 on_signal[32];              // 0x028
+  i32 off_signal[32];             // 0x0a8
+  u32 on_mask;                    // 0x128
+  u32 off_mask;                   // 0x12c
+  i16 label_ids[32];              // 0x130
+  i16 label_offsets[32];          // 0x170
+  i32 label_count;                // 0x1b0
+  i16 instruction_count;          // 0x1b4
+  i16 flags;                      // 0x1b6
+  u16 mask;                       // 0x1b8
+  i16 instructions[1];            // 0x1ba
+};
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x007112b0
+void NuTexAnimProgInit(TEXTURE_ANIM_PROGRAM *program) {
+  i32 i;
+  if (program == NULL) {
+    return;
+  }
+  for (i = 0; i < 32; ++i) {
+    program->off_signal[i] = -1;
+    program->on_signal[i] = -1;
+  }
+  program->instruction_count = 0;
+  program->on_mask = 0;
+  program->off_mask = 0;
+  program->name[0] = 0;
+  program->label_count = 0;
+  program->flags &= ~1;
+  program->mask = 1;
+}

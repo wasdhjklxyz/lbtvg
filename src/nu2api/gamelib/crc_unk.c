@@ -172,3 +172,44 @@ void Unk_InlineUser_Hs_00558020(f32 *v, i32 i) {
   NuMtxRotateXInline(v + 16, i);
   NuMtxRotateZInline(v + 16, i);
 }
+
+#include "../nucore/common.h"
+
+// TCS layout, from saga-pc legoapi/render/core/gameliball.h
+typedef struct SFX_GROUP { // size 0x8
+  i16 first_sample;        // 0x0
+  i16 sample_count;        // 0x2
+  i16 cursor;              // 0x4
+  i16 unknown_0006;        // 0x6
+} SFX_GROUP;
+
+extern u32 nusound_seed;
+
+extern i16 NuSound3GroupSampleIds[512];
+
+extern SFX_GROUP NuSound3Groups[128];
+
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00558ce0
+i32 GroupBuffer_GetSample(i32 group_id, i32 sequential) {
+  SFX_GROUP *group = &NuSound3Groups[group_id];
+  i32 first_sample = group->first_sample;
+  i32 sample_count = group->sample_count;
+
+  if (sequential != 0) {
+    i32 cursor = group->cursor;
+    i32 next_cursor = (u16)group->cursor + 1;
+    group->cursor = (i16)next_cursor;
+    if (group->cursor >= sample_count) {
+      group->cursor = 0;
+    }
+    return NuSound3GroupSampleIds[first_sample + cursor];
+  }
+
+  nusound_seed = NuRandIntSeeded(&nusound_seed);
+  if (sample_count == 0) {
+    sample_count = 1;
+  }
+  return NuSound3GroupSampleIds[first_sample +
+                                ((nusound_seed >> 16) % sample_count)];
+}

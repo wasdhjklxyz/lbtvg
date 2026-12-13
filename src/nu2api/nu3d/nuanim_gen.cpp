@@ -224,6 +224,157 @@ extern "C" float NuAnimEndFrame(void *animation_data) {
   return *(float *)animation_data;
 }
 
+#include "nuspecial.h"
+
+#include "../numath/nuvec.h"
+
+#include "../numath/numtx.h"
+
+#include "../nucore/common.h"
+
+// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
+typedef struct NUHGOBJ_RENDER_PART { // size 0x14
+  const char *name;                  // 0x00
+  nuhspecial_s **rigid;              // 0x04
+  nuhspecial_s *smooth;              // 0x08
+  nuhspecial_s **alternate_rigid;    // 0x0c
+  nuhspecial_s *alternate_smooth;    // 0x10
+} NUHGOBJ_RENDER_PART;
+
+// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
+typedef struct NUHGOBJ_POI { // size 0x50
+  NUMTX matrix;              // 0x00
+  u8 unknown_40[4];          // 0x40
+  u8 joint_index;            // 0x44
+  u8 unknown_45[11];         // 0x45
+} NUHGOBJ_POI;
+
+// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
+typedef struct NUHGOBJ_EVAL_JOINT { // size 0x60
+  NUMTX bind_matrix;                // 0x00
+  NUVEC pivot;                      // 0x40
+  u8 unknown_4c_4f[4];              // 0x4c
+  u8 parent_index;                  // 0x50
+  u8 flags;                         // 0x51
+  u8 unknown_52_5f[14];             // 0x52
+} NUHGOBJ_EVAL_JOINT;
+
+// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
+typedef struct NUHGOBJ_TEXTURE_ANIM { // size 0x20
+  char *name;                         // 0x00
+  u32 unknown_04;                     // 0x04
+  i16 *frames;                        // 0x08
+  i16 frame_count;                    // 0x0c
+  i16 unknown_0e;                     // 0x0e
+  struct numtl_s *material;           // 0x10
+  u8 unknown_14[12];                  // 0x14
+} NUHGOBJ_TEXTURE_ANIM;
+
+// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
+typedef struct NUHGOBJ_EVAL {               // size 0x1c4
+  u8 unknown_0[0xc];                        // 0x000
+  struct numtl_s **materials;               // 0x00c
+  i32 material_count;                       // 0x010
+  u8 unknown_14[0x4c];                      // 0x014
+  i32 texture_count;                        // 0x060
+  NUHGOBJ_TEXTURE_ANIM *textures;           // 0x064
+  u8 unknown_68[0xa8];                      // 0x068
+  struct nudisplay_list_s *display_list;    // 0x110
+  u8 data_0x114[84];                        // 0x114
+  i32 joint_count;                          // 0x168
+  NUHGOBJ_EVAL_JOINT *joints;               // 0x16c
+  NUMTX *bind_matrices;                     // 0x170
+  NUMTX *inverse_bind;                      // 0x174
+  i32 joint_override_map_count;             // 0x178
+  u8 *joint_override_map;                   // 0x17c
+  u8 data_0x180[4];                         // 0x180
+  NUHGOBJ_POI *points;                      // 0x184
+  i32 point_index_count;                    // 0x188
+  u8 *point_index_map;                      // 0x18c
+  i32 render_count;                         // 0x190
+  NUHGOBJ_RENDER_PART *render_parts;        // 0x194
+  u8 unknown_198[4];                        // 0x198
+  struct PC_HG_SHADOW_GROUP *shadow_groups; // 0x19c
+  u8 suppress_shadow_points;                // 0x1a0
+  u8 unknown_1a1[11];                       // 0x1a1
+  NUVEC bounds_min;                         // 0x1ac
+  NUVEC bounds_max;                         // 0x1b8
+} NUHGOBJ_EVAL;
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0070ba20
+i32 findrange(NUHGOBJ_EVAL *object, i32 first_joint) {
+  i32 joint_count = object->joint_count;
+  NUHGOBJ_EVAL_JOINT *joints = object->joints;
+  i32 parent_index = joints[first_joint].parent_index;
+  i32 end_joint;
+  for (end_joint = first_joint + 1; end_joint < joint_count; ++end_joint) {
+    if (joints[end_joint].parent_index == parent_index) {
+      return end_joint - 1;
+    }
+  }
+  return end_joint - 1;
+}
+
+#include "../../gameapi/gameobject_unk.h"
+
+#define NUANIM_1648_LAST_KEY(keys)                                             \
+  ((u16)(((keys)[2] & 0xf000) >> 8 | ((keys)[3] & 0xf000) >> 4 |               \
+         (keys)[1] >> 12))
+
+#define NUANIM_1648_VALUE(scale_min, start, end, fraction)                     \
+  (((f32)((i32)(end) - (i32)(start)) * (fraction) / 4095.0 + (start)) *        \
+       (scale_min)->scale +                                                    \
+   (scale_min)->minimum)
+
+// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
+typedef struct ANI3_SCALEMIN { // size 0x8
+  f32 scale;                   // 0x0
+  f32 minimum;                 // 0x4
+} ANI3_SCALEMIN;
+
+// height first (as it does for radius in collision_max.x/z). Swaps, locals,
+// chained stores, declaration order and later statements don't move it.
+void GameObjectOrigin(GameObject_s *object);
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0070ba70
+void CalcValue1648Get2Values(char *data, i32 quarter, i32 stride,
+                             ANI3_SCALEMIN *scale_min, f32 *first,
+                             f32 *second) {
+  u16 *keys = (u16 *)data;
+  u16 *next = (u16 *)(data + stride);
+  f32 fraction;
+
+  switch (quarter) {
+  case 0:
+    fraction = keys[1] & 0xfff;
+    *first = NUANIM_1648_VALUE(scale_min, keys[0], next[0], fraction);
+    fraction = keys[2] & 0xfff;
+    *second = NUANIM_1648_VALUE(scale_min, keys[0], next[0], fraction);
+    break;
+  case 1:
+    fraction = keys[2] & 0xfff;
+    *first = NUANIM_1648_VALUE(scale_min, keys[0], next[0], fraction);
+    fraction = keys[3] & 0xfff;
+    *second = NUANIM_1648_VALUE(scale_min, keys[0], next[0], fraction);
+    break;
+  case 2:
+    fraction = keys[3] & 0xfff;
+    *first = NUANIM_1648_VALUE(scale_min, keys[0], next[0], fraction);
+    fraction = NUANIM_1648_LAST_KEY(keys);
+    *second = NUANIM_1648_VALUE(scale_min, keys[0], next[0], fraction);
+    break;
+  case 3:
+    fraction = NUANIM_1648_LAST_KEY(keys);
+    *first = NUANIM_1648_VALUE(scale_min, keys[0], next[0], fraction);
+    fraction = next[1] & 0xfff;
+    *second = NUANIM_1648_VALUE(scale_min, next[0],
+                                next[(u32)stride / sizeof(u16)], fraction);
+    break;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0072c750
 void NuAnimDataChunkDestroy(NUANIMDATACHUNK *chunk) {
   int destroy_curves = chunk->shared_data == 0;

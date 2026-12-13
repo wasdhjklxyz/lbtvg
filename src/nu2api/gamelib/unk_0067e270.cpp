@@ -60,6 +60,38 @@ extern SOCK *sockpar_sock;
 // GLOBAL: LEGOBATMAN 0x009693f8
 extern u8 SockSys_ConfigKeywords[];
 
+#include "../numath/nuvec.h"
+
+static f32 DistanceToPlane(NUVEC *point, NUVEC *plane_point, NUVEC *normal) {
+  return normal->x * (point->x - plane_point->x) +
+         normal->y * (point->y - plane_point->y) +
+         normal->z * (point->z - plane_point->z);
+}
+
+// from saga-pc nu2api/socksysall.c
+// FUNCTION: LEGOBATMAN 0x0067e580
+f32 RatioBetweenPlanes(NUVEC *point, NUVEC *point_a, NUVEC *normal_a,
+                       NUVEC *point_b, NUVEC *normal_b) {
+  f32 distance_a;
+  f32 distance_b;
+
+  distance_a = DistanceToPlane(point, point_a, normal_a);
+  distance_b = DistanceToPlane(point, point_b, normal_b);
+  return distance_a / (distance_a + distance_b);
+}
+
+// from saga-pc nu2api/socksysall.c
+// FUNCTION: LEGOBATMAN 0x00680950
+i32 GetSockEdgeEnum(char *name) {
+  if (NuStrICmp(name, "SIDE") == 0) {
+    return 0;
+  }
+  if (NuStrICmp(name, "END") == 0) {
+    return 1;
+  }
+  return -1;
+}
+
 // from saga legoapi/props/system/socksysall.cpp (32 socks here, not 64)
 // FUNCTION: LEGOBATMAN 0x00680d60
 extern "C" void SockSys_Configure(SOCKSYS *sock_sys, char *config, i32 unused,
