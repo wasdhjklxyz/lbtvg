@@ -1512,7 +1512,7 @@ int NuStrICmpWC(char *pattern, char *text, char *wildcard) {
 }
 
 // STUB: LEGOBATMAN 0x006dc300
-char *NuStrIStr(char *str, const char *sub) {
+char *NuStrIStr(char *str, char *sub) {
   const char *p;
   char *q;
   char a;
