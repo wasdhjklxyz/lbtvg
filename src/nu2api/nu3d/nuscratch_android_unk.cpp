@@ -58,3 +58,19 @@ extern "C" void NuScratchRelease(void) {
 void Unk_InlineUser_nuscratch_android_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
+
+// from saga-pc nu2api/nuwin32/Stubs.cpp
+// FUNCTION: LEGOBATMAN 0x00528bc0
+i32 NuPs2ApplyDeadZone(i32 v, i32 deadrng) {
+  i32 dx;
+
+  v -= 128;
+  if (v > deadrng) {
+    dx = (v - deadrng) * 127 / (127 - deadrng);
+  } else if (v < -deadrng) {
+    dx = (v + deadrng) * 127 / (127 - deadrng);
+  } else {
+    dx = 0;
+  }
+  return dx;
+}

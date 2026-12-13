@@ -133,6 +133,117 @@ void RenderPostViewportSet(f32 source_x, f32 source_y, f32 source_right,
                            f32 source_bottom, f32 dest_x, f32 dest_y,
                            f32 dest_right, f32 dest_bottom);
 
+// TCS layout, from saga-pc nu2api/nu3d_includes.cpp
+typedef struct NUVIEWPORT2 { // size 0x40
+  f32 x;                     // 0x00
+  f32 y;                     // 0x04
+  f32 width;                 // 0x08
+  f32 height;                // 0x0c
+  f32 min_z;                 // 0x10
+  f32 max_z;                 // 0x14
+  f32 center_x;              // 0x18
+  f32 center_y;              // 0x1c
+  f32 clip_min_x;            // 0x20
+  f32 clip_min_y;            // 0x24
+  f32 clip_max_x;            // 0x28
+  f32 clip_max_y;            // 0x2c
+  f32 projection_scale_x;    // 0x30
+  f32 projection_scale_y;    // 0x34
+  f32 scissor_scale_x;       // 0x38
+  f32 scissor_scale_y;       // 0x3c
+} NUVIEWPORT2;
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0071a540
+void NuVpSetCurrent2(NUVIEWPORT2 *viewport) {
+  NuVpSetPosition2(viewport->x, viewport->y);
+  NuVpSetSize2(viewport->width, viewport->height);
+  vpCurrent.center_x = viewport->center_x;
+  vpCurrent.center_y = viewport->center_y;
+  vpCurrent.clip_min_x = viewport->clip_min_x;
+  vpCurrent.clip_min_y = viewport->clip_min_y;
+  vpCurrent.clip_max_x = viewport->clip_max_x;
+  vpCurrent.clip_max_y = viewport->clip_max_y;
+  vpCurrent.projection_scale_x = viewport->projection_scale_x;
+  vpCurrent.projection_scale_y = viewport->projection_scale_y;
+  vpCurrent.scissor_scale_x = viewport->scissor_scale_x;
+  vpCurrent.scissor_scale_y = viewport->scissor_scale_y;
+  vport_inval = 1;
+}
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0071a5e0
+void NuVpGetCurrent2(NUVIEWPORT2 *viewport) {
+  NuVpGetPosition2(&viewport->x, &viewport->y);
+  NuVpGetSize2(&viewport->width, &viewport->height);
+  viewport->center_x = vpCurrent.center_x;
+  viewport->center_y = vpCurrent.center_y;
+  viewport->clip_min_x = vpCurrent.clip_min_x;
+  viewport->clip_min_y = vpCurrent.clip_min_y;
+  viewport->clip_max_x = vpCurrent.clip_max_x;
+  viewport->clip_max_y = vpCurrent.clip_max_y;
+  viewport->projection_scale_x = vpCurrent.projection_scale_x;
+  viewport->projection_scale_y = vpCurrent.projection_scale_y;
+  viewport->scissor_scale_x = vpCurrent.scissor_scale_x;
+  viewport->scissor_scale_y = vpCurrent.scissor_scale_y;
+}
+
+void NuVpUpdate(void);
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0071a760
+void NuViewPortSet(f32 left, f32 top, f32 right, f32 bottom) {
+  static NUVIEWPORT2 vp = {
+      0.0f,  0.0f,  640.0f, 224.0f, 8388607.0f, 0.0f, 0.5f, 0.5f,
+      0.01f, 0.01f, 0.99f,  0.99f,  0.0f,       0.0f, 0.0f, 0.0f,
+  };
+  vp.x = left;
+  vp.y = top;
+  vp.width = right - left;
+  vp.height = bottom - top;
+  NuVpSetCurrent2(&vp);
+  NuVpUpdate();
+}
+
+extern const f64 NuQFntHalfScale;
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0071a7a0
+void NuVpSetSourceRect(f32 left, f32 top, f32 right, f32 bottom) {
+  f32 source_width = right - left;
+  f32 source_height = bottom - top;
+  f32 width = (f32)PS2_VREZ_W;
+  f32 scaled_width = width / source_width * width;
+  f32 height = (f32)PS2_VREZ_H;
+  f32 scaled_height = height / source_height * height;
+  f32 position_y = -top * (scaled_height / source_height) * NuQFntHalfScale;
+  f32 position_x = -left * (scaled_width / source_width) * NuQFntHalfScale;
+  NuVpSetPosition2(position_x, position_y);
+  NuVpSetSize2(scaled_width, scaled_height);
+}
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0071a860
+void NuVpSetDestRect(f32 left, f32 top, f32 right, f32 bottom) {
+  NuVpSetPosition2(left, top);
+  NuVpSetSize2(right - left, bottom - top);
+}
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0071a8b0
+void NuVpGetRegions(f32 *source_x, f32 *source_y, f32 *source_right,
+                    f32 *source_bottom, f32 *dest_x, f32 *dest_y,
+                    f32 *dest_right, f32 *dest_bottom) {
+  *source_x = RenderPostViewportPrefix.source_x;
+  *source_y = RenderPostViewportPrefix.source_y;
+  *source_right = RenderPostViewportPrefix.source_right;
+  *source_bottom = RenderPostViewportPrefix.source_bottom;
+  *dest_x = RenderPostViewportPrefix.dest_x;
+  *dest_y = RenderPostViewportPrefix.dest_y;
+  *dest_right = RenderPostViewportPrefix.dest_right;
+  *dest_bottom = RenderPostViewportPrefix.dest_bottom;
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x0071a920

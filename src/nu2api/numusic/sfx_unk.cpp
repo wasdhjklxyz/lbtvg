@@ -116,6 +116,17 @@ void PlaySfxAndSetPitch(char *name, NUVEC *position, f32 pitch) {
   }
 }
 
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00559500
+void PlaySfxAndSetVolumeAndPitch(char *name, NUVEC *position, f32 volume,
+                                 f32 pitch) {
+  i32 sfx_id = GetSfxId(name);
+  if (sfx_id != -1) {
+    PlaySfxByIdEx(sfx_id, position, volume, pitch);
+  }
+}
+
 // keyword "Audio" in table 0x0095da20
 // FUNCTION: LEGOBATMAN 0x00559690
 void fnAudioAudio(NUFPAR *fpar) { g_audioVersion = NuFParGetFloat(fpar); }
@@ -321,6 +332,20 @@ static void MusicPlayStream(i32 stream, i32 track, i32 volume, f32 seek_offset,
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0055a820
+void ResetPreSeek(void) {
+  if (Music.state == MUSIC_PLAYBACK_DUAL_STREAM) {
+    Music.current_track = -1;
+  } else {
+    Music.queued_track = -1;
+    Music.requested_track = -1;
+    Music.pause_requested = 0;
+  }
+  Music.seek_offset = 0.0f;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x0055a860
 void MusicPreSeek(i32 track) {
   if (NOSOUND != 0 || NOMUSIC != 0 || track < 0) {
@@ -366,6 +391,21 @@ void MusicPreSeek(i32 track) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0055a9f0
+void MusicPreSeekNow(i32 track) {
+  if (track < 0 || track > SfxFileCount - 1) {
+    return;
+  }
+  Music.queued_track = (i16)track;
+  Music.requested_track = (i16)track;
+  (&Music.stream_ready)[Music.primary_stream] = 0;
+  Music.pause_requested = 0;
+  MusicPlayStream(1 - Music.primary_stream, track, 0, Music.seek_offset, 1);
+  Music.seek_offset = 0.0f;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x0055ac40
 void SoundStopMusic(void) {
   if (NOSOUND == 0 && NOMUSIC == 0) {
@@ -387,6 +427,23 @@ void SoundStopMusic(void) {
     Music.restore_requested = 0;
     Music.resume_track = -1;
   }
+}
+
+i32 NuSoundGetStereoStreamStatus(i32 stream);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0055acf0
+i32 PlayingCutMusic(void) {
+  u8 *delay = &(&Music.stream_ready)[1 - Music.primary_stream];
+  if (*delay != 0) {
+    --*delay;
+    return 0;
+  }
+  if (NOSOUND != 0 || NOMUSIC != 0) {
+    return 0;
+  }
+  return NuSoundGetStereoStreamStatus(1 - Music.primary_stream) != 2;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -428,6 +485,34 @@ void NuSound3ResumeStereoStream(i32 index);
 
 extern i32 PCStereoChannel1B;
 
+void NuSound3PauseStereoStream(i32 index);
+
+void NuSound3CancelCheckStereo(void);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0055af60
+void PauseGameMusic(void) {
+  if (NOMUSIC == 0 && NOSOUND == 0 && PCStereoChannel1B != -1 &&
+      Music.state != MUSIC_PLAYBACK_DUAL_STREAM &&
+      Music.state != MUSIC_PLAYBACK_DUAL_STREAM_THEN_STOP &&
+      Music.state != MUSIC_PLAYBACK_DUAL_STREAM_PENDING) {
+    NuSound3CancelCheckStereo();
+    NuSound3PauseStereoStream(Music.primary_stream);
+    switch (Music.state) {
+    case MUSIC_PLAYBACK_SWAP_FADE:
+    case MUSIC_PLAYBACK_SWAP_FADE_FAST:
+    case MUSIC_PLAYBACK_CROSSFADE:
+    case MUSIC_PLAYBACK_CROSSFADE_START:
+    case MUSIC_PLAYBACK_CROSSFADE_FAST:
+    case MUSIC_PLAYBACK_CROSSFADE_FAST_START:
+      NuSound3PauseStereoStream(1 - Music.primary_stream);
+      break;
+    }
+  }
+  Music.restore_requested = 0;
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x0055afe0
@@ -458,6 +543,20 @@ void RestoreGameMusic(void) {
 void NuSound3PauseStereoStream(i32 index);
 
 void NuSound3CancelCheckStereo(void);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0055b160
+void StopAltGameMusic(void) {
+  NuSound3CancelCheckStereo();
+  NuSound3PauseStereoStream(1 - Music.primary_stream);
+  Music.update_delay = 0;
+  Music.queued_track = -1;
+  Music.requested_track = -1;
+  if (Music.resume_track >= 0) {
+    MusicPreSeek(Music.resume_track);
+  }
+}
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
@@ -494,6 +593,17 @@ void RestoreGameCut(void) {
     return;
   }
   NuSound3ResumeStereoStream(1 - music->primary_stream);
+}
+
+void NuSound3FlushLoops(void);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0055b250
+void PauseGameSfx(void) {
+  NuSound3StopSFX();
+  NuSound3FlushLoops();
+  NuSound3SetSFXPitch(0);
 }
 
 // from saga-pc gameapi/gameliball.cpp
@@ -649,6 +759,23 @@ typedef struct debris_info_s { // size 0x428
 typedef struct debris_key_s DEBRISKEY;
 
 // from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0055cc30
+void GenDebMomAdjFromPosAll(DEBRISKEY *key, DEBRIS_INFO *effect,
+                            DEBRISPARTICLE *particle) {
+  particle->momentum.x = particle->position.x * (f64)5.4f;
+  particle->momentum.y = particle->position.y * (f64)5.4f;
+  particle->momentum.z = particle->position.z * (f64)5.4f;
+}
+
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0055cc60
+void GenDebMomAdjFromPosRev(DEBRISKEY *key, DEBRIS_INFO *effect,
+                            DEBRISPARTICLE *particle) {
+  particle->momentum.x = -particle->position.x;
+  particle->momentum.z = -particle->position.z;
+}
+
+// from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x0055ccc0
 void GenDebMomAdjFromPosRevTree(DEBRISKEY *key, DEBRIS_INFO *effect,
                                 DEBRISPARTICLE *particle) {
@@ -676,6 +803,33 @@ typedef struct debris_render_chunk_s {            // size 0x64
   u16 render_priority;                            // 0x60
   u8 fields_062[2];                               // 0x62
 } DEBRIS_RENDER_CHUNK;
+
+extern u32 debris_trash_size;
+
+extern i32 EDPP_MAX_DMADEBTYPES;
+
+extern i32 debrischunksglass;
+
+extern i32 debrischunks;
+
+extern u32 debris_trash_space;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0055ce00
+void DebrisReserveTrashableSpace(VARIPTR *buffer, VARIPTR end, i32 chunk_count,
+                                 i32 glass_chunk_count) {
+  if (debris_trash_space == 0) {
+    u32 start = (buffer->addr + 0x7f) & ~0x7f;
+    buffer->addr = start;
+    debrischunks = chunk_count;
+    debrischunksglass = glass_chunk_count;
+    debris_trash_space = start;
+    buffer->addr += EDPP_MAX_DMADEBTYPES * 0xa4c + chunk_count * 0x430 +
+                    glass_chunk_count * 0x1b0;
+    debris_trash_size = buffer->addr - start;
+  }
+}
 
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x0055d1d0
@@ -969,6 +1123,63 @@ void DebFreeChunksInstantly(i32 *);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0055d690
+void DebrisStatusNormal(i32 *handle) {
+  if (*handle != -1) {
+    debkeydata[*handle].status = 1;
+  }
+}
+
+extern struct debris_info_s **debtab;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0055d6b0
+void DebrisTypeStatusAlwaysOff(i32 type) {
+  if (type != -1) {
+    debtab[type]->status = 0;
+  }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0055d6d0
+void DebrisTypeStatusAlwaysOn(i32 type) {
+  if (type != -1) {
+    debtab[type]->status = 2;
+  }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0055d6f0
+void DebrisTypeStatusNormal(i32 index) {
+  if (index != -1) {
+    debtab[index]->status = 1;
+  }
+}
+
+extern i32 freeDmaDebType;
+
+extern struct debris_part_header_s **DmaDebTypes;
+
+extern i32 debinf_count;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0055d710
+void DebrisTypesReleaseDmaData(void) {
+  i32 i;
+  for (i = 1; i < debinf_count; ++i) {
+    if (debtab[i] != NULL && debtab[i]->native_data != NULL) {
+      DmaDebTypes[--freeDmaDebType] = debtab[i]->native_data;
+      debtab[i]->native_data = NULL;
+    }
+  }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x0055dc80
 void DebFreeAllChunksInstantly(void) {
   i32 i;
@@ -1087,6 +1298,16 @@ extern struct debris_info_s **debtab;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0055df90
+i32 DebrisGetParticleCount(i32 handle) {
+  if (handle == -1) {
+    return 0;
+  }
+  return debkeydata[handle].allocated_chunk_count;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x0055dfc0
 void DebrisStartOffsetEx(DEBRISKEY *key, f32 offset) {
   i32 frame_count = (i32)(60.0 * offset);
@@ -1142,4 +1363,138 @@ void DebrisSetTrigger(i32 handle, i32 first, i32 second, f32 third) {
     debkeydata[handle].trigger_second = second;
     debkeydata[handle].switch_variable = third;
   }
+}
+
+extern struct debris_key_s *debris_keystack;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0055e1b0
+void DebrisSetGroupID(i32 handle, i16 group) {
+  if (handle != -1) {
+    debkeydata[handle].render_group = group;
+  }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0055e1e0
+void DebrisSetPriority(i32 handle, i16 priority, u8 automatic) {
+  if (handle != -1) {
+    debkeydata[handle].timed_flags = automatic;
+    if (automatic == 0) {
+      debkeydata[handle].render_priority = priority;
+    }
+  }
+}
+
+#define DEBRIS_PARTICLE_GLASS 7
+
+#define DEBRIS_PARTICLE_SUBTRACTIVE 3
+
+#define DEBRIS_PARTICLE_MODULATIVE 2
+
+#define DEBRIS_PARTICLE_ADDITIVE 0
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0055e220
+u16 DebrisQueryPriority(i32 effect_index) {
+  if (effect_index >= 0 && effect_index < debinf_count &&
+      debtab[effect_index] != NULL) {
+    switch (debtab[effect_index]->particle_type) {
+    case DEBRIS_PARTICLE_ADDITIVE:
+      return 20000;
+    case DEBRIS_PARTICLE_MODULATIVE:
+      return 40000;
+    case DEBRIS_PARTICLE_SUBTRACTIVE:
+      return 30000;
+    case DEBRIS_PARTICLE_GLASS:
+      return 10000;
+    }
+  }
+  return 0;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0055e290
+void DebrisSetDrawFlag(i32 handle, i8 draw_flag) {
+  if (handle != -1) {
+    debkeydata[handle].draw_enabled = draw_flag;
+  }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0055e350
+void DebrisSetDetailLevels(i32 handle, i32 detail_levels) {
+  debkeydata[handle].orientation_flags = (u8)detail_levels;
+}
+
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0055e370
+void AddDebrisEffectToStack(DEBRISKEY *key) {
+  if (debris_keystack != NULL) {
+    debris_keystack->next = key;
+  }
+  key->previous = debris_keystack;
+  debris_keystack = key;
+}
+
+extern f32 debris_render_panel_time;
+
+void DebrisTimeSlip(i32);
+
+extern f32 debris_render_global_time;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0055f570
+void DebrisProcessTimeSlip(void) {
+  if (debris_render_global_time < globaltime - 1.0) {
+    DebrisTimeSlip(0);
+  } else if (globaltime > 900.0) {
+    debris_render_global_time -= 800.0;
+  }
+  if (debris_render_panel_time < panelglobaltime - 1.0) {
+    DebrisTimeSlip(1);
+  } else if (panelglobaltime > 900.0) {
+    debris_render_panel_time -= 800.0;
+  }
+}
+
+extern i32 globalframes;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0055f850
+void DebrisResetGlobalTime(void) {
+  globalframes = 0;
+  panelglobaltime = 0.0f;
+  debris_render_panel_time = 0.0f;
+  globaltime = 0.0f;
+  debris_render_global_time = 0.0f;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0055fb90
+DEBRIS_INFO *DebrisGetInfo(i32 index) {
+  if (index >= 0 && index < debinf_count && debtab[index] != NULL) {
+    return debtab[index];
+  }
+  return NULL;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0055fbc0
+f32 DebrisGetCycleTime(i32 index) {
+  if (index >= 0 && index < debinf_count && debtab[index] != NULL) {
+    DEBRIS_INFO *info = debtab[index];
+    return info->emission_period_random + info->emission_period +
+           info->emission_pause + info->emission_pause_random;
+  }
+  return 0.0f;
 }
