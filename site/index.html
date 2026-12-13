@@ -185,7 +185,7 @@
       (f[4] ? `<div><span class="k">src</span> ${esc(f[4])}</div>` : "") +
       (f[8] ? `<div><span class="k">claim</span> #${f[8]} by @${esc(d.claims[f[8]])}</div>` : "") +
       (f[5] ? `<div><span class="k">saga</span> ${esc(f[5])}</div>` : "") +
-      (f[6] ? `<div><span class="k">name</span> ${["order", "gapfill"].includes(f[6]) ? "hint (" + f[6] + "), verify" : f[6]}</div>` : "");
+      (f[6] ? `<div><span class="k">name</span> ${["order", "gapfill", "saga-pc-guess"].includes(f[6]) ? "hint (" + f[6] + "), verify" : f[6]}</div>` : "");
     tip.style.display = "block";
     const tw = tip.offsetWidth, th = tip.offsetHeight;
     tip.style.left = Math.min(ev.clientX + 14, innerWidth - tw - 8) + "px";

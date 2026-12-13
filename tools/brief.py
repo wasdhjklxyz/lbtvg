@@ -8,10 +8,10 @@
                                  why; what the rest wait on  (make next)
 
 Reads tracked files only (no exe): src/ annotations via tools/progress.py,
-tools/symbols/pc-names.csv, the call graph in tools/symbols/manifest.tsv
-(relocation targets), ref/saga-pc/matching.json, ref/saga, brain/fn/<addr>.md;
-open claims (#6) via gh,
-when it's installed and logged in.
+tools/symbols/pc-names.csv and sagapc-names.csv, the call graph in
+tools/symbols/manifest.tsv (relocation targets), ref/saga-pc/matching.json,
+ref/saga, brain/fn/<addr>.md; open claims (#6) via gh, when it's installed
+and logged in.
 
 "Ready" is a heuristic: every function it calls is already matched, so their
 prototypes exist in src/. It says nothing about struct layouts nobody has
@@ -136,7 +136,8 @@ def brief(w, a):
     out = [f"{a:08x}  {w.name(a)}  {w.size(a)} B  [{w.effort(a)}]  {w.status(a)}"]
     if a in w.names:
         how = progress.METHOD.get(a, "?")
-        out.append(f"  name: from the Mac build ({how}{', weak: check the code agrees' if how in progress.WEAK else ''})")
+        src = "saga-pc's byte match" if how.startswith("saga-pc") else "the Mac build"
+        out.append(f"  name: from {src} ({how}{', weak: check the code agrees' if how in progress.WEAK else ''})")
     else:
         out.append("  name: none known (Mac pairing missing); name it by what it does")
     if w.claims and a in w.claims:
