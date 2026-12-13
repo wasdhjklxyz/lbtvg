@@ -13,10 +13,14 @@ on:
   # Actions token, which starts no workflows: rebuild hourly as well
   schedule:
     - cron: "41 * * * *"
+  # claims (#6) show on the map as soon as they're opened or closed
+  issues:
+    types: [opened, edited, closed, reopened, labeled, unlabeled]
   workflow_dispatch:
 
 permissions:
   contents: read
+  issues: read # the open claims
   pages: write
   id-token: write
 
@@ -26,19 +30,28 @@ concurrency:
 
 jobs:
   progress:
+    if: >-
+      github.event_name != 'issues' || github.event.label.name == 'claim' ||
+      contains(github.event.issue.labels.*.name, 'claim')
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true # ref/saga: the todo list's "saga has a body" column
           persist-credentials: false
-      - run: python3 tools/progress.py --write _site
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - name: open claims
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh issue list -R "$GITHUB_REPOSITORY" -l claim -s open -L 1000
+          --json number,author,title,body > "$RUNNER_TEMP/claims.json"
+      - run: python3 tools/progress.py --write _site --claims "$RUNNER_TEMP/claims.json"
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: _site
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

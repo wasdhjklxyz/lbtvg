@@ -1,0 +1,28 @@
+name: Claim
+description: Say what you're working on, so nobody else starts the same thing
+title: "claim: "
+labels: [claim]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A claim stays yours while you're active. After 14 quiet days it's marked
+        stale, and 3 days later it closes; any comment keeps it. Put
+        `Closes #<this issue>` in your PR, and merging it closes the claim.
+        Small functions don't need a claim, just send the PR.
+  - type: textarea
+    id: what
+    attributes:
+      label: What are you taking?
+      description: >-
+        Function addresses (`0x6dc300`), a range (`0x5ae000-0x5b2000`) or a
+        source file (`src/nu2api/nucore/nustring_unk.cpp`). `make next` lists
+        functions nobody has claimed.
+      placeholder: 0x6dc300 NuStrIStr
+    validations:
+      required: true
+  - type: textarea
+    id: note
+    attributes:
+      label: Anything else?
+      description: Optional. Addresses here don't count as claimed.

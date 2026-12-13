@@ -1,10 +1,12 @@
 # lbtvg
 
-A [work-in-progress](https://wasdhjklxyz.github.io/lbtvg) decompilation of LEGO®
-Batman™: The Videogame (2008, PC).
+A [work-in-progress](https://lbtvg.wasdhjkl.xyz) decompilation of LEGO®
+Batman™: The Videogame (2008, PC): C and C++ that compiles to the exact bytes
+of the original.
 
-**Want to help?** Read [CONTRIBUTING.md](CONTRIBUTING.md), then claim something in
-[#2](https://github.com/wasdhjklxyz/lbtvg/issues/2).
+**Want to help?** Read [CONTRIBUTING.md](CONTRIBUTING.md), then
+[claim something](https://github.com/wasdhjklxyz/lbtvg/issues/new?template=claim.yml).
+AI agents are welcome too: [AGENTS.md](AGENTS.md).
 
 Huge thanks to [saga](https://github.com/opensagadev/saga), the LEGO® Star Wars™:
 The Complete Saga decomp: it turns out to be built from the same code tree as

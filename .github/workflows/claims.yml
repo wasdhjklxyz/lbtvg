@@ -1,0 +1,33 @@
+# Claims (#6) are issues labelled `claim`. One quiet for 14 days is marked
+# stale and closed 3 days later, so abandoned work frees itself; any comment
+# resets the clock. Pull requests are never touched.
+name: claims
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  expire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11.0.0
+        with:
+          only-issue-labels: claim
+          days-before-issue-stale: 14
+          days-before-issue-close: 3
+          days-before-pr-stale: -1
+          days-before-pr-close: -1
+          stale-issue-label: stale
+          close-issue-reason: not_planned
+          stale-issue-message: >-
+            No activity here for 14 days. Still on it? Comment and the claim
+            stays yours; otherwise it closes in 3 days and others can take it.
+            Partial work is welcome as a PR with `// STUB:` annotations.
+          close-issue-message: >-
+            Closed after 17 quiet days, so this is free to claim again. Reopen
+            or open a new claim if you come back to it.

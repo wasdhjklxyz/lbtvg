@@ -25,11 +25,14 @@ Ghidra (`make ghidra-import`, 30-60 min) is optional: `make new` and
 
 ## 2. claim something
 
-Comment on the pinned tracking issue with what you're taking: a source file,
-a subsystem, or an address range (the
-[progress map](https://wasdhjklxyz.github.io/lbtvg/) and its
-[todo list](https://wasdhjklxyz.github.io/lbtvg/todo.md) show what's open). Claims
-with no PR or update after two weeks are up for grabs again.
+For anything bigger than a quick function, open a
+[claim](https://github.com/wasdhjklxyz/lbtvg/issues/new?template=claim.yml):
+functions, an address range, or a source file. `make next`, the
+[progress map](https://lbtvg.wasdhjkl.xyz/) and its
+[todo list](https://lbtvg.wasdhjkl.xyz/todo.md) skip or mark what's claimed.
+
+- Your PR says `Closes #<claim>`; merging it closes the claim.
+- 14 quiet days marks it stale, 3 more frees it. Any comment keeps it.
 
 ## 3. match
 
