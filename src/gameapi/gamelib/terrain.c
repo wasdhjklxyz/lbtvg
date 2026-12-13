@@ -2027,6 +2027,61 @@ i32 NewRayCastEx(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_flags) {
   return NewRayCast(position, movement, radius, scan_flags);
 }
 
+// STUB: LEGOBATMAN 0x00572d90
+// saga-pc's body; same post-call register diffs as NewRayCast above. An i32
+// HitTerrain prototype and `*=` changed nothing: likely needs HitTerrain and
+// ScanTerrain defined in this TU first (brain/vc8/inlining-and-tu.md).
+i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius,
+                         f32 scale_y, i32 scan_flags, u32 terrain_mask) {
+  f32 inverse_scale;
+  plathitid = -1;
+  TerrPolyObj = -1;
+  TerrPoly = NULL;
+  TerrWallInfo = 0;
+  castnum = -1;
+  if (CurTerr == NULL)
+    return 0;
+  TerI = NuScratchAlloc32(sizeof(TerrainQuery_s));
+  TerI->object_scale = scale_y;
+  TerI->object_scale_sq = scale_y * scale_y;
+  TerrOverRideScan = NULL;
+  if (scale_y != 0.0f)
+    inverse_scale = 1.0f / scale_y;
+  else
+    inverse_scale = 0.0f;
+  TerI->inverse_object_scale = inverse_scale;
+  TerI->inverse_object_scale_sq = inverse_scale * inverse_scale;
+  TerI->collision_radius = radius;
+  if (radius == 0.0f)
+    TerI->inverse_collision_radius = 0.0f;
+  else
+    TerI->inverse_collision_radius = NuFdiv(1.0f, radius);
+  TerI->collision_radius_sq = radius * radius;
+  TerI->start_position.x = TerI->position.x = position->x;
+  TerI->start_position.y = TerI->position.y = position->y;
+  TerI->start_position.z = TerI->position.z = position->z;
+  TerI->movement = *movement;
+  TerI->start_movement = *movement;
+  TerI->object_index = -1;
+  TerI->hit_flags = NULL;
+  TerI->scan_result = 1;
+  TerI->separation_epsilon = 0.01f;
+  TerI->compare_epsilon = 0.00001f;
+  ScanTerrain(1, terrain_mask, scan_flags != 0 ? 0x40 : 0);
+  TerI->position.y *= TerI->inverse_object_scale;
+  TerI->movement.y = TerI->movement.y * TerI->inverse_object_scale;
+  DerotateMovementVector();
+  HitTerrain();
+  if (TerI->hit_type != 0) {
+    RayImpact(movement);
+    TerrainImpactNorm();
+    ShadNorm = TerI->movement_normal;
+    movement->y *= TerI->object_scale;
+  }
+  NuScratchRelease();
+  return TerI->hit_type;
+}
+
 // FUNCTION: LEGOBATMAN 0x005737c0
 void NewTerrAxisFreedom(TERRAIN_AXIS_FREEDOM_SHAPE *shape, NUVEC *position) {
   NUVEC axis;
