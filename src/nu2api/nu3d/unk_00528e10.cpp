@@ -10,3 +10,89 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // Keeps the header-static copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_00528e10(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
+
+#include <stdarg.h>
+
+// TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
+typedef struct vufnt_s VUFNT;
+
+void NuQFntPrintV(VUFNT *font, const char *format, char *arguments);
+
+void NuQFntSetColour(VUFNT *font, u32 colour);
+
+void NuQFntMove(VUFNT *font, f32 x, f32 y, f32 z);
+
+f32 NuQFntGetHeightScale(void);
+
+f32 NuQFntGetLengthScale(void);
+
+f32 NuQFntPrintLenV(VUFNT *font, const char *format, char *arguments);
+
+extern VUFNT *system_qfont;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nuwin32/d3dApiCalls.cpp
+// FUNCTION: LEGOBATMAN 0x00529110
+void PcDrawDebugTextf(u32 colour, f32 x, f32 y, i32 align, const char *format,
+                      ...) {
+  va_list args;
+  f32 width;
+  va_start(args, format);
+  width = NuQFntPrintLenV(system_qfont, format, args);
+  x += NuQFntGetLengthScale();
+  y = y - NuQFntGetHeightScale() * 0.5;
+  switch (align) {
+  case 0x10:
+    NuQFntMove(system_qfont, x, y, 0.0f);
+    break;
+  case 0x20:
+    x -= width;
+    NuQFntMove(system_qfont, x, y, 0.0f);
+    break;
+  case 0x40:
+    x -= width * 0.5;
+    NuQFntMove(system_qfont, x, y, 0.0f);
+    break;
+  }
+  NuQFntSetColour(system_qfont, colour);
+  NuQFntPrintV(system_qfont, format, args);
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nuwin32/d3dApiCalls.cpp
+// FUNCTION: LEGOBATMAN 0x00529240
+void PCDebugPrintAligned(u32 colour, f32 x, f32 y, i32 align,
+                         const char *format, ...) {
+  va_list args;
+  f32 width;
+  va_start(args, format);
+  width = NuQFntPrintLenV(system_qfont, format, args);
+  switch (align) {
+  case 0x10:
+    NuQFntMove(system_qfont, x, y, 0.0f);
+    break;
+  case 0x20:
+    NuQFntMove(system_qfont, x - width, y, 0.0f);
+    break;
+  case 0x40:
+    NuQFntMove(system_qfont, x - width * 0.5, y, 0.0f);
+    break;
+  }
+  NuQFntSetColour(system_qfont, 0x80000000);
+  NuQFntPrintV(system_qfont, format, args);
+  x += NuQFntGetLengthScale();
+  y = y - NuQFntGetHeightScale() * 0.5;
+  switch (align) {
+  case 0x10:
+    NuQFntMove(system_qfont, x, y, 0.0f);
+    break;
+  case 0x20:
+    NuQFntMove(system_qfont, x - width, y, 0.0f);
+    break;
+  case 0x40:
+    NuQFntMove(system_qfont, x - width * 0.5, y, 0.0f);
+    break;
+  }
+  NuQFntSetColour(system_qfont, colour);
+  NuQFntPrintV(system_qfont, format, args);
+}

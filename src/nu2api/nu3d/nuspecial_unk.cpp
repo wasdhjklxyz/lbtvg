@@ -893,6 +893,29 @@ i32 NuQFntSetCoordinateSystem(i32 mode) {
   return previous;
 }
 
+extern i32 NuQFntCSModeStack[16];
+
+extern i32 NuQFntCSModeStackIndex;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00710390
+void NuQFntPushCoordinateSystem(i32 mode) {
+  if (NuQFntCSModeStackIndex < 16) {
+    NuQFntCSModeStack[NuQFntCSModeStackIndex++] = nuqfnt_cs_mode;
+  }
+  NuQFntSetCoordinateSystem(mode);
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x007103c0
+void NuQFntPopCoordinateSystem(void) {
+  if (NuQFntCSModeStackIndex > 0) {
+    NuQFntSetCoordinateSystem(NuQFntCSModeStack[--NuQFntCSModeStackIndex]);
+  }
+}
+
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x007103f0
 u16 UnicodeToIndexFast(VUCHARIDX *map, i32 count, u16 unicode) {
@@ -1077,6 +1100,75 @@ struct TEXTURE_ANIM_PROGRAM {     // size 0x1bc
   i16 instructions[1];            // 0x1ba
 };
 
+#define NUQFNT_MODE_2D 0x2
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00710e80
+void NuQFntSetScale2d(VUFNT *font, f32 x_scale, f32 y_scale) {
+  NuQFntPushPrintMode(NUQFNT_MODE_2D);
+  NuQFntSetScale(font, x_scale, y_scale);
+  NuQFntPopPrintMode();
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00710f10
+void NuQFntSetColour2d(VUFNT *font, u32 colour) {
+  NuQFntPushPrintMode(NUQFNT_MODE_2D);
+  NuQFntSetColour(font, colour);
+  NuQFntPopPrintMode();
+}
+
+// TCS layout, from saga-pc nu2api/nu3d/nutexanm.h
+typedef struct PC_TEXTURE_ANIM_LIST {    // size 0xc
+  void *first;                           // 0x0
+  struct PC_TEXTURE_ANIM_LIST *next;     // 0x4
+  struct PC_TEXTURE_ANIM_LIST *previous; // 0x8
+} PC_TEXTURE_ANIM_LIST;
+
+// TCS layout, from saga-pc nu2api/numath/nurand.h
+typedef struct nunrand_s { // size 0x4
+  i32 value;               // 0x0
+} NURAND;
+
+extern NURAND texanim_rand;
+
+static u32 nta_sig_on = 0;
+
+static u32 nta_sig_off = 0;
+
+static u32 nta_sig_old = 0;
+
+static i32 xdeflabtabcnt = 0;
+
+extern PC_TEXTURE_ANIM_LIST *ntal_first;
+
+static PC_TEXTURE_ANIM_LIST *ntal_free = 0;
+
+static PC_TEXTURE_ANIM_LIST TextureAnimationListBuffer[64] = {0};
+
+static void *GHGTextureProgramsPC = 0;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x007111c0
+void NuTexAnimProgSysInit(void) {
+  i32 i;
+  GHGTextureProgramsPC = NULL;
+  for (i = 0; i < 63; i++) {
+    TextureAnimationListBuffer[i].next = &TextureAnimationListBuffer[i + 1];
+  }
+  TextureAnimationListBuffer[63].next = NULL;
+  ntal_free = TextureAnimationListBuffer;
+  ntal_first = NULL;
+  xdeflabtabcnt = 0;
+  nta_sig_old = 0;
+  nta_sig_off = 0;
+  nta_sig_on = 0;
+  texanim_rand.value = 0;
+}
+
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x007112b0
 void NuTexAnimProgInit(TEXTURE_ANIM_PROGRAM *program) {
@@ -1095,4 +1187,98 @@ void NuTexAnimProgInit(TEXTURE_ANIM_PROGRAM *program) {
   program->label_count = 0;
   program->flags &= ~1;
   program->mask = 1;
+}
+
+#define TEXANIM_OP_XREF 17
+
+#define TEXANIM_OP_END 16
+
+#define TEXANIM_OP_UNTILTEX 15
+
+#define TEXANIM_OP_REPEND 14
+
+#define TEXANIM_OP_REPEAT 13
+
+#define TEXANIM_OP_RET 12
+
+#define TEXANIM_OP_BTEX 11
+
+#define TEXANIM_OP_GOSUB 10
+
+#define TEXANIM_OP_GOTO 9
+
+#define TEXANIM_OP_RATE 7
+
+#define TEXANIM_OP_WAIT 4
+
+#define TEXANIM_OP_TEXADJR 3
+
+#define TEXANIM_OP_TEXADJ 2
+
+#define TEXANIM_OP_TEXR 1
+
+#define TEXANIM_OP_TEX 0
+
+static i32 TextureAnimationLabelOffsetsPrivate[64] = {0};
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00711480
+void NuTexAnimProgAssembleEnd(TEXTURE_ANIM_PROGRAM *program) {
+  i16 index = 0;
+  while (index < program->instruction_count) {
+    switch (program->instructions[index]) {
+    case TEXANIM_OP_TEX:
+      index += 2;
+      break;
+    case TEXANIM_OP_TEXR:
+      index += 2;
+      break;
+    case TEXANIM_OP_TEXADJ:
+      index += 4;
+      break;
+    case TEXANIM_OP_TEXADJR:
+      index += 5;
+      break;
+    case TEXANIM_OP_WAIT:
+      index += 3;
+      break;
+    case TEXANIM_OP_RATE:
+      index += 3;
+      break;
+    case TEXANIM_OP_GOTO:
+      program->instructions[index + 1] = (i16)
+          TextureAnimationLabelOffsetsPrivate[program->instructions[index + 1]];
+      index += 2;
+      break;
+    case TEXANIM_OP_GOSUB:
+      program->instructions[index + 1] = (i16)
+          TextureAnimationLabelOffsetsPrivate[program->instructions[index + 1]];
+      index += 2;
+      break;
+    case TEXANIM_OP_BTEX:
+      program->instructions[index + 3] = (i16)
+          TextureAnimationLabelOffsetsPrivate[program->instructions[index + 3]];
+      index += 4;
+      break;
+    case TEXANIM_OP_RET:
+      ++index;
+      break;
+    case TEXANIM_OP_REPEAT:
+      index += 3;
+      break;
+    case TEXANIM_OP_REPEND:
+      ++index;
+      break;
+    case TEXANIM_OP_UNTILTEX:
+      index += 3;
+      break;
+    case TEXANIM_OP_END:
+      ++index;
+      break;
+    case TEXANIM_OP_XREF:
+      index += 2;
+      break;
+    }
+  }
 }

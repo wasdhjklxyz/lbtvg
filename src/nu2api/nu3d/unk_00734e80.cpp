@@ -221,3 +221,136 @@ void NuQFntPrintU(VUFNT *font, char *text) {
     NuQFntPrintCharW(font, encoded, NuQFntMode);
   }
 }
+
+#include "nuspecial.h"
+
+// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
+typedef void (*ANI3_ROOT_CALLBACK)(NUMTX *, void *, NUVEC *, NUVEC *, NUVEC *,
+                                   f32);
+
+// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
+typedef struct NUHGOBJ_JOINT_OVERRIDE { // size 0x34
+  NUVEC rotation;                       // 0x00
+  NUVEC translation;                    // 0x0c
+  NUVEC scale;                          // 0x18
+  i16 rotation_max[3];                  // 0x24
+  i16 rotation_min[3];                  // 0x2a
+  u8 joint_index;                       // 0x30
+  u8 flags;                             // 0x31
+  u8 unknown_32[2];                     // 0x32
+} NUHGOBJ_JOINT_OVERRIDE;
+
+// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
+typedef struct NUHGOBJ_RENDER_PART { // size 0x14
+  const char *name;                  // 0x00
+  nuhspecial_s **rigid;              // 0x04
+  nuhspecial_s *smooth;              // 0x08
+  nuhspecial_s **alternate_rigid;    // 0x0c
+  nuhspecial_s *alternate_smooth;    // 0x10
+} NUHGOBJ_RENDER_PART;
+
+// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
+typedef struct NUHGOBJ_POI { // size 0x50
+  NUMTX matrix;              // 0x00
+  u8 unknown_40[4];          // 0x40
+  u8 joint_index;            // 0x44
+  u8 unknown_45[11];         // 0x45
+} NUHGOBJ_POI;
+
+// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
+typedef struct NUHGOBJ_EVAL_JOINT { // size 0x60
+  NUMTX bind_matrix;                // 0x00
+  NUVEC pivot;                      // 0x40
+  u8 unknown_4c_4f[4];              // 0x4c
+  u8 parent_index;                  // 0x50
+  u8 flags;                         // 0x51
+  u8 unknown_52_5f[14];             // 0x52
+} NUHGOBJ_EVAL_JOINT;
+
+// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
+typedef struct NUHGOBJ_TEXTURE_ANIM { // size 0x20
+  char *name;                         // 0x00
+  u32 unknown_04;                     // 0x04
+  i16 *frames;                        // 0x08
+  i16 frame_count;                    // 0x0c
+  i16 unknown_0e;                     // 0x0e
+  struct numtl_s *material;           // 0x10
+  u8 unknown_14[12];                  // 0x14
+} NUHGOBJ_TEXTURE_ANIM;
+
+// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
+typedef struct ANI3_SCALEMIN { // size 0x8
+  f32 scale;                   // 0x0
+  f32 minimum;                 // 0x4
+} ANI3_SCALEMIN;
+
+// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
+typedef struct ANI3_HEADER { // size 0x3c
+  i32 magic;                 // 0x00
+  u16 node_count;            // 0x04
+  u16 key_count;             // 0x06
+  u16 key_stride;            // 0x08
+  u16 frame_count;           // 0x0a
+  u16 curve_count;           // 0x0c
+  u16 first_frame;           // 0x0e
+  u8 end_frame;              // 0x10
+  u8 constant_index;         // 0x11
+  u8 fixed_up;               // 0x12 (pointers fixed up after loading)
+  u8 format_flags;           // 0x13
+  u16 next_block;            // 0x14
+  u16 declared_end_frame;    // 0x16
+  u8 pad_18[4];              // 0x18
+  f32 minimum;               // 0x1c
+  f32 scale;                 // 0x20
+  ANI3_SCALEMIN *scale_min;  // 0x24
+  i16 *constants;            // 0x28
+  u16 *curve_types;          // 0x2c
+  u8 *keys;                  // 0x30
+  u8 *node_flags;            // 0x34
+  void *extra_data;          // 0x38
+} ANI3_HEADER;
+
+// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
+typedef struct NUHGOBJ_EVAL {               // size 0x1c4
+  u8 unknown_0[0xc];                        // 0x000
+  struct numtl_s **materials;               // 0x00c
+  i32 material_count;                       // 0x010
+  u8 unknown_14[0x4c];                      // 0x014
+  i32 texture_count;                        // 0x060
+  NUHGOBJ_TEXTURE_ANIM *textures;           // 0x064
+  u8 unknown_68[0xa8];                      // 0x068
+  struct nudisplay_list_s *display_list;    // 0x110
+  u8 data_0x114[84];                        // 0x114
+  i32 joint_count;                          // 0x168
+  NUHGOBJ_EVAL_JOINT *joints;               // 0x16c
+  NUMTX *bind_matrices;                     // 0x170
+  NUMTX *inverse_bind;                      // 0x174
+  i32 joint_override_map_count;             // 0x178
+  u8 *joint_override_map;                   // 0x17c
+  u8 data_0x180[4];                         // 0x180
+  NUHGOBJ_POI *points;                      // 0x184
+  i32 point_index_count;                    // 0x188
+  u8 *point_index_map;                      // 0x18c
+  i32 render_count;                         // 0x190
+  NUHGOBJ_RENDER_PART *render_parts;        // 0x194
+  u8 unknown_198[4];                        // 0x198
+  struct PC_HG_SHADOW_GROUP *shadow_groups; // 0x19c
+  u8 suppress_shadow_points;                // 0x1a0
+  u8 unknown_1a1[11];                       // 0x1a1
+  NUVEC bounds_min;                         // 0x1ac
+  NUVEC bounds_max;                         // 0x1b8
+} NUHGOBJ_EVAL;
+
+void NuHGobjEvalAnim2Root(NUHGOBJ_EVAL *, ANI3_HEADER *, f32, i32,
+                          NUHGOBJ_JOINT_OVERRIDE *, struct numtx_s *,
+                          ANI3_ROOT_CALLBACK, void *);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00737d30
+void NuHGobjEvalAnim2(NUHGOBJ_EVAL *object, ANI3_HEADER *animation, f32 time,
+                      i32 override_count, NUHGOBJ_JOINT_OVERRIDE *overrides,
+                      NUMTX *matrices) {
+  NuHGobjEvalAnim2Root(object, animation, time, override_count, overrides,
+                       matrices, NULL, NULL);
+}

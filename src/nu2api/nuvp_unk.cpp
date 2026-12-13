@@ -128,3 +128,16 @@ void NuVpGetSize2(f32 *width, f32 *height) {
   *width = (f32)((vpCurrent.width * 0.0625) / ((f64)PS2_REZ_W / PS2_VREZ_W));
   *height = (f32)((vpCurrent.height * 0.0625) / ((f64)PS2_REZ_H / PS2_VREZ_H));
 }
+
+void RenderPostViewportSet(f32 source_x, f32 source_y, f32 source_right,
+                           f32 source_bottom, f32 dest_x, f32 dest_y,
+                           f32 dest_right, f32 dest_bottom);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0071a920
+void RenderPostViewportReset(void) {
+  f32 height = (f32)PS2_VREZ_H;
+  f32 width = (f32)PS2_VREZ_W;
+  RenderPostViewportSet(0.0f, 0.0f, width, height, 0.0f, 0.0f, width, height);
+}

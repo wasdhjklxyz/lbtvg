@@ -64,3 +64,15 @@ void NuLgtLaser(i32 type, f32 width, f32 segment_length, f32 width_wobble,
   }
   ++NuLgtLaserCnt;
 }
+
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00723fc0
+extern "C" u8 NuPrim2DAddCLR(i32 minimum_unused, i32 maximum_unused,
+                             f32 value) {
+  return (u8)MIN(255.0f, MAX(0.0f, value));
+}

@@ -68,6 +68,52 @@ static f32 DistanceToPlane(NUVEC *point, NUVEC *plane_point, NUVEC *normal) {
          normal->z * (point->z - plane_point->z);
 }
 
+// TCS layout, from saga-pc nu2api/nu3d/nuspline.h
+typedef struct nugspline_s { // size 0xc
+  i16 length;                // 0x0
+  i16 pt_size;               // 0x2
+  char *name;                // 0x4
+  NUVEC *pts;                // 0x8
+} NUGSPLINE;
+
+void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/socksysall.c
+// FUNCTION: LEGOBATMAN 0x0067e430
+f32 SockSplineLength(NUGSPLINE *spline, i32 closed) {
+  i32 segment_count;
+  i32 segment;
+  i32 next;
+  f32 length;
+  NUVEC *previous;
+  NUVEC *point;
+  NUVEC difference;
+
+  if (spline == NULL || spline->length < 2) {
+    return 0.0f;
+  }
+  if (closed != 0) {
+    segment_count = spline->length;
+  } else {
+    segment_count = spline->length - 1;
+  }
+  length = 0.0f;
+  previous = spline->pts;
+  for (segment = 0; segment < segment_count; ++segment) {
+    if (segment == spline->length - 1) {
+      next = 0;
+    } else {
+      next = segment + 1;
+    }
+    point = &spline->pts[next];
+    NuVecSub(&difference, point, previous);
+    length += NuVecMag(&difference);
+    previous = point;
+  }
+  return length;
+}
+
 // from saga-pc nu2api/socksysall.c
 // FUNCTION: LEGOBATMAN 0x0067e580
 f32 RatioBetweenPlanes(NUVEC *point, NUVEC *point_a, NUVEC *normal_a,
@@ -78,6 +124,21 @@ f32 RatioBetweenPlanes(NUVEC *point, NUVEC *point_a, NUVEC *normal_a,
   distance_a = DistanceToPlane(point, point_a, normal_a);
   distance_b = DistanceToPlane(point, point_b, normal_b);
   return distance_a / (distance_a + distance_b);
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/socksysall.c
+// FUNCTION: LEGOBATMAN 0x0067efc0
+void SockSysPointAlongSpline(NUVEC *result, NUGSPLINE *spline, i32 segment,
+                             i32 next_segment, f32 ratio) {
+  NUVEC *from;
+  NUVEC *to;
+
+  from = &spline->pts[segment];
+  to = &spline->pts[next_segment];
+  result->x = from->x + (to->x - from->x) * ratio;
+  result->y = from->y + (to->y - from->y) * ratio;
+  result->z = from->z + (to->z - from->z) * ratio;
 }
 
 // from saga-pc nu2api/socksysall.c

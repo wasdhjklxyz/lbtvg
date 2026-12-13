@@ -162,6 +162,35 @@ i32 NuCameraClipTestExtents(NUVEC *, NUVEC *, NUMTX *, f32, i32);
 
 extern NUMTX NuMtxSetIdentityTemplate;
 
+f32 NuAtan2DAF(f32 dx, f32 dy);
+
+extern const f64 PCAtan2RadianScale;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00716ee0
+f32 NuCameraFocalLenToFOV(f32 focal_length) {
+  // 17.5 here; TCS (saga-pc) has 18.0
+  f32 ratio = (f32)(17.5 / focal_length);
+  f32 result = (f32)(NuAtan2DAF(ratio, 1.0f) * PCAtan2RadianScale * 2.0);
+  return result;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00716f80
+extern "C" f32 NuCameraCalcAperture(f32 focal_length, f32 root_fstop) {
+  f32 aperture;
+
+  root_fstop = root_fstop * root_fstop;
+  if (focal_length == 0.0f || root_fstop == 0.0f) {
+    aperture = 0.0f;
+  } else {
+    aperture = focal_length / root_fstop;
+  }
+  return aperture;
+}
+
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00717200
 void BoxTreeRndrRec(NUVISIBOXTREE *tree, u8 *results, NUVISIBOXTREENODE *node,
