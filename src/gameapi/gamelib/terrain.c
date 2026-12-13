@@ -1281,6 +1281,124 @@ i32 CheckSphereTer(NUVEC *position, f32 radius) {
   return 0;
 }
 
+i32 HitWallSpline(void);
+
+// FUNCTION: LEGOBATMAN 0x0056cbb0
+i32 HitTerrain(void) {
+  f32 primary_start = 0.0f;
+  f32 secondary_start = 0.0f;
+  f32 secondary_end = 0.0f;
+  i16 *scan = (i16 *)TerrOverRideScan;
+  f32 radius;
+  i32 collision_found;
+  f64 horizontal_length;
+  i32 sphere_index;
+
+  if (scan == NULL)
+    scan = (i16 *)TerI->scan_list_storage;
+  radius = TerI->collision_radius;
+  collision_found = 0;
+  TerI->shape_adjusted = 0;
+  TerI->hit_time = 999.9f;
+  TerI->hit_type = TERRAIN_HIT_TYPE_NONE;
+  TerI->terrain_group_index = -1;
+  HitWallSpline();
+  horizontal_length = NuFsqrt(TerI->movement.x * TerI->movement.x +
+                              TerI->movement.z * TerI->movement.z);
+  TerI->horizontal_movement_length = horizontal_length;
+  for (;;) {
+    while (scan[0] > 0) {
+      TERRAIN_GROUP *groups = CurTerr->groups;
+      TERRAIN_SHAPE **entry = (TERRAIN_SHAPE **)(scan + 2);
+      i32 count;
+      TerI->local_start.x = TerI->position.x - groups[scan[1]].origin.x;
+      TerI->local_start.y = TerI->position.y - groups[scan[1]].origin.y;
+      TerI->local_start.z = TerI->position.z - groups[scan[1]].origin.z;
+      TerI->local_end.x =
+          TerI->movement.x + TerI->position.x - groups[scan[1]].origin.x;
+      TerI->local_end.y =
+          TerI->movement.y + TerI->position.y - groups[scan[1]].origin.y;
+      TerI->local_end.z =
+          TerI->movement.z + TerI->position.z - groups[scan[1]].origin.z;
+      for (count = scan[0]; count > 0; --count, ++entry) {
+        TERRAIN_SHAPE *surface = *entry;
+        i32 crosses_surface = 0;
+        f32 primary_end = ((TerI->local_end.y - surface->vectors[0].y) *
+                               surface->normals[0].y +
+                           (TerI->local_end.x - surface->vectors[0].x) *
+                               surface->normals[0].x +
+                           (TerI->local_end.z - surface->vectors[0].z) *
+                               surface->normals[0].z) -
+                          radius - TerI->compare_epsilon;
+        if (primary_end < 0.0f) {
+          primary_start = ((TerI->local_start.y - surface->vectors[0].y) *
+                               surface->normals[0].y +
+                           (TerI->local_start.x - surface->vectors[0].x) *
+                               surface->normals[0].x +
+                           (TerI->local_start.z - surface->vectors[0].z) *
+                               surface->normals[0].z) -
+                          radius;
+          if (primary_start > -radius)
+            crosses_surface = 1;
+        }
+        if (surface->normals[1].y < 65536.0f) {
+          secondary_end = ((TerI->local_end.y - surface->vectors[3].y) *
+                               surface->normals[1].y +
+                           (TerI->local_end.x - surface->vectors[3].x) *
+                               surface->normals[1].x +
+                           (TerI->local_end.z - surface->vectors[3].z) *
+                               surface->normals[1].z) -
+                          radius - TerI->compare_epsilon;
+          if (secondary_end < 0.0f) {
+            secondary_start = ((TerI->local_start.y - surface->vectors[3].y) *
+                                   surface->normals[1].y +
+                               (TerI->local_start.x - surface->vectors[3].x) *
+                                   surface->normals[1].x +
+                               (TerI->local_start.z - surface->vectors[3].z) *
+                                   surface->normals[1].z) -
+                              radius;
+            if (secondary_start > -radius)
+              crosses_surface = 1;
+          }
+        }
+        if (crosses_surface != 0) {
+          i32 hit = HitPoly(primary_start, primary_end, secondary_start,
+                            secondary_end, surface);
+          if (hit != 0) {
+            TerI->terrain_group_index = scan[1];
+            collision_found = 1;
+            if ((TerI->hit_type & TERRAIN_HIT_TYPE_SECOND_NORMAL) != 0 &&
+                (TerI->surface->flags & 0x80) != 0)
+              PlatCrush = TerI->surface->material[0] + 1;
+          }
+        }
+      }
+      scan = (i16 *)entry;
+    }
+    if (scan[0] >= 0)
+      break;
+    do {
+      scan += abs(scan[0]) * 2 + 2;
+    } while (scan[0] < 0);
+  }
+  for (sphere_index = 0; sphere_index < curSphereter; ++sphere_index) {
+    NUVEC sphere_position = SphereData[sphere_index].position;
+    sphere_position.y = TerI->inverse_object_scale * sphere_position.y -
+                        TerI->object_scale * TerI->collision_radius;
+    DeRotatePoint(&sphere_position);
+    collision_found |=
+        CheckSphereTer(&sphere_position, SphereData[sphere_index].radius);
+  }
+  if (TerI->hit_type != TERRAIN_HIT_TYPE_NONE &&
+      TerI->terrain_group_index != -1) {
+    TERRAIN_GROUP *group = &CurTerr->groups[TerI->terrain_group_index];
+    if (group->chunk_type == 1)
+      plathitid = group->scene_index;
+  }
+  TerrOverRideScan = NULL;
+  return collision_found;
+}
+
 // FUNCTION: LEGOBATMAN 0x0056cf80
 i32 HitTerrPoly(TERRAIN_SHAPE *surface, i32 group_index) {
   f32 primary_start = 0.0f;
@@ -1977,12 +2095,13 @@ f32 NewRayCastGetEmbedDist(void) { return TerI->unclamped_hit_time; }
 i32 NewRayCastHitWallSpline(void) { return TerI->shape_adjusted; }
 
 void ScanTerrain(i32 scan_type, i32 platform_index, i32 terrain_mask);
-void HitTerrain(void);
+i32 HitTerrain(void);
 
 // STUB: LEGOBATMAN 0x00572be0
 // two scheduling diffs: the `position` load lands in the NuFdiv join block,
 // and TerI after HitTerrain goes to ecx (orig eax) with the ShadNorm copy
-// registers rotated; maybe HitTerrain/ScanTerrain (not written yet, same TU).
+// registers rotated. Not HitTerrain (in the TU now, no change); maybe
+// ScanTerrain (not written yet, same TU).
 i32 NewRayCast(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_flags) {
   plathitid = -1;
   TerrPolyObj = -1;
@@ -2029,7 +2148,7 @@ i32 NewRayCastEx(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_flags) {
 
 // STUB: LEGOBATMAN 0x00572d90
 // saga-pc's body; same post-call register diffs as NewRayCast above. An i32
-// HitTerrain prototype and `*=` changed nothing: likely needs HitTerrain and
+// HitTerrain, `*=` and defining HitTerrain changed nothing: maybe needs
 // ScanTerrain defined in this TU first (brain/vc8/inlining-and-tu.md).
 i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius,
                          f32 scale_y, i32 scan_flags, u32 terrain_mask) {
