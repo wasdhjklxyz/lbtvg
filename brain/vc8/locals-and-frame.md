@@ -49,3 +49,8 @@ Stack frame size, local ordering, dead parameter slots, and how local declaratio
   once the rest matches (RotateTerrain, DeRotatePoint). RotateVec still
   doesn't: the original loads `source` into esi between two NuSinApprox
   calls, freeing the slot.
+- [confirmed] **Porting saga-pc's C++ to C, keep a mid-function declaration in an
+  inner block at the same point**: `{ NUVEC local = *position; ... }` matched,
+  while hoisting `local` to the top moved the `position` parameter load one
+  instruction later (NewShadowHandelEx 0x577320; NewShadowEx 0x56b0a0, which
+  declares it at the top in saga-pc too, matched at function scope).
