@@ -324,7 +324,7 @@ f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 
 // GLOBAL: LEGOBATMAN 0x009f7a44
-extern nuvec_s ShadNorm;
+extern "C" nuvec_s ShadNorm; // C data in terrain.c (Mac: _ShadNorm)
 
 // FUNCTION: LEGOBATMAN 0x005a92b0
 static void Grapple_ResetShadow(GRAPPLE *grapple, nuvec_s *offset,
