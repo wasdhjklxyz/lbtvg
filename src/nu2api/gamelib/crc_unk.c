@@ -78,63 +78,72 @@ u32 CRC_Process(const void *data, u32 size) {
   return crc;
 }
 
-// STUB: LEGOBATMAN 0x005583b0
-// register allocation: orig keeps str in esi (pushed at entry), ours in edx;
-// no source form or /O flag changes it (same for the three below).
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x005583b0
 u32 CRC_ProcessString(const char *str) {
-  u32 crc = 0;
-  char c;
-
-  for (c = *str; c != '\0'; c = *++str)
-    crc = (crc << 8) ^ g_crc_table[(crc >> 24) ^ c];
-  return crc;
-}
-
-// STUB: LEGOBATMAN 0x005583f0
-// register allocation, see CRC_ProcessString.
-u32 CRC_ProcessStringN(const char *str, u32 size) {
-  u32 crc = 0;
-  u32 i;
-
-  for (i = 0; str[i] != '\0'; i++) {
-    if (i >= size)
-      break;
-    crc = (crc << 8) ^ g_crc_table[str[i] ^ (crc >> 24)];
-  }
-  return crc;
-}
-
-// STUB: LEGOBATMAN 0x00558440
-// register allocation, see CRC_ProcessString.
-u32 CRC_ProcessStringIgnoreCase(const char *str) {
-  u32 crc = 0;
-  char c;
+  u32 reg = 0;
+  u32 top;
 
   while (*str != '\0') {
-    c = *str++;
-    if ((u8)(c - 'a') <= 'z' - 'a')
-      c -= 'a' - 'A';
-    crc = (crc << 8) ^ g_crc_table[c ^ (crc >> 24)];
+    top = (reg >> 24) ^ *str++;
+    reg = (reg << 8) ^ g_crc_table[top];
   }
-  return crc;
+  return reg;
 }
 
-// STUB: LEGOBATMAN 0x00558480
-// register allocation, see CRC_ProcessString.
-u32 CRC_ProcessStringNIgnoreCase(const char *str, u32 size) {
-  u32 crc = 0;
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x005583f0
+u32 CRC_ProcessStringN(const char *str, u32 size) {
+  u32 reg = 0;
   u32 i;
+  u32 top;
+
+  i = 0;
+  while (str[i] != '\0' && i < size) {
+    top = (reg >> 24) ^ str[i++];
+    reg = (reg << 8) ^ g_crc_table[top];
+  }
+  return reg;
+}
+
+// from saga-pc gameapi/gameliball.cpp (SfxNameHash there)
+// FUNCTION: LEGOBATMAN 0x00558440
+u32 CRC_ProcessStringIgnoreCase(const char *str) {
+  u32 reg = 0;
+  u32 i = 0;
+  u32 top;
   char c;
 
-  for (i = 0; str[i] != '\0'; i++) {
-    if (i >= size)
-      break;
-    c = str[i];
-    if ((u8)(c - 'a') <= 'z' - 'a')
+  while (str[i] != '\0') {
+    top = reg >> 24;
+    c = str[i++];
+    if (c >= 'a' && c <= 'z') {
       c -= 'a' - 'A';
-    crc = (crc << 8) ^ g_crc_table[c ^ (crc >> 24)];
+    }
+    top ^= c;
+    reg = (reg << 8) ^ g_crc_table[top];
   }
-  return crc;
+  return reg;
+}
+
+// from saga-pc gameapi/gameliball.cpp (SfxNameHashN there)
+// FUNCTION: LEGOBATMAN 0x00558480
+u32 CRC_ProcessStringNIgnoreCase(const char *str, u32 size) {
+  u32 reg = 0;
+  u32 i = 0;
+  u32 top;
+  char c;
+
+  while (str[i] != '\0' && i < size) {
+    top = reg >> 24;
+    c = str[i++];
+    if (c >= 'a' && c <= 'z') {
+      c -= 'a' - 'A';
+    }
+    top ^= c;
+    reg = (reg << 8) ^ g_crc_table[top];
+  }
+  return reg;
 }
 
 // Keeps the header-static copies above alive until their real callers are

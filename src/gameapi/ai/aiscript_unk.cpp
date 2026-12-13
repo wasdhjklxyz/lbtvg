@@ -733,36 +733,38 @@ f32 Condition_Param(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return AIParamToFloatEx(packet, process, str);
 }
 
-// STUB: LEGOBATMAN 0x006a4530
-// close: packet/processor swap ebx/ebp, everything else matches.
+// from saga-pc gameapi/aisysall.c
+// FUNCTION: LEGOBATMAN 0x006a4530
 i32 Action_ResetTimer(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
                       AIPACKET_s *packet, char **params, i32 param_count,
                       i32 is_first_time, f32 time) {
   f32 minimum = 0.0f;
   f32 maximum = 0.0f;
   f32 exact = 0.0f;
-  if (is_first_time == 0)
+  f64 first_term;
+  f32 random;
+  char *value;
+  i32 i;
+  if (is_first_time == 0) {
     return 1;
-  for (i32 param_index = 0; param_index < param_count; ++param_index) {
-    char *value = NuStrIStr(params[param_index], "mintime");
+  }
+  for (i = 0; i < param_count; i++) {
+    value = NuStrIStr(params[i], "mintime");
     if (value != NULL) {
       minimum = AIParamToFloatEx(packet, processor, value + 8);
-      continue;
-    }
-    value = NuStrIStr(params[param_index], "maxtime");
-    if (value != NULL) {
+    } else if ((value = NuStrIStr(params[i], "maxtime")) != NULL) {
       maximum = AIParamToFloatEx(packet, processor, value + 8);
-      continue;
-    }
-    value = NuStrIStr(params[param_index], "time");
-    if (value != NULL)
+    } else if ((value = NuStrIStr(params[i], "time")) != NULL) {
       exact = AIParamToFloatEx(packet, processor, value + 5);
+    }
   }
-  if (minimum == 0.0f && maximum == 0.0f)
-    processor->script_timer = exact;
-  else
-    processor->script_timer =
-        NuRandFloat() * maximum + (1.0f - NuRandFloat()) * minimum;
+  if (minimum != 0.0f || maximum != 0.0f) {
+    first_term = (1.0 - NuRandFloat()) * minimum;
+    random = NuRandFloat();
+    processor->script_timer = (f32)(random * maximum + first_term);
+    return 1;
+  }
+  processor->script_timer = exact;
   return 1;
 }
 
@@ -1107,28 +1109,35 @@ struct AIObjFlags1fc_s {
   u32 ignore_antinodes : 1;
 };
 
-// STUB: LEGOBATMAN 0x006a5820
-// close: object and args swap edi/ebx (decl order, ternary tried).
+// from saga-pc gameapi/aisysall.c
+// FUNCTION: LEGOBATMAN 0x006a5820
 i32 Action_SetIgnoreAntinodes(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                               AIPACKET_s *packet, char **args, int argc,
                               int flags, f32 time) {
-  i32 ignore = 1;
   Unk_AIPacketObj *object = NULL;
-  if (flags == 0)
-    return ignore;
-  if (packet != NULL && packet->pd0 != NULL)
-    object = packet->pd0;
-  for (i32 i = 0; i < argc; i++) {
-    char *value = NuStrIStr(args[i], "character");
-    if (value != NULL) {
-      if (GetNamedAPIObjectFn != NULL)
-        object = GetNamedAPIObjectFn(sys, value + 10);
-    } else if (NuStrICmp("FALSE", args[0]) == 0) {
-      ignore = 0;
+  i32 i;
+  i32 ignore = 1;
+  char *value;
+
+  if (flags != 0) {
+    if (packet != NULL && packet->pd0 != NULL) {
+      object = packet->pd0;
+    }
+    for (i = 0; i < argc; i++) {
+      value = NuStrIStr(args[i], "character");
+      if (value != NULL) {
+        if (GetNamedAPIObjectFn != NULL) {
+          object = GetNamedAPIObjectFn(sys, value + 10);
+        }
+      } else if (NuStrICmp("FALSE", args[0]) == 0) {
+        // The original tests the first parameter, even on later iterations.
+        ignore = 0;
+      }
+    }
+    if (object != NULL) {
+      ((AIObjFlags1fc_s *)((u8 *)object + 0x1fc))->ignore_antinodes = ignore;
     }
   }
-  if (object != NULL)
-    ((AIObjFlags1fc_s *)((u8 *)object + 0x1fc))->ignore_antinodes = ignore;
   return 1;
 }
 

@@ -1315,14 +1315,13 @@ void DrawHitTerrain(void) {
   NuScratchRelease();
 }
 
-// STUB: LEGOBATMAN 0x00578d20
-// store scheduling: orig zeroes ecx after storing PlatSkinMem and keeps the
-// stores in this order; ours parks 0 in eax and moves the PlatSkinMax store.
+// from saga-pc gameapi/gameliball.cpp (TerrainSkinInitArena there)
+// FUNCTION: LEGOBATMAN 0x00578d20
 void PlatSkinMemRigister(void *start, void *end, i32 maximum) {
   PlatSkinInfo = start;
   PlatSkinMem = (u8 *)(PlatSkinInfo + maximum);
-  PlatSkinMax = maximum;
   PlatSkinMaxSize = 0;
+  PlatSkinMax = maximum;
   PlatSkinCnt = 0;
   PlatSkinMemEnd = end;
   PlatSkinResetTotal = CurTerr->group_count;
