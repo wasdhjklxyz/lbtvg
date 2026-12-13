@@ -62,6 +62,14 @@ fmt-check:
 new:
 	tools/new.py $(or $(FUNC),random) $(NAME)
 
+# the todo functions most ready to match, and why (N=15)
+next:
+	tools/brief.py --next $(N)
+
+# everything known about one function before you start (FUNC=0x...)
+brief:
+	tools/brief.py $(FUNC)
+
 # run the game under wine from play/ (outside Steam): windowed WINDOW=1280x720 by
 # default, FULLSCREEN=1 [RES=1920x1080]; WINE=, D3DX9_DLL=, DXVK=0 to use your own
 # (all settings: tools/play.sh help)
@@ -144,4 +152,4 @@ fid-apply: ghidra-check
 		-preScript ApplyFid.java $(FIDB) \
 		-postScript DumpStats.java $(STATS)
 
-.PHONY: all verify progress hooks new play play-setup dxsdk names macnames match match-v fmt fmt-check linkmap vc8 ghidra-import ghidra ghidra-check fid fid-import fid-build fid-apply
+.PHONY: all verify progress hooks new next brief play play-setup dxsdk names macnames match match-v fmt fmt-check linkmap vc8 ghidra-import ghidra ghidra-check fid fid-import fid-build fid-apply
