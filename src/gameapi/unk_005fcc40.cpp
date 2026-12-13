@@ -118,7 +118,7 @@ void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 // GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
 // GLOBAL: LEGOBATMAN 0x009f7a44
-extern nuvec_s ShadNorm;
+extern "C" nuvec_s ShadNorm; // C data in terrain.c (Mac: _ShadNorm)
 
 // GLOBAL: LEGOBATMAN 0x00962aac
 extern ZIPUPSTATE *ZipUp_State;

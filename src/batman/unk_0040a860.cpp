@@ -178,7 +178,7 @@ i32 qrand(void);
 // GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
 // GLOBAL: LEGOBATMAN 0x009f7a44
-extern nuvec_s ShadNorm;
+extern "C" nuvec_s ShadNorm; // C data in terrain.c (Mac: _ShadNorm)
 
 typedef struct SHARDSYS_s {
   i16 *list; // 0x00
