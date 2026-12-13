@@ -1026,6 +1026,54 @@ i16 InsideLineF(f32 px, f32 pz, f32 ax, f32 az, f32 bx, f32 bz) {
   return 1;
 }
 
+// Projects onto the plane across the normal's largest component; the call
+// order keeps the polygon's winding in that projection.
+// FUNCTION: LEGOBATMAN 0x00567960
+i16 InsidePolLines(f32 px, f32 py, f32 pz, f32 ax, f32 ay, f32 az, f32 bx,
+                   f32 by, f32 bz, NUVEC *normal) {
+  if (NuFabs(normal->y) >= NuFabs(normal->x) &&
+      NuFabs(normal->y) >= NuFabs(normal->z)) {
+    if (normal->y < 0.0f) {
+      if (InsideLineF(px, pz, 0.0f, 0.0f, ax, az) != 0 &&
+          InsideLineF(px, pz, bx, bz, 0.0f, 0.0f) != 0 &&
+          InsideLineF(px, pz, ax, az, bx, bz) != 0)
+        return 1;
+      return 0;
+    }
+    if (InsideLineF(px, pz, ax, az, 0.0f, 0.0f) != 0 &&
+        InsideLineF(px, pz, 0.0f, 0.0f, bx, bz) != 0 &&
+        InsideLineF(px, pz, bx, bz, ax, az) != 0)
+      return 1;
+    return 0;
+  }
+  if (NuFabs(normal->x) >= NuFabs(normal->y) &&
+      NuFabs(normal->x) >= NuFabs(normal->z)) {
+    if (normal->x < 0.0f) {
+      if (InsideLineF(py, pz, ay, az, 0.0f, 0.0f) != 0 &&
+          InsideLineF(py, pz, 0.0f, 0.0f, by, bz) != 0 &&
+          InsideLineF(py, pz, by, bz, ay, az) != 0)
+        return 1;
+      return 0;
+    }
+    if (InsideLineF(py, pz, 0.0f, 0.0f, ay, az) != 0 &&
+        InsideLineF(py, pz, by, bz, 0.0f, 0.0f) != 0 &&
+        InsideLineF(py, pz, ay, az, by, bz) != 0)
+      return 1;
+    return 0;
+  }
+  if (normal->z < 0.0f) {
+    if (InsideLineF(py, px, 0.0f, 0.0f, ay, ax) != 0 &&
+        InsideLineF(py, px, by, bx, 0.0f, 0.0f) != 0 &&
+        InsideLineF(py, px, ay, ax, by, bx) != 0)
+      return 1;
+  } else if (InsideLineF(py, px, ay, ax, 0.0f, 0.0f) != 0 &&
+             InsideLineF(py, px, 0.0f, 0.0f, by, bx) != 0 &&
+             InsideLineF(py, px, by, bx, ay, ax) != 0) {
+    return 1;
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x00567e90
 TERRAIN_TRACK_SLOT *ScanTerrId(void *id) {
   i32 i;
