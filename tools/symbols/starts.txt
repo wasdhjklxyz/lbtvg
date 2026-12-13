@@ -1,0 +1,6 @@
+# Function starts no signal in tools/manifest.py starts() finds: nothing calls
+# or points at them, and the bytes before them aren't padding. Found while
+# matching; each one checked against the exe. One address per line.
+533580  # oaAddResultValue
+563210  # TerrFlush, right after the previous function's jump table
+6e2520  # NuMemCheck
