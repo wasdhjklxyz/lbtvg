@@ -1511,31 +1511,47 @@ int NuStrICmpWC(char *pattern, char *text, char *wildcard) {
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x006dc300
-char *NuStrIStr(char *str, const char *sub) {
-  const char *p;
-  char *q;
-  char a;
-  char b;
-  while (*str) {
-    q = str;
-    for (p = sub; *p; p++, q++) {
-      a = *q;
-      if (!a)
+// from saga-pc src/nu2api/nucore_includes.c
+// FUNCTION: LEGOBATMAN 0x006dc300
+char *NuStrIStr(char *text, char *substring) {
+  char *start;
+  char *candidate;
+  char *pattern;
+  u8 text_upper;
+  u8 pattern_upper;
+
+  while (*text != '\0') {
+    start = text;
+    candidate = text;
+    pattern = substring;
+    while (*pattern != '\0') {
+      if (*candidate == '\0') {
         break;
-      if (NU_IS_LOWER(a))
-        a -= 0x20;
-      b = *p;
-      if (NU_IS_LOWER(b))
-        b -= 0x20;
-      if (a != b)
+      }
+      text_upper = (u8)*candidate;
+      if (text_upper >= 'a' && text_upper <= 'z') {
+        text_upper -= 0x20;
+      } else if (text_upper >= 0xe0) {
+        text_upper -= 0x20;
+      }
+      pattern_upper = (u8)*pattern;
+      if (pattern_upper >= 'a' && pattern_upper <= 'z') {
+        pattern_upper -= 0x20;
+      } else if (pattern_upper >= 0xe0) {
+        pattern_upper -= 0x20;
+      }
+      if (text_upper != pattern_upper) {
         break;
+      }
+      candidate++;
+      pattern++;
     }
-    if (!*p)
-      return str;
-    str++;
+    if (*pattern == '\0') {
+      return start;
+    }
+    text++;
   }
-  return 0;
+  return NULL;
 }
 
 // GLOBAL: LEGOBATMAN 0x00b038fc
