@@ -598,88 +598,123 @@ f32 BlobShadowFade(NUVEC *position, f32 fade_start, f32 fade_end, f32 alpha) {
   return 0.0f;
 }
 
-// STUB: LEGOBATMAN 0x005af1d0
-// differs: orig passes spline in eax (copied to esi, later reused for
-// angle) and current in edi; ours keeps spline in edi for the whole body and
-// so passes it in edi. index (edx) and the stack args agree.
+// from saga-pc legoapi/utilities.cpp
+// FUNCTION: LEGOBATMAN 0x005af1d0
 static void SplinePointAngles(nugspline_s *spline, i32 index, i32 looping,
                               u16 *pitch, u16 *angle) {
-  if (pitch == NULL && angle == NULL)
+  NUVEC *current;
+  NUVEC *previous;
+  NUVEC *next;
+  i32 previous_index;
+  i32 next_index;
+  f32 dx;
+  f32 dy;
+  f32 dz;
+
+  if (pitch == NULL && angle == NULL) {
     return;
-  NUVEC *current = &spline->pts[index];
-  f32 dx = 0.0f;
-  f32 dy = 0.0f;
-  f32 dz = 0.0f;
-  i32 previous_index = index - 1;
-  NUVEC *previous = NULL;
-  if (previous_index < 0 && looping)
+  }
+  dx = dy = dz = 0.0f;
+  current = &spline->pts[index];
+  previous = NULL;
+  previous_index = index - 1;
+  if (previous_index < 0 && looping) {
     previous = &spline->pts[spline->length - 1];
-  else if (previous_index >= 0)
+  } else if (previous_index >= 0) {
     previous = &spline->pts[previous_index];
+  }
   if (previous != NULL) {
     dx += current->x - previous->x;
     dy += current->y - previous->y;
     dz += current->z - previous->z;
   }
-  NUVEC *next = NULL;
-  if (index + 1 >= spline->length && looping)
+  next = NULL;
+  next_index = index + 1;
+  if (next_index >= spline->length && looping) {
     next = spline->pts;
-  else if (index + 1 < spline->length)
-    next = &spline->pts[index + 1];
+  } else if (next_index < spline->length) {
+    next = &spline->pts[next_index];
+  }
   if (next != NULL) {
     dx += next->x - current->x;
     dy += next->y - current->y;
     dz += next->z - current->z;
   }
-  if (pitch != NULL)
+  if (pitch != NULL) {
     *pitch = NuAtan2D(dy, NuFsqrt(dx * dx + dz * dz));
-  if (angle != NULL)
+  }
+  if (angle != NULL) {
     *angle = NuAtan2D(dx, dz);
+  }
 }
 
-// STUB: LEGOBATMAN 0x005af300
-// differs: follows SplinePointAngles' convention (spline in edi, not eax).
+// from saga-pc legoapi/utilities.cpp
+// FUNCTION: LEGOBATMAN 0x005af300
 void PointAlongSpline(nugspline_s *spline, f32 along, NUVEC *position,
                       u16 *angle, u16 *pitch, i32 looping) {
-  if (angle != NULL)
+  u32 extent;
+  u32 fixed;
+  i32 index;
+  i32 next_index;
+  NUVEC *current;
+  NUVEC *next;
+  f32 fraction;
+  u16 next_angle;
+  u16 next_pitch;
+
+  if (angle != NULL) {
     *angle = 0;
-  if (pitch != NULL)
+  }
+  if (pitch != NULL) {
     *pitch = 0;
-  if (spline == NULL)
+  }
+  if (spline == NULL) {
     return;
-  if (along > 1.0f)
+  }
+  if (along > 1.0f) {
     along = 1.0f;
-  else if (along < 0.0f)
+  } else if (along < 0.0f) {
     along = 0.0f;
-  u32 extent = (u32)(looping ? spline->length : spline->length - 1) << 16;
-  u32 fixed = extent * along;
-  i32 index = fixed >> 16;
-  NUVEC *current = &spline->pts[index];
+  }
+
+  if (looping) {
+    extent = (u32)spline->length << 16;
+  } else {
+    extent = (u32)(spline->length - 1) << 16;
+  }
+  fixed = (u32)(i32)((f32)extent * along);
+  index = (i32)(fixed >> 16);
+  current = &spline->pts[index];
   *position = *current;
   SplinePointAngles(spline, index, looping, pitch, angle);
-  index++;
-  if (index >= spline->length) {
-    if (!looping)
+  next_index = index + 1;
+  if (next_index >= spline->length) {
+    if (!looping) {
       return;
-    index = 0;
-  } else if (index < 0) {
+    }
+    next_index = 0;
+  } else if (next_index < 0) {
     return;
   }
   fixed &= 0xffff;
-  if (fixed == 0)
+  if (fixed == 0) {
     return;
-  f32 fraction = fixed * (1.0f / 65536.0f);
-  NUVEC *next = &spline->pts[index];
+  }
+
+  next = &spline->pts[next_index];
+  fraction = fixed * (1.0f / 65536.0f);
   position->x += (next->x - current->x) * fraction;
   position->y += (next->y - current->y) * fraction;
   position->z += (next->z - current->z) * fraction;
-  u16 next_angle, next_pitch;
-  SplinePointAngles(spline, index, looping, pitch != NULL ? &next_pitch : NULL,
+  SplinePointAngles(spline, next_index, looping,
+                    pitch != NULL ? &next_pitch : NULL,
                     angle != NULL ? &next_angle : NULL);
-  if (angle != NULL)
-    *angle += (u16)(RotDiff(*angle, next_angle) * fraction);
-  if (pitch != NULL)
-    *pitch += (u16)(RotDiff(*pitch, next_pitch) * fraction);
+  if (angle != NULL) {
+    *angle += (i32)(RotDiff(*angle, next_angle) * fraction);
+  }
+  if (pitch != NULL) {
+    *pitch += (i32)(RotDiff(*pitch, next_pitch) * fraction);
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x005af530
@@ -707,21 +742,22 @@ i32 InsideLineXZ(f32 x, f32 z, f32 x0, f32 z0, f32 x1, f32 z1) {
   return (x - x0) * (z1 - z0) + (z - z0) * (x0 - x1) >= 0.0f;
 }
 
-// STUB: LEGOBATMAN 0x005af620
-// differs: orig returns 2 as `lea eax, [ecx+1]` from the parked 1 and keeps a
-// separate `mov eax, ecx` tail; ours stores 2 to ecx and shares the tail.
+// from saga-pc legoapi/utilities.cpp
+// FUNCTION: LEGOBATMAN 0x005af620
 i32 LineCrossedXZ(f32 ax, f32 az, f32 bx, f32 bz, f32 cx, f32 cz, f32 dx,
                   f32 dz) {
-  if (!((bx - cx) * (dz - cz) + (bz - cz) * (cx - dx) >= 0.0f)) {
-    if ((ax - cx) * (dz - cz) + (az - cz) * (cx - dx) >= 0.0f) {
-      i32 result = 1;
-      if ((bx - ax) * (cz - az) + (bz - az) * (ax - cx) >= 0.0f &&
-          (bx - dx) * (az - dz) + (bz - dz) * (dx - ax) >= 0.0f)
-        result++;
-      return result;
+  i32 result;
+  if (!((bx - cx) * (dz - cz) + (bz - cz) * (cx - dx) >= 0.0f) &&
+      (ax - cx) * (dz - cz) + (az - cz) * (cx - dx) >= 0.0f) {
+    result = 1;
+    if ((bx - ax) * (cz - az) + (bz - az) * (ax - cx) >= 0.0f &&
+        (bx - dx) * (az - dz) + (bz - dz) * (dx - ax) >= 0.0f) {
+      result = 2;
     }
+  } else {
+    result = 0;
   }
-  return 0;
+  return result;
 }
 
 // FUNCTION: LEGOBATMAN 0x005af700
@@ -753,6 +789,41 @@ f32 RatioBetweenEdgesXZ(nuvec_s *point, nuvec_s *edge_a0, nuvec_s *edge_a1,
   f32 distance_a = DistanceToLineXZ(point, edge_a0, edge_a1);
   f32 distance_b = DistanceToLineXZ(point, edge_b0, edge_b1);
   return distance_a / (distance_a + distance_b);
+}
+
+// from saga-pc legoapi/utilities.cpp
+// FUNCTION: LEGOBATMAN 0x005af8c0
+i32 LineIntersectXY(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d, NUVEC *first,
+                    NUVEC *second) {
+  f32 t_numerator =
+      (d->x - c->x) * (a->y - c->y) - (d->y - c->y) * (a->x - c->x);
+  f32 t_denominator =
+      (d->y - c->y) * (b->x - a->x) - (d->x - c->x) * (b->y - a->y);
+  f32 u_numerator =
+      (b->x - a->x) * (a->y - c->y) - (b->y - a->y) * (a->x - c->x);
+  f32 u_denominator =
+      (d->y - c->y) * (b->x - a->x) - (d->x - c->x) * (b->y - a->y);
+  f32 t;
+  f32 u;
+
+  if (t_numerator == 0.0f && t_denominator == 0.0f && u_numerator == 0.0f &&
+      u_denominator == 0.0f) {
+    return 0;
+  }
+  if (t_denominator == 0.0f || u_denominator == 0.0f) {
+    return 0;
+  }
+  t = t_numerator / t_denominator;
+  u = u_numerator / u_denominator;
+  if (first != NULL) {
+    first->x = (b->x - a->x) * t + a->x;
+    first->y = (b->y - a->y) * t + a->y;
+  }
+  if (second != NULL) {
+    second->x = (d->x - c->x) * u + c->x;
+    second->y = (d->y - c->y) * u + c->y;
+  }
+  return t >= 0.0f && t <= 1.0f && u >= 0.0f && u <= 1.0f;
 }
 
 // from saga legoapi/misc/utilities.cpp
@@ -801,6 +872,134 @@ i32 LineIntersectCircle(NUVEC *origin, NUVEC *direction, NUVEC *center,
     return 1;
   }
   return 0;
+}
+
+f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
+
+struct SPLINEPOS_s {
+  nugspline_s *spline; // 0x00
+  i16 segment;         // 0x04
+  u8 looping;          // 0x06
+  u8 finished;         // 0x07
+  f32 distance;        // 0x08
+  f32 segment_length;  // 0x0c
+  nuvec_s position;    // 0x10
+  f32 along;           // 0x1c
+};
+
+// from saga-pc legoapi/utilities.cpp
+// FUNCTION: LEGOBATMAN 0x005b0170
+void MoveSplinePosition(SPLINEPOS_s *position, f32 distance) {
+  i32 points;
+  NUVEC offset;
+  NUVEC *current;
+  NUVEC *next;
+  f32 fraction;
+
+  if (position == NULL || position->spline == NULL ||
+      position->spline->length <= 1) {
+    return;
+  }
+  if (position->looping) {
+    points = position->spline->length + 1;
+  } else {
+    points = position->spline->length;
+  }
+  if (position->segment >= points - 1) {
+    return;
+  }
+
+  if (distance >= 0.0f) {
+    if (distance > 0.0f) {
+      do {
+        position->distance += distance;
+        if (!(position->distance >= position->segment_length)) {
+          current = (NUVEC *)((u8 *)(position->spline)->pts +
+                              position->segment * (position->spline)->pt_size);
+          next =
+              (NUVEC *)((u8 *)(position->spline)->pts +
+                        ((position->segment + 1) % position->spline->length) *
+                            (position->spline)->pt_size);
+          NuVecSub(&offset, next, current);
+          fraction = position->segment_length != 0.0f
+                         ? position->distance / position->segment_length
+                         : 0.0f;
+          NuVecScale(&offset, &offset, fraction);
+          NuVecAdd(&position->position, current, &offset);
+          break;
+        }
+        distance = position->distance - position->segment_length;
+        position->segment++;
+        if (position->segment >= points - 1) {
+          if (!position->looping) {
+            position->finished = 1;
+            position->position =
+                *((NUVEC *)((u8 *)(position->spline)->pts +
+                            position->segment * (position->spline)->pt_size));
+            position->segment--;
+            position->along = 1.0f;
+            position->distance = position->segment_length;
+            return;
+          }
+          position->segment = 0;
+        }
+        current = (NUVEC *)((u8 *)(position->spline)->pts +
+                            position->segment * (position->spline)->pt_size);
+        next = (NUVEC *)((u8 *)(position->spline)->pts +
+                         ((position->segment + 1) % position->spline->length) *
+                             (position->spline)->pt_size);
+        position->distance = 0.0f;
+        position->segment_length = NuVecDist(next, current, &offset);
+        if (distance == 0.0f) {
+          position->position = *current;
+        }
+      } while (distance > 0.0f);
+    }
+  } else if (position->segment >= 0 && distance < 0.0f) {
+    do {
+      position->distance += distance;
+      if (!(position->distance < 0.0f)) {
+        current = (NUVEC *)((u8 *)(position->spline)->pts +
+                            position->segment * (position->spline)->pt_size);
+        next = (NUVEC *)((u8 *)(position->spline)->pts +
+                         ((position->segment + 1) % position->spline->length) *
+                             (position->spline)->pt_size);
+        NuVecSub(&offset, next, current);
+        fraction = position->segment_length != 0.0f
+                       ? position->distance / position->segment_length
+                       : 0.0f;
+        NuVecScale(&offset, &offset, fraction);
+        NuVecAdd(&position->position, current, &offset);
+        break;
+      }
+      distance = position->distance;
+      position->segment--;
+      if (position->segment < 0) {
+        if (!position->looping) {
+          position->finished = 1;
+          position->position = *((NUVEC *)((u8 *)(position->spline)->pts +
+                                           0 * (position->spline)->pt_size));
+          position->segment++;
+          position->along = 0.0f;
+          position->distance = 0.0f;
+          return;
+        }
+        position->segment = (i16)(points - 2);
+      }
+      current = (NUVEC *)((u8 *)(position->spline)->pts +
+                          position->segment * (position->spline)->pt_size);
+      next = (NUVEC *)((u8 *)(position->spline)->pts +
+                       ((position->segment + 1) % position->spline->length) *
+                           (position->spline)->pt_size);
+      position->segment_length = NuVecDist(next, current, &offset);
+      position->distance = position->segment_length;
+      if (distance == 0.0f) {
+        position->position = *next;
+      }
+    } while (distance < 0.0f);
+  }
+  fraction = position->distance / position->segment_length;
+  position->along = (fraction + position->segment) / (points - 1);
 }
 
 #if 0
@@ -1525,17 +1724,6 @@ f32 FindReflectionNoPlatforms(nuvec_s *position) {
   }
   return 2000000.0f;
 }
-
-struct SPLINEPOS_s {
-  nugspline_s *spline; // 0x00
-  i16 segment;         // 0x04
-  u8 looping;          // 0x06
-  u8 finished;         // 0x07
-  f32 distance;        // 0x08
-  f32 segment_length;  // 0x0c
-  nuvec_s position;    // 0x10
-  f32 along;           // 0x1c
-};
 
 f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 void MoveSplinePosition(SPLINEPOS_s *position, f32 distance);
