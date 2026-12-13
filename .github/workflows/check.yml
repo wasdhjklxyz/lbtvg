@@ -1,0 +1,51 @@
+# Every PR, and main: format, then compile src/ with VC8 and compare it with
+# tools/symbols/manifest.tsv (make check, docs/manifest.md). There is no game
+# exe here, ever. A PR that edits tools/, .github/ or the manifest can change
+# its own judge, so those also need a maintainer's review (CODEOWNERS).
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    # a cold cache downloads ~1.7 GB (archive.org is slow); warm runs take minutes
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # else the token sits in .git/config, where a build could read it
+
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+
+      # VC8 + Windows SDK from Microsoft's ISO, DirectX SDK from the archive
+      # (both hash-checked by the scripts): 1.7 GB of downloads, 360 MB kept.
+      # Runs on main fill the cache; PRs read it.
+      - id: toolchain
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            toolchain/vc8
+            toolchain/winsdk6
+            toolchain/dxsdk
+          key: toolchain-${{ hashFiles('tools/vc8.sh', 'tools/dxsdk.sh', 'tools/compiler.sha256') }}
+
+      - name: fetch the compiler
+        if: steps.toolchain.outputs.cache-hit != 'true'
+        run: nix develop .#ci --command bash -c 'make vc8 dxsdk && rm -rf toolchain/dist'
+
+      - name: format
+        run: nix develop .#ci --command make fmt-check
+
+      - name: matches
+        run: nix develop .#ci --command make check

@@ -5,7 +5,7 @@ CI has no copy of the game, so it can't compare our code with the original.
 original's bytes. CI compiles `src/`, hashes our bytes the same way, compares.
 
 ```
-make check                   # what CI will run (needs VC8, not the exe)
+make check                   # what CI runs (needs VC8, not the exe)
 tools/manifest.py generate   # rebuild it (needs the exe; maintainers)
 ```
 
