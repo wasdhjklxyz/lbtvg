@@ -51,11 +51,11 @@ match-v:
 
 # clang-format every file under src/ (.clang-format pins the style)
 fmt:
-	clang-format -i $(shell find src -name "*.c" -o -name "*.cpp" -o -name "*.h")
+	find src \( -name "*.c" -o -name "*.cpp" -o -name "*.h" \) -exec clang-format -i {} +
 
 # fail if anything under src/ is not formatted (what CI will run)
 fmt-check:
-	clang-format --dry-run -Werror $(shell find src -name "*.c" -o -name "*.cpp" -o -name "*.h")
+	find src \( -name "*.c" -o -name "*.cpp" -o -name "*.h" \) -exec clang-format --dry-run -Werror {} +
 
 # start a function (FUNC=0x... or a random easy todo): pick its file, insert
 # saga's body (or a TODO), try to match
