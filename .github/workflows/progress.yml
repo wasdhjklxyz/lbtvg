@@ -1,10 +1,8 @@
-# Regenerates docs/todo.md and site/data.json on every push
-# to main, commits them if they changed, and publishes site/ to GitHub Pages.
-# Nobody else writes those files (the pre-commit hook doesn't), so PRs never
-# conflict on them. No exe or compiler here: tools/progress.py reads the
-# sizes/fuzzy caches the hook keeps in tools/symbols/.
-# Pushes made with GITHUB_TOKEN don't trigger workflows, so the bot commit
-# doesn't loop, and Pages is deployed from this job rather than on its push.
+# Builds the progress map (site/ + data.json + todo.md, tools/progress.py
+# --write) on every push to main and publishes it to GitHub Pages. Nothing
+# generated is committed, so PRs never conflict on it and nothing but humans'
+# merges ever writes to main. No exe or compiler here: tools/progress.py reads
+# the sizes/fuzzy caches the hook keeps in tools/symbols/.
 # One-time setup: repo Settings > Pages > Source: GitHub Actions.
 name: progress
 
@@ -14,13 +12,13 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
 concurrency:
   group: progress
-  cancel-in-progress: false
+  cancel-in-progress: true # only the newest main matters
 
 jobs:
   progress:
@@ -32,19 +30,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: true # ref/saga: the todo list's "saga has a body" column
-      - run: python3 tools/progress.py --write
-      - name: commit
-        run: |
-          git add docs/todo.md site/data.json
-          git diff --cached --quiet && exit 0
-          git -c user.name='github-actions[bot]' \
-              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-              commit -m 'progress: regenerate'
-          # main moved on: the run for that newer push regenerates instead
-          git push origin HEAD:main || echo '::notice::main moved on; skipped'
+          persist-credentials: false
+      - run: python3 tools/progress.py --write _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: _site
       - id: deploy
         uses: actions/deploy-pages@v4
