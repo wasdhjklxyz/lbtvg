@@ -44,8 +44,8 @@ make match FUNC=0x5b2ce0 # until it says matched
   shows no DIFF for it. That's the only definition.
 - **close but not exact?** Mark it `// STUB:` and send it anyway. Stubs show
   up on the map with a fuzzy %, and someone can finish it later.
-- Read "VC8 habits" in `docs/workflow.md` before fighting the compiler: most
-  diffs have been seen before.
+- Read the card in [`brain/vc8/`](brain/vc8/README.md) for your kind of diff
+  before fighting the compiler: most diffs have been seen before.
 
 ## 4. send a PR
 
