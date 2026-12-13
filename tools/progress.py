@@ -124,7 +124,9 @@ def saga_bodies():
         return defs
     pat = re.compile(r"^[A-Za-z_][\w\s\*&:<>,]*?\b((?:\w+::)?~?\w+)\s*\([^;{]*\)\s*(?:const\s*)?\{", re.M)
     for f in list(root.rglob("*.c")) + list(root.rglob("*.cpp")):
-        for m in pat.finditer(f.read_text(errors="ignore")):
+        # saga marks some definitions `static __attribute__((noinline)) void F(`
+        text = re.sub(r"__attribute__\s*\(\(.*?\)\)\s*", "", f.read_text(errors="ignore"))
+        for m in pat.finditer(text):
             defs.setdefault(m.group(1), f.relative_to(root).as_posix())
     if not defs:
         sys.exit("progress: ref/saga/src exists but no saga definitions were found; "

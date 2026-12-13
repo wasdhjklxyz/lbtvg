@@ -90,12 +90,25 @@ def tree_for(saga_path, addr, anc):
 
 
 def saga_files_in(path):
-    """Saga files the functions in one of our files were ported from."""
-    return set(re.findall(r"//\s*from saga (\S+)", path.read_text(errors="ignore"))) if path.exists() else set()
+    """Saga files the functions in one of our files were ported from. Only
+    ones the pinned saga still has: saga moves code between files (#149
+    merged dozens), and a path it dropped proves nothing about our TUs."""
+    if not path.exists():
+        return set()
+    found = re.findall(r"//\s*from saga (\S+)", path.read_text(errors="ignore"))
+    return {p for p in found if (saga.SAGA / p).exists()}
 
 
 def choose_file(addr, name, saga_path, done, anc):
-    # a neighbour whose code came from a different saga file is a different TU
+    # between two functions of one file: the linker lays a TU out contiguously,
+    # so that's proof, whatever saga's file names say (they move, #149)
+    pa = max((a for a in done if a < addr), default=None)
+    na = min((a for a in done if a > addr), default=None)
+    pf, nf = done.get(pa), done.get(na)
+    if pf and pf == nf and not foreign_anchor(pa, na, pf, anc):
+        return pf, f"between {pa:08x} and {na:08x}, both already in this file"
+    # weaker evidence below: a neighbour whose code came from a different saga
+    # file is a different TU
     if saga_path:
         done = {a: f for a, f in done.items()
                 if not (saga_files_in(f) and saga_path not in saga_files_in(f))}
