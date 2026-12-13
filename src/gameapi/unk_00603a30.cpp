@@ -284,27 +284,27 @@ void GameAnimSet_RemoveFromSystemListUnk00603db0(GAMEANIMSET *set) {
   }
 }
 
-// STUB: LEGOBATMAN 0x00603df0
-// The object_data size product loads its two u16 operands in swapped order.
-GAMEANIMOBJPOOL *GameAnimSet_CreateObjectPool(variptr_u *buf,
-                                              variptr_u *buf_end,
+// from saga-pc legoapi/gameanim.c
+// FUNCTION: LEGOBATMAN 0x00603df0
+GAMEANIMOBJPOOL *GameAnimSet_CreateObjectPool(variptr_u *buf, variptr_u *end,
                                               i32 object_data_size,
                                               i32 capacity) {
   GAMEANIMOBJPOOL *pool = NULL;
   i32 i;
 
   if (capacity != 0) {
-    pool = (GAMEANIMOBJPOOL *)GameBufferAlloc(buf, buf_end,
-                                              sizeof(GAMEANIMOBJPOOL));
+    pool =
+        (GAMEANIMOBJPOOL *)GameBufferAlloc(buf, end, sizeof(GAMEANIMOBJPOOL));
     if (pool != NULL) {
-      pool->capacity = capacity;
-      pool->object_data_size = object_data_size;
+      pool->object_data_size = (u16)object_data_size;
+      pool->capacity = (u16)capacity;
       pool->objects = (GAMEANIMOBJ *)GameBufferAlloc(
-          buf, buf_end, pool->capacity * sizeof(GAMEANIMOBJ));
-      if (object_data_size != 0)
-        pool->object_data = GameBufferAlloc(
-            buf, buf_end, pool->object_data_size * pool->capacity);
-      for (i = 0; i < pool->capacity; i++) {
+          buf, end, (u16)capacity * sizeof(GAMEANIMOBJ));
+      if (object_data_size != 0) {
+        pool->object_data =
+            GameBufferAlloc(buf, end, pool->object_data_size * pool->capacity);
+      }
+      for (i = 0; i < pool->capacity; ++i) {
         pool->objects[i].next = pool->free;
         pool->free = &pool->objects[i];
       }

@@ -720,11 +720,12 @@ void BoltSys_FixUpBoltTypes(BTWorld_s *world) {
   }
 }
 
-// STUB: LEGOBATMAN 0x005e9330
-// ours hoists (h + h) / 65535.0 above the qrand call as a double
+// from saga-pc legoapi/bolts.cpp
+// FUNCTION: LEGOBATMAN 0x005e9330
 f32 Bolt_ObjTargetPosYAdjust(BTObject_s *object) {
   f32 height = object->collision_height;
-  return (f32)qrand() * ((height + height) / 65535.0f) - height;
+  f64 random = qrand();
+  return (f32)(random * ((height * 2.0f) / 65535.0) - height);
 }
 
 // STUB: LEGOBATMAN 0x005eabf0
