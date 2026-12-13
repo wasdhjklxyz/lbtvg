@@ -147,3 +147,213 @@ void Unk_InlineUser_Hs_006bed60(f32 *v, i32 i) {
   NuPrimPushCoordSystemInline(i);
   NuPrimPopCoordSystemInline();
 }
+
+// TCS layout, from saga-pc gameapi/gui/apimenu.h
+typedef struct menu_s {     // size 0xe0
+  f32 menu_time;            // 0x00
+  f32 time_04;              // 0x04
+  i16 selected_column;      // 0x08
+  i16 selected_row;         // 0x0a
+  i16 first_column;         // 0x0c
+  i16 first_row;            // 0x0e
+  i16 last_column;          // 0x10
+  i16 last_row;             // 0x12
+  i16 menu;                 // 0x14
+  i8 previous_menu;         // 0x16
+  i8 flags_17;              // 0x17
+  f32 transition_time;      // 0x18
+  f32 transition_duration;  // 0x1c
+  f32 repeat_up_time;       // 0x20
+  f32 repeat_down_time;     // 0x24
+  f32 repeat_left_time;     // 0x28
+  f32 repeat_right_time;    // 0x2c
+  u8 repeat_up_count;       // 0x30
+  u8 repeat_down_count;     // 0x31
+  u8 repeat_left_count;     // 0x32
+  u8 repeat_right_count;    // 0x33
+  i32 selected_item;        // 0x34
+  i32 selected_item_column; // 0x38
+  i32 previous_item;        // 0x3c
+  u32 buttons_held;         // 0x40
+  u32 buttons_pressed;      // 0x44
+  i32 column_count;         // 0x48
+  i32 row_count;            // 0x4c
+  i32 enter_state;          // 0x50
+  i32 up_pressed;           // 0x54
+  i32 down_pressed;         // 0x58
+  i32 left_pressed;         // 0x5c
+  i32 right_pressed;        // 0x60
+  i32 confirm_pressed;      // 0x64
+  i32 cancel_pressed;       // 0x68
+  i32 up_held;              // 0x6c
+  i32 down_held;            // 0x70
+  i32 left_held;            // 0x74
+  i32 right_held;           // 0x78
+  u32 start_pressed;        // 0x7c
+  u32 select_pressed;       // 0x80
+  u32 action_04_pressed;    // 0x84
+  u32 action_08_pressed;    // 0x88
+  i32 draw_item;            // 0x8c
+  f32 item_scale;           // 0x90
+  f32 draw_x;               // 0x94
+  f32 draw_y;               // 0x98
+  f32 draw_z;               // 0x9c
+  f32 draw_offset;          // 0xa0
+  f32 centre_offset;        // 0xa4
+  u8 reserved_a8[4];        // 0xa8
+  i32 paused;               // 0xac
+  i32 state_b0;             // 0xb0
+  i32 state_b4;             // 0xb4
+  i32 state_b8;             // 0xb8
+  i32 state_bc;             // 0xbc
+  i32 state_c0;             // 0xc0
+  f32 *item_offsets;        // 0xc4
+  f32 item_offset_scale;    // 0xc8
+  u8 unknown_00cc[4];       // 0xcc
+  f32 item_scale_x;         // 0xd0
+  f32 item_spacing;         // 0xd4
+  i32 input_disabled;       // 0xd8
+  i32 state;                // 0xdc
+} MENU;
+
+extern "C" i32 saveload_slotused[];
+
+extern i32 Menu_Overwriteflag;
+
+extern i32 memcard_slot;
+
+extern i32 SAVESLOTS;
+
+extern i32 Menu_InHeaderSave;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gamemenuall.cpp
+// FUNCTION: LEGOBATMAN 0x006c01d0
+extern "C" i32 GameMenuIsOpen(void) {
+  return GameMenu[GameMenuLevel].menu != -1;
+}
+
+extern i32 memcard_loadcorrupt;
+
+extern i32 memcard_loadfailed;
+
+extern i32 memcard_loadstarted;
+
+extern i32 memcard_loadneeded;
+
+extern i32 MenuLoadStarted;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gamemenuall.cpp
+// FUNCTION: LEGOBATMAN 0x006c01f0
+extern "C" void MenuRequestLoad(void) {
+  MenuLoadStarted = 1;
+  memcard_loadneeded = 1;
+  memcard_loadstarted = 0;
+  memcard_loadfailed = 0;
+  memcard_loadcorrupt = 0;
+}
+
+extern i32 memcard_savefailed;
+
+extern i32 memcard_savestarted;
+
+extern i32 memcard_saveneeded;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gamemenuall.cpp
+// FUNCTION: LEGOBATMAN 0x006c0220
+extern "C" void MenuRequestSave(void) {
+  memcard_saveneeded = 1;
+  memcard_savestarted = 0;
+  memcard_savefailed = 0;
+}
+
+// from saga-pc gameapi/gamemenuall.cpp
+// FUNCTION: LEGOBATMAN 0x006c0410
+void MenuEnterSaveConfirm(MENU *menu) {
+  i32 slot = Menu_InHeaderSave != 0 ? SAVESLOTS : memcard_slot;
+  Menu_Overwriteflag = saveload_slotused[slot] != 0;
+}
+
+extern i32 memcard_autosavedisabled;
+
+extern i32 memcard_autosaveenabled;
+
+extern i32 MenuASCancelFinished;
+
+// from saga-pc gameapi/gamemenuall.cpp
+// FUNCTION: LEGOBATMAN 0x006c0460
+void MenuEnterAutoSaveCancel(MENU *menu) {
+  if (MenuASCancelFinished == 0) {
+    memcard_autosaveenabled = 0;
+    memcard_autosavedisabled = 0;
+    menu->last_row = 0;
+  }
+}
+
+void BackupMenu(void);
+
+extern i32 saveload_status;
+
+// from saga-pc gameapi/gamemenuall.cpp
+// FUNCTION: LEGOBATMAN 0x006c0710
+extern "C" void MenuUpdateDoNotRemoveCard(MENU *menu) {
+  if (menu->menu_time > 2.0f && saveload_status == 1) {
+    BackupMenu();
+  }
+}
+
+extern i32 memcard_formatfailed;
+
+extern i32 memcard_cardchanged;
+
+extern f32 memcard_formatresult_delay;
+
+extern i32 memcard_formatting;
+
+extern f32 memcard_formatmessage_delay;
+
+extern i32 memcard_formatme;
+
+// from saga-pc gameapi/gamemenuall.cpp
+// FUNCTION: LEGOBATMAN 0x006c08f0
+void MenuUpdateFormatting(MENU *menu) {
+  if (memcard_formatme != 0) {
+    memcard_formatmessage_delay = 1.5f;
+  }
+  if (memcard_formatme != 0 || memcard_formatting != 0 ||
+      memcard_formatmessage_delay > 0.0f) {
+    memcard_formatresult_delay = 1.5f;
+    if (memcard_formatme != 0 && memcard_cardchanged != 0) {
+      memcard_formatme = 0;
+      memcard_formatfailed = 1;
+    }
+  }
+  if (memcard_formatresult_delay <= 0.0f) {
+    BackupMenu();
+  }
+}
+
+extern i32 memcard_deletefailed;
+
+extern f32 memcard_deleteresult_delay;
+
+extern f32 memcard_deletemessage_delay;
+
+extern i32 memcard_deleteneeded;
+
+// from saga-pc gameapi/gamemenuall.cpp
+// FUNCTION: LEGOBATMAN 0x006c09e0
+void MenuUpdateDeleting(MENU *menu) {
+  if (memcard_deleteneeded != 0 || memcard_deletemessage_delay > 0.0f) {
+    memcard_deleteresult_delay = 1.5f;
+    if (memcard_deleteneeded != 0 && memcard_cardchanged != 0) {
+      memcard_deleteneeded = 0;
+      memcard_deletefailed = 1;
+    }
+  }
+  if (memcard_deleteresult_delay <= 0.0f) {
+    BackupMenu();
+  }
+}

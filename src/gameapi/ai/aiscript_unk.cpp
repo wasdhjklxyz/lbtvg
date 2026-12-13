@@ -236,6 +236,18 @@ void AIScriptCopyConditions(NULISTHDR *src, NULISTHDR *dst, VARIPTR *buf,
   }
 }
 
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/aisysall.c
+// FUNCTION: LEGOBATMAN 0x006a3300
+void AIScriptForceParamReEval(AISCRIPTPROCESS *processor) {
+  i32 index;
+  if (processor != NULL) {
+    for (index = 0; index < 2; ++index) {
+      processor->param_stack[index].is_first_time_state = 1;
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x006a3380
 f32 AIParamToFloat(AISCRIPTPROCESS *processor, char *param) {
   char *cursor;
@@ -377,6 +389,33 @@ extern f32 (*GetHearDistanceFn)(i32 model_id);
 extern f32 (*GetMaxViewHeightFn)(i32 model_id);
 // GLOBAL: LEGOBATMAN 0x00ad693c
 extern f32 (*GetMinViewHeightFn)(i32 model_id);
+
+#include <stdlib.h>
+
+i32 NuAtan2D(f32 dx, f32 dy);
+
+static i32 AiAngDiff(i32 a, i32 b) {
+  i32 difference = (a - b) & 0xffff;
+  if (difference >= 0x8000) {
+    difference -= 0x10000;
+  }
+  return difference;
+}
+
+void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/aisysall.c
+// FUNCTION: LEGOBATMAN 0x006a4a90
+i32 AIPointWithinFacingAngle(NUVEC *target, NUVEC *origin, i32 facing,
+                             i32 degrees) {
+  NUVEC direction;
+  i32 half_angle = (degrees << 15) / 360;
+  i32 difference;
+  NuVecSub(&direction, target, origin);
+  difference = AiAngDiff(NuAtan2D(direction.x, direction.z), facing);
+  return abs(difference) < half_angle;
+}
 
 // FUNCTION: LEGOBATMAN 0x006a52b0
 i32 Action_SetViewDistance(AISYS_s *sys, AISCRIPTPROCESS_s *process,

@@ -528,6 +528,81 @@ i32 MakeLayerList_Index(CHARACTERMODEL_s *model, i16 *layers, u32 mask) {
   return count;
 }
 
+// TCS layout, from saga-pc legoapi/items/base/apiobject.h
+typedef struct CHARACTERANIM_CONFIG { // size 0x4c
+  char *name;                         // 0x00
+  u32 flags;                          // 0x04
+  i16 action_id;                      // 0x08
+  u8 load_group;                      // 0x0a
+  u8 priority;                        // 0x0b
+  u8 minimum_repetitions;             // 0x0c
+  u8 maximum_repetitions;             // 0x0d
+  u8 unknown_0e[2];                   // 0x0e
+  f32 blend_in_time;                  // 0x10
+  f32 blend_out_time;                 // 0x14
+  f32 playback_rate;                  // 0x18
+  f32 movement_speed;                 // 0x1c
+  f32 movement_rate_cap;              // 0x20
+  f32 action_speed;                   // 0x24
+
+  union { // size 0x10
+
+    struct {             // size 0x10
+      f32 event_frame_1; // 0x28
+      f32 event_frame_2; // 0x2c
+      f32 event_frame_3; // 0x30
+      f32 event_frame_4; // 0x34
+    };
+
+    f32 event_frames[4];
+  }; // 0x28
+
+  f32 stop_frame;         // 0x38
+  NUVEC root_translation; // 0x3c
+  u16 misc_flags;         // 0x48
+  u8 locator;             // 0x4a
+  u8 unknown_4b;          // 0x4b
+} CHARACTERANIM_CONFIG;
+
+// TCS layout, from saga-pc legoapi/items/base/apiobject.h
+typedef struct CHARACTER_MODEL_LAYERS { // size 0x54
+  i16 model_id;                         // 0x00
+  u8 area : 1;                          // 0x02:0
+  u8 state;                             // 0x03
+  struct NUHGOBJ_EVAL *hierarchy;       // 0x04
+
+  union { // size 0x4
+    struct CHARACTER_ANIMATION_LOCATOR **animations;
+    CHARACTERANIM_CONFIG **animation_configs;
+  }; // 0x08
+
+  union { // size 0x4
+    void **action_animations;
+    void **model_data_b;
+  }; // 0x0c
+  struct NUANIMDATA2 **model_data_c; // 0x10
+  void *points_of_interest[16];      // 0x14
+} CHARACTER_MODEL_LAYERS;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/apiobject.c
+// FUNCTION: LEGOBATMAN 0x0059a6d0
+f32 BlendTimeBetweenAnims(CHARACTER_MODEL_LAYERS *model, i32 source_animation,
+                          i32 target_animation) {
+  f32 time;
+  if (model->animation_configs[source_animation] == NULL) {
+    return 0.0f;
+  }
+  if (model->animation_configs[target_animation] == NULL) {
+    return 0.0f;
+  }
+  time = model->animation_configs[target_animation]->blend_in_time;
+  if (model->animation_configs[source_animation]->blend_out_time < time) {
+    time = model->animation_configs[source_animation]->blend_out_time;
+  }
+  return time;
+}
+
 // FUNCTION: LEGOBATMAN 0x0059a730
 void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation) {
   if (packet == 0)

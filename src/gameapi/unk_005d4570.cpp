@@ -71,6 +71,15 @@ i32 Hint_CurrentId(void) {
   return hintsys.active_hint != NULL ? hintsys.active_hint->id : -1;
 }
 
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc legoapi/hint.cpp
+// FUNCTION: LEGOBATMAN 0x005d4d70
+extern "C" void HintSys_Dismiss(void) {
+  hintsys.state = 2;
+  hintsys.display_elapsed = 0.0f;
+  hintsys.active_hint = NULL;
+}
+
 // from saga-pc legoapi/hint.cpp
 // FUNCTION: LEGOBATMAN 0x005d4de0
 void Hint_CancelCurrent(void) {
@@ -99,6 +108,19 @@ void Hint_Reset(void) {
   hintsys.state = 2;
   hintsys.alpha = 0.0f;
   hintsys.active_hint = NULL;
+}
+
+// from saga-pc legoapi/hint.cpp
+// FUNCTION: LEGOBATMAN 0x005d4f20
+extern "C" void Hint_SaveBits(i32 index, i32 set) {
+  i32 word = index / 32;
+  if (word < hintsys.save_word_count) {
+    if (set == 1) {
+      hintsys.save_bits[word] |= 1 << (index & 31);
+    } else {
+      hintsys.save_bits[word] &= ~(1 << (index & 31));
+    }
+  }
 }
 
 // from saga-pc legoapi/hint.cpp

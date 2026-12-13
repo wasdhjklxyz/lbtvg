@@ -318,6 +318,15 @@ void edppStopPage(i8);
 extern i32 DEBPAGE_AREA;
 
 // from saga-pc legoapi/particles.cpp
+// FUNCTION: LEGOBATMAN 0x00642460
+void Particles_LoadAreaPage(char *path) {
+  DEBPAGE_AREA = -1;
+  if (NuFileExists(path) != 0) {
+    DEBPAGE_AREA = edppLoadPage(path, 1, 0);
+  }
+}
+
+// from saga-pc legoapi/particles.cpp
 // FUNCTION: LEGOBATMAN 0x00642490
 void Particles_DumpAreaPage() {
   if (DEBPAGE_AREA != -1) {
