@@ -45,3 +45,7 @@ Stack frame size, local ordering, dead parameter slots, and how local declaratio
   than ours, it is reusing an unused parameter's stack slot for a local
   (RotateVec, FullDeflectSize). Still open; reuse the parameter as the
   variable if it is dead.
+- [confirmed] **VC8 reuses a dead pointer parameter's slot for a float local by itself**
+  once the rest matches (RotateTerrain, DeRotatePoint). RotateVec still
+  doesn't: the original loads `source` into esi between two NuSinApprox
+  calls, freeing the slot.

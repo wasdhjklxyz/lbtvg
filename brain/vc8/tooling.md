@@ -49,3 +49,6 @@ make targets, match.py and reloccheck behaviour, annotation markers, and where g
   C; declare it `extern "C"` in C++ headers, not a C++ prototype. Moving
   code between C and C++ TUs surfaces these in reloccheck's mismatch line;
   don't let that count grow.
+- [confirmed] **Data linkage is invisible to reloccheck**: `extern nuvec_s ShadNorm` in
+  a C++ TU references a mangled name while terrain.c defines C `_ShadNorm`;
+  check the Mac symbol (`llvm-nm`, unmangled = C) and declare `extern "C"`.
