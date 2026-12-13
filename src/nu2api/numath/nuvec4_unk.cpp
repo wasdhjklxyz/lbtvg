@@ -79,6 +79,29 @@ void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numaths.c
+// FUNCTION: LEGOBATMAN 0x00691f10
+void NuVec4MtxTransformVU0x2(NUVEC4 *out, NUVEC4 *in, NUMTX *m) {
+  i32 i;
+  for (i = 0; i < 2; ++i) {
+    f32 y =
+        ((in->y * m->m11 + in->x * m->m01) + (in->z * m->m21)) + in->w * m->m31;
+    f32 z =
+        (((in->y * m->m12) + in->x * m->m02) + in->z * m->m22) + in->w * m->m32;
+    f32 w = (((m->m03 * in->x) + (m->m13 * in->y)) + in->z * m->m23) +
+            in->w * m->m33;
+    f32 x =
+        ((in->x * m->m00 + in->y * m->m10) + in->z * m->m20) + in->w * m->m30;
+    out->x = x;
+    out->y = y;
+    out->z = z;
+    out->w = w;
+    ++out;
+    ++in;
+  }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/numaths.c
 // FUNCTION: LEGOBATMAN 0x00691fe0
 void NuVec4MtxTransformVU0x3(NUVEC4 *out, NUVEC4 *in, NUMTX *m) {
   i32 i;
@@ -100,6 +123,58 @@ void NuVec4MtxTransformVU0x3(NUVEC4 *out, NUVEC4 *in, NUMTX *m) {
   }
 }
 
+#include <stdlib.h>
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/numaths.c
+// FUNCTION: LEGOBATMAN 0x006920b0
+void NuVec4MtxTransformVU0x4(NUVEC4 *out, NUVEC4 *in, NUMTX *m) {
+  i32 i;
+  for (i = 0; i < 4; ++i) {
+    f32 y =
+        ((in->y * m->m11 + in->x * m->m01) + (in->z * m->m21)) + in->w * m->m31;
+    f32 z =
+        (((in->y * m->m12) + in->x * m->m02) + in->z * m->m22) + in->w * m->m32;
+    f32 w = (((m->m03 * in->x) + (m->m13 * in->y)) + in->z * m->m23) +
+            in->w * m->m33;
+    f32 x =
+        ((in->x * m->m00 + in->y * m->m10) + in->z * m->m20) + in->w * m->m30;
+    out->x = x;
+    out->y = y;
+    out->z = z;
+    out->w = w;
+    ++out;
+    ++in;
+  }
+}
+
+// from saga-pc nu2api/numaths.c
+// FUNCTION: LEGOBATMAN 0x006923d0
+f32 randyfloat(void) { return rand() / 32767.0; }
+
+static NUVEC tempvec = {0};
+
+// from saga-pc nu2api/numaths.c
+// FUNCTION: LEGOBATMAN 0x00692480
+NUVEC *makenuvec(f32 x, f32 y, f32 z) {
+  tempvec.x = x;
+  tempvec.y = y;
+  tempvec.z = z;
+  return &tempvec;
+}
+
+static NUVEC4 tempvec4 = {0};
+
+// from saga-pc nu2api/numaths.c
+// FUNCTION: LEGOBATMAN 0x006924b0
+NUVEC4 *makenuvec4(f32 x, f32 y, f32 z, f32 w) {
+  tempvec4.x = x;
+  tempvec4.y = y;
+  tempvec4.z = z;
+  tempvec4.w = w;
+  return &tempvec4;
+}
+
 // from saga-pc nu2api/numaths.c
 // FUNCTION: LEGOBATMAN 0x006924e0
 u32 NuVecToRGBA(NUVEC *v, f32 alpha) {
@@ -108,4 +183,76 @@ u32 NuVecToRGBA(NUVEC *v, f32 alpha) {
   u32 blue = (v->z + 1.0f) * 127.5f;
   u32 opacity = alpha * 255.0f;
   return (opacity << 24) + (red << 16) + (green << 8) + blue;
+}
+
+// TCS layout, from saga-pc nu2api/numath/nuquat.h
+typedef struct nuquat_s { // size 0x10
+  f32 x;                  // 0x0
+  f32 y;                  // 0x4
+  f32 z;                  // 0x8
+  f32 w;                  // 0xc
+} NUQUAT;
+
+void NuMtxInv(numtx_s *m, numtx_s *m0);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/numaths.c
+// FUNCTION: LEGOBATMAN 0x00692650
+void NuVec4MtxInvTransformVU0(NUVEC4 *out, NUVEC4 *v, NUMTX *matrix) {
+  NUMTX inverse;
+  NuMtxInv(&inverse, matrix);
+  NuVec4MtxTransformVU0(out, v, &inverse);
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/numaths.c
+// FUNCTION: LEGOBATMAN 0x00692680
+void NuVec4MtxInvRotVU0(NUVEC4 *out, NUVEC4 *v, NUMTX *m) {
+  f32 y = v->x * m->m10 + v->y * m->m11 + v->z * m->m12;
+  f32 z = v->x * m->m20 + v->y * m->m21 + v->z * m->m22;
+  f32 w = v->x * m->m30 + v->y * m->m31 + v->z * m->m32;
+  out->x = v->x * m->m00 + v->y * m->m01 + v->z * m->m02;
+  out->y = y;
+  out->z = z;
+  out->w = w;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/numaths.c
+// FUNCTION: LEGOBATMAN 0x00692710
+f32 NuVecDiffVU0(NUVEC *a, NUVEC *b) {
+  f32 x = a->x - b->x;
+  f32 y = a->y - b->y;
+  f32 z = a->z - b->z;
+  f32 squared = x * x + y * y + z * z;
+  return NuFsqrt(squared);
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/numaths.c
+// FUNCTION: LEGOBATMAN 0x006927b0
+f32 NuVecDiffSqrVU0(NUVEC *a, NUVEC *b) {
+  f32 x = a->x - b->x;
+  f32 y = a->y - b->y;
+  f32 z = a->z - b->z;
+  f32 squared = x * x + y * y + z * z;
+  return squared;
+}
+
+// from saga-pc nu2api/numaths.c
+// FUNCTION: LEGOBATMAN 0x00692800
+void NuQuatLerp2(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t) {
+  f32 dot =
+      to->x * from->x + to->y * from->y + to->z * from->z + to->w * from->w;
+  if (dot < 0.0f) {
+    out->x = (to->x + from->x) * t - from->x;
+    out->y = (to->y + from->y) * t - from->y;
+    out->z = (to->z + from->z) * t - from->z;
+    out->w = (to->w + from->w) * t - from->w;
+  } else {
+    out->x = (to->x - from->x) * t + from->x;
+    out->y = (to->y - from->y) * t + from->y;
+    out->z = (to->z - from->z) * t + from->z;
+    out->w = (to->w - from->w) * t + from->w;
+  }
 }
