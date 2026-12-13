@@ -1,0 +1,63 @@
+# On every PR, with write access, so it never checks out or runs the PR's
+# code: it only reads its file list, title and messages through the API, and
+# PR text reaches the shell through env, never through ${{ }} in a script.
+#  - src-only label: every changed file is under src/ or brain/
+#    (.github/labeler.yml). Those merge themselves once CI is green; anything
+#    else waits for a maintainer (CODEOWNERS).
+#  - agent label: a commit or the description says an AI wrote part of it
+#    (.github/agent-trailers.txt). Never removed automatically.
+#  - title check: it becomes the squash commit's subject, "area: what".
+# GitHub blocks pull_request_target by default (2026-12-02): this file is
+# allowed under Settings > Actions > Policies.
+name: pr
+
+on:
+  pull_request_target:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions: {}
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # enable auto-merge
+      pull-requests: write # labels, auto-merge
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.html_url }}
+      TITLE: ${{ github.event.pull_request.title }}
+      BASE: ${{ github.event.pull_request.base.sha }}
+    steps:
+      - id: paths
+        uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
+        with:
+          sync-labels: true
+
+      - name: agent
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/contents/.github/agent-trailers.txt?ref=$BASE" \
+            --jq .content | base64 -d | grep -v '^#' | grep . > patterns
+          { gh pr view "$PR" --json body --jq .body
+            gh pr view "$PR" --json commits --jq '.commits[] | .messageHeadline, .messageBody'
+          } > text
+          if grep -iqEf patterns text; then gh pr edit "$PR" --add-label agent; fi
+
+      - name: title
+        run: |
+          if [[ ! $TITLE =~ ^[a-z0-9][a-z0-9./_-]*(,\ [a-z0-9./_-]+)*:\ [^\ ] ]]; then
+            echo "::error::Title should be 'area: what changed', e.g. 'gameapi: match Door_RegisterGizmo'. It becomes the commit subject."
+            exit 1
+          fi
+
+      - name: auto-merge
+        if: ${{ !github.event.pull_request.draft && contains(steps.paths.outputs.all-labels, 'src-only') }}
+        run: gh pr merge "$PR" --auto --squash
+
+      - name: no auto-merge
+        if: ${{ failure() || !contains(steps.paths.outputs.all-labels, 'src-only') }}
+        run: gh pr merge "$PR" --disable-auto || true

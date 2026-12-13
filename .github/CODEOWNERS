@@ -1,0 +1,17 @@
+# Changing these changes how everything else is judged, so a PR touching them
+# needs a maintainer's review (main's ruleset). Everything else needs green
+# CI; PRs that only touch src/ and brain/ then merge themselves
+# (.github/workflows/pr.yml).
+/tools/          @wasdhjklxyz
+/.github/        @wasdhjklxyz
+/flake.nix       @wasdhjklxyz
+/flake.lock      @wasdhjklxyz
+/Makefile        @wasdhjklxyz
+/.gitattributes  @wasdhjklxyz
+/.gitmodules     @wasdhjklxyz
+/ref/            @wasdhjklxyz
+/orig/           @wasdhjklxyz
+/AGENTS.md       @wasdhjklxyz
+/CLAUDE.md       @wasdhjklxyz
+# anywhere: a src/.clang-format could switch the format check off
+.clang-format    @wasdhjklxyz

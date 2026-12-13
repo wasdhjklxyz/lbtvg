@@ -1,0 +1,5 @@
+# A PR gets the agent label when a commit message or the PR description
+# matches one of these (grep -iE, one per line). Add your tool's.
+^co-authored-by:.*(claude|anthropic|copilot|cursor|codex|openai|gemini|devin|aider|codeium|windsurf|amp)
+^generated-by:
+generated with \[?claude code

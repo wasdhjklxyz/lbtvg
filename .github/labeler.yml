@@ -1,0 +1,4 @@
+# actions/labeler, run by .github/workflows/pr.yml
+src-only:
+  - changed-files:
+      - any-glob-to-all-files: ["src/**", "brain/**"]

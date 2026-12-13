@@ -55,6 +55,9 @@ make match FUNC=0x5b2ce0 # until it says matched
 - Don't commit `docs/todo.md` or `site/data.json`. CI
   regenerates them after merge, so PRs never conflict on them.
 - Smaller PRs merge faster: one file or subsystem is ideal.
+- Title it `area: what changed` (`gameapi: match Door_RegisterGizmo`); it
+  becomes the commit subject. PRs touching only `src/` (and `brain/`) merge
+  themselves when CI is green; anything else waits for a maintainer.
 - CI re-checks every match without the exe (`make check`, same thing locally;
   how: `docs/manifest.md`). Red means something doesn't match; the job
   summary says what.
@@ -73,6 +76,11 @@ it.
 Fully allowed. Agents should read `CLAUDE.md`, `docs/setup.md` and
 `docs/workflow.md` first, run everything inside `nix develop`, and never write
 to `orig/`. The same rule applies to everyone: it counts if it matches.
+
+One hard rule, for transparency: a commit an AI helped write ends with a
+trailer naming it, e.g. `Co-Authored-By: Claude <noreply@anthropic.com>`.
+PRs with one get the `agent` label automatically
+(`.github/agent-trailers.txt`; add your tool's if it's missing).
 
 ## never commit
 
