@@ -1125,6 +1125,47 @@ extern char ConfigBuffer[];
 i32 NuFileLoadBuffer(char *name, void *buffer, i32 size);
 i32 Text_StripComments(char *in, char *out, i32 flag);
 
+// from saga-pc legoapi/levels.cpp
+// FUNCTION: LEGOBATMAN 0x0060eda0
+char *LevelObject_FindNameFromIndex(i32 index) {
+  char *name = "";
+  if (ObjTabList == NULL || index < 0 || index >= LEVELOBJECTCOUNT) {
+    return name;
+  }
+  name = ObjTabList[index].name;
+  return name;
+}
+
+// from saga-pc legoapi/levels.cpp
+// FUNCTION: LEGOBATMAN 0x0060edd0
+i32 LevelObject_GetReflection(i32 index) {
+  if (index != -1 && index >= LEVOBJREF_FIRSTOBJ &&
+      index <= LEVOBJREF_LASTOBJ) {
+    return LEVOBJREF_FIRSTREFOBJ - LEVOBJREF_FIRSTOBJ + index;
+  }
+  return index;
+}
+
+// from saga-pc legoapi/levels.cpp
+// FUNCTION: LEGOBATMAN 0x0060ee00
+i32 LevelObject_FindIndexFromName_RefOnly(char *name) {
+  i32 end;
+  i32 i;
+  if (ObjTabList == NULL) {
+    return -1;
+  }
+  if (LEVOBJREF_FIRSTOBJ == -1) {
+    return -1;
+  }
+  end = LEVOBJREF_LASTOBJ - LEVOBJREF_FIRSTOBJ + 1;
+  for (i = LEVOBJREF_FIRSTOBJ; i < end; ++i) {
+    if (NuStrICmp(ObjTabList[i].name, name) == 0) {
+      return i;
+    }
+  }
+  return -1;
+}
+
 // FUNCTION: LEGOBATMAN 0x0060ee60
 void Level_LoadConfigFile(WORLDINFO_s *world) {
   char name[128];

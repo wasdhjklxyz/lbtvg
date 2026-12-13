@@ -162,6 +162,61 @@ void GizPanel_SetVisibility(GIZMO *gizmo, i32 visible) {
     DeletePlatinst(panel->platform_id);
 }
 
+#include "../nu2api/numath/numtx.h"
+
+// TCS layout, from saga-pc legoapi/gizmos/object/hatmachine.h
+struct HATMACHINE {       // size 0xa0
+  NUMTX matrix;           // 0x00
+  char name[16];          // 0x40
+  NUVEC position;         // 0x50
+  u16 yaw;                // 0x5c
+  u8 configured_hat;      // 0x5e
+  u8 displayed_hat;       // 0x5f
+  i8 animation_state;     // 0x60
+  u8 model_letter;        // 0x61
+  i8 model_special_index; // 0x62
+
+  union { // size 0x1
+    u8 flags;
+
+    struct {                      // size 0x1
+      u8 state_bit0 : 1;          // 0x63:0
+      u8 state_bit1 : 1;          // 0x63:1
+      u8 visible : 1;             // 0x63:2
+      u8 enabled : 1;             // 0x63:3
+      u8 reserved_state_bits : 4; // 0x63:4
+    };
+  }; // 0x63
+
+  NUVEC player_position; // 0x64
+  NUVEC target_offset;   // 0x70
+  u16 terrain_pitch;     // 0x7c
+  u16 terrain_roll;      // 0x7e
+  i16 platform_id;       // 0x80
+  u16 reserved_82;       // 0x82
+  f32 hat_delay;         // 0x84
+  f32 state_duration;    // 0x88
+  f32 state_elapsed;     // 0x8c
+  f32 scale;             // 0x90
+  f32 animation_time;    // 0x94
+  f32 idle_bounce_timer; // 0x98
+  u8 reserved_9c[4];     // 0x9c
+};
+
+void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+
+// from saga-pc legogame/hatmachine.cpp
+// FUNCTION: LEGOBATMAN 0x0048f490
+extern "C" void Hat_GetAbsTargetPos(HATMACHINE *machine, NUVEC *position) {
+  if (machine != NULL && position != NULL) {
+    NUVEC offset = machine->target_offset;
+    NuVecRotateY(&offset, &offset, machine->yaw);
+    offset.x += machine->position.x;
+    offset.z += machine->position.z;
+    *position = offset;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x004906d0
 i32 GizPanels_GetMaxGizmos(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -287,6 +342,39 @@ void GizPanels_AddLevelSfx(void *world_ptr, void *unused, i32 *sfx_ids,
 }
 
 void GizPanel_Reset(GIZPANEL *panel);
+
+void PlaySfxById(i32 sfx_id, nuvec_s *position);
+
+extern NUVEC nusound_special_positions[5];
+
+i32 GetSfxId(const char *name);
+
+// from saga-pc legogame/gizpanel.cpp
+// FUNCTION: LEGOBATMAN 0x004909b0
+extern "C" void GizPanel_PlaySfx(char *name, NUVEC *position, i32 player_bits) {
+  i16 sfx_id;
+  if (name == NULL || position == NULL) {
+    return;
+  }
+  sfx_id = (i16)GetSfxId(name);
+  if (sfx_id == -1) {
+    return;
+  }
+  if (player_bits != 0) {
+    if ((player_bits & 1) != 0) {
+      nusound_special_positions[1] = *position;
+      PlaySfxById(sfx_id, &nusound_special_positions[1]);
+      nusound_special_positions[1] = nusound_special_positions[0];
+    }
+    if ((player_bits & 2) != 0) {
+      nusound_special_positions[2] = *position;
+      PlaySfxById(sfx_id, &nusound_special_positions[2]);
+      nusound_special_positions[2] = nusound_special_positions[0];
+    }
+  } else {
+    PlaySfxById(sfx_id, position);
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x004913b0
 void GizPanels_Reset(void *world_ptr, void *unused, void *data) {

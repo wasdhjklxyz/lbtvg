@@ -87,6 +87,22 @@ void NuMtxPreScale(NUMTX *m, nuvec_s *s);
 NUMTX *NuSpecialGetDrawMtx(NUHSPECIAL *sp);
 i32 NuSpecialExistsFn(NUHSPECIAL *sp);
 
+// TCS layout, from saga-pc legoapi/audio/radio.h
+typedef struct RADIO_ENTRY {  // size 0x14
+  struct GIZMOBLOWUP *blowup; // 0x00
+  nuhspecial_s special;       // 0x04
+  f32 time;                   // 0x10
+} RADIO_ENTRY;
+
+extern RADIO_ENTRY RadioEntries[8];
+
+// from saga-pc legogame/radio.cpp
+// FUNCTION: LEGOBATMAN 0x004e3480
+void ResetRadios(void) {
+  memset(RadioEntries, 0, sizeof(RadioEntries));
+  radios_playing = 0;
+}
+
 // Batman's form of saga legoapi/audio/radio.cpp (NuSinApprox for the pulse)
 // STUB: LEGOBATMAN 0x004e34b0
 // one instruction off: the original sets ebx = radios before storing the

@@ -10,6 +10,66 @@
 #include <stddef.h>
 #include <string.h>
 
+static i32 AtOnce_maxAttackers = 1;
+
+// from saga-pc legogame/gameai.cpp
+// FUNCTION: LEGOBATMAN 0x00448af0
+void oneAtOnce_SetNumAttackers(i32 attackers) {
+  if (attackers < 0) {
+    attackers = 0;
+  }
+  if (attackers > 4) {
+    attackers = 4;
+  }
+  AtOnce_maxAttackers = attackers;
+}
+
+static i32 AtOnce_attackersPerRow = 32;
+
+// from saga-pc legogame/gameai.cpp
+// FUNCTION: LEGOBATMAN 0x00448b20
+void oneAtOnce_SetAttackersPerRow(i32 attackers) {
+  if (attackers < 0) {
+    attackers = 0;
+  }
+  AtOnce_attackersPerRow = attackers;
+}
+
+// TCS layout, from saga-pc nu2api/nucore/nulist.h
+typedef struct ai_control_slot_s { // size 0xa8
+  NULISTLNK links;                 // 0x00
+  u8 unknown_08[0xa0];             // 0x08
+} AI_CONTROL_SLOT;
+
+// TCS layout, from saga-pc legoapi/ai/core/gameai.h
+typedef struct ai_control_system_s { // size 0x18
+  i32 capacity;                      // 0x00
+  AI_CONTROL_SLOT *controllers;      // 0x04
+  NULISTHDR available;               // 0x08
+  NULISTHDR active;                  // 0x10
+} AI_CONTROL_SYSTEM;
+
+void *AISysBufferAlloc(VARIPTR *cursor, VARIPTR *end, u32 size);
+
+void AIPathCnxControlSysReset(AI_CONTROL_SYSTEM *);
+
+// from saga-pc legogame/gameai.cpp
+// FUNCTION: LEGOBATMAN 0x0044c4d0
+void *AIPathCnxControlSysCreate(VARIPTR *buffer, VARIPTR *end, i32 count) {
+  AI_CONTROL_SYSTEM *system =
+      (AI_CONTROL_SYSTEM *)AISysBufferAlloc(buffer, end, sizeof(*system));
+  if (system != NULL) {
+    memset(system, 0, sizeof(*system));
+    system->controllers = (AI_CONTROL_SLOT *)AISysBufferAlloc(
+        buffer, end, (u32)count * sizeof(AI_CONTROL_SLOT));
+    if (system->controllers != NULL) {
+      system->capacity = count;
+      AIPathCnxControlSysReset(system);
+    }
+  }
+  return system;
+}
+
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0044c560
 static f32 NuFabs(f32 f);

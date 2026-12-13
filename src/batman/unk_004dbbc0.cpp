@@ -33,3 +33,50 @@ void Unk_InlineUser_Hs_004dbd60(f32 *v, i32 i) {
   NuPrimPushCoordSystemInline(i);
   NuPrimPopCoordSystemInline();
 }
+
+void Arcade_ResetPanel();
+
+extern f32 goldbricktime;
+
+extern f32 CoinTotalScale;
+
+extern f32 cointotaltime;
+
+extern f32 DrawCoinTotalTime;
+
+extern f32 RedBrickScale;
+
+extern f32 DrawRedBrickTime;
+
+extern f32 redbrickslidetime;
+
+extern f32 BuildUpScale;
+
+extern f32 builduptime;
+
+extern f32 DrawBuildUpTime;
+
+extern f32 MiniKitScale;
+
+extern f32 DrawMiniKitTime;
+
+extern f32 statstime;
+
+// from saga-pc legogame/panel.cpp
+// FUNCTION: LEGOBATMAN 0x004dfbc0
+void Panel_Clear() {
+  statstime = 0.0f;
+  DrawMiniKitTime = 0.0f;
+  MiniKitScale = 1.0f;
+  DrawBuildUpTime = 0.0f;
+  builduptime = 0.0f;
+  BuildUpScale = 1.0f;
+  redbrickslidetime = 0.0f;
+  DrawRedBrickTime = 0.0f;
+  RedBrickScale = 1.0f;
+  DrawCoinTotalTime = 0.0f;
+  cointotaltime = 0.0f;
+  CoinTotalScale = 1.0f;
+  goldbricktime = 0.0f;
+  Arcade_ResetPanel();
+}

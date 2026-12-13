@@ -73,6 +73,24 @@ void Hub_SignalSwitchHeroVillain(HubSwitchMode mode) {
   }
 }
 
+void Arcade_AIKilled(i32);
+
+void Arcade_PlayerKilled(i32 player_index, i32 extra);
+
+extern i32 Arcade;
+
+// from saga-pc legogame/hub.cpp
+// FUNCTION: LEGOBATMAN 0x004942f0
+void Arcade_Kill(i32 player_index, i32 killed_player) {
+  if (Arcade != 0 && (player_index == 0 || player_index == 1)) {
+    if ((killed_player == 0 || killed_player == 1)) {
+      Arcade_PlayerKilled(player_index, 0);
+    } else if (killed_player == -1) {
+      Arcade_AIKilled(player_index);
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00497d70
 void InitializeDummyChars(WORLDINFO_s *wi) {
   g_unk009c9134 = Unk0044c930(wi->aiSys2bf8, "dummychar_1");
@@ -118,4 +136,47 @@ void Unk_InlineUser_Hs_004927b0(f32 *v, i32 i) {
 // Keeps the header-static copies above alive.
 void Unk_InlineUser_Hs_004925a0(f32 *v, i32 i) {
   NuMtxSetRotationXInline(v + 64, i);
+}
+
+extern f32 goldbricktime;
+
+extern f32 cointotaltime;
+
+extern f32 statstime;
+
+// from saga-pc legogame/hub.cpp
+// FUNCTION: LEGOBATMAN 0x00498790
+extern "C" void Hub_ClearStats(void) {
+  statstime = 0.0f;
+  cointotaltime = 0.0f;
+  goldbricktime = 0.0f;
+}
+
+extern i32 HubMiniKitArea;
+
+extern f32 HubMiniKitPanelTime;
+
+extern i32 HubEpisode;
+
+extern f32 HubStatsTime;
+
+extern i32 HubLastArea;
+
+extern f32 HubEpisodeTime;
+
+extern i32 HubArea;
+
+extern f32 HubAreaTime;
+
+// from saga-pc legogame/hub.cpp
+// FUNCTION: LEGOBATMAN 0x004991e0
+extern "C" void Hub_ResetPanel(void) {
+  HubAreaTime = 0.0f;
+  HubArea = -1;
+  HubEpisodeTime = 0.0f;
+  HubLastArea = -1;
+  HubStatsTime = 0.0f;
+  HubEpisode = -1;
+  HubMiniKitPanelTime = 0.0f;
+  HubMiniKitArea = -1;
 }
