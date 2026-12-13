@@ -79,6 +79,31 @@ void Arcade_PlayerKilled(i32 player_index, i32 extra);
 
 extern i32 Arcade;
 
+#include <stddef.h>
+
+void ResetForceBack(void);
+
+void SetForceBack(struct gameobject_s *, NUVEC *, f32, i32);
+
+extern f32 HubForceBackRadius;
+
+extern NUVEC HubForceBackPosition;
+
+i32 Arcade_BothPlayersActive(void);
+
+i32 GetMenuID();
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc legogame/hub.cpp
+// FUNCTION: LEGOBATMAN 0x004942b0
+void fun_00476210() {
+  if (GetMenuID() == -1 && Arcade_BothPlayersActive() == 0) {
+    SetForceBack(NULL, &HubForceBackPosition, HubForceBackRadius, 4);
+  } else {
+    ResetForceBack();
+  }
+}
+
 // from saga-pc legogame/hub.cpp
 // FUNCTION: LEGOBATMAN 0x004942f0
 void Arcade_Kill(i32 player_index, i32 killed_player) {
@@ -89,6 +114,101 @@ void Arcade_Kill(i32 player_index, i32 killed_player) {
       Arcade_AIKilled(player_index);
     }
   }
+}
+
+#include <stddef.h>
+
+// TCS layout, from saga-pc gameapi/gui/apimenu.h
+typedef struct menu_s {     // size 0xe0
+  f32 menu_time;            // 0x00
+  f32 time_04;              // 0x04
+  i16 selected_column;      // 0x08
+  i16 selected_row;         // 0x0a
+  i16 first_column;         // 0x0c
+  i16 first_row;            // 0x0e
+  i16 last_column;          // 0x10
+  i16 last_row;             // 0x12
+  i16 menu;                 // 0x14
+  i8 previous_menu;         // 0x16
+  i8 flags_17;              // 0x17
+  f32 transition_time;      // 0x18
+  f32 transition_duration;  // 0x1c
+  f32 repeat_up_time;       // 0x20
+  f32 repeat_down_time;     // 0x24
+  f32 repeat_left_time;     // 0x28
+  f32 repeat_right_time;    // 0x2c
+  u8 repeat_up_count;       // 0x30
+  u8 repeat_down_count;     // 0x31
+  u8 repeat_left_count;     // 0x32
+  u8 repeat_right_count;    // 0x33
+  i32 selected_item;        // 0x34
+  i32 selected_item_column; // 0x38
+  i32 previous_item;        // 0x3c
+  u32 buttons_held;         // 0x40
+  u32 buttons_pressed;      // 0x44
+  i32 column_count;         // 0x48
+  i32 row_count;            // 0x4c
+  i32 enter_state;          // 0x50
+  i32 up_pressed;           // 0x54
+  i32 down_pressed;         // 0x58
+  i32 left_pressed;         // 0x5c
+  i32 right_pressed;        // 0x60
+  i32 confirm_pressed;      // 0x64
+  i32 cancel_pressed;       // 0x68
+  i32 up_held;              // 0x6c
+  i32 down_held;            // 0x70
+  i32 left_held;            // 0x74
+  i32 right_held;           // 0x78
+  u32 start_pressed;        // 0x7c
+  u32 select_pressed;       // 0x80
+  u32 action_04_pressed;    // 0x84
+  u32 action_08_pressed;    // 0x88
+  i32 draw_item;            // 0x8c
+  f32 item_scale;           // 0x90
+  f32 draw_x;               // 0x94
+  f32 draw_y;               // 0x98
+  f32 draw_z;               // 0x9c
+  f32 draw_offset;          // 0xa0
+  f32 centre_offset;        // 0xa4
+  u8 reserved_a8[4];        // 0xa8
+  i32 paused;               // 0xac
+  i32 state_b0;             // 0xb0
+  i32 state_b4;             // 0xb4
+  i32 state_b8;             // 0xb8
+  i32 state_bc;             // 0xbc
+  i32 state_c0;             // 0xc0
+  f32 *item_offsets;        // 0xc4
+  f32 item_offset_scale;    // 0xc8
+  u8 unknown_00cc[4];       // 0xcc
+  f32 item_scale_x;         // 0xd0
+  f32 item_spacing;         // 0xd4
+  i32 input_disabled;       // 0xd8
+  i32 state;                // 0xdc
+} MENU;
+
+extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
+                            f32 y_scale, f32 z_scale, u32 alignment, u8 red,
+                            u8 green, u8 blue, f32 max_width, i32 max_lines,
+                            void *message_box, i32 suppress_draw, u32 alpha);
+
+extern i32 menu_flash;
+
+extern f32 STATSPOSY;
+
+extern i16 dat_0088075c;
+
+extern char **TTab;
+
+extern i32 MenuStopDraw;
+
+// from saga-pc legogame/hub.cpp
+// FUNCTION: LEGOBATMAN 0x004943c0
+extern "C" void Arcade_DrawEndMenu(MENU *menu) {
+  if (MenuStopDraw != 0) {
+    return;
+  }
+  SmartTextEx(TTab[dat_0088075c], 0.0f, STATSPOSY, 1.0f, 1.0f, 1.0f, 1.0f, 0, 0,
+              menu_flash ? 191 : 255, 0, 1.7f, 1, NULL, 0, 128);
 }
 
 // FUNCTION: LEGOBATMAN 0x00497d70
@@ -179,4 +299,11 @@ extern "C" void Hub_ResetPanel(void) {
   HubEpisode = -1;
   HubMiniKitPanelTime = 0.0f;
   HubMiniKitArea = -1;
+}
+
+// from saga-pc legogame/hub.cpp
+// FUNCTION: LEGOBATMAN 0x00499d30
+extern "C" i32 Hub_PanelBusy(void) {
+  return HubArea != -1 || HubLastArea != -1 || HubMiniKitArea != -1 ||
+         HubEpisode != -1;
 }

@@ -7,6 +7,136 @@
 extern char **TTab;
 char *getbutton(i32 button, char *a, char *b);
 
+// TCS layout, from saga-pc nu2api/nuwin32/pcapi.h
+typedef struct PC_WINDOW_OPTIONS { // size 0x460
+  i32 context;                     // 0x000
+  char file_name[1024];            // 0x004
+  i32 device_width;                // 0x404
+  i32 device_height;               // 0x408
+  i32 client_width;                // 0x40c
+  i32 client_height;               // 0x410
+  i32 window_x;                    // 0x414
+  i32 window_y;                    // 0x418
+  i32 refresh_rate;                // 0x41c
+  i32 multisample;                 // 0x420
+  i32 aspect_mode;                 // 0x424
+  i32 sfxvolume;                   // 0x428
+  i32 musicvolume;                 // 0x42c
+  i32 mastervolume;                // 0x430
+  u8 musicenabled;                 // 0x434
+  u8 unknown_435[3];               // 0x435
+  i32 mousesensitivity;            // 0x438
+  u8 inverty;                      // 0x43c
+  u8 vibration;                    // 0x43d
+  u8 unknown_43e[2];               // 0x43e
+  i32 bloommethod;                 // 0x440
+  i32 desiredbloommethod;          // 0x444
+  u8 bloomenabled;                 // 0x448
+  u8 unknown_449[3];               // 0x449
+  i32 shadowmethod;                // 0x44c
+  i32 desiredshadowmethod;         // 0x450
+  u8 shadowsenabled;               // 0x454
+  u8 speedblursupported;           // 0x455
+  u8 speedblurenabled;             // 0x456
+  u8 usehires;                     // 0x457
+  u8 usehirespending;              // 0x458
+  u8 option459;                    // 0x459
+  u8 unknown_45a[2];               // 0x45a
+  i32 forceshadermodel;            // 0x45c
+#ifdef __cplusplus
+  PC_WINDOW_OPTIONS();
+  void SetWidth(i32 value);
+  void SetHeight(i32 value);
+  void SetDeviceWidth(i32 value);
+  void SetDeviceHeight(i32 value);
+  void SetRefresh(i32 value);
+  void SetMultisample(i32 value);
+  void SetSfxVolume(i32 value);
+  void SetMusicVolume(i32 value);
+  void SetMasterVolume(i32 value);
+
+  i32 GetSfxVolume() { return sfxvolume; }
+
+  i32 GetMusicVolume() { return musicvolume; }
+
+  i32 GetMasterVolume() { return mastervolume; }
+
+  i32 GetAspectMode() { return aspect_mode; }
+
+  void SetMusicEnabled(u8 value);
+  void SetBloomMethod(i32 value);
+  void SetShadowMethod(i32 value);
+
+  i32 GetShadowMethod() { return shadowmethod; }
+
+  i32 GetForceShaderModel() { return forceshadermodel; }
+
+  void SetSpeedBlurSupported(u8 value);
+  void Save();
+  void Defaults();
+  void Validate();
+  void InitializePath();
+  void Load();
+  void SetDesiredBloomMethod(i32 value);
+  void SetDesiredShadowMethod(i32 value);
+  void SetSpeedBlurEnabled(u8 value);
+  void SetUseHires(u8 value);
+  void SetOption459(u8 value);
+  void SetWindowX(i32 value);
+  void SetWindowY(i32 value);
+  i32 GetDeviceWidth();
+  i32 GetDeviceHeight();
+  i32 GetRefresh();
+  i32 GetMultisample();
+  i32 GetBloomMethod();
+  i32 GetDesiredBloomMethod();
+  i32 GetDesiredShadowMethod();
+  u8 GetSpeedBlurSupported();
+  i32 GetClientWidth();
+  i32 GetClientHeight();
+  i32 GetWindowX();
+  i32 GetWindowY();
+  void SetMouseSensitivity(i32 value);
+  void SetInvertY(u8 value);
+  void SetVibration(u8 value);
+  void SetForceShaderModel(i32 value);
+
+  void SetAspectMode(i32);
+  void SetShadowsEnabled(u8);
+  void SetBloomEnabled(u8);
+  void SetUseHiresPending(u8);
+  u8 IsBloomEnabled();
+  u8 AreShadowsEnabled();
+  u8 IsSpeedBlurEnabled();
+  u8 IsHiresEnabled();
+  u8 IsHiresPending();
+  u8 fun_00509080();
+#endif
+} PC_WINDOW_OPTIONS;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nuwin32/d3dCore.cpp
+// FUNCTION: LEGOBATMAN 0x00408740
+i32 PC_WINDOW_OPTIONS::GetBloomMethod() { return bloommethod; }
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nuwin32/d3dCore.cpp
+// FUNCTION: LEGOBATMAN 0x00408750
+i32 PC_WINDOW_OPTIONS::GetDesiredBloomMethod() { return desiredbloommethod; }
+
+i32 PcInput_PortIsKeyboard(i32);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc legogame/pcbatman.cpp
+// FUNCTION: LEGOBATMAN 0x004088c0
+i32 PcInputCommandAllowed(i32 port, i32 command) {
+  if (PcInput_PortIsKeyboard(port) &&
+      ((command >= 4 && command <= 7) || (u32)(command - 8) <= 3)) {
+    return 0;
+  }
+  return 1;
+}
+
 // FUNCTION: LEGOBATMAN 0x00408e60
 i32 Text_ExpandButtonString(char *input, char *output) {
   if (NuStrICmp(input, "[TAG]") == 0 || NuStrICmp(input, "[TRIANGLE]") == 0 ||
@@ -193,6 +323,14 @@ void SetQFont2D(void);
 extern i32 INTROTEXT_ID;
 
 // from saga-pc legoapi/text.cpp
+// FUNCTION: LEGOBATMAN 0x0059e050
+void IntroText_SetTextID(i32 id) {
+  if (id > 0 && TTab[id] != NULL) {
+    INTROTEXT_ID = id;
+  }
+}
+
+// from saga-pc legoapi/text.cpp
 // FUNCTION: LEGOBATMAN 0x0059e070
 void IntroText_Draw(f32 alpha) {
   u16 encoded[128];
@@ -208,6 +346,61 @@ void IntroText_Draw(f32 alpha) {
   NuQFntPrintJustifiedW(QFont2D, encoded, -0.85f, INTROTEXT_Y, 1.0f,
                         INTROTEXT_SCALE, INTROTEXT_SCALE, 1.7f, 1.0f, colour,
                         NULL);
+}
+
+#include "../nu2api/numath/numtx.h"
+
+// TCS layout, from saga-pc legoapi/menus/core/text.h
+typedef struct textcrawl_s { // size 0x10
+  i16 *heading_text;         // 0x0
+  i16 *vehicle_bonus_text;   // 0x4
+  i16 *character_bonus_text; // 0x8
+  u8 paragraph_count;        // 0xc
+  i8 area;                   // 0xd
+  u8 unknown_0e[2];          // 0xe
+} TEXTCRAWL;
+
+extern f32 TextCrawlTime;
+
+void NuMtxTranslate(numtx_s *m, nuvec_s *v);
+
+static NUVEC TextCrawlOffset = {0.0f, -1.0f, 10.0f};
+
+void NuMtxRotateZ(numtx_s *m, i32 a);
+
+extern u16 TextCrawlRotateZ;
+
+void NuMtxRotateY(numtx_s *m, i32 a);
+
+extern u16 TextCrawlRotateY;
+
+void NuMtxSetRotationX(numtx_s *m, i32 a);
+
+extern u16 TextCrawlRotateX;
+
+static NUMTX TextCrawlMatrix = {0};
+
+extern i32 AREACOUNT;
+
+static TEXTCRAWL *TextCrawlCurrent = 0;
+
+extern struct vufnt_s *QFont3DZ;
+
+// from saga-pc legoapi/text.cpp
+// FUNCTION: LEGOBATMAN 0x0059e180
+void TextCrawl_Init(TEXTCRAWL *crawl, i32 id, i32 reset) {
+  if (crawl == NULL || QFont3DZ == NULL) {
+    return;
+  }
+  TextCrawlCurrent = crawl;
+  crawl->area = (i8)(id >= 0 && id < AREACOUNT ? id : -1);
+  NuMtxSetRotationX(&TextCrawlMatrix, TextCrawlRotateX);
+  NuMtxRotateY(&TextCrawlMatrix, TextCrawlRotateY);
+  NuMtxRotateZ(&TextCrawlMatrix, TextCrawlRotateZ);
+  NuMtxTranslate(&TextCrawlMatrix, &TextCrawlOffset);
+  if (reset != 0) {
+    TextCrawlTime = 0.0f;
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x005a0fa0

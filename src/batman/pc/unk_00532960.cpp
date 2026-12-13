@@ -5,6 +5,15 @@
 
 #include "../../nu2api/numath/nuinline_unk.h"
 
+extern u8 PCDeviceStateCacheEnabled;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nuwin32/d3dCalls.cpp
+// FUNCTION: LEGOBATMAN 0x00531660
+extern "C" void PCDeviceToggleStateCache(void) {
+  PCDeviceStateCacheEnabled = PCDeviceStateCacheEnabled == 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x00532960
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 

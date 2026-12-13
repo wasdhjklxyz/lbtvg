@@ -245,6 +245,61 @@ char *GizPanel_GetGizmoName(GIZMO *gizmo) {
   return NULL;
 }
 
+#define PANEL_IN_USE 0x1 /* a character works the panel */
+
+// TCS layout, from saga-pc legoapi/gizmos/object/gizpanel.h
+typedef struct panel_movement_s { // size 0x90
+  NUMTX matrix;                   // 0x00
+  char name[16];                  // 0x40
+  NUVEC position;                 // 0x50
+  u16 y_rotation;                 // 0x5c
+  u8 unknown_5e[3];               // 0x5e
+  u8 model_variant;               // 0x61
+
+  union { // size 0x1
+    u8 flags;
+
+    struct {               // size 0x1
+      u8 in_use : 1;       // 0x62:0
+      u8 used : 1;         // 0x62:1
+      u8 visible : 1;      // 0x62:2
+      u8 active : 1;       // 0x62:3
+      u8 arm_out : 1;      // 0x62:4
+      u8 no_models : 1;    // 0x62:5
+      u8 no_target : 1;    // 0x62:6
+      u8 alt_animated : 1; // 0x62:7
+    };
+  }; // 0x62
+
+  union { // size 0x1
+    u8 draw_flags;
+
+    struct {                    // size 0x1
+      u8 alt_base : 1;          // 0x63:0
+      u8 casts_shadow : 1;      // 0x63:1
+      u8 no_voice_in_story : 1; // 0x63:2
+      u8 : 5;                   // 0x63:3
+    };
+  }; // 0x63
+
+  NUVEC floor_position; // 0x64
+  NUVEC target_offset;  // 0x70
+  u16 arm_pitch;        // 0x7c
+  u16 arm_roll;         // 0x7e
+  u16 arm_x_rotation;   // 0x80
+  u16 target_pitch;     // 0x82
+  u16 target_roll;      // 0x84
+  i16 platform_id;      // 0x86
+  f32 activation_time;  // 0x88
+  f32 target_scale;     // 0x8c
+} PANEL_MOVEMENT;
+
+// from saga-pc legogame/gizpanel.cpp
+// FUNCTION: LEGOBATMAN 0x004907a0
+extern "C" i32 GizPanel_BeingUsed(PANEL_MOVEMENT *panel) {
+  return panel->flags & PANEL_IN_USE;
+}
+
 // FUNCTION: LEGOBATMAN 0x004907b0
 i32 GizPanel_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
   GIZPANEL *panel = (GIZPANEL *)gizmo->object;

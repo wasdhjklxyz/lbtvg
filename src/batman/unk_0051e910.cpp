@@ -22,6 +22,26 @@ struct Unk0051e910 {
   void Reset();
 };
 
+#include <stddef.h>
+
+extern i8 PcInputActionOrder[20];
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/PCInput.cpp
+// FUNCTION: LEGOBATMAN 0x0051e250
+extern "C" void PcInputSetActionOrder(const i8 *order) {
+  i8 *destination;
+  i32 value;
+  PcInputActionOrder[0] = -1;
+  if (order != NULL) {
+    destination = PcInputActionOrder;
+    do {
+      value = *order++;
+      *destination++ = value;
+    } while (value >= 0);
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0051e910
 void Unk0051e910::Reset() {
   f0 = 0.0f;
@@ -32,6 +52,40 @@ void Unk0051e910::Reset() {
 
 // GLOBAL: LEGOBATMAN 0x009d02a9
 extern signed char g_pcInputUnk009d02a9;
+
+i32 NuPadGetPort(i32 player);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/PCInput.cpp
+// FUNCTION: LEGOBATMAN 0x0051f010
+extern "C" i32 PcInputPlayerOnKeyboardPort(i32 player) {
+  i32 port = NuPadGetPort(player);
+  return port >= 10 && port <= 13;
+}
+
+// TCS layout, from saga-pc nu2api/PCInput.h
+struct PC_DI_MOUSE_STATE { // size 0x14
+  i32 axes[3];             // 0x00
+  u8 buttons[8];           // 0x0c
+};
+
+extern i8 PcMouseSampleIndex;
+
+extern PC_DI_MOUSE_STATE PcMouseSamples[2];
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/PCInput.cpp
+// FUNCTION: LEGOBATMAN 0x0051f260
+extern "C" PC_DI_MOUSE_STATE *PcMouseCurrentSample(void) {
+  return &PcMouseSamples[PcMouseSampleIndex];
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/PCInput.cpp
+// FUNCTION: LEGOBATMAN 0x0051f280
+extern "C" PC_DI_MOUSE_STATE *PcMousePreviousSample(void) {
+  return &PcMouseSamples[PcMouseSampleIndex ^ 1];
+}
 
 // from saga-pc nu2api/PCInput.cpp
 // FUNCTION: LEGOBATMAN 0x0051f2a0
@@ -120,4 +174,60 @@ void Unk_InlineUser_unk_0051e910(f32 *v, f32 a, i32 i) {
   v[0] = NuSinApprox(i);
   v[1] = NuCosApprox(i);
   NuVec4Set(v, a, a, a, a);
+}
+
+#include <stddef.h>
+
+extern volatile u8 PcKeyQueueModifiers[256];
+
+extern volatile u8 PcKeyQueueScanCodes[256];
+
+extern volatile u8 PcKeyQueueHead;
+
+extern volatile u8 PcKeyQueueTail;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/PCInput.cpp
+// FUNCTION: LEGOBATMAN 0x0051f590
+extern "C" void PcInputSeekInt(i32 *value, i32 target, f32 rate) {
+  i32 current = *value;
+  f32 step = (target - current) * rate;
+  step += current;
+  *value = step;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/PCInput.cpp
+// FUNCTION: LEGOBATMAN 0x0051f5d0
+extern "C" void PcInputSeekFloat(f32 *value, f32 target, f32 rate) {
+  target -= *value;
+  target *= rate;
+  *value += target;
+}
+
+// from saga-pc nu2api/PCInput.cpp
+// FUNCTION: LEGOBATMAN 0x0051fb20
+extern "C" i32 NuKeyGet(u32 *modifiers) {
+  i32 scan_code;
+  if (PcKeyQueueTail != PcKeyQueueHead) {
+    scan_code = PcKeyQueueScanCodes[PcKeyQueueHead];
+    if (modifiers != NULL) {
+      *modifiers = PcKeyQueueModifiers[PcKeyQueueHead];
+    }
+    PcKeyQueueHead = PcKeyQueueHead + 1;
+    return scan_code;
+  }
+  return -1;
+}
+
+// from saga-pc nu2api/PCInput.cpp
+// FUNCTION: LEGOBATMAN 0x0051fb80
+extern "C" void NuKeyFlush(void) { PcKeyQueueHead = PcKeyQueueTail; }
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/PCInput.cpp
+// FUNCTION: LEGOBATMAN 0x00522670
+extern "C" i32 PcInputPlayerOnPadPort(i32 player) {
+  i32 port = NuPadGetPort(player);
+  return port >= 0 && port <= 3;
 }

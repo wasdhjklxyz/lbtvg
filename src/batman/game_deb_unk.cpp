@@ -181,6 +181,162 @@ extern NUGSCN *edanim_page_scene[8];
 
 NUVEC *edmainQueryLocVec(void);
 
+// TCS layout, from saga-pc legoapi/legoapi_types.h
+typedef struct debris_process_sphere_s { // size 0x1c
+  NUVEC position;                        // 0x00
+  NUVEC momentum;                        // 0x0c
+  f32 time;                              // 0x18
+} DEBRIS_PROCESS_SPHERE;
+
+// TCS layout, from saga-pc gameapi/edptl.h
+typedef struct debris_key_s DEBRISKEY;
+
+// TCS layout, from saga-pc legoapi/legoapi_types.h
+typedef void (*DEBRISMOMENTUMADJUSTER)(struct debris_key_s *,
+                                       struct debris_info_s *,
+                                       struct debris_particle_s *);
+
+// TCS layout, from saga-pc legoapi/legoapi_types.h
+typedef struct debris_particle_s *(*DEBRISGENERATOR)(struct debris_key_s *,
+                                                     struct debris_info_s *,
+                                                     f32);
+
+// TCS layout, from saga-pc gameapi/edptl.h
+struct debris_key_s {                                  // size 0x330
+  NUMTX clip_matrix;                                   // 0x000
+  NUMTX effect_orientation;                            // 0x040
+  NUMTX emitter_orientation;                           // 0x080
+  NUMTX particle_orientation;                          // 0x0c0
+  struct debris_particle_chunk_s *particle_chunks[32]; // 0x100
+  i16 allocated_chunk_count;                           // 0x180
+  i16 effect_index;                                    // 0x182
+  u8 finite;                                           // 0x184
+  u8 allocation_locked;                                // 0x185
+  i16 particle_count;                                  // 0x186
+  i16 controlled_chunk_count;                          // 0x188
+  i16 particle_cursor;                                 // 0x18a
+  i16 previous_allocated_chunk_count;                  // 0x18c
+  i16 previous_particle_count;                         // 0x18e
+  NUVEC position;                                      // 0x190
+  NUVEC emission_position;                             // 0x19c
+  NUVEC momentum;                                      // 0x1a8
+  NUVEC emitter_momentum;                              // 0x1b4
+  DEBRISGENERATOR generator;                           // 0x1c0
+  DEBRISMOMENTUMADJUSTER momentum_adjuster;            // 0x1c4
+  DEBRISKEY *previous;                                 // 0x1c8
+  DEBRISKEY *next;                                     // 0x1cc
+  i16 emitter_rotation_x;                              // 0x1d0
+  i16 emitter_rotation_y;                              // 0x1d2
+  i32 finite_count;                                    // 0x1d4
+  i16 emission_disabled;                               // 0x1d8
+  u8 orientation_flags;                                // 0x1da
+  u8 unknown_1db;                                      // 0x1db
+  f32 previous_emission_time;                          // 0x1dc
+  f32 emission_time;                                   // 0x1e0
+  f32 emission_end_time;                               // 0x1e4
+  DEBRIS_PROCESS_SPHERE process_spheres[8];            // 0x1e8
+  i16 sphere_index;                                    // 0x2c8
+  i16 sphere_skip_count;                               // 0x2ca
+  f32 sphere_next_time;                                // 0x2cc
+  i32 trigger_first;                                   // 0x2d0
+  i32 trigger_second;                                  // 0x2d4
+  f32 switch_variable;                                 // 0x2d8
+  i16 reflection_x;                                    // 0x2dc
+  i16 reflection_y;                                    // 0x2de
+  f32 collision_plane;                                 // 0x2e0
+  f32 reflection_scale;                                // 0x2e4
+  i16 collision_timers[4];                             // 0x2e8
+  i16 render_group;                                    // 0x2f0
+  i16 portal_room;                                     // 0x2f2
+  u8 status;                                           // 0x2f4
+  u8 process_collision_sound;                          // 0x2f5
+  u8 visible;                                          // 0x2f6
+  u8 draw_enabled;                                     // 0x2f7
+  i8 timed_flags;                                      // 0x2f8
+  u8 runtime_created;                                  // 0x2f9
+  u8 custom_facing;                                    // 0x2fa
+  u8 unknown_2fb;                                      // 0x2fb
+  struct NUGSCN_s *gscene;                             // 0x2fc
+
+  union { // size 0x4
+    f32 orientation_dirty;
+    f32 clip_radius;
+  }; // 0x300
+
+  NUVEC clip_min;       // 0x304
+  NUVEC clip_max;       // 0x310
+  f32 cutoff_distance;  // 0x31c
+  f32 last_update_time; // 0x320
+  f32 emission_epoch;   // 0x324
+  u16 render_priority;  // 0x328
+  i16 allocation_index; // 0x32a
+  void *user_data;      // 0x32c
+};
+
+extern struct debris_key_s *debkeydata;
+
+extern i32 maxdebkeys;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0055fe90
+i32 DebrisFindAllOfType(i32 effect_index, NUVEC *positions, i32 *handles,
+                        i32 capacity, i32 skip, i32 active_only) {
+  i32 count = 0;
+  i32 i;
+  for (i = 0; i < maxdebkeys; ++i) {
+    if (debkeydata[i].effect_index == effect_index &&
+        (active_only == 0 || debkeydata[i].allocated_chunk_count != 0)) {
+      if (count - skip >= 0 && count - skip < capacity) {
+        if (positions != NULL) {
+          positions[count - skip].x = debkeydata[i].position.x;
+          positions[count - skip].y = debkeydata[i].position.y;
+          positions[count - skip].z = debkeydata[i].position.z;
+        }
+        if (handles != NULL) {
+          handles[count - skip] = i;
+        }
+      }
+      ++count;
+    }
+  }
+  return count - skip;
+}
+
+i32 DebrisTorusCollisionCheckScaleYFlag(NUVEC *, f32, f32, u8);
+
+i32 DebrisCollisionCheckScaleYFlag(NUVEC *, f32, f32, u8);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00560960
+i32 DebrisAllCollisionCheckScaleYFlag(NUVEC *p, f32 r, f32 y, u8 f) {
+  i32 result = DebrisCollisionCheckScaleYFlag(p, r, y, f);
+  if (result == -1) {
+    DebrisTorusCollisionCheckScaleYFlag(p, r, y, f);
+    return -1;
+  }
+  return result;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00560b20
+void DebrisSetUserData(i32 handle, void *user_data) {
+  if (handle != -1) {
+    debkeydata[handle].user_data = user_data;
+  }
+}
+
+extern f32 debris_thinning_level;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00560b60
+void DebrisSetThinningLevel(f32 level) {
+  debris_thinning_level = level > 1.0f ? level : 1.0f;
+}
+
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x00560c40
 float edanimPlayerAnimDistance(i32 parameter_index) {
@@ -201,6 +357,61 @@ extern i32 edanim_nearest_param_id;
 extern i32 edanim_nearest;
 
 extern NUGSCN *edbits_base_scene;
+
+i32 NuGScnNumSpecials(NUGSCN *);
+
+extern NUVEC edanim_cam_pos;
+
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00560cb0
+void edanimDetermineNearestAnim(f32 distance) {
+  nuhspecial_s special;
+  NUVEC delta;
+  f32 candidate;
+  i32 i;
+  if (edbits_base_scene == NULL) {
+    return;
+  }
+  if (edanim_nearest != -1) {
+    NuGScnGetSpecial(&special, edbits_base_scene, edanim_nearest);
+    NuVecSub(&delta, &edanim_cam_pos, NuSpecialGetPos(&special));
+    candidate = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
+    if (candidate == 0.0f) {
+      return;
+    }
+  }
+  edanim_nearest = -1;
+  edanim_nearest_param_id = -1;
+  for (i = 0; i < NuGScnNumSpecials(edbits_base_scene); ++i) {
+    NuGScnGetSpecial(&special, edbits_base_scene, i);
+    NuVecSub(&delta, &edanim_cam_pos, NuSpecialGetPos(&special));
+    candidate = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
+    if (distance < 0.0f || candidate < distance) {
+      distance = candidate;
+      edanim_nearest = i;
+    }
+  }
+  if (edanim_nearest != -1) {
+    for (i = 0; i < 64; ++i) {
+      if (AnimParams[i].instance_id == edanim_nearest) {
+        edanim_nearest_param_id = i;
+        return;
+      }
+    }
+  }
+}
+
+extern i32 edanim_params_used;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00561140
+void edanimFreeParam(i32 index) {
+  if (AnimParams[index].instance_id != -1) {
+    AnimParams[index].instance_id = -1;
+  }
+  --edanim_params_used;
+}
 
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x00561170
@@ -227,4 +438,24 @@ void edanimParticlePlace(i32 particle_index, NUVEC *position) {
       edanim_emitrotz;
   AnimParams[edanim_nearest_param_id].effect_angle_ranges[particle_index] =
       edanim_emitroty;
+}
+
+#include <string.h>
+
+extern i32 edanim_particle_type;
+
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x005612f0
+void edanimParticleCreate(NUVEC *position) {
+  i32 index = AnimParams[edanim_nearest_param_id].effect_count;
+  if (index != 8 && edanim_particle_type != -1) {
+    edanimParticlePlace(index, position);
+    AnimParams[edanim_nearest_param_id].effect_ids[index] =
+        edanim_particle_type;
+    strcpy(AnimParams[edanim_nearest_param_id].effect_names[index],
+           debtab[edanim_particle_type]->name);
+    AnimParams[edanim_nearest_param_id].effect_intervals[index] = 60;
+    AnimParams[edanim_nearest_param_id].effect_flags[index] = 0;
+    ++AnimParams[edanim_nearest_param_id].effect_count;
+  }
 }
