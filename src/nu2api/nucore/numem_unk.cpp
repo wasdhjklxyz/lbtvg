@@ -42,21 +42,27 @@ void *NuFilePakLoadPrePad(char *filepath, VARIPTR *buf, VARIPTR buf_end,
                                 pre_pad);
 }
 
-// Loop shape right; original strength-reduces src as dst+(src-dst) and
-// schedules the count decrement before the store. Not reproduced yet.
-// STUB: LEGOBATMAN 0x006e2470
-void NuMemCpy(unsigned char *dst, unsigned char *src, int n) {
+// from saga-pc nu2api/nucore_includes.c (PCByteCopy there)
+// FUNCTION: LEGOBATMAN 0x006e2470
+void NuMemCpy(void *destination, const void *source, u32 count) {
+  u8 *dst = (u8 *)destination;
+  const u8 *src = (const u8 *)source;
+
   if (dst < src) {
-    while (n) {
-      *dst++ = *src++;
-      n--;
+    while (count != 0) {
+      count--;
+      *dst = *src;
+      dst = dst + 1;
+      src = src + 1;
     }
   } else {
-    src += n;
-    dst += n;
-    while (n) {
-      *--dst = *--src;
-      n--;
+    dst += count;
+    src += count;
+    while (count != 0) {
+      count--;
+      dst--;
+      src--;
+      *dst = *src;
     }
   }
 }
