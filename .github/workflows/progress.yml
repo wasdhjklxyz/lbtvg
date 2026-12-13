@@ -24,15 +24,16 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: progress
-  cancel-in-progress: true # only the newest main matters
-
 jobs:
   progress:
     if: >-
       github.event_name != 'issues' || github.event.label.name == 'claim' ||
       contains(github.event.issue.labels.*.name, 'claim')
+    # on the job, not the workflow: a skipped run (an issue that isn't a
+    # claim) never queues, so it can't cancel a real build
+    concurrency:
+      group: progress
+      cancel-in-progress: true # only the newest main matters
     runs-on: ubuntu-latest
     environment:
       name: github-pages
