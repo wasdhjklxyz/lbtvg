@@ -226,6 +226,49 @@ extern i32 SAVESLOTS;
 
 extern i32 Menu_InHeaderSave;
 
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gamemenuall.cpp
+// FUNCTION: LEGOBATMAN 0x006c01d0
+extern "C" i32 GameMenuIsOpen(void) {
+  return GameMenu[GameMenuLevel].menu != -1;
+}
+
+extern i32 memcard_loadcorrupt;
+
+extern i32 memcard_loadfailed;
+
+extern i32 memcard_loadstarted;
+
+extern i32 memcard_loadneeded;
+
+extern i32 MenuLoadStarted;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gamemenuall.cpp
+// FUNCTION: LEGOBATMAN 0x006c01f0
+extern "C" void MenuRequestLoad(void) {
+  MenuLoadStarted = 1;
+  memcard_loadneeded = 1;
+  memcard_loadstarted = 0;
+  memcard_loadfailed = 0;
+  memcard_loadcorrupt = 0;
+}
+
+extern i32 memcard_savefailed;
+
+extern i32 memcard_savestarted;
+
+extern i32 memcard_saveneeded;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gamemenuall.cpp
+// FUNCTION: LEGOBATMAN 0x006c0220
+extern "C" void MenuRequestSave(void) {
+  memcard_saveneeded = 1;
+  memcard_savestarted = 0;
+  memcard_savefailed = 0;
+}
+
 // from saga-pc gameapi/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x006c0410
 void MenuEnterSaveConfirm(MENU *menu) {

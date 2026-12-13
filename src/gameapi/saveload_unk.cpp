@@ -53,6 +53,44 @@ i32 ChecksumSaveData(void *buffer, i32 size) {
   return (i32)sum;
 }
 
+// TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
+typedef struct vufnt_s VUFNT;
+
+extern struct vufnt_s *QFont2D;
+
+extern struct vufnt_s *QFont3DZ;
+
+extern struct vufnt_s *QFont3D;
+
+extern struct vufnt_s *QFont2DZ;
+
+void NuQFntDestroy(VUFNT *);
+
+extern struct vufnt_s *QFont2DLower;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gamemenuall.cpp
+// FUNCTION: LEGOBATMAN 0x006c38a0
+void UnloadGameFont(i32 unused) {
+  if (QFont2DLower != NULL) {
+    NuQFntDestroy(QFont2DLower);
+    QFont2DLower = NULL;
+  }
+  if (QFont2DZ != NULL) {
+    NuQFntDestroy(QFont2DZ);
+    QFont2DZ = NULL;
+  }
+  if (QFont3D != NULL) {
+    NuQFntDestroy(QFont3D);
+    QFont3D = NULL;
+  }
+  if (QFont3DZ != NULL) {
+    NuQFntDestroy(QFont3DZ);
+    QFont3DZ = NULL;
+  }
+  NuQFntDestroy(QFont2D);
+}
+
 // from saga-pc gameapi/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x006c39b0
 i32 SplitTextFindNextWS(u8 *text, i32 position) {
@@ -233,6 +271,24 @@ static void MenuDrawNotEnoughSpaceMessage(void) {
   MenuSmartTextEx(apitxt_NOTENOUGHSPACE, 0.0f, 0.3f, 1.0f, scale, scale, scale,
                   0, MENUNORMALR, MENUNORMALG, MENUNORMALB, 1.5f, 3, NULL, 0,
                   MenuA);
+}
+
+void SmartTextEx2(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, f32,
+                  i32, void *, i32, u32);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gamemenuall.cpp
+// FUNCTION: LEGOBATMAN 0x006c6010
+extern "C" void SmartTextExDrop(char *text, f32 x, f32 y, f32 z, f32 x_scale,
+                                f32 y_scale, f32 z_scale, u32 alignment, u8 red,
+                                u8 green, u8 blue, f32 max_width, i32 max_lines,
+                                void *message_box, i32 suppress_draw,
+                                u32 alpha) {
+  SmartTextEx2(text, x - x_scale * 0.007f, y - y_scale * 0.01f, z, x_scale,
+               y_scale, z_scale, alignment, 0, 0, 0, max_width, max_lines,
+               message_box, suppress_draw, alpha);
+  SmartTextEx(text, x, y, z, x_scale, y_scale, z_scale, alignment, red, green,
+              blue, max_width, max_lines, message_box, suppress_draw, alpha);
 }
 
 // from saga-pc gameapi/gamemenuall.cpp
@@ -459,6 +515,13 @@ extern char *apitxt_RETRY;
 extern f32 MENUDY;
 
 extern f32 MENUBOTY;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gamemenuall.cpp
+// FUNCTION: LEGOBATMAN 0x006c7840
+extern "C" void DrawMenuEntry(MENU *menu, char *text) {
+  DrawMenuEntryEx(menu, text, MenuA);
+}
 
 // from saga-pc gameapi/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x006c7970

@@ -21,6 +21,21 @@ extern "C" i32 AiSysIsCurrentPlatform(char *name) {
   return 0;
 }
 
+i32 NewShadowOnPlatform(void);
+
+extern i32 geom;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/aisysall.c
+// FUNCTION: LEGOBATMAN 0x006af900
+i32 AITerrShadowOnPlatform(void) {
+  i32 platform = -1;
+  if (geom == 0) {
+    platform = NewShadowOnPlatform();
+  }
+  return platform;
+}
+
 // FUNCTION: LEGOBATMAN 0x006b24d0
 void AIBugPitGridBase::CellOf(int index, int *ix, int *iz) {
   int q = index / width;

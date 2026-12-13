@@ -163,6 +163,69 @@ extern "C" void rtlDynamicFree(int id) {
   }
 }
 
+#include <stddef.h>
+
+// TCS layout, from saga-pc legoapi/render/core/rtl.h
+typedef struct RTL_LIGHT { // size 0x8c
+  NUVEC position;          // 0x00
+  NUVEC direction;         // 0x0c
+  NUVEC ambient;           // 0x18
+  NUVEC colour;            // 0x24
+  NUVEC secondary_colour;  // 0x30
+  f32 inner_radius;        // 0x3c
+  f32 outer_radius;        // 0x40
+  f32 parameters[4];       // 0x44
+  f32 phase_timer;         // 0x54
+  u8 type;                 // 0x58
+
+  union { // size 0x1
+    u8 flags;
+
+    struct {                 // size 0x1
+      u8 disabled : 1;       // 0x59:0
+      u8 cast_shadow : 1;    // 0x59:1
+      u8 has_specular : 1;   // 0x59:2
+      u8 reserved_flags : 5; // 0x59:3
+    };
+  }; // 0x59
+
+  i16 pitch;                      // 0x5a
+  i16 yaw;                        // 0x5c
+  i16 association_mask;           // 0x5e
+  i16 exclusion_mask;             // 0x60
+  u8 unknown_62[2];               // 0x62
+  f32 blend_period;               // 0x64
+  u16 user_id;                    // 0x68
+  i16 uid;                        // 0x6a
+  f32 intensity;                  // 0x6c
+  f32 blend_rate;                 // 0x70
+  f32 blend;                      // 0x74
+  u8 group_id;                    // 0x78
+  i8 next_index;                  // 0x79
+  i8 previous_index;              // 0x7a
+  i8 modifier;                    // 0x7b
+  struct RTL_LIGHT *chain_lights; // 0x7c
+  i16 led_file;
+      /* Placeable::CurrentLedFile when the editor creates it */ // 0x80
+  u8 unknown_82[10];                                             // 0x82
+} RTL_LIGHT;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/rtl.cpp
+// FUNCTION: LEGOBATMAN 0x0058b4f0
+i32 rtlDynamicSetDirection(i32 id, NUVEC *direction) {
+  RTL_LIGHT *light;
+  if (rtl_dynamic_pool == NULL || id < 0 || id >= rtl_dynamic_max) {
+    return 0;
+  }
+  light = (RTL_LIGHT *)NuLstGetByIdx(rtl_dynamic_pool, id);
+  if (light != NULL && direction != NULL) {
+    light->direction = *direction;
+    return 1;
+  }
+  return 0;
+}
+
 // Called with 0/1 around level loading; returns the previous value.
 // FUNCTION: LEGOBATMAN 0x0058b6d0
 int SetUnk0095e230(int value) {
@@ -200,4 +263,102 @@ void Unk_InlineUser_AddSub_00589010(f32 *v) { NuVecAddInline(v, v + 4, v + 8); }
 // Keeps the header-static copies above alive.
 void Unk_InlineUser_Hs_005890b0(f32 *v, i32 i) {
   NuMtxSetTransInline(v + 16, v);
+}
+
+// TCS layout, from saga-pc legoapi/render/core/rtl.h
+typedef struct rtl_fog_migration_s { // size 0x4c
+  f32 start;                         // 0x00
+  f32 end;                           // 0x04
+
+  union { // size 0x4
+    u32 colour;
+    u8 colour_bytes[4]; /* r, g, b and the fog alpha (against 128) */
+  }; // 0x08
+
+  i32 low_quality_density; // 0x0c
+
+  union { // size 0x4
+    u32 low_quality_colour;
+    u8 low_quality_colour_bytes[4]; /* r, g, b and the haze density (against
+                                       128) */
+  }; // 0x10
+
+  i32 type;                // 0x14
+  u8 depth_of_field_fstop; // 0x18
+  u8 unknown_19[3];        // 0x19
+  f32 radius;              // 0x1c
+  NUVEC position;          // 0x20
+  f32 density;             // 0x2c
+  f32 start_psp;           // 0x30
+  f32 end_psp;             // 0x34
+  i16 led_file;
+      /* Placeable::CurrentLedFile when the editor creates it */ // 0x38
+  u8 unknown_3a[2];                                              // 0x3a
+  f32 density_wii;                                               // 0x3c
+  u8 unknown_40[0xc];                                            // 0x40
+} RTL_FOG_MIGRATION;
+
+// TCS layout, from saga-pc legoapi/render/core/rtl.h
+typedef struct RTL_SET { // size 0x4f84
+  u32 header;            // 0x0000
+
+  union { // size 0x4600
+    RTL_LIGHT lights[128];
+
+    /* Version 2 and 3 files kept their fog table in the light slots from 64
+     * onwards. */
+    struct {                            // size 0x2c80
+      RTL_LIGHT low_lights[64];         // 0x0004
+      RTL_FOG_MIGRATION legacy_fog[32]; // 0x2304
+    };
+  }; // 0x0004
+
+  RTL_FOG_MIGRATION fog[32]; // 0x4604
+} RTL_SET;
+
+extern RTL_SET *curr_set;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/rtl.cpp
+// FUNCTION: LEGOBATMAN 0x0058b770
+RTL_LIGHT *rtlAlloc(void) {
+  i32 i;
+  if (curr_set != NULL) {
+    for (i = 0; i < 128; ++i) {
+      if (curr_set->lights[i].type == 0) {
+        return &curr_set->lights[i];
+      }
+    }
+  }
+  return NULL;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/rtl.cpp
+// FUNCTION: LEGOBATMAN 0x0058b940
+RTL_FOG_MIGRATION *fogAlloc(void) {
+  i32 i;
+  if (curr_set != NULL) {
+    for (i = 0; i < 32; ++i) {
+      if (curr_set->fog[i].type == 0) {
+        return &curr_set->fog[i];
+      }
+    }
+  }
+  return NULL;
+}
+
+extern i32 modifier_cnt;
+
+extern char **modifier_names;
+
+extern f32 *modifiers;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/rtl.cpp
+// FUNCTION: LEGOBATMAN 0x0058c410
+void rtlSetModifiers(f32 *values, char **names, i32 count) {
+  modifiers = values;
+  modifier_names = names;
+  modifier_cnt = count > 32 ? 32 : count;
 }

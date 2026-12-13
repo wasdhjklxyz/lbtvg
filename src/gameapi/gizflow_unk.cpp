@@ -360,6 +360,24 @@ static VARIPTR *load_endbuff;
 // GLOBAL: LEGOBATMAN 0x00966fa0
 extern u8 cfgtab_Condition[];
 
+// TCS layout, from saga-pc legoapi/gizmo/base/gizflow.h
+typedef struct FLOWBOXCONDITION { // size 0x2
+  u8 operation;                   // 0x0
+  u8 threshold;                   // 0x1
+} FLOWBOXCONDITION;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc legoapi/gizflow.cpp
+// FUNCTION: LEGOBATMAN 0x006549c0
+extern "C" void GizFlow_LoadCondition(void) {
+  FLOWBOXCONDITION *condition =
+      (FLOWBOXCONDITION *)GizmoBufferAlloc(load_buff, load_endbuff, 4);
+  if (condition != NULL) {
+    condition->operation = load_conditiontype;
+    condition->threshold = load_conditionParam;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x006549f0
 void xCondition(NUFPAR *parser) {
   if (load_flowbox == 0)

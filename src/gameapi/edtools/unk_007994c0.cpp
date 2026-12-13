@@ -142,6 +142,25 @@ public:
   virtual i32 SerialiseString(char **text, i32 count);
 };
 
+// TCS layout, from saga-pc editor/edlevelall.h
+class EditorSettings { // size 0xc
+public:
+  EditorSettings();
+  virtual ~EditorSettings();
+  void AddMenuItems(struct eduimenu_s *menu);
+  void Serialise(EdStream &stream);
+  f32 cursor_radius; // 0x4
+  i32 snap_terrain;  // 0x8
+};
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc editor/edlevelall.cpp
+// FUNCTION: LEGOBATMAN 0x00799de0
+EditorSettings::EditorSettings() {
+  cursor_radius = 1.0f;
+  snap_terrain = 1;
+}
+
 // from saga-pc editor/edlevelall.cpp
 // FUNCTION: LEGOBATMAN 0x0079b1d0
 i32 EdInputStream::SerialiseString(char **text, i32 count) {
@@ -311,6 +330,77 @@ i32 LineToPlaneIntersecion(VuVec &origin, VuVec &direction, VuVec &plane,
   }
   return 0;
 }
+
+// TCS layout, from saga-pc editor/edlevelall.h
+struct EdString { // size 0x4
+  char *data;     // 0x0
+
+  EdString() : data(NULL) {}
+
+  void Set(const char *value);
+  ~EdString();
+  i32 RoundedCapacity(i32 size);
+  char *GetText();
+};
+
+// TCS layout, from saga-pc editor/edlevelall.h
+class Placeable { // size 0x18
+public:
+  i16 scene_id;    // 0x04
+  i16 led_file;    // 0x06
+  i32 attributes;  // 0x08
+  EdString name;   // 0x0c
+  EdString params; // 0x10
+  u32 reserved_14; // 0x14
+
+  static i16 CurrentLedFile;
+
+  Placeable()
+      : scene_id(0), led_file(CurrentLedFile), attributes(0), reserved_14(0) {}
+
+  virtual ~Placeable();
+
+  virtual Placeable *Clone(i32) const { return NULL; }
+
+  virtual void Reset() {}
+
+  virtual const char *GetName() const {
+    const char *value = name.data ? name.data + 1 : NULL;
+    return value ? value : "No Name";
+  }
+
+  virtual void SetName(const char *value) { name.Set(value); }
+
+  virtual f32 GetRadius() const { return 1.0f; }
+
+  virtual const struct VuMtx *GetInitialTransform() const { return NULL; }
+
+  virtual void SetInitialTransform(const struct VuMtx *) {}
+
+  virtual const struct VuMtx *GetCurrentTransform() const { return NULL; }
+
+  virtual void SetCurrentTransform(const struct VuMtx *) {}
+
+  virtual const struct VuVec *GetInitialPosition() const;
+  virtual void SetInitialPosition(const struct VuVec *position);
+  virtual const struct VuVec *GetCurrentPosition() const;
+  virtual void SetCurrentPosition(const struct VuVec *position);
+
+  virtual void Render(const struct VuMtx *) const {}
+
+  i32 GetSceneId();
+  i32 GetAttributes();
+  void SetAttributes(i32 value);
+  char *GetParams();
+  i32 GetLedFile();
+  void SetLedFile(i16 value);
+  void SetParams(const char *value);
+};
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc editor/edlevelall.cpp
+// FUNCTION: LEGOBATMAN 0x0079c930
+void Placeable::SetParams(const char *value) { params.Set(value); }
 
 // from saga-pc editor/edlevelall.cpp
 // FUNCTION: LEGOBATMAN 0x0079d240
