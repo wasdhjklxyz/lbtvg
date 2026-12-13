@@ -389,3 +389,25 @@ void Unk_InlineUser_unk_00584780(f32 *v, f32 a, i32 i) {
 void Unk_InlineUser_2_unk_00584780(f32 *v, f32 a, i32 i) {
   NuMtxCopyInline(v + 32, v + 16);
 }
+
+extern NUGSCN *edbits_base_scene;
+
+// from saga-pc gameapi/objectsall.cpp
+// FUNCTION: LEGOBATMAN 0x00585050
+i32 edpartLookupObject(char *name) {
+  if (edbits_base_scene == NULL) {
+    return -1;
+  }
+  return edpartLookupObjectInScene(name, edbits_base_scene);
+}
+
+extern i32 part_emits_used;
+
+// from saga-pc gameapi/objectsall.cpp
+// FUNCTION: LEGOBATMAN 0x00586770
+void edpartDestroy(i32 index) {
+  if (part_emits[index].effect_id != -1) {
+    --part_emits_used;
+    part_emits[index].effect_id = -1;
+  }
+}

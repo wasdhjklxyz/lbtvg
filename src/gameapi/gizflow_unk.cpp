@@ -190,6 +190,12 @@ void PerformActionFlowBox(GIZFLOW *system, FLOWBOX *box) {
   }
 }
 
+// from saga-pc legoapi/gizflow.cpp
+// FUNCTION: LEGOBATMAN 0x00653d30
+i32 CheckOutputActionFlowBox(GIZFLOW *system, FLOWBOX *box, u8 output) {
+  return box->finished;
+}
+
 // FUNCTION: LEGOBATMAN 0x00654020
 void xParent_Col(NUFPAR *parser) {
   if (load_nparents < 16) {
@@ -535,4 +541,32 @@ FLOWBOX *FlowBoxFindByName(GIZFLOW *system, char *name) {
     }
   }
   return NULL;
+}
+
+// TCS layout, from saga-pc legoapi/gizmo/base/gizflow.h
+typedef struct FLOWBOX_CALLBACKS {                      // size 0xc
+  void (*reset)(struct GIZFLOW *, FLOWBOX *);           // 0x0
+  i32 (*process)(struct GIZFLOW *, FLOWBOX *, u8);      // 0x4
+  i32 (*check_output)(struct GIZFLOW *, FLOWBOX *, u8); // 0x8
+} FLOWBOX_CALLBACKS;
+
+extern const FLOWBOX_CALLBACKS flowbox_callbacks[3];
+
+// from saga-pc legoapi/gizflow.cpp
+// FUNCTION: LEGOBATMAN 0x006556e0
+i32 ProcessActionFlowBox(GIZFLOW *system, FLOWBOX *box, u8 frame) {
+  i32 i;
+  if (box->parent_count != 0) {
+    FLOWBOX **parents = box->parents;
+    u8 *outputs = box->output_indices;
+    for (i = 0; i < box->parent_count; ++i, ++parents, ++outputs) {
+      FLOWBOX *parent = *parents;
+      if (!flowbox_callbacks[parent->type].check_output(system, parent,
+                                                        *outputs)) {
+        return 0;
+      }
+    }
+  }
+  PerformActionFlowBox(system, box);
+  return 1;
 }

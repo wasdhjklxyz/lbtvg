@@ -102,6 +102,19 @@ void Hint_Reset(void) {
 }
 
 // from saga-pc legoapi/hint.cpp
+// FUNCTION: LEGOBATMAN 0x005d4f20
+extern "C" void Hint_SaveBits(i32 index, i32 set) {
+  i32 word = index / 32;
+  if (word < hintsys.save_word_count) {
+    if (set == 1) {
+      hintsys.save_bits[word] |= 1 << (index & 31);
+    } else {
+      hintsys.save_bits[word] &= ~(1 << (index & 31));
+    }
+  }
+}
+
+// from saga-pc legoapi/hint.cpp
 // FUNCTION: LEGOBATMAN 0x005d4f60
 void Hint_SaveGameState(HINT *hint) {
   HINT *candidate;

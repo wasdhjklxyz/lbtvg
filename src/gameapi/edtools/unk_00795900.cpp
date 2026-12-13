@@ -76,3 +76,24 @@ void Unk_InlineUser_Hs_00795c70(f32 *v, i32 i) { NuPrim2DAddCLR((u32)i); }
 void Unk_InlineUser_Hs_00795ce0(f32 *v, i32 i) {
   NuPrim2DAddXYZInline(v[0], v[1], v[2]);
 }
+
+#define EDDRAW_PRIM_TRIANGLES 3
+
+#define EDDRAW_PRIM_LINES 2
+
+#define EDDRAW_PRIM_NONE 0
+
+void NuPrim3DEnd(void);
+
+extern i32 NewPrim;
+
+// from saga-pc editor/edlevelall.cpp
+// FUNCTION: LEGOBATMAN 0x00796bb0
+void EdDrawEnd(void) {
+  if (NewPrim != EDDRAW_PRIM_NONE) {
+    if (NewPrim == EDDRAW_PRIM_LINES || NewPrim == EDDRAW_PRIM_TRIANGLES) {
+      NuPrim3DEnd();
+    }
+    NewPrim = EDDRAW_PRIM_NONE;
+  }
+}

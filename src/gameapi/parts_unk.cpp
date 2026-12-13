@@ -155,6 +155,60 @@ void AddDebrisEffect(i32 *, i32, f32, f32, f32);
 
 extern EDPP_PARTICLE edpp_ptls[512];
 
+#include <string.h>
+
+// TCS layout, from saga-pc gameapi/edtools/edanim_internal.h
+typedef struct edanim_param_s { // size 0x2d4
+  i32 instance_id;              // 0x000
+  i32 effect_count;             // 0x004
+  i32 sound_count;              // 0x008
+  i32 control_mode;             // 0x00c
+  i32 control_switch;           // 0x010
+  f32 control_distance;         // 0x014
+  f32 switch_delay;             // 0x018
+  char effect_names[8][16];     // 0x01c
+  i32 effect_ids[8];            // 0x09c
+  i32 effect_intervals[8];      // 0x0bc
+  i32 effect_flags[8];          // 0x0dc
+  f32 effect_positions[8][3];   // 0x0fc
+  i16 effect_angles[8];         // 0x15c
+  i16 effect_angle_ranges[8];   // 0x16c
+  f32 previous_time;            // 0x17c
+  char sound_names[8][16];      // 0x180
+  i32 sound_ids[8];             // 0x200
+  i32 sound_flags[8];           // 0x220
+  f32 sound_values[8];          // 0x240
+  NUVEC sound_positions[8];     // 0x260
+  i32 platform_id;              // 0x2c0
+  f32 bounce_impulse;           // 0x2c4
+  f32 bounce_spring;            // 0x2c8
+  f32 bounce_damping;           // 0x2cc
+  i8 page;                      // 0x2d0
+  u8 unknown_2d1[3];            // 0x2d1
+} EDANIM_PARAM;
+
+void edanimSoundPlace(i32 sound_index, NUVEC *position);
+
+extern i32 edanim_sound_type;
+
+extern i32 edanim_nearest_param_id;
+
+extern EDANIM_PARAM AnimParams[64];
+
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00580290
+void edanimSoundCreate(NUVEC *position) {
+  i32 index = AnimParams[edanim_nearest_param_id].sound_count;
+  if (index != 8 && edanim_sound_type != -1) {
+    edanimSoundPlace(index, position);
+    AnimParams[edanim_nearest_param_id].sound_ids[index] = edanim_sound_type;
+    AnimParams[edanim_nearest_param_id].sound_flags[index] = 1;
+    strcpy(AnimParams[edanim_nearest_param_id].sound_names[index], NULL);
+    AnimParams[edanim_nearest_param_id].sound_values[index] = 50.0f;
+    ++AnimParams[edanim_nearest_param_id].sound_count;
+  }
+}
+
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x00581590
 void edppStartSingleEffect(i32 index) {
@@ -193,6 +247,34 @@ void edppStartSingleEffect(i32 index) {
                   EdppPageScenes[edpp_ptls[index].page]);
   debkeydata[edpp_ptls[index].instance_id].orientation_flags =
       (u8)edpp_ptls[index].detail_levels;
+}
+
+#define EDPP_SHELVED 99999
+
+void DebFreeInstantly(i32 *);
+
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00581960
+void edppPtlShelve(i32 index) {
+  if (edpp_ptls[index].instance_id != -1 &&
+      edpp_ptls[index].instance_id != EDPP_SHELVED) {
+    DebFreeInstantly(&edpp_ptls[index].instance_id);
+    edpp_ptls[index].instance_id = EDPP_SHELVED;
+  }
+}
+
+extern i32 edpp_instances_used;
+
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x005819a0
+void edppPtlDestroy(i32 index) {
+  if (edpp_ptls[index].instance_id != -1) {
+    if (edpp_ptls[index].instance_id != EDPP_SHELVED) {
+      DebFreeInstantly(&edpp_ptls[index].instance_id);
+    }
+    --edpp_instances_used;
+    edpp_ptls[index].instance_id = -1;
+  }
 }
 
 // from saga legoapi/render/fx/parts.cpp
