@@ -189,6 +189,15 @@ typedef struct nuvec4_s {
   f32 w;
 } NUVEC4;
 
+typedef struct TERRAIN_SKIN_BLEND {
+  NUMTX end_matrix;            // 0x00
+  NUVEC row_amplitude;         // 0x40
+  u8 pad_0x4c[4];              // 0x4c
+  NUVEC translation_amplitude; // 0x50
+} TERRAIN_SKIN_BLEND;
+
+extern f32 NuTrigTable[32768];
+
 typedef struct TERRAIN_CELL {
   i16 first_group;
   i16 group_count;
@@ -831,6 +840,118 @@ void DrawMSitu(i32 index) {
 // FUNCTION: LEGOBATMAN 0x00566690
 void SphereDraw(NUVEC *centre, f32 radius, f32 vertical_scale) {
   SphereDrawEx(centre, radius, vertical_scale, 0x00400000);
+}
+
+// STUB: LEGOBATMAN 0x00566770
+NUVEC *TerrainSkin(NUVEC *result, PLATSKININFO *info, NUVEC *position,
+                   f32 weight, i32 mode) {
+  NUVEC4 point;
+  NUMTX matrix;
+  NUVEC4 *rows;
+  switch (mode) {
+  case 1:
+    point.x = position->x;
+    point.y = position->y;
+    point.z = position->z;
+    point.w = 1.0f;
+    NuVec4MtxTransformVU0(&point, &point, info->matrix);
+    break;
+  default:
+    if (weight < 0.0f) {
+      weight = position->z / info->scale;
+      if (weight < 0.0f)
+        weight = 0.0f;
+    }
+    if (weight > 1.0f)
+      weight = 1.0f;
+    point.x = position->x;
+    point.y = position->y;
+    rows = info->matrix_data;
+    if (rows != NULL)
+      weight = (i32)(weight * 8.0 + 0.5) * 0.125;
+    else
+      weight = (i32)(weight * 10.0 + 0.5) / 10.0;
+    point.z = position->z - info->scale * weight;
+    point.w = 1.0f;
+    if (rows != NULL) {
+      i32 sample = (i32)(weight * -8.0);
+      matrix.m00 = rows[-sample].x;
+      matrix.m01 = rows[-sample].y;
+      matrix.m02 = rows[-sample].z;
+      matrix.m03 = rows[-sample].w;
+      matrix.m10 = rows[11 - sample].x;
+      matrix.m11 = rows[11 - sample].y;
+      matrix.m12 = rows[11 - sample].z;
+      matrix.m13 = rows[11 - sample].w;
+      matrix.m20 = rows[22 - sample].x;
+      matrix.m21 = rows[22 - sample].y;
+      matrix.m22 = rows[22 - sample].z;
+      matrix.m23 = rows[22 - sample].w;
+      matrix.m30 = rows[33 - sample].x;
+      matrix.m31 = rows[33 - sample].y;
+      matrix.m32 = rows[33 - sample].z;
+      matrix.m33 = rows[33 - sample].w;
+    } else {
+      NUMTX *start = info->matrix;
+      TERRAIN_SKIN_BLEND *blend = info->skin_data;
+      i32 angle = (i32)(weight * 32768.0);
+#define SIN_LUT NuTrigTable[angle >> 1 & 0x7fff]
+      matrix.m00 =
+          (weight * blend->end_matrix.m00 + start->m00 * (1.0f - weight)) *
+          (SIN_LUT * blend->row_amplitude.x + 1.0f);
+      matrix.m01 =
+          (weight * blend->end_matrix.m01 + start->m01 * (1.0f - weight)) *
+          (SIN_LUT * blend->row_amplitude.x + 1.0f);
+      matrix.m02 =
+          (weight * blend->end_matrix.m02 + start->m02 * (1.0f - weight)) *
+          (SIN_LUT * blend->row_amplitude.x + 1.0f);
+      matrix.m03 =
+          (weight * blend->end_matrix.m03 + start->m03 * (1.0f - weight)) *
+          (SIN_LUT * blend->row_amplitude.x + 1.0f);
+      matrix.m10 =
+          (weight * blend->end_matrix.m10 + start->m10 * (1.0f - weight)) *
+          (SIN_LUT * blend->row_amplitude.y + 1.0f);
+      matrix.m11 =
+          (weight * blend->end_matrix.m11 + start->m11 * (1.0f - weight)) *
+          (SIN_LUT * blend->row_amplitude.y + 1.0f);
+      matrix.m12 =
+          (weight * blend->end_matrix.m12 + start->m12 * (1.0f - weight)) *
+          (SIN_LUT * blend->row_amplitude.y + 1.0f);
+      matrix.m13 =
+          (weight * blend->end_matrix.m13 + start->m13 * (1.0f - weight)) *
+          (SIN_LUT * blend->row_amplitude.y + 1.0f);
+      matrix.m20 =
+          (weight * blend->end_matrix.m20 + start->m20 * (1.0f - weight)) *
+          (SIN_LUT * blend->row_amplitude.z + 1.0f);
+      matrix.m21 =
+          (weight * blend->end_matrix.m21 + start->m21 * (1.0f - weight)) *
+          (SIN_LUT * blend->row_amplitude.z + 1.0f);
+      matrix.m22 =
+          (weight * blend->end_matrix.m22 + start->m22 * (1.0f - weight)) *
+          (SIN_LUT * blend->row_amplitude.z + 1.0f);
+      matrix.m23 =
+          (weight * blend->end_matrix.m23 + start->m23 * (1.0f - weight)) *
+          (SIN_LUT * blend->row_amplitude.z + 1.0f);
+      matrix.m30 = weight * blend->end_matrix.m30 +
+                   start->m30 * (1.0f - weight) +
+                   SIN_LUT * blend->translation_amplitude.x;
+      matrix.m31 = weight * blend->end_matrix.m31 +
+                   start->m31 * (1.0f - weight) +
+                   SIN_LUT * blend->translation_amplitude.y;
+      matrix.m32 = weight * blend->end_matrix.m32 +
+                   start->m32 * (1.0f - weight) +
+                   SIN_LUT * blend->translation_amplitude.z;
+      matrix.m33 =
+          weight * blend->end_matrix.m33 + start->m33 * (1.0f - weight);
+#undef SIN_LUT
+    }
+    NuVec4MtxTransformVU0(&point, &point, &matrix);
+    break;
+  }
+  result->x = point.x;
+  result->y = point.y;
+  result->z = point.z;
+  return result;
 }
 
 // FUNCTION: LEGOBATMAN 0x00567130
