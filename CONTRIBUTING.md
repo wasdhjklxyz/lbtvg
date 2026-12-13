@@ -26,8 +26,9 @@ Ghidra (`make ghidra-import`, 30-60 min) is optional: `make new` and
 ## 2. claim something
 
 Comment on the pinned tracking issue with what you're taking: a source file,
-a subsystem, or an address range (`docs/todo.md` and the
-[progress map](https://wasdhjklxyz.github.io/lbtvg/) show what's open). Claims
+a subsystem, or an address range (the
+[progress map](https://wasdhjklxyz.github.io/lbtvg/) and its
+[todo list](https://wasdhjklxyz.github.io/lbtvg/todo.md) show what's open). Claims
 with no PR or update after two weeks are up for grabs again.
 
 ## 3. match
@@ -52,8 +53,6 @@ make match FUNC=0x5b2ce0 # until it says matched
 - Commit through the hooks (`make hooks`). They format, re-check every
   matched function you touched (the whole tree if a header changed), and
   refresh `tools/symbols/sizes.tsv` / `fuzzy.tsv`. Don't use `--no-verify`.
-- Don't commit `docs/todo.md` or `site/data.json`. CI
-  regenerates them after merge, so PRs never conflict on them.
 - Smaller PRs merge faster: one file or subsystem is ideal.
 - Title it `area: what changed` (`gameapi: match Door_RegisterGizmo`); it
   becomes the commit subject. PRs touching only `src/` (and `brain/`) merge

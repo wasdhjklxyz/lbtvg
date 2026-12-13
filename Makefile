@@ -112,11 +112,10 @@ names: ghidra-check
 		-scriptPath $(SCRIPTS) \
 		-preScript ApplyNames.java $(abspath tools/symbols/pc-names.csv)
 
-# print progress and refresh tools/symbols/{sizes,fuzzy}.tsv (the hook does this
-# on commit). docs/todo.md and site/data.json are CI's job
-# (.github/workflows/progress.yml); `tools/progress.py --write` to preview them.
+# print progress, refresh tools/symbols/{sizes,fuzzy}.tsv (the hook does that on
+# commit) and build the map + todo.md into build/site/, as CI publishes them
 progress:
-	tools/progress.py
+	tools/progress.py --write
 
 # once per clone: pre-commit hook (format + match check + progress caches) and submodules that
 # follow pull/checkout (ref/saga stays on the pinned commit)
