@@ -20,6 +20,10 @@ make vc8 dxsdk       # compiler + DirectX SDK, fetched from Microsoft
 make match           # should end with 0 differ
 ```
 
+`fatal: gitfile does not point to a valid repository: ref/...` after a pull
+means a new reference submodule was set up halfway. For `ref/saga-pc`:
+`rm ref/saga-pc/.git && rm -r .git/modules/ref/saga-pc && git submodule update --init`.
+
 Ghidra (`make ghidra-import`, 30-60 min) is optional: `make new` and
 `make match` don't need it, but it is the easiest way to read the original.
 
@@ -57,9 +61,10 @@ make match FUNC=0x5b2ce0 # until it says matched
 
 ## 4. send a PR
 
-- Commit through the hooks (`make hooks`). They format, re-check every
-  matched function you touched (the whole tree if a header changed), and
-  refresh `tools/symbols/sizes.tsv` / `fuzzy.tsv`. Don't use `--no-verify`.
+- Commit through the hooks (`make hooks`). They format and re-check every
+  matched function you touched (the whole tree if a header changed). Don't
+  use `--no-verify`. A PR that only touches `src/` and `brain/` merges
+  itself once CI passes.
 - Smaller PRs merge faster: one file or subsystem is ideal.
 - Title it `area: what changed` (`gameapi: match Door_RegisterGizmo`); it
   becomes the commit subject. PRs touching only `src/` (and `brain/`) merge

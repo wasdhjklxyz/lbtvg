@@ -8,9 +8,11 @@
 #   2. re-run the match harness on them (whole tree if a header changed);
 #      refuse the commit if a // FUNCTION: no longer matches, or if
 #      tools/reloccheck.py finds a relocation that points elsewhere
-#   3. refresh tools/symbols/sizes.tsv and fuzzy.tsv (what CI can't compute
-#      without the exe/compiler). The map and todo list aren't committed:
-#      CI builds them on push to main (.github/workflows/progress.yml).
+# The caches CI can't compute (tools/symbols/fuzzy.tsv, sizes.tsv) are NOT
+# committed here: they'd make every PR touch tools/ and lose src-only
+# auto-merge. The maintainer refreshes them on main with `make progress`.
+# The map and todo list aren't committed: CI builds them on push to main
+# (.github/workflows/progress.yml).
 # Install once with `make hooks`. Emergency bypass: git commit --no-verify.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
@@ -72,7 +74,3 @@ fi
 
 # names in src/ that contradict tools/symbols/confirmed.txt (warning only)
 tools/namecheck.py | sed 's/^/pre-commit: warning: /' >&2 || true
-
-# 3. progress caches for CI
-tools/progress.py
-git add tools/symbols/sizes.tsv tools/symbols/fuzzy.tsv

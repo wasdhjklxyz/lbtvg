@@ -1,18 +1,45 @@
-# Claims (#6) are issues labelled `claim`. One quiet for 14 days is marked
-# stale and closed 3 days later, so abandoned work frees itself; any comment
-# resets the clock. Pull requests are never touched.
+# Claims (#6) are issues labelled `claim`.
+# - finish (hourly): a claim whose `Closes #N` PR has merged is closed. GitHub
+#   does that itself for a human's merge, but not for auto-merge, which
+#   pr.yml enables with the Actions token (#21 stayed open after #44).
+# - expire (daily): one quiet for 14 days is marked stale and closed 3 days
+#   later, so abandoned work frees itself; any comment resets the clock.
+# Pull requests are never touched.
 name: claims
 
 on:
   schedule:
     - cron: "17 4 * * *"
+    - cron: "23 * * * *"
   workflow_dispatch:
 
 permissions:
   issues: write
+  pull-requests: read
 
 jobs:
+  finish:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # shellcheck disable=SC2016 # $owner/$name are GraphQL variables
+          gh api graphql -F owner="${GITHUB_REPOSITORY%/*}" -F name="${GITHUB_REPOSITORY#*/}" -f query='
+            query($owner: String!, $name: String!) {
+              repository(owner: $owner, name: $name) {
+                issues(labels: ["claim"], states: OPEN, first: 100) {
+                  nodes { number closedByPullRequestsReferences(includeClosedPrs: true, first: 10) {
+                    nodes { number merged } } } } } }' \
+            --jq '.data.repository.issues.nodes[]
+                  | [.number, ([.closedByPullRequestsReferences.nodes[] | select(.merged) | .number][0])]
+                  | select(.[1] != null) | @tsv' |
+          while IFS=$'\t' read -r claim pr; do
+            gh issue close "$claim" -R "$GITHUB_REPOSITORY" -r completed -c "Finished in #$pr."
+          done
+
   expire:
+    if: github.event.schedule != '23 * * * *'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11.0.0
