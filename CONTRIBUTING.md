@@ -85,7 +85,7 @@ it counts if it matches.
 
 One hard rule, for transparency: a commit an AI helped write ends with a
 trailer naming it, e.g. `Co-Authored-By: Claude <noreply@anthropic.com>`.
-PRs with one get the `agent` label automatically
+PRs with one get the `ai` label automatically
 (`.github/agent-trailers.txt`; add your tool's if it's missing).
 
 ## never commit

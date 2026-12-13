@@ -21,7 +21,7 @@
 - name: "tooling"
   color: "2f7f90"
   description: "Infra, tools, CI, the progress site"
-- name: "agent"
+- name: "ai"
   color: "a43c0f"
   description: "Made with an AI agent (set from commit trailers, .github/agent-trailers.txt)"
 - name: "needs-human"

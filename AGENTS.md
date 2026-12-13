@@ -47,7 +47,7 @@ Read `make brief` plus the one card you need, not the repo. Don't skip
 2. It counts if it matches: `make match` says so, CI checks it again.
 3. Say you're an agent: every commit ends with a trailer naming the model,
    e.g. `Co-Authored-By: Claude <noreply@anthropic.com>`. Issues and PRs you
-   open get the `agent` label, plus `needs-human` when a maintainer has to
+   open get the `ai` label, plus `needs-human` when a maintainer has to
    decide something.
 
 ## a prompt to start one
