@@ -137,6 +137,56 @@ extern NUANIMBUFF *globalbuffer;
 extern "C" void *NuScratchAlloc32(int size);
 extern "C" void NuScratchRelease(void);
 
+#include "../numath/nuvec4.h"
+
+#include "../../gameapi/gameobject_unk.h"
+
+#include "../nucore/common.h"
+
+// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
+typedef struct ANI3_JOINT { // size 0x30
+  NUVEC4 translation;       // 0x00
+  NUVEC4 rotation;          // 0x10
+  NUVEC4 scale;             // 0x20
+} ANI3_JOINT;
+
+// TCS layout, from saga-pc nu2api/numath/nuang.h
+typedef i32 NUANG;
+
+// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
+typedef struct ANI3_BUFFER { // size 0x10
+  i32 joint_count;           // 0x0
+  i16 max_joints;            // 0x4
+  u8 use_quaternions;        // 0x6
+  u8 pad_07;                 // 0x7
+
+  union { // size 0x4
+    ANI3_JOINT *joints;
+    f32 *animation_values;
+  }; // 0x8
+
+  u8 *joint_flags; // 0xc
+} ANI3_BUFFER;
+
+// height first (as it does for radius in collision_max.x/z). Swaps, locals,
+// chained stores, declaration order and later statements don't move it.
+void GameObjectOrigin(GameObject_s *object);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0070b610
+ANI3_BUFFER *NuAnimBuffCreate(i32 max_joints, VARIPTR *buffer, VARIPTR) {
+  ANI3_BUFFER *anim_buffer = (ANI3_BUFFER *)((buffer->addr + 15) & ~15u);
+  buffer->addr = ((buffer->addr + 15) & ~15u) + sizeof(ANI3_BUFFER);
+  anim_buffer->joints = (ANI3_JOINT *)((buffer->addr + 15) & ~15u);
+  buffer->addr = ((buffer->addr + 15) & ~15u) + max_joints * 48;
+  anim_buffer->joint_flags = buffer->u8_ptr;
+  buffer->addr += max_joints;
+  anim_buffer->max_joints = max_joints;
+  anim_buffer->joint_count = 0;
+  return anim_buffer;
+}
+
 // FUNCTION: LEGOBATMAN 0x0070b6c0
 void NuAnimBuffCreateScratch(NUANIMBUFF *buffer) {
   if (buffer == 0)
@@ -621,6 +671,18 @@ void PCBuildLegacySkeletalJoint(DWA_CURVE_CELL *curves, i8 *formats,
   Nu3dIncludesMtxFlipZ(matrix);
 }
 
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0070ece0
+void NuAnimCurve2SetApplyToJoint(DWA_CURVE_CELL *curves, i8 *formats,
+                                 u8 node_flags, NUANIM_TIME2 *time,
+                                 NUHGOBJ_EVAL_JOINT *joint, NUVEC *scale,
+                                 NUVEC *parent_scale, NUMTX *matrix,
+                                 NUHGOBJ_JOINT_OVERRIDE *joint_override) {
+  PCBuildLegacySkeletalJoint(curves, formats, node_flags, time, joint, scale,
+                             parent_scale, matrix, joint_override, NULL, NULL);
+}
+
 // FUNCTION: LEGOBATMAN 0x0072c750
 void NuAnimDataChunkDestroy(NUANIMDATACHUNK *chunk) {
   int destroy_curves = chunk->shared_data == 0;
@@ -644,6 +706,48 @@ void NuAnimDataChunkDestroy(NUANIMDATACHUNK *chunk) {
 }
 
 void NuDisplayListUpdateSpecial(struct nuhspecial_s *special);
+
+#define NUSPECIAL_LEGACY_OF(handle) ((NUSPECIAL_LEGACY *)(handle)->special)
+
+// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
+typedef struct nuspecial_legacy_s { // size 0x4c
+  NUMTX matrix;                     // 0x00
+  struct nuinstance_s *instance;    // 0x40
+  char *name;                       // 0x44
+  u32 flags;                        // 0x48
+} NUSPECIAL_LEGACY;
+
+void NuDisplayListBurstRndrSpecial(struct nuhspecial_s *handle, u32 count,
+                                   struct numtx_s *matrices, i32 clip);
+
+i32 NuRndrGobj(void *object, struct numtx_s *matrix);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0072d7c0
+void NuSpecialBurstDrawAt(nuhspecial_s *special, u32 count, NUMTX *matrices,
+                          i32 clip) {
+  NUSPECIAL_LEGACY *runtime;
+  nuhspecial_s *handle = special;
+  if (handle == NULL || handle->scene == NULL) {
+    return;
+  }
+
+  runtime = NUSPECIAL_LEGACY_OF(handle);
+  if (runtime != NULL && runtime->instance != NULL) {
+    /* Legacy specials draw their scene object once per matrix. */
+    void *object = handle->scene->objects[runtime->instance->object_index];
+    i32 i;
+    for (i = 0; i < (i32)count; ++i) {
+      NuRndrGobj(object, &matrices[i]);
+    }
+    return;
+  }
+  if (handle->display_special == NULL) {
+    return;
+  }
+  NuDisplayListBurstRndrSpecial(special, count, matrices, clip);
+}
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp

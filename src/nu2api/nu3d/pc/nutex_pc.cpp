@@ -212,6 +212,30 @@ int NuTexFormatBpp(int format) {
   }
 }
 
+i32 NuTexPixelBits(i32 type);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006e6400
+i32 NuTexImageSize(i32 type, i32 width, i32 height) {
+  return NuTexPixelBits(type) * width * height / 8;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006e6430
+i32 NuTexImageSizeMips(i32 type, i32 width, i32 height, i32 mips) {
+  i32 bits = NuTexPixelBits(type);
+  i32 size = (bits * width * height) >> 3;
+  i32 level;
+
+  for (level = 0; level < mips;) {
+    level++;
+    size += ((width >> level) * (height >> level) * bits) >> 3;
+  }
+  return size;
+}
+
 // FUNCTION: LEGOBATMAN 0x006e6ba0
 void NuTexUnk006e6ba0() {
   g_nutex_029dcbd4 = 1;
@@ -431,6 +455,60 @@ extern i32 NuQFntScanY;
 
 extern i32 NuQFntScanX;
 
+// TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
+typedef struct vucharidx_s { // size 0x4
+  u16 unicode;               // 0x0
+  u16 index;                 // 0x2
+} VUCHARIDX;
+
+// TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
+typedef struct vufntchar_s { // size 0xc
+  f32 x;                     // 0x0
+  f32 y;                     // 0x4
+  f32 width;                 // 0x8
+} VUFNTCHAR;
+
+// TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
+struct vufnt_s {                              // size 0x4c
+  u8 unknown_0000[6];                         // 0x00
+  u16 flags;                                  // 0x06
+  i32 size;                                   // 0x08
+  i32 glyph_count;                            // 0x0c
+  i32 unicode_count;                          // 0x10
+  f32 height;                                 // 0x14
+  f32 baseline;                               // 0x18
+  f32 space_width;                            // 0x1c
+  i32 mode;                                   // 0x20
+  f32 ic_gap;                                 // 0x24
+  void *legacy_font;                          // 0x28
+  f32 *x_scale;                               // 0x2c
+  f32 *y_scale;                               // 0x30
+  VUFNTCHAR *glyphs;                          // 0x34
+  VUCHARIDX *unicode_map;                     // 0x38
+  void *hdr;                                  // 0x3c
+  struct numtl_s *material;                   // 0x40
+  u32 *color_abgr;                            // 0x44
+  struct nuqfnt_render_data_s *platform_data; // 0x48
+};
+
+// TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
+typedef struct vufnt_s VUFNT;
+
+u16 UnicodeToIndexFast(VUCHARIDX *map, i32 count, u16 unicode);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006e75b0
+void NuQFntAsciiToQCode(VUFNT *font, u16 *encoded, const char *text) {
+  while (*text != '\0') {
+    *encoded = UnicodeToIndexFast(font->unicode_map, font->unicode_count,
+                                  (u16)(i16)*text);
+    text++;
+    encoded++;
+  }
+  *encoded = 0;
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 // FUNCTION: LEGOBATMAN 0x006e7890
@@ -525,4 +603,17 @@ i32 NuQFntNextGlyph32(NUTEXBMP *bitmap, i32 count, f32 *x, f32 *y, f32 *width) {
   }
   *width = (f32)(NuQFntScanX - start);
   return exhausted;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006e7bc0
+int NuQFntMapCompare(const void *a, const void *b) {
+  u16 left = ((const VUCHARIDX *)a)->unicode;
+  u16 right = ((const VUCHARIDX *)b)->unicode;
+
+  if (left < right) {
+    return -1;
+  }
+  return left != right;
 }

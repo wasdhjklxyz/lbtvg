@@ -46,6 +46,11 @@ struct ShaderLexicalSlice { // size 0x8
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shader_lexical.cpp
+// FUNCTION: LEGOBATMAN 0x0069cda0
+const char *ShaderLexicalSlice::At(i32 offset) { return begin + offset; }
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/shader_lexical.cpp
 // FUNCTION: LEGOBATMAN 0x0069cdf0
 bool ShaderLexicalSlice::StartsWith(const char *text) {
   const char *source = begin;

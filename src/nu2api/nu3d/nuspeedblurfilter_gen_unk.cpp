@@ -59,3 +59,18 @@ void NuSpeedBlurFilterGen::initTextureResources(i32 width, i32 height) {
 
 // FUNCTION: LEGOBATMAN 0x00701c90
 void NuSpeedBlurFilterGen::destroyTextureResources() { Unk006e47f0(texture); }
+
+static f32 motionFactorPanClamp = 0.02f;
+
+static f32 motionFactorPull = -0.024f;
+
+static f32 motionFactorPan = 0.01f;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00701e20
+void NuSpeedBlurSetMotionFactors(f32 pan, f32 pull, f32 clamp) {
+  motionFactorPan = pan;
+  motionFactorPull = pull;
+  motionFactorPanClamp = clamp;
+}

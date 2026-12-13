@@ -172,6 +172,33 @@ extern NUMTX vpc_sci_mtx;
 
 extern NUMTX vpc_vport_mtx;
 
+// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
+typedef struct nucamerareflect_s { // size 0x84
+  u32 unknown_00;                  // 0x00
+  NUMTX mtx;                       // 0x04
+  u32 unknown_44[16];              // 0x44
+} NUCAMERAREFLECT;
+
+void NuCameraSet(NUCAMERA *camera);
+
+extern NUCAMERAREFLECT global_reflect;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00716310
+extern "C" void NuCameraSetReflect(NUCAMERA *camera, NUCAMERAREFLECT *reflect) {
+  global_reflect = *reflect;
+  NuCameraSet(camera);
+  *reflect = global_reflect;
+}
+
+extern NUVEC cam_axes;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00716350
+void NuCameraSetAxes(NUVEC *axes) { cam_axes = *axes; }
+
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00716430
 void NuCameraGetClipMtx(NUMTX *viewport, NUMTX *scissor) {
@@ -200,6 +227,37 @@ extern "C" void NuCameraRayCast(NUVEC *point, f32 x, f32 y) {
   NuVecMtxRotate(point, point, &global_camera.mtx);
 }
 
+void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
+
+void NuMtxMul(numtx_s *m, numtx_s *m0, numtx_s *m1);
+
+extern NUMTX vmtx;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x007165f0
+void NuCameraTransformView(NUVEC *view, NUVEC *world, i32 count,
+                           NUMTX *matrix) {
+  NUMTX transform;
+  NUVEC *end = world + count;
+  if (matrix != NULL) {
+    NuMtxMul(&transform, matrix, &vmtx);
+  } else {
+    transform = vmtx;
+  }
+  while (world < end) {
+    NuVecMtxTransform(view++, world++, &transform);
+  }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00716b00
+extern "C" void NuCameraGetClippingRatios(f32 *horizontal, f32 *vertical) {
+  *horizontal = zx;
+  *vertical = zy;
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00716ee0
@@ -223,6 +281,22 @@ extern "C" f32 NuCameraCalcAperture(f32 focal_length, f32 root_fstop) {
     aperture = focal_length / root_fstop;
   }
   return aperture;
+}
+
+extern "C" f32 NuFsqrt(f32 f);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00716fd0
+extern "C" f32 NuCameraCalcRootFStop(f32 focal_length, f32 aperture) {
+  f32 ratio;
+
+  if (focal_length == 0.0f || aperture == 0.0f) {
+    ratio = 0.0f;
+  } else {
+    ratio = focal_length / aperture;
+  }
+  return NuFsqrt(ratio);
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
