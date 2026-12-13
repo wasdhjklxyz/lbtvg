@@ -97,6 +97,16 @@ void NuVpSetPosition(f32 x, f32 y) {
   NuVpSetPosition2(new_x, new_y);
 }
 
+void NuVpSetSize2(f32 width, f32 height);
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00732840
+void NuVpSetSize(f32 width, f32 height) {
+  f32 new_height = (height * 0.0625) / ((f64)PS2_REZ_H / PS2_VREZ_H);
+  f32 new_width = (width * 0.0625) / ((f64)PS2_REZ_W / PS2_VREZ_W);
+  NuVpSetSize2(new_width, new_height);
+}
+
 // FUNCTION: LEGOBATMAN 0x00734e80
 void NuMotionFilterGen::initResources() {
   out_framebuffer.registerData("postEffect.outFramebuffer", 0, g_unk029f82f0);

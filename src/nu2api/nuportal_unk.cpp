@@ -264,6 +264,16 @@ extern NUPLANE NuPortalCameraPlane;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x007186c0
+u16 NuPortalGetRoomCount(NUGSCN *scene) {
+  if (scene != NULL) {
+    return scene->num_rooms;
+  }
+  return 0;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x007188d0
 i32 clipTestSphere(NUPORTALSPHERE *sphere, NUPORTAL_FRUSTUM *frustum) {
   i32 fully_inside = 0;
@@ -346,6 +356,40 @@ i32 clipTestBox(NUVEC *minimum, NUVEC *maximum, NUPLANE *planes,
     }
   }
   return inside_vertices == plane_count * 8 ? 1 : 2;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00719700
+i32 NuPortalRoomVisible(NUGSCN *scene, i16 room_id) {
+  if (scene == NULL || scene->max_portals == 0) {
+    return 1;
+  }
+  for (i32 i = 0; i < scene->num_portal_frusta; ++i) {
+    if (scene->portal_frusta[i]->room_id == room_id) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00719760
+void NuPortalRoomClipTestAll(NUGSCN *scene, u8 *visible) {
+  if (scene == NULL || scene->max_portals == 0) {
+    return;
+  }
+  for (i32 room = 0; room < scene->num_rooms; ++room) {
+    visible[room] = 0;
+  }
+  visible[scene->camera_room] = 1;
+  for (i32 i = 0; i < scene->num_portal_frusta; ++i) {
+    i32 room_id = scene->portal_frusta[i]->room_id;
+    if (room_id >= 0) {
+      visible[room_id] = 1;
+    }
+  }
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -510,6 +554,30 @@ typedef struct NUHGOBJ_EVAL {               // size 0x1c4
 
 void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
 
+// TCS layout, from saga-pc nu2api/nufile/nufile.h
+typedef i32 NUFILE;
+
+void *NuMemFileAddr(int file);
+
+i32 NuFileReadInt(int file);
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00719b40
+extern "C" void ReadInstanceIDs(NUFILE file, NUGSCN *scene) {
+  scene->num_instance_ids = NuFileReadInt(file);
+  NuFileReadInt(file);
+  scene->instance_ids = NuMemFileAddr(file);
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00719ef0
+void NuHGobjJointMtx(NUHGOBJ_EVAL *object, u8 index, NUMTX *world_matrix,
+                     NUMTX *joint_matrices, NUMTX *result) {
+  NuMtxMulVU0(result, &joint_matrices[object->joint_override_map[index]],
+              world_matrix);
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00719f20
@@ -533,4 +601,53 @@ i32 NuHGobjGetLayerIndex(const char *name, NUHGOBJ_EVAL *object) {
     }
   }
   return -1;
+}
+
+// TCS layout, from saga-pc nu2api/nuwin32/d3dCore.h
+typedef struct PC_VIEWPORT { // size 0x18
+  u32 x;                     // 0x00
+  u32 y;                     // 0x04
+  u32 width;                 // 0x08
+  u32 height;                // 0x0c
+  f32 min_z;                 // 0x10
+  f32 max_z;                 // 0x14
+} PC_VIEWPORT;
+
+// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
+typedef struct nuvpcurrent_s { // size 0x40
+
+  union { // size 0x18
+    PC_VIEWPORT viewport;
+
+    struct {      // size 0x18
+      i32 x;      // 0x00
+      i32 y;      // 0x04
+      i32 width;  // 0x08
+      i32 height; // 0x0c
+      f32 min_z;  // 0x10
+      f32 max_z;  // 0x14
+    };
+  }; // 0x00
+
+  f32 center_x;           // 0x18
+  f32 center_y;           // 0x1c
+  f32 clip_min_x;         // 0x20
+  f32 clip_min_y;         // 0x24
+  f32 clip_max_x;         // 0x28
+  f32 clip_max_y;         // 0x2c
+  f32 projection_scale_x; // 0x30
+  f32 projection_scale_y; // 0x34
+  f32 scissor_scale_x;    // 0x38
+  f32 scissor_scale_y;    // 0x3c
+} NUVPCURRENT;
+
+extern i32 vport_inval;
+
+extern NUVPCURRENT vpCurrent;
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0071a240
+void NuVpSetCurrent(NUVPCURRENT *viewport) {
+  vpCurrent = *viewport;
+  vport_inval = 1;
 }

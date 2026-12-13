@@ -1021,6 +1021,21 @@ void NuQFntSetJustifiedTolerances(f32 squash, f32 stretch) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00710880
+void NuQFntSetRS(void *stream, VUFNT *font) { font->mode = 1; }
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x007108b0
+void NuQFntSetScaleRS(void *stream, VUFNT *font, f32 x_scale, f32 y_scale) {
+  *font->x_scale = x_scale;
+  if ((NuQFntMode & 4) != 0) {
+    *font->y_scale = y_scale;
+    return;
+  }
+  *font->y_scale = (f32)(y_scale * 0.5);
+}
+
+// from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00710900
 void NuQFntSet(VUFNT *font) {
   if (font == NULL) {

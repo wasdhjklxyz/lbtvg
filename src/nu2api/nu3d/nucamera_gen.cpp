@@ -166,6 +166,40 @@ f32 NuAtan2DAF(f32 dx, f32 dy);
 
 extern const f64 PCAtan2RadianScale;
 
+#include <stddef.h>
+
+extern NUMTX vpc_sci_mtx;
+
+extern NUMTX vpc_vport_mtx;
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00716430
+void NuCameraGetClipMtx(NUMTX *viewport, NUMTX *scissor) {
+  if (viewport != NULL) {
+    *viewport = vpc_vport_mtx;
+  }
+  if (scissor != NULL) {
+    *scissor = vpc_sci_mtx;
+  }
+}
+
+void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
+
+extern NUCAMERA global_camera;
+
+extern f32 zy;
+
+extern f32 zx;
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00716470
+extern "C" void NuCameraRayCast(NUVEC *point, f32 x, f32 y) {
+  point->x = x * zx;
+  point->y = y * zy;
+  point->z = 1.0f;
+  NuVecMtxRotate(point, point, &global_camera.mtx);
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00716ee0

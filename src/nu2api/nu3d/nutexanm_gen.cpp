@@ -1085,6 +1085,25 @@ extern "C" void NuRndrSetShadowCoefficient(i32 index, f32 value) {
 
 void NuMtxInv(numtx_s *m, numtx_s *m0);
 
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00714d50
+extern "C" void NuDynamicLightingGetParameterfv(i32 parameter, f32 *out) {
+  switch (parameter) {
+  case 0:
+    *out = currentScene.shadow_coefficients[0];
+    break;
+  case 1:
+    *out = currentScene.shadow_coefficients[1];
+    break;
+  case 2:
+    *out = currentScene.shadow_coefficients[2];
+    break;
+  default:
+    AnimationDiagnosticNoOp();
+    break;
+  }
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00714e20

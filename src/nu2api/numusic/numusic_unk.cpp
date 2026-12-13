@@ -169,6 +169,37 @@ void NuMusic::SubstituteString(char *dst, char *src, char *find, char *subst) {
   NuStrCpy(dst, src);
 }
 
+// TCS layout, from saga-pc legoapi/render/core/gameliball.h
+typedef struct sfx_file_info_s { // size 0x1c
+  const char *filename;          // 0x00
+  i32 pitch;                     // 0x04
+  i32 static_sample;             // 0x08
+  i32 index;                     // 0x0c
+  u32 unknown_10[3];             // 0x10
+} SFX_FILE_INFO;
+
+i32 NuSound3InitV(VARIPTR *, VARIPTR, i32, i32, ...);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nusound_music.cpp
+// FUNCTION: LEGOBATMAN 0x00537ac0
+extern "C" i32 NuSound3InitTable(SFX_FILE_INFO *samples, i32 sample_count,
+                                 i32 device_parameter) {
+  VARIPTR end;
+  end.void_ptr = NULL;
+  return NuSound3InitV(NULL, end, device_parameter, 1, samples, 2, sample_count,
+                       0);
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nusound_music.cpp
+// FUNCTION: LEGOBATMAN 0x00537af0
+extern "C" i32 NuSound3InitDefault(SFX_FILE_INFO *samples) {
+  VARIPTR end;
+  end.void_ptr = NULL;
+  return NuSound3InitV(NULL, end, 3, 1, samples, 2, 400, 0);
+}
+
 // FUNCTION: LEGOBATMAN 0x00538970
 void NuMusic::xsIndex(NUFPAR *parser, void *thisptr) {
   ((NuMusic *)thisptr)->xIndex(parser);
