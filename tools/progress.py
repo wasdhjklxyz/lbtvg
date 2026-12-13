@@ -106,6 +106,12 @@ def load():
                     a, s = line.split("\t")
                     a, s = int(a, 16), int(s)
                     cached[a] = min(s, cached.get(a, s))
+        # not in SIZES yet (added since the last refresh): the manifest has every
+        # function of the original, generated from the exe, so PRs can't fake it
+        man = manifest_sizes() if any(a not in cached for a in missing) else {}
+        for a in missing:
+            if a not in cached and a in man:
+                cached[a] = man[a]
         unsized = [a for a in missing if a not in cached]
         if unsized:
             sys.exit(f"progress: no exe and {len(unsized)} annotated functions have no size in "
@@ -140,6 +146,21 @@ def saga_bodies():
         sys.exit("progress: ref/saga/src exists but no saga definitions were found; "
                  "check the submodule (git submodule update --init) before regenerating")
     return defs
+
+
+def manifest_sizes():
+    """{addr: length} from tools/symbols/manifest.tsv, the shortest entry per
+    address. The exe-measured size is always one of an address's manifest
+    lengths, and the shortest is it 98.5% of the time (2684 of 2725 in
+    sizes.tsv); otherwise it undercounts, never inflates."""
+    out = {}
+    for line in open(ROOT / "tools/symbols/manifest.tsv"):
+        if line.startswith("#"):
+            continue
+        a, n = line.split("\t", 2)[:2]
+        a, n = int(a, 16), int(n)
+        out[a] = min(n, out.get(a, n))
+    return out
 
 
 def msvc_short(sym):

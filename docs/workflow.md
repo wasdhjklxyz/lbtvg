@@ -95,8 +95,10 @@ saga files they came from, and every commit that touches `src/` is
 clang-formatted, re-checked with the harness (refused if a `FUNCTION` no
 longer matches, or if `tools/reloccheck.py` finds a relocation that points
 somewhere the original's doesn't: match.py masks relocations, so a wrong
-global, callee, struct offset or float constant would otherwise pass), and
-refreshes `tools/symbols/sizes.tsv` and `fuzzy.tsv`. The progress map and
+global, callee, struct offset or float constant would otherwise pass). The
+caches CI can't compute (`tools/symbols/fuzzy.tsv`, `sizes.tsv`) are
+refreshed on main by the maintainer with `make progress`, not in PRs, so
+src-only PRs stay src-only. The progress map and
 todo list at https://lbtvg.wasdhjkl.xyz/ are built by CI on every
 push to main and never committed; `make progress` builds the same into
 `build/site/`.
