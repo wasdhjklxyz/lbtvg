@@ -42,3 +42,13 @@ D3DXMatrixMultiply(numtx_s *out, const numtx_s *m1, const numtx_s *m2);
 void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right) {
   D3DXMatrixMultiply(result, left, right);
 }
+
+// from saga-pc nu2api/numaths.c
+// FUNCTION: LEGOBATMAN 0x006924e0
+u32 NuVecToRGBA(NUVEC *v, f32 alpha) {
+  u32 red = (v->x + 1.0f) * 127.5f;
+  u32 green = (v->y + 1.0f) * 127.5f;
+  u32 blue = (v->z + 1.0f) * 127.5f;
+  u32 opacity = alpha * 255.0f;
+  return (opacity << 24) + (red << 16) + (green << 8) + blue;
+}
