@@ -40,6 +40,25 @@ typedef struct tertype {
   u8 normal_flags;  // 0x63
 } TERRAIN_SHAPE;
 
+enum {
+  NUTRIGTABLE_COUNT = 32768,
+  TERRAIN_HIT_TYPE_NONE = 0,
+  TERRAIN_HIT_TYPE_FACE = 1,
+  TERRAIN_HIT_TYPE_CYLINDER = 2,
+  TERRAIN_HIT_TYPE_VERTEX = 3,
+  TERRAIN_HIT_TYPE_SPHERE = 4,
+  TERRAIN_HIT_TYPE_SECOND_NORMAL = 16,
+  TERRAIN_HIT_TYPE_CLASS_MASK = 15,
+  TERRAIN_TRACK_FLAG_CONNECTED = 1,
+  TERRAIN_TRACK_CONTACT_ACTIVE = 4,
+  TERRAIN_QUERY_FLAG_PREVIOUS_NORMAL = 1,
+  TERRAIN_SURFACE_CLASS_MASK = 0x7c,
+  TERRAIN_SURFACE_CLASS_WALL_OVERRIDE = 4,
+  TERRAIN_IMPACT_RESULT_WALL = 1,
+  TERRAIN_IMPACT_RESULT_GROUND = 2,
+  TERRAIN_IMPACT_RESULT_STATIC_WALL = 16
+};
+
 typedef struct TERRAIN_SPHERE {
   NUVEC position;
   f32 radius;
@@ -1035,6 +1054,115 @@ f32 NewShadow(NUVEC *position, f32 a, f32 height, i32 terrain_mask) {
   return NewShadowEx(position, a, height, height, terrain_mask);
 }
 
+// FUNCTION: LEGOBATMAN 0x0056ba30
+i32 CheckSphere(i32 vertex_index) {
+  f32 distance_sq;
+  f32 radial_extent;
+  f32 distance;
+  f64 overlap_time;
+  f32 primary_distance;
+  f32 hit_time;
+
+  if (TerI->transformed_vertices[vertex_index].z < -TerI->collision_radius ||
+      TerI->transformed_vertices[vertex_index].z >
+          TerI->movement_length + TerI->collision_radius)
+    return 0;
+  distance_sq = TerI->transformed_vertices[vertex_index].x *
+                    TerI->transformed_vertices[vertex_index].x +
+                TerI->transformed_vertices[vertex_index].y *
+                    TerI->transformed_vertices[vertex_index].y;
+  if (distance_sq > TerI->collision_radius_sq)
+    return 0;
+  radial_extent = NuFsqrt(TerI->collision_radius_sq - distance_sq);
+  if (TerI->transformed_vertices[vertex_index].z - radial_extent < 0.0f ||
+      TerI->transformed_vertices[vertex_index].z - radial_extent >
+          TerI->movement_length) {
+    distance_sq += TerI->transformed_vertices[vertex_index].z *
+                   TerI->transformed_vertices[vertex_index].z;
+    if (distance_sq < TerI->collision_radius_sq) {
+      distance = NuFsqrt(distance_sq);
+      overlap_time = distance - TerI->collision_radius;
+      if (overlap_time < TerI->hit_time) {
+        primary_distance = (TerI->local_start.x -
+                            TerI->working_surface->vectors[vertex_index].x) *
+                               TerI->working_surface->normals[0].x +
+                           (TerI->local_start.y -
+                            TerI->working_surface->vectors[vertex_index].y) *
+                               TerI->working_surface->normals[0].y +
+                           (TerI->local_start.z -
+                            TerI->working_surface->vectors[vertex_index].z) *
+                               TerI->working_surface->normals[0].z;
+        if (primary_distance > 0.0f) {
+          TerI->hit_time = overlap_time;
+          radial_extent = NuFdiv(1.0f, distance);
+          TerI->hit_type =
+              TERRAIN_HIT_TYPE_VERTEX | TERRAIN_HIT_TYPE_SECOND_NORMAL;
+          TerI->movement_normal.x =
+              -TerI->transformed_vertices[vertex_index].x * radial_extent;
+          TerI->movement_normal.y =
+              -TerI->transformed_vertices[vertex_index].y * radial_extent;
+          TerI->movement_normal.z =
+              -TerI->transformed_vertices[vertex_index].z * radial_extent;
+          return 1;
+        }
+      }
+    }
+    return 0;
+  }
+  hit_time = (TerI->transformed_vertices[vertex_index].z - radial_extent) /
+             TerI->movement_length;
+  if (hit_time < TerI->hit_time) {
+    TerI->hit_time = hit_time;
+    TerI->hit_type = TERRAIN_HIT_TYPE_VERTEX;
+    TerI->movement_normal.x = -TerI->transformed_vertices[vertex_index].x;
+    TerI->movement_normal.y = -TerI->transformed_vertices[vertex_index].y;
+    TerI->movement_normal.z = -radial_extent;
+    return 1;
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x0056bc60
+i32 CheckSphereTer(NUVEC *position, f32 radius) {
+  f32 distance_sq;
+  f32 combined_radius_sq;
+  f32 inverse_distance;
+
+  if (position->z < -TerI->collision_radius - radius ||
+      position->z > radius + TerI->collision_radius + TerI->movement_length)
+    return 0;
+  distance_sq = position->x * position->x + position->y * position->y;
+  combined_radius_sq =
+      (radius + TerI->collision_radius) * (radius + TerI->collision_radius);
+  if (distance_sq > combined_radius_sq)
+    return 0;
+  radius = NuFsqrt(combined_radius_sq - distance_sq);
+  if (position->z - radius < 0.0f ||
+      position->z - radius > TerI->movement_length) {
+    distance_sq += position->z * position->z;
+    if (distance_sq < combined_radius_sq) {
+      inverse_distance = NuFdiv(1.0f, NuFsqrt(distance_sq));
+      TerI->hit_time = 0.0f;
+      TerI->hit_type = TERRAIN_HIT_TYPE_SPHERE | TERRAIN_HIT_TYPE_SECOND_NORMAL;
+      TerI->movement_normal.x = -position->x * inverse_distance;
+      TerI->movement_normal.y = -position->y * inverse_distance;
+      TerI->movement_normal.z = -position->z * inverse_distance;
+      return 1;
+    }
+    return 0;
+  }
+  distance_sq = (position->z - radius) / TerI->movement_length;
+  if (distance_sq < TerI->hit_time) {
+    TerI->hit_time = distance_sq;
+    TerI->hit_type = TERRAIN_HIT_TYPE_SPHERE;
+    TerI->movement_normal.x = -position->x;
+    TerI->movement_normal.y = -position->y;
+    TerI->movement_normal.z = -radius;
+    return 1;
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x0056f8c0
 void TerrainAddWallSpline(void *node, TERRSET *terrain) {
   ((void **)node)[-1] = terrain->spatial_nodes;
@@ -1288,25 +1416,6 @@ void PlatformConnect(char *track_id, NUVEC *position_delta,
 
 // FUNCTION: LEGOBATMAN 0x00570050
 void TerrainWallAng(f32 value) { wallover = value; }
-
-enum {
-  NUTRIGTABLE_COUNT = 32768,
-  TERRAIN_HIT_TYPE_NONE = 0,
-  TERRAIN_HIT_TYPE_FACE = 1,
-  TERRAIN_HIT_TYPE_CYLINDER = 2,
-  TERRAIN_HIT_TYPE_VERTEX = 3,
-  TERRAIN_HIT_TYPE_SPHERE = 4,
-  TERRAIN_HIT_TYPE_SECOND_NORMAL = 16,
-  TERRAIN_HIT_TYPE_CLASS_MASK = 15,
-  TERRAIN_TRACK_FLAG_CONNECTED = 1,
-  TERRAIN_TRACK_CONTACT_ACTIVE = 4,
-  TERRAIN_QUERY_FLAG_PREVIOUS_NORMAL = 1,
-  TERRAIN_SURFACE_CLASS_MASK = 0x7c,
-  TERRAIN_SURFACE_CLASS_WALL_OVERRIDE = 4,
-  TERRAIN_IMPACT_RESULT_WALL = 1,
-  TERRAIN_IMPACT_RESULT_GROUND = 2,
-  TERRAIN_IMPACT_RESULT_STATIC_WALL = 16
-};
 
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x005708d0
