@@ -55,8 +55,9 @@ make match FUNC=0x5b2ce0 # until it says matched
 - Don't commit `docs/todo.md` or `site/data.json`. CI
   regenerates them after merge, so PRs never conflict on them.
 - Smaller PRs merge faster: one file or subsystem is ideal.
-- Paste the last line of `make match` in the PR. Matches are verified locally
-  before merging (CI can't: no exe, no compiler).
+- CI re-checks every match without the exe (`make check`, same thing locally;
+  how: `docs/manifest.md`). Red means something doesn't match; the job
+  summary says what.
 
 ## shared headers
 
