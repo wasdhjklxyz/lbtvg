@@ -12,6 +12,23 @@
 
 static i32 AtOnce_maxAttackers = 1;
 
+// TCS layout, from saga-pc legoapi/characters/core/characters.h
+typedef struct apicharactermodellist_s { // size 0x4
+  i16 model_id;                          // 0x0
+  i16 count;                             // 0x2
+} APICHARACTERMODELLIST;
+
+extern struct apicharactermodellist_s *CurrentStoryCList;
+
+// from saga-pc legogame/gameai.cpp
+// FUNCTION: LEGOBATMAN 0x00447150
+extern "C" i32 LevelCharacterGlobalID(u8 index) {
+  if (index != 0xff && CurrentStoryCList != NULL) {
+    return CurrentStoryCList[index].model_id;
+  }
+  return -1;
+}
+
 // from saga-pc legogame/gameai.cpp
 // FUNCTION: LEGOBATMAN 0x00448af0
 void oneAtOnce_SetNumAttackers(i32 attackers) {

@@ -125,6 +125,87 @@ void CNuConsole::SendWarning(char *fmt, ...) {
     FUN_006d3520(output, g_error_msg);
 }
 
+// TCS layout, from saga-pc nu2api/nuerror_gen.h
+typedef struct PC_NATIVE_DEBUG_VERTEX { // size 0x14
+  f32 x;                                // 0x00
+  f32 y;                                // 0x04
+  f32 z;                                // 0x08
+  f32 w;                                // 0x0c
+  u32 colour;                           // 0x10
+} PC_NATIVE_DEBUG_VERTEX;
+
+// TCS layout, from saga-pc nu2api/nuerror_gen.h
+typedef struct PC_NATIVE_DEBUG_HEADER { // size 0xa4
+  i32 first;                            // 0x00
+  i32 second;                           // 0x04
+  i32 third;                            // 0x08
+  i32 font_size;                        // 0x0c
+  char label[128];                      // 0x10
+  u32 shadow_colour;                    // 0x90
+  u32 face_colour;                      // 0x94
+  u32 high_colour;                      // 0x98
+  u32 low_colour;                       // 0x9c
+  u32 inner_colour;                     // 0xa0
+} PC_NATIVE_DEBUG_HEADER;
+
+// TCS layout, from saga-pc nu2api/nuerror_gen.h
+typedef struct PC_NATIVE_DEBUG_STATE {    // size 0x508
+  u8 initialised;                         // 0x000
+  u8 enabled;                             // 0x001
+  u8 unknown_002[2];                      // 0x002
+  i32 cursor_x;                           // 0x004
+  i32 cursor_y;                           // 0x008
+  i32 line_count;                         // 0x00c
+  PC_NATIVE_DEBUG_HEADER header;          // 0x010
+  PC_NATIVE_DEBUG_HEADER *current_header; // 0x0b4
+  f32 top;                                // 0x0b8
+  f32 left;                               // 0x0bc
+  f32 right;                              // 0x0c0
+  f32 bottom;                             // 0x0c4
+  PC_NATIVE_DEBUG_VERTEX vertices[54];    // 0x0c8
+  i32 log_file;                           // 0x500
+  u8 write_log;                           // 0x504
+  u8 unknown_505[3];                      // 0x505
+#ifdef __cplusplus
+  PC_NATIVE_DEBUG_STATE();
+  ~PC_NATIVE_DEBUG_STATE();
+  void InitializeHeader();
+  void UpdateGeometry();
+  void Initialize();
+  void Shutdown();
+  PC_NATIVE_DEBUG_STATE *DebugState();
+  void SetDebugEnabled(u8 value);
+#endif
+} PC_NATIVE_DEBUG_STATE;
+
+extern char PCNativeDebugFormatBuffer[];
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nudebug_pc.cpp
+// FUNCTION: LEGOBATMAN 0x0052e820
+extern "C" void PCNativeDebugPrintAt(PC_NATIVE_DEBUG_STATE *state, i32 x, i32 y,
+                                     u32 colour, const char *format, ...) {
+  va_list arguments;
+  if (format != NULL) {
+    va_start(arguments, format);
+    vsprintf(PCNativeDebugFormatBuffer, format, arguments);
+    va_end(arguments);
+  }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nudebug_pc.cpp
+// FUNCTION: LEGOBATMAN 0x0052e840
+extern "C" void PCNativeDebugFormat(PC_NATIVE_DEBUG_STATE *state,
+                                    const char *format, ...) {
+  va_list arguments;
+  if (format != NULL) {
+    va_start(arguments, format);
+    vsprintf(PCNativeDebugFormatBuffer, format, arguments);
+    va_end(arguments);
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0052e860
 void CNuConsole::SendD3DWarning(long hr, char *fmt, ...) {
   if (fmt != NULL) {

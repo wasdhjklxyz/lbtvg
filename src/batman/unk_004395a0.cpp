@@ -119,6 +119,48 @@ void NuLightSpeedBlurOldCameraPos(struct numtx_s *camera);
 
 extern GAMECAMERA *GameCam;
 
+#include <stddef.h>
+
+// TCS layout, from saga-pc legogame/game.h
+struct EPISODESAVE_s {         // size 0xc
+  f32 superstory_time_limit;   // 0x0
+  i32 superstory_score_target; // 0x4
+
+  union { // size 0x4
+    u32 flags;
+
+    struct {                  // size 0x4
+      u8 superstory_complete; // 0x8
+      u8 reserved_0x9[3];     // 0x9
+    };
+  }; // 0x8
+};
+
+void ReCalculateCompletionPoints(void);
+
+extern i32 EPISODECOUNT;
+
+extern struct EPISODESAVE_s *EpisodeSave;
+
+// from saga-pc legogame/game.cpp
+// FUNCTION: LEGOBATMAN 0x00436db0
+void Episodes_CompleteAllSuperStories(void) {
+  i32 i;
+
+  if (EpisodeSave != NULL) {
+    for (i = 0; i < EPISODECOUNT; i++) {
+      EpisodeSave[i].superstory_complete = 1;
+      if (EpisodeSave[i].superstory_score_target == 0) {
+        EpisodeSave[i].superstory_score_target = 1234560;
+      }
+      if (EpisodeSave[i].superstory_time_limit <= 0.0f) {
+        EpisodeSave[i].superstory_time_limit = 3598.76f;
+      }
+    }
+    ReCalculateCompletionPoints();
+  }
+}
+
 // from saga-pc legogame/game.cpp
 // FUNCTION: LEGOBATMAN 0x00437420
 void SpeedBlur_Update(void) {

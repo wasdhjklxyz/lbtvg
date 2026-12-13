@@ -53,6 +53,25 @@ extern i32 saveload_autosave;
 
 extern i32 saveload_status;
 
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/socksysall.c
+// FUNCTION: LEGOBATMAN 0x0067b230
+i32 saveloadCheckSlotsUsed(void) {
+  i32 used = 0;
+  i32 slot;
+  char *name;
+  FILE *file;
+  for (slot = 0; slot < 6; ++slot) {
+    name = fullslotname(slot);
+    file = fopen(name, "rb");
+    if (file != NULL) {
+      ++used;
+      fclose(file);
+    }
+  }
+  return used;
+}
+
 // from saga-pc nu2api/socksysall.c
 // FUNCTION: LEGOBATMAN 0x0067b720
 void saveloadInit(VARIPTR *buffer, VARIPTR end, i32 size, const char *product,
@@ -60,4 +79,17 @@ void saveloadInit(VARIPTR *buffer, VARIPTR end, i32 size, const char *product,
   saveload_getinfo();
   saveload_status = 1;
   saveload_autosave = -1;
+}
+
+void saveloadASSave(i32 slot, void *buffer, i32 size, u32 hash);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/socksysall.c
+// FUNCTION: LEGOBATMAN 0x0067b740
+i32 saveloadAutoSave(void *buffer, i32 size, u32 hash) {
+  if (saveload_autosave == -1 || saveload_autosave >= 6) {
+    return 0;
+  }
+  saveloadASSave(saveload_autosave, buffer, size, hash);
+  return 1;
 }

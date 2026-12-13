@@ -90,6 +90,14 @@ typedef struct TORPEDOPACKET { // size 0x88
 
 static TORPEDOPACKET TorpedoPackets[16] = {0};
 
+#include <string.h>
+
+// from saga-pc legogame/torpedo.cpp
+// FUNCTION: LEGOBATMAN 0x004fc2a0
+extern "C" void InitTorpedoPackets(void) {
+  memset(TorpedoPackets, 0, sizeof(TorpedoPackets));
+}
+
 // from saga-pc legogame/torpedo.cpp
 // FUNCTION: LEGOBATMAN 0x004fc2c0
 TORPEDOPACKET *GetTorpedoPacket(void) {

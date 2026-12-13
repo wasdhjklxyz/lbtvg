@@ -10,3 +10,45 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // Keeps the header-static copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_004db8b0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
+
+#include <string.h>
+
+extern i32 LevelHackDataSize;
+
+extern f32 LevelHackSendTimer;
+
+extern void *LevelHackData;
+
+extern void *OldLevelHackData;
+
+// from saga-pc legoapi/netplay.cpp
+// FUNCTION: LEGOBATMAN 0x004db8f0
+void *SetLevelHack(i32 size) {
+  memset(OldLevelHackData, 0, 0x80);
+  memset(LevelHackData, 0, 0x80);
+  LevelHackSendTimer = 0.0f;
+  LevelHackDataSize = size;
+  return OldLevelHackData;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc legoapi/netplay.cpp
+// FUNCTION: LEGOBATMAN 0x004db9c0
+extern "C" i32 NetPlay_Pack16x2(i16 high, u16 low) {
+  return (high << 16) | low;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc legoapi/netplay.cpp
+// FUNCTION: LEGOBATMAN 0x004db9e0
+extern "C" i32 NetPlay_Pack8x4(i8 a, u8 b, u8 c, u8 d) {
+  return (((((a << 8) | b) << 8) | c) << 8) | d;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc legoapi/netplay.cpp
+// FUNCTION: LEGOBATMAN 0x004dba10
+extern "C" void NetPlay_Unpack16x2(u32 value, u16 *high, u16 *low) {
+  *high = (value >> 16);
+  *low = value;
+}
