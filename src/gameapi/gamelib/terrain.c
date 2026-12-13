@@ -136,7 +136,7 @@ typedef struct TERRAIN_PLATFORM {
   void *scene_object; // 0x40
   i32 field_0x44;
   i16 terrain_group_index; // 0x48
-  u16 scene_object_index;  // 0x4a
+  i16 scene_object_index;  // 0x4a
   u32 rotating : 1;        // 0x4c
   u32 hit : 1;
   i16 bounce_frames; // 0x50
@@ -285,6 +285,7 @@ void ScanTerrainHandel(i32 terrain_mask, i16 *handle);
 i32 HitPoly(f32 primary_start, f32 primary_end, f32 secondary_start,
             f32 secondary_end, TERRAIN_SHAPE *surface);
 void SkinPlatform(TERRAIN_GROUP *group, u8 *stream, PLATSKININFO *info);
+void TerrainSkinPrepareGroup(i32 group_index, u8 *output, PLATSKININFO *info);
 f32 NewCast(NUVEC *position, f32 height_above, f32 roof_range);
 
 // GLOBAL: LEGOBATMAN 0x009f78f4
@@ -2054,7 +2055,7 @@ i32 CheckForPlatInst(i32 instance) {
   for (i = 0; i < CurTerr->max_platforms; i++) {
     TERRAIN_PLATFORM *platform = &CurTerr->platforms[i];
     if (platform->scene_object != NULL &&
-        (i16)platform->scene_object_index == instance) {
+        platform->scene_object_index == instance) {
       found = i;
       break;
     }
@@ -2089,7 +2090,7 @@ i32 NewPlatInst(void *object, i32 instance) {
   source = -1;
   for (i = 0; i < CurTerr->max_platforms; i++) {
     if (CurTerr->platforms[i].scene_object != NULL &&
-        (i16)CurTerr->platforms[i].scene_object_index == instance) {
+        CurTerr->platforms[i].scene_object_index == instance) {
       source = i;
       break;
     }
@@ -2262,7 +2263,7 @@ i32 FindPlatInst(i32 instance) {
     for (i = 0; i < CurTerr->max_platforms; i++) {
       TERRAIN_PLATFORM *platform = &CurTerr->platforms[i];
       if (platform->scene_object != NULL &&
-          (i16)platform->scene_object_index == instance) {
+          platform->scene_object_index == instance) {
         found = i;
         break;
       }
@@ -2526,6 +2527,65 @@ void PlatSkinMemReset(void) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x00578db0
+i32 TerrainSkinCreateInfo(NUMTX *matrix, void *blend, void *sample_rows,
+                          f32 scale, i32 source_scene_index, i16 mode,
+                          TERRSET *source_terrain) {
+  i32 count;
+  i32 index;
+  i32 found;
+  if (CurTerr == NULL || source_terrain == NULL)
+    return -1;
+  count = CurTerr->group_count;
+  if (count >= CurTerr->max_groups)
+    return -3;
+  if (matrix == NULL || blend == NULL)
+    return -4;
+  if (PlatSkinCnt >= PlatSkinMax)
+    return -5;
+  found = -1;
+  for (index = 0; index < source_terrain->max_platforms; ++index) {
+    if (source_terrain->platforms[index].scene_object != NULL &&
+        source_terrain->platforms[index].scene_object_index ==
+            source_scene_index) {
+      found = index;
+      break;
+    }
+  }
+  if (found == -1)
+    return -6;
+  CurTerr->groups[count] =
+      source_terrain
+          ->groups[source_terrain->platforms[found].terrain_group_index];
+  CurTerr->groups[CurTerr->group_count].chunk_type = 0;
+  PlatSkinInfo[PlatSkinCnt].matrix = matrix;
+  PlatSkinInfo[PlatSkinCnt].skin_data = blend;
+  PlatSkinInfo[PlatSkinCnt].matrix_data = sample_rows;
+  PlatSkinInfo[PlatSkinCnt].scale = scale;
+  PlatSkinInfo[PlatSkinCnt].flags = mode;
+  if (matrix->m20 * matrix->m02 - matrix->m22 * matrix->m00 > 0.0)
+    PlatSkinInfo[PlatSkinCnt].mirrored = 1;
+  else
+    PlatSkinInfo[PlatSkinCnt].mirrored = 0;
+  TerrainSkinPrepareGroup(CurTerr->group_count, PlatSkinMem,
+                          &PlatSkinInfo[PlatSkinCnt]);
+  PlatSkinInfo[PlatSkinCnt].terrain_group = CurTerr->group_count;
+  PlatSkinInfo[PlatSkinCnt].terrain_data =
+      CurTerr->groups[CurTerr->group_count].data;
+  CurTerr->groups[CurTerr->group_count].scene_index = (i16)(-1 - PlatSkinCnt);
+  CurTerr->groups[CurTerr->group_count].data = NULL;
+  ++CurTerr->group_count;
+  ++PlatSkinCnt;
+  return CurTerr->group_count - 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x00578fe0
+i32 TerrainSkinCreateInfoCurrent(NUMTX *matrix, void *blend, void *sample_rows,
+                                 f32 scale, i32 source_scene_index, i16 mode) {
+  return TerrainSkinCreateInfo(matrix, blend, sample_rows, scale,
+                               source_scene_index, mode, CurTerr);
+}
+
 // FUNCTION: LEGOBATMAN 0x00579600
 TERRAIN_GROUP *TerrainGetModelByInst(i32 instance) {
   i32 i;
@@ -2535,7 +2595,7 @@ TERRAIN_GROUP *TerrainGetModelByInst(i32 instance) {
   for (i = 0; i < CurTerr->max_platforms; i++) {
     TERRAIN_PLATFORM *platform = &CurTerr->platforms[i];
     if (platform->scene_object != NULL &&
-        (i16)platform->scene_object_index == instance) {
+        platform->scene_object_index == instance) {
       found = i;
       break;
     }
