@@ -280,6 +280,8 @@ f32 NewShadowEx(NUVEC *position, f32 a, f32 height_above, f32 height_below,
                 i32 terrain_mask);
 void NewScanRot(NUVEC *position, i32 terrain_mask);
 void ScanTerrainHandel(i32 terrain_mask, i16 *handle);
+i32 HitPoly(f32 primary_start, f32 primary_end, f32 secondary_start,
+            f32 secondary_end, TERRAIN_SHAPE *surface);
 void SkinPlatform(TERRAIN_GROUP *group, u8 *stream, PLATSKININFO *info);
 f32 NewCast(NUVEC *position, f32 height_above, f32 roof_range);
 
@@ -1163,6 +1165,74 @@ i32 CheckSphereTer(NUVEC *position, f32 radius) {
   return 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x0056cf80
+i32 HitTerrPoly(TERRAIN_SHAPE *surface, i32 group_index) {
+  f32 primary_start = 0.0f;
+  f32 secondary_start = 0.0f;
+  f32 secondary_end = 0.0f;
+  f32 radius = TerI->collision_radius;
+  i32 result = 0;
+  f64 horizontal_length;
+  NUVEC *origin;
+  i32 test;
+  f32 end_z;
+  f32 primary_end;
+
+  TerI->hit_type = result;
+  TerI->hit_time = 999.9f;
+  horizontal_length = NuFsqrt(TerI->movement.x * TerI->movement.x +
+                              TerI->movement.z * TerI->movement.z);
+  TerI->horizontal_movement_length = horizontal_length;
+  origin = &CurTerr->groups[group_index].origin;
+  TerI->local_start.x = TerI->position.x - origin->x;
+  test = 0;
+  TerI->local_start.y = TerI->position.y - origin->y;
+  TerI->local_start.z = TerI->position.z - origin->z;
+  TerI->local_end.x = (TerI->position.x + TerI->movement.x) - origin->x;
+  TerI->local_end.y = (TerI->position.y + TerI->movement.y) - origin->y;
+  end_z = (TerI->position.z + TerI->movement.z) - origin->z;
+  TerI->local_end.z = end_z;
+  primary_end =
+      (((TerI->local_end.x - surface->vectors[0].x) * surface->normals[0].x +
+        (TerI->local_end.y - surface->vectors[0].y) * surface->normals[0].y) +
+       (end_z - surface->vectors[0].z) * surface->normals[0].z) -
+      radius - TerI->compare_epsilon;
+  if (primary_end < 0.0f) {
+    primary_start =
+        ((TerI->local_start.x - surface->vectors[0].x) * surface->normals[0].x +
+         (TerI->local_start.y - surface->vectors[0].y) *
+             surface->normals[0].y) +
+        (TerI->local_start.z - surface->vectors[0].z) * surface->normals[0].z -
+        radius;
+    if (primary_start > -radius)
+      test = 1;
+  }
+  if (surface->normals[1].y < 65536.0f) {
+    secondary_end =
+        (((TerI->local_end.x - surface->vectors[3].x) * surface->normals[1].x +
+          (TerI->local_end.y - surface->vectors[3].y) * surface->normals[1].y) +
+         (end_z - surface->vectors[3].z) * surface->normals[1].z) -
+        radius - TerI->compare_epsilon;
+    if (secondary_end < 0.0f) {
+      secondary_start = ((TerI->local_start.x - surface->vectors[3].x) *
+                             surface->normals[1].x +
+                         (TerI->local_start.y - surface->vectors[3].y) *
+                             surface->normals[1].y) +
+                        (TerI->local_start.z - surface->vectors[3].z) *
+                            surface->normals[1].z -
+                        radius;
+      if (secondary_start > -radius)
+        test = 1;
+    }
+  }
+  if (test != 0 && HitPoly(primary_start, primary_end, secondary_start,
+                           secondary_end, surface)) {
+    TerI->terrain_group_index = group_index;
+    result = 1;
+  }
+  return result;
+}
+
 // FUNCTION: LEGOBATMAN 0x0056f8c0
 void TerrainAddWallSpline(void *node, TERRSET *terrain) {
   ((void **)node)[-1] = terrain->spatial_nodes;
@@ -1458,6 +1528,52 @@ i32 TerrainImpactPlatform(unsigned char *hit_flags) {
     return 1;
   }
   return 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x00571d20
+void StorePlatImpact(void) {
+  u8 hit_type = TerI->hit_type;
+  TERRAIN_GROUP *group;
+  NUVEC impact_normal;
+  f32 inverse_normal_length;
+
+  if (hit_type == TERRAIN_HIT_TYPE_NONE || TerI->terrain_group_index == -1)
+    return;
+  group = &CurTerr->groups[TerI->terrain_group_index];
+  if (group->chunk_type != 1)
+    return;
+  castnum = TerI->terrain_group_index;
+  impact_normal = TerI->movement_normal;
+  switch (hit_type) {
+  case TERRAIN_HIT_TYPE_CYLINDER:
+  case TERRAIN_HIT_TYPE_VERTEX:
+  case TERRAIN_HIT_TYPE_SPHERE:
+  case TERRAIN_HIT_TYPE_SECOND_NORMAL | TERRAIN_HIT_TYPE_CYLINDER:
+  case TERRAIN_HIT_TYPE_SECOND_NORMAL | TERRAIN_HIT_TYPE_VERTEX:
+  case TERRAIN_HIT_TYPE_SECOND_NORMAL | TERRAIN_HIT_TYPE_SPHERE:
+    RotateVec(&impact_normal, &impact_normal);
+    if ((hit_type & TERRAIN_HIT_TYPE_SECOND_NORMAL) == 0) {
+      impact_normal.x *= TerI->inverse_collision_radius;
+      impact_normal.y *= TerI->inverse_collision_radius;
+      impact_normal.z *= TerI->inverse_collision_radius;
+    }
+  case TERRAIN_HIT_TYPE_FACE:
+  case TERRAIN_HIT_TYPE_SECOND_NORMAL | TERRAIN_HIT_TYPE_FACE:
+    if (TerI->object_scale != 1.0f) {
+      inverse_normal_length =
+          NuFdiv(1.0f, NuFsqrt(impact_normal.x * impact_normal.x +
+                               impact_normal.y * impact_normal.y *
+                                   TerI->inverse_object_scale_sq +
+                               impact_normal.z * impact_normal.z));
+      impact_normal.x *= inverse_normal_length;
+      impact_normal.y *= TerI->inverse_object_scale * inverse_normal_length;
+      impact_normal.z *= inverse_normal_length;
+    }
+    PlatImpactId = CurTerr->groups[TerI->terrain_group_index].scene_index;
+    PlatImpactNorm = impact_normal;
+    PlatImpactTer = *TerI->surface;
+    break;
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x00571ee0
