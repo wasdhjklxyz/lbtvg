@@ -157,6 +157,12 @@ typedef struct PLATSKININFO {
   i16 mirrored;
 } PLATSKININFO;
 
+typedef struct SKINMEMINFO {
+  i32 last_use;   // TerrainUpadteCnt when the slot was last used
+  i16 skin_index; // PlatSkinInfo index in the slot, or -1
+  i16 pad;
+} SKINMEMINFO;
+
 typedef struct nuvec4_s {
   f32 x;
   f32 y;
@@ -254,6 +260,7 @@ i32 NewRayCast(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_flags);
 f32 NewShadowEx(NUVEC *position, f32 a, f32 height_above, f32 height_below,
                 i32 terrain_mask);
 void NewScanRot(NUVEC *position, i32 terrain_mask);
+void SkinPlatform(TERRAIN_GROUP *group, u8 *stream, PLATSKININFO *info);
 f32 NewCast(NUVEC *position, f32 height_above, f32 roof_range);
 
 // GLOBAL: LEGOBATMAN 0x009f78f4
@@ -338,6 +345,12 @@ static i32 PlatSkinMaxSize;
 static i32 PlatSkinCnt;
 // GLOBAL: LEGOBATMAN 0x0095df6c
 static i32 PlatSkinResetTotal = -1;
+// GLOBAL: LEGOBATMAN 0x009eaef0
+static i32 PlatSkinMaxStore;
+// GLOBAL: LEGOBATMAN 0x00a28b24
+static SKINMEMINFO *SkinMemInfo;
+// GLOBAL: LEGOBATMAN 0x009f7898
+static i32 TerrainUpadteCnt;
 // GLOBAL: LEGOBATMAN 0x009eaee4
 static TERRAIN_SHAPE *ScaleTerrain;
 // GLOBAL: LEGOBATMAN 0x00a29570
@@ -743,6 +756,54 @@ NUVEC TerrainStaticMtx(PLATSKININFO *info, NUVEC *position) {
   result.y = point.y;
   result.z = point.z;
   return result;
+}
+
+// FUNCTION: LEGOBATMAN 0x00567180
+void TerrainSkinAllocate(TERRAIN_GROUP *group) {
+  i32 selected;
+  i32 candidate;
+  i32 oldest;
+  i16 previous;
+  i32 scene_index = group->scene_index;
+  SKINMEMINFO *records;
+  PLATSKININFO *infos;
+
+  if (-1 - scene_index >= PlatSkinCnt)
+    return;
+  TerrainUpadteCnt++;
+  if (group->data != NULL) {
+    selected = PlatSkinInfo[-1 - scene_index].cache_slot;
+  } else {
+    records = SkinMemInfo;
+    selected = 0;
+    if (records[0].skin_index != -1) {
+      oldest = records[0].last_use;
+      for (candidate = selected + 1; candidate < PlatSkinMaxStore;
+           candidate++) {
+        if (records[candidate].skin_index == -1) {
+          selected = candidate;
+          break;
+        }
+        if (records[candidate].last_use < oldest) {
+          oldest = records[candidate].last_use;
+          selected = candidate;
+        }
+      }
+    }
+    previous = records[selected].skin_index;
+    infos = PlatSkinInfo;
+    if (previous >= 0) {
+      CurTerr->groups[infos[previous].terrain_group].data = NULL;
+      for (candidate = 0; candidate < 16; candidate++)
+        CurTerr->index_levels[candidate].entry_count = 0;
+    }
+    group->data = infos[-1 - group->scene_index].terrain_data;
+    infos[-1 - group->scene_index].cache_slot = (i16)selected;
+    records[selected].skin_index = -1 - group->scene_index;
+    SkinPlatform(group, PlatSkinMem + PlatSkinMaxSize * selected,
+                 &infos[-(group->scene_index + 1)]);
+  }
+  SkinMemInfo[selected].last_use = TerrainUpadteCnt;
 }
 
 // FUNCTION: LEGOBATMAN 0x005672e0
