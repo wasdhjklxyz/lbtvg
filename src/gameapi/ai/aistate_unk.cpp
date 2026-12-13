@@ -148,6 +148,155 @@ struct AISYS_s {
   AIAREA_s *areas;              // 0x244
 };
 
+#include <float.h>
+
+// TCS layout, from saga-pc gameapi/ai/aisys/aisys.h
+typedef struct AIPATHNODELINK { // size 0x4
+  u8 node_index;                // 0x0
+  u8 unknown_1;                 // 0x1
+  i16 special_route_index;      // 0x2
+} AIPATHNODELINK;
+
+// TCS layout, from saga-pc gameapi/ai/aisys/aisys.h
+struct AIPATHROUTE {     // size 0x28
+  char *name;            // 0x00
+  u8 *node_routes;       // 0x04
+  u8 *node_directions;   // 0x08
+  u8 *exit_nodes;        // 0x0c
+  u8 route_count;        // 0x10
+  u8 exit_node_count;    // 0x11
+  u8 pad_12[2];          // 0x12
+  u8 **route_nodes;      // 0x14
+  u32 character_mask[4]; // 0x18
+};
+
+// TCS layout, from saga-pc gameapi/ai/aisys/aisys.h
+typedef struct AIPATHCNX {         // size 0x24
+  u32 traversal_flags[2];          // 0x00
+  u32 original_traversal_flags[2]; // 0x08
+  u8 node_indices[2];              // 0x10
+  i16 rotation;                    // 0x12
+  u16 route_mask;                  // 0x14
+  u8 open;                         // 0x16
+  u8 last_search_checksum;         // 0x17
+  f32 distance;                    // 0x18
+  f32 horizontal_distance;         // 0x1c
+  f32 max_horizontal_distance;     // 0x20
+} AIPATHCNX;
+
+// TCS layout, from saga-pc gameapi/ai/aisys/aisys.h
+struct AIPATHNODE {            // size 0x5c
+  char *name;                  // 0x00
+  NUVEC position;              // 0x04
+  f32 radius;                  // 0x10
+  f32 radius_squared;          // 0x14
+  f32 min_height;              // 0x18
+  f32 min_height_offset;       // 0x1c
+  f32 max_height;              // 0x20
+  f32 max_height_offset;       // 0x24
+  u8 connection_count;         // 0x28
+  u8 flags;                    // 0x29
+  u8 has_special;              // 0x2a
+  u8 runtime_flags;            // 0x2b
+  i16 path_flags;              // 0x2c
+  u8 distance_cache_nodes[2];  // 0x2e
+  u8 special_route_index;      // 0x30
+  u8 pad_31[3];                // 0x31
+  AIPATHCNX **connections;     // 0x34
+  f32 distance_cache[2];       // 0x38
+  nuhspecial_s special_handle; // 0x40
+  NUVEC special_position;      // 0x4c
+  u16 route_membership_mask;   // 0x58
+  u16 route_boundary_mask;     // 0x5a
+};
+
+// TCS layout, from saga-pc gameapi/ai/aisys/aisys.h
+typedef struct AIPATH {             // size 0xa8
+  char name[0x10];                  // 0x00
+  u8 node_count;                    // 0x10
+  u8 flags;                         // 0x11
+  u16 connection_count;             // 0x12
+  u8 route_count;                   // 0x14
+  u8 index;                         // 0x15
+  u8 unknown_16[2];                 // 0x16
+  u8 updated_node_bits[0x20];       // 0x18
+  u8 previous_inside_node_bits[32]; // 0x38
+  u8 inside_node_bits[0x20];        // 0x58
+  u8 search_checksum;               // 0x78
+  u8 search_reset_node;             // 0x79
+  u8 special_route_count;           // 0x7a
+  u8 unknown_7b;                    // 0x7b
+  AIPATHNODE *nodes;                // 0x7c
+  AIPATHCNX *connections;           // 0x80
+  u8 **route_matrix;                // 0x84
+  AIPATHROUTE *routes;              // 0x88
+  AIPATHNODELINK *special_routes;   // 0x8c
+  NUVEC bounds_min;                 // 0x90
+  NUVEC bounds_max;                 // 0x9c
+} AIPATH;
+
+void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+
+void NuVecScale(nuvec_s *out, nuvec_s *v, float s);
+
+void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+
+// from saga-pc gameapi/aisysall.c
+// FUNCTION: LEGOBATMAN 0x006a6410
+void AIPathCalcExtents(AIPATH *path) {
+  NUVEC delta;
+  NUVEC corner;
+  i32 index;
+  path->bounds_min.x = FLT_MAX;
+  path->bounds_min.y = FLT_MAX;
+  path->bounds_min.z = FLT_MAX;
+  path->bounds_max.x = -FLT_MAX;
+  path->bounds_max.y = -FLT_MAX;
+  path->bounds_max.z = -FLT_MAX;
+  for (index = 0; index < path->node_count; ++index) {
+    AIPATHNODE *node = &path->nodes[index];
+    corner.x = node->position.x - node->radius;
+    corner.y = node->min_height;
+    corner.z = node->position.z - node->radius;
+    if (corner.x < path->bounds_min.x) {
+      path->bounds_min.x = corner.x;
+    }
+    if (corner.y < path->bounds_min.y) {
+      path->bounds_min.y = corner.y;
+    }
+    if (corner.z < path->bounds_min.z) {
+      path->bounds_min.z = corner.z;
+    }
+    corner.x = node->radius + node->position.x;
+    corner.y = node->max_height;
+    corner.z = node->radius + node->position.z;
+    if (corner.x > path->bounds_max.x) {
+      path->bounds_max.x = corner.x;
+    }
+    if (corner.y > path->bounds_max.y) {
+      path->bounds_max.y = corner.y;
+    }
+    if (corner.z > path->bounds_max.z) {
+      path->bounds_max.z = corner.z;
+    }
+  }
+  NuVecSub(&delta, &path->bounds_max, &path->bounds_min);
+  NuVecScale(&delta, &delta, 0.1f);
+  NuVecSub(&path->bounds_min, &path->bounds_min, &delta);
+  NuVecAdd(&path->bounds_max, &path->bounds_max, &delta);
+}
+
+// from saga-pc gameapi/aisysall.c
+// FUNCTION: LEGOBATMAN 0x006a65a0
+i32 AIPathCheckExtents(AIPATH *path, NUVEC *position) {
+  if (position->x < path->bounds_min.x || position->y < path->bounds_min.y ||
+      position->z < path->bounds_min.z || position->x > path->bounds_max.x ||
+      position->y > path->bounds_max.y || position->z > path->bounds_max.z) {
+    return 0;
+  }
+  return 1;
+}
+
 // FUNCTION: LEGOBATMAN 0x006a9ac0
 AILOCATOR_s *AIPathFindLocator(AISYS_s *sys, char *name) {
   if (sys != NULL) {

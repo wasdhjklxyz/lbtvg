@@ -151,6 +151,171 @@ void NuRndrGradRectUV2di(i32 x, i32 y, i32 width, i32 height, f32 u0, f32 v0,
                          f32 u1, f32 v1, i32 *colours, numtl_s *material);
 void NuRndrEndScene();
 
+#include "../nu2api/nu3d/nuspecial.h"
+
+#include "../nu2api/numath/numtx.h"
+
+#include "../nu2api/numath/nuvec.h"
+
+i32 NuSpecialDrawAtAlpha(nuhspecial_s *, NUMTX *, f32);
+
+void NuMtxSetScale(numtx_s *m, nuvec_s *s);
+
+int NuSpecialExistsFn(nuhspecial_s *sp);
+
+extern nuhspecial_s FadeLoop_ObjHSpecial;
+
+extern struct NUGSCN_s *FadeLoop_ObjScene;
+
+// from saga-pc legoapi/screen.cpp
+// FUNCTION: LEGOBATMAN 0x005a3ef0
+void FadeLoop_DrawObj(float alpha) {
+  if (FadeLoop_ObjScene != NULL && NuSpecialExistsFn(&FadeLoop_ObjHSpecial)) {
+    NUVEC scale = {0.125f, 0.125f, 0.125f};
+    NUMTX matrix;
+    NuMtxSetScale(&matrix, &scale);
+    matrix.m32 = 1.0f;
+    NuSpecialDrawAtAlpha(&FadeLoop_ObjHSpecial, &matrix, alpha);
+  }
+}
+
+#include "../nu2api/numath/nuvec4.h"
+
+// TCS layout, from saga-pc nu2api/nu3d/nugscn.h
+typedef struct nuvisibilityresult_s {                 // size 0x2c
+  i32 instance_count;                                 // 0x00
+  struct nuvisioctree_s *octree;                      // 0x04
+  struct NUGSCN_s *source_scene;                      // 0x08
+  struct visibility_occlusion_grid_s *occlusion_data; // 0x0c
+  u8 unknown_10[4];                                   // 0x10
+  struct visibility_instance_tree_s *instance_tree;   // 0x14
+  void *portal_marker;                                // 0x18
+  u8 *portal_bits;                                    // 0x1c
+  u8 *clip_results;                                   // 0x20
+  u8 *instance_tree_bits;                             // 0x24
+  u32 flags;                                          // 0x28
+} NUVISIBILITYRESULT;
+
+// TCS layout, from saga-pc nu2api/nu3d/nugscn.h
+typedef struct nugscn_instance_bounds_s { // size 0x20
+  NUVEC4 center;                          // 0x00
+  NUVEC4 extent;                          // 0x10
+} NUGSCN_INSTANCE_BOUNDS;
+
+// TCS layout, from saga-pc nu2api/nu3d/nugscn.h
+typedef struct NUGSCN_s {                                    // size 0x20c
+  i32 *texture_ids;                                          // 0x000
+  i32 texture_count;                                         // 0x004
+  struct nutexdim_s **textures;                              // 0x008
+  struct numtl_s **materials;                                // 0x00c
+  i32 material_count;                                        // 0x010
+  i32 num_objects;                                           // 0x014
+  struct nugobj_s **objects;                                 // 0x018
+  i32 num_instances;                                         // 0x01c
+  struct nuinstance_s *instances;                            // 0x020
+  i32 special_count;                                         // 0x024
+  struct nuspecial_legacy_s *specials;                       // 0x028
+  u32 unknown_002c;                                          // 0x02c
+  i32 spline_count;                                          // 0x030
+  struct nugspline_s *splines;                               // 0x034
+  u32 unknown_0038[2];                                       // 0x038
+  struct NUGSCN_s **additional_scenes;                       // 0x040
+  i32 frame_reset_marker;                                    // 0x044
+  i16 num_instance_animations;                               // 0x048
+  i16 num_instance_animation_data;                           // 0x04a
+  struct nuinstanim_s *instance_animations;                  // 0x04c
+  struct numtx_s *instance_animation_matrices;               // 0x050
+  void **instance_animation_data;                            // 0x054
+  i32 num_instance_ids;                                      // 0x058
+  void *instance_ids;                                        // 0x05c
+  i32 num_texture_anims;                                     // 0x060
+  struct SCENE_INGEST_TEXTURE_ANIMATION *texture_animations; // 0x064
+  u16 *texture_anim_ids;                                     // 0x068
+  i32 max_portals;                                           // 0x06c
+  struct NUPORTAL *portals;                                  // 0x070
+  i32 num_rooms;                                             // 0x074
+  struct NUGSCNROOM_s *rooms;                                // 0x078
+  u32 unknown_007c[8];                                       // 0x07c
+  struct NUPORTAL_FRUSTUM *portal_frusta[16];                // 0x09c
+  i32 num_portal_frusta;                                     // 0x0dc
+  i32 camera_room;                                           // 0x0e0
+  i32 portal_depth;                                          // 0x0e4
+  u32 unknown_e8[2];                                         // 0x0e8
+  i32 sphere_count;                                          // 0x0f0
+  i32 portal_instance_count;                                 // 0x0f4
+  struct NUPORTALSPHERE *portal_spheres;                     // 0x0f8
+  NUGSCN_INSTANCE_BOUNDS *portal_boxes;                      // 0x0fc
+  u32 unknown_100[4];                                        // 0x100
+  struct nudisplay_list_s *display_list;                     // 0x110
+  u32 unknown_0114[3];                                       // 0x114
+  NUVISIBILITYRESULT visibility;                             // 0x120
+  u32 unknown_014c[3];                                       // 0x14c
+  i32 shader_texture_animation_enabled;                      // 0x158
+  u32 unknown_015c[3];                                       // 0x15c
+  i32 character_version_selector;                            // 0x168
+  u32 unknown_016c[0x19];                                    // 0x16c
+  struct SCENE_FIXUP_NATIVE *native_scene;                   // 0x1d0
+
+  struct {                                       // size 0xc
+    u8 *data;                                    // 0x1d4
+    u32 size;                                    // 0x1d8
+    u32 unknown_08;                              // 0x1dc
+  } ingest;                                      // 0x1d4
+  struct nugscn_anim_lookup_s *end_frame_lookup; // 0x1e0
+  u32 unknown_01e4[4];                           // 0x1e4
+  u32 legacy_format;                             // 0x1f4
+  u32 unknown_01f8[5];                           // 0x1f8
+} NUGSCN;
+
+void NuGScnUpdate(NUGSCN *scene, f32 delta);
+
+extern struct NUGSCN_s *backdrop_scene;
+
+// from saga-pc legoapi/screen.cpp
+// FUNCTION: LEGOBATMAN 0x005a44b0
+void BackDrop_Update(f32 dt) {
+  if (backdrop_scene != NULL) {
+    NuGScnUpdate(backdrop_scene, (f32)(dt * 60.0));
+  }
+}
+
+void NuGScnRemove(NUGSCN *);
+
+// from saga-pc legoapi/screen.cpp
+// FUNCTION: LEGOBATMAN 0x005a4600
+void BackDrop_Dump(void) {
+  if (backdrop_scene != NULL) {
+    NuGScnRemove(backdrop_scene);
+  }
+}
+
+// from saga-pc legoapi/screen.cpp
+// FUNCTION: LEGOBATMAN 0x005a51e0
+void KeepPointOnScreen(NUVEC *position, NUVEC *velocity) {
+  if ((f64)position->x < (f64)-0.85f) {
+    position->x = -0.85f;
+    if (velocity != NULL) {
+      velocity->x = 0.0f;
+    }
+  } else if ((f64)position->x > (f64)0.85f) {
+    position->x = 0.85f;
+    if (velocity != NULL) {
+      velocity->x = 0.0f;
+    }
+  }
+  if ((f64)position->y < (f64)-0.85f) {
+    position->y = -0.85f;
+    if (velocity != NULL) {
+      velocity->y = 0.0f;
+    }
+  } else if ((f64)position->y > (f64)0.85f) {
+    position->y = 0.85f;
+    if (velocity != NULL) {
+      velocity->y = 0.0f;
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x005a5990
 void NeedScreenGrab(i32 needed) { ScreenGrabNeeded = needed != 0; }
 
@@ -188,4 +353,82 @@ void Unk_InlineUser_Hs_005a3b70(f32 *v, i32 i) { NuPrim2DAddCLR((u32)i); }
 void Unk_InlineUser_Hs_005a3be0(f32 *v, i32 i) {
   NuPrimPushCoordSystemInline(i);
   NuPrimPopCoordSystemInline();
+}
+
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+
+extern "C" f32 ScreenPauseFadeSpeed;
+
+extern f32 FRAMETIME;
+
+extern "C" f32 pause_fade;
+
+extern i32 NetPaused;
+
+extern i32 Paused;
+
+extern i32 screendump;
+
+extern i32 editor_active;
+
+// from saga-pc legoapi/screen.cpp
+// FUNCTION: LEGOBATMAN 0x005a5ac0
+extern "C" void DrawPauseFade(void) {
+  if (editor_active != 0 || screendump != 0) {
+    return;
+  }
+  if (Paused == 0 && NetPaused == 0) {
+    pause_fade = MAX(pause_fade - FRAMETIME * ScreenPauseFadeSpeed, 0.0f);
+  } else {
+    pause_fade = MIN(FRAMETIME * ScreenPauseFadeSpeed + pause_fade, 1.0f);
+  }
+}
+
+// TCS layout, from saga-pc nu2api/nu3d/nucamera.h
+typedef struct nucamera_s { // size 0x78
+  NUMTX mtx;                // 0x00
+  f32 fov;                  // 0x40
+  f32 aspect;               // 0x44
+  f32 near_clip;            // 0x48
+  f32 far_clip;             // 0x4c
+  f32 projection_offset_x;  // 0x50
+  f32 projection_offset_y;  // 0x54
+  f32 projection_scale_x;   // 0x58
+  f32 projection_scale_y;   // 0x5c
+  f32 near_clip_override;   // 0x60
+  f32 far_clip_override;    // 0x64
+  f32 portal_nearclip;      // 0x68
+  NUVEC scale;              // 0x6c
+} NUCAMERA;
+
+void BackDrop_Draw(f32, i32);
+
+void NuRndrGradClear(i32 clear_flags, i32 top_colour, i32 bottom_colour,
+                     f32 alpha);
+
+extern i32 back_rgba[2];
+
+void NuCameraSet(NUCAMERA *camera);
+
+extern NUMTX NuMtxSetIdentityTemplate;
+
+extern struct nucamera_s *pNuCam;
+
+// from saga-pc legoapi/screen.cpp
+// FUNCTION: LEGOBATMAN 0x005a5fb0
+extern "C" void NoRender(void) {
+  pNuCam->mtx = NuMtxSetIdentityTemplate;
+  NuCameraSet(pNuCam);
+  NuRndrBeginScene(1);
+  if (back_rgba[0] == back_rgba[1]) {
+    NuRndrClear(0xf00, back_rgba[0], 1.0f);
+  } else {
+    NuRndrGradClear(0xf00, back_rgba[0], back_rgba[1], 1.0f);
+  }
+  if (MainRenderTime != 1.0f) {
+    BackDrop_Draw(1.0f - MainRenderTime, 0);
+  }
+  NuRndrEndScene();
 }

@@ -79,6 +79,18 @@ int sprintf(char *buf, const char *fmt, ...);
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
 numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special);
 
+extern i32 CHARCOUNT;
+
+extern MINIKIT **Char_MiniKit;
+
+// from saga-pc legoapi/minikits.cpp
+// FUNCTION: LEGOBATMAN 0x00647020
+void MiniKits_Init(VARIPTR *buffer, VARIPTR *end) {
+  buffer->addr = (buffer->addr + 3) & ~3u;
+  Char_MiniKit = (MINIKIT **)buffer->void_ptr;
+  buffer->addr += (u32)CHARCOUNT * 4u;
+}
+
 // from saga legoapi/gizmo/base/gizmo_sys.cpp
 // STUB: LEGOBATMAN 0x00647150
 // logic and layout right; orig pushes esi only after the gscn test (cmp
@@ -127,4 +139,51 @@ void MiniKit_InitPieces(MINIKIT *minikit, i32 count, variptr_u *buf,
 void Unk_InlineUser_carrying_unk(f32 *v, f32 a, i32 i) {
   v[0] = NuSinApprox(i);
   NuVec4Set(v, a, a, a, a);
+}
+
+#include <stddef.h>
+
+extern "C" void NuRndrEndReflectionRender(void);
+
+void NuRndrStartReflectionRender(i32);
+
+i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane,
+                     numtx_s *result);
+
+int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
+
+void NuMtxMul(numtx_s *m, numtx_s *m0, numtx_s *m1);
+
+int NuSpecialExistsFn(nuhspecial_s *sp);
+
+// from saga-pc legoapi/minikits.cpp
+// FUNCTION: LEGOBATMAN 0x00647310
+void CharMiniKit_Draw(i32 id, NUMTX *matrix, i32 reflection_axis,
+                      f32 reflection_plane, f32 reflection_height) {
+  MINIKIT *kit;
+  i32 i;
+  if (Char_MiniKit == NULL) {
+    return;
+  }
+  kit = Char_MiniKit[id];
+  if (kit == NULL) {
+    return;
+  }
+  for (i = 0; i < kit->piece_count; ++i) {
+    NUMTX draw_matrix;
+    NUMTX reflected;
+    if (NuSpecialExistsFn(&kit->pieces[i].special) == 0) {
+      continue;
+    }
+    draw_matrix = kit->pieces[i].matrix;
+    NuMtxMul(&draw_matrix, &draw_matrix, matrix);
+    NuSpecialDrawAt(&kit->pieces[i].special, &draw_matrix);
+    if (reflection_axis != 0 && reflection_plane != 2000000.0f &&
+        MatrixReflection(&draw_matrix, reflection_axis, reflection_plane,
+                         reflection_height, &reflected) != 0) {
+      NuRndrStartReflectionRender(0);
+      NuSpecialDrawAt(&kit->pieces[i].special, &reflected);
+      NuRndrEndReflectionRender();
+    }
+  }
 }

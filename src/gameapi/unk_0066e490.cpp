@@ -226,6 +226,40 @@ i32 Plug_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
   return 1;
 }
 
+#include "../nu2api/numath/numtx.h"
+
+// TCS layout, from saga-pc legoapi/gizmos/door/plugs.h
+typedef struct carry_plug_s { // size 0x34
+  char name[16];              // 0x00
+  NUVEC position;             // 0x10
+  u16 rotation_x;             // 0x1c
+  u16 rotation_y;             // 0x1e
+  u16 rotation_z;             // 0x20
+  u8 enabled;                 // 0x22
+  u8 active : 1;              // 0x23:0
+  u8 visible : 1;             // 0x23:1
+  u8 plugged : 1;             // 0x23:2
+  u8 unknown_23 : 5;          // 0x23:3
+  u8 unknown_24[0x10];        // 0x24
+} CARRY_PLUG;
+
+void NuMtxTranslate(numtx_s *m, nuvec_s *v);
+
+void NuMtxRotateX(numtx_s *m, i32 a);
+
+void NuMtxRotateZ(numtx_s *m, i32 a);
+
+void NuMtxSetRotationY(numtx_s *m, i32 a);
+
+// from saga-pc legoapi/plugs.cpp
+// FUNCTION: LEGOBATMAN 0x0066e980
+void Plug_MakeDrawMtx(CARRY_PLUG *plug, NUMTX *matrix) {
+  NuMtxSetRotationY(matrix, plug->rotation_y);
+  NuMtxRotateZ(matrix, plug->rotation_z);
+  NuMtxRotateX(matrix, plug->rotation_x);
+  NuMtxTranslate(matrix, &plug->position);
+}
+
 // FUNCTION: LEGOBATMAN 0x0066ec30
 void Plugs_Draw(void *world, void *unused, f32 dt) {}
 

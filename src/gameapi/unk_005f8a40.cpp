@@ -26,3 +26,7 @@ void Unk_InlineUser_005f8a40(f32 *v, f32 a, i32 i) {
 // Keeps the header-static copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_unk_005f8a40(f32 *v, f32 a, i32 i) { v[2] = NuFabs(a); }
+
+// from saga-pc legoapi/surfaces.cpp
+// FUNCTION: LEGOBATMAN 0x005f8b10
+void SurfaceMaskOn(u32 *surface_mask) { *surface_mask = 0x20; }

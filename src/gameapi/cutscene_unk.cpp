@@ -533,3 +533,249 @@ void CS_fadefog(NUFPAR *parser) { CS_fade(parser, 1); }
 void Unk_InlineUser_cutscene_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
+
+#include "../nu2api/nu3d/nuspecial.h"
+
+#include "../nu2api/numath/nuvec.h"
+
+#include <stddef.h>
+
+// TCS layout, from saga-pc legoapi/legoapi_types.h
+typedef struct CUT_LOAD_SUBTITLE { // size 0x28
+  i16 text_id;                     // 0x00
+  u8 red;                          // 0x02
+  u8 green;                        // 0x03
+  u8 blue;                         // 0x04
+  u8 alpha;                        // 0x05
+  u8 alignment;                    // 0x06
+  u8 unknown_07;                   // 0x07
+  f32 start_frame;                 // 0x08
+  f32 end_frame;                   // 0x0c
+  f32 x;                           // 0x10
+  f32 y;                           // 0x14
+  f32 x_scale;                     // 0x18
+  f32 y_scale;                     // 0x1c
+  f32 max_width;                   // 0x20
+  f32 fade_time;                   // 0x24
+} CUT_LOAD_SUBTITLE;
+
+// TCS layout, from saga-pc legoapi/legoapi_types.h
+typedef struct CUT_LOAD_FADE_FOG { // size 0x10
+  f32 frame;                       // 0x0
+  f32 near_distance;               // 0x4
+  f32 far_distance;                // 0x8
+  f32 value;                       // 0xc
+} CUT_LOAD_FADE_FOG;
+
+// TCS layout, from saga-pc legoapi/legoapi_types.h
+typedef struct CUT_LOAD_TEXANIM { // size 0x8
+  f32 frame;                      // 0x0
+  i32 index;                      // 0x4
+} CUT_LOAD_TEXANIM;
+
+// TCS layout, from saga-pc legoapi/legoapi_types.h
+typedef struct CUT_LOAD_SFX { // size 0x14
+  i16 id;                     // 0x00
+  u8 flags;                   // 0x02
+  u8 unknown_03;              // 0x03
+  f32 frame;                  // 0x04
+  NUVEC position;             // 0x08
+} CUT_LOAD_SFX;
+
+// TCS layout, from saga-pc legoapi/legoapi_types.h
+typedef struct cut_player_state_s { // size 0x10
+  nuhspecial_s special;             // 0x0
+
+  union { // size 0x1
+    u8 flags;
+
+    struct {              // size 0x1
+      u8 on : 1;          // 0xc:0
+      u8 off : 1;         // 0xc:1
+      u8 end_anim : 1;    // 0xc:2
+      u8 unused_bits : 5; // 0xc:3
+    };
+  }; // 0xc
+} CUT_PLAYER_STATE;
+
+// TCS layout, from saga-pc legoapi/legoapi_types.h
+typedef struct cutinfo_s {                // size 0x190
+  void *scene;                            // 0x000
+  struct instnugcutscene_s *instance;     // 0x004
+  char name[64];                          // 0x008
+  CUT_PLAYER_STATE *player_states;        // 0x048
+  u8 player_state_count;                  // 0x04c
+  u8 unknown_4d[3];                       // 0x04d
+  u32 flags;                              // 0x050
+  f32 previous_frame;                     // 0x054
+  f32 current_frame;                      // 0x058
+  f32 frames_per_second;                  // 0x05c
+  f32 burnout_threshold;                  // 0x060
+  f32 burnout_intensity;                  // 0x064
+  f32 burnout_flare;                      // 0x068
+  f32 camera_near_clip;                   // 0x06c
+  CUT_LOAD_SFX sfx[6];                    // 0x070
+  u16 camera_far_clip;                    // 0x0e8
+  i16 legacy_music_index;                 // 0x0ea
+  i16 skip_level;                         // 0x0ec
+  u8 linked_audio;                        // 0x0ee
+  u8 blob_shadow_alpha;                   // 0x0ef
+  u8 blob_shadow_fade_near;               // 0x0f0
+  u8 blob_shadow_fade_far;                // 0x0f1
+  u8 reflection_range;                    // 0x0f2
+  i8 debris_render_group;                 // 0x0f3
+  char door_name[16];                     // 0x0f4
+  char next_cutscene[64];                 // 0x104
+  CUT_LOAD_TEXANIM texture_animations[4]; // 0x144
+  CUT_LOAD_FADE_FOG fade_fog[2];          // 0x164
+  CUT_LOAD_SUBTITLE *subtitle_data;       // 0x184
+  u16 subtitle_count;                     // 0x188
+  u8 end_flags;                           // 0x18a
+  u8 subtitle_shown;                      // 0x18b
+  i32 music_handle;                       // 0x18c
+} CUTINFO;
+
+// TCS layout, from saga-pc legoapi/legoapi_types.h
+struct cutsys_s {      // size 0xc
+  CUTINFO **records;   // 0x0
+  i32 count;           // 0x4
+  u32 *character_bits; // 0x8
+};
+
+// TCS layout, from saga-pc legoapi/legoapi_types.h
+typedef struct cutsys_s CUTSYS;
+
+// from saga-pc legoapi/cutscenes.cpp
+// FUNCTION: LEGOBATMAN 0x0061afb0
+void *CutScene_FindInst(CUTSYS *system, char *name) {
+  if (system == NULL) {
+    return NULL;
+  }
+  for (i32 index = 0; index < system->count; ++index) {
+    if (NuStrICmp(system->records[index]->name, name) == 0) {
+      return system->records[index]->instance;
+    }
+  }
+  return NULL;
+}
+
+// from saga-pc legoapi/cutscenes.cpp
+// FUNCTION: LEGOBATMAN 0x0061b000
+CUTINFO *CutScene_Find(CUTSYS *system, char *name) {
+  i32 index;
+
+  if (system != NULL && name != NULL) {
+    for (index = 0; index < system->count; ++index) {
+      if (NuStrICmp(system->records[index]->name, name) == 0) {
+        return system->records[index];
+      }
+    }
+  }
+  return NULL;
+}
+
+void NuGCutSceneDestroy(void *);
+
+void instNuGCutSceneDestroy(struct instnugcutscene_s *);
+
+// from saga-pc legoapi/cutscenes.cpp
+// FUNCTION: LEGOBATMAN 0x0061b5b0
+void CutScenes_Destroy(CUTSYS *system) {
+  i32 i;
+  if (system == NULL) {
+    return;
+  }
+  for (i = 0; i < system->count; ++i) {
+    if (system->records[i]->instance != NULL) {
+      instNuGCutSceneDestroy(system->records[i]->instance);
+      system->records[i]->instance = NULL;
+    }
+  }
+  for (i = 0; i < system->count; ++i) {
+    if (system->records[i]->scene != NULL) {
+      NuGCutSceneDestroy(system->records[i]->scene);
+      system->records[i]->scene = NULL;
+    }
+  }
+}
+
+// TCS layout, from saga-pc legoapi/cutscenes/cutscenes.h
+typedef struct cut_player_clip_config_s { // size 0x44
+  i16 level_id;                           // 0x00
+  u8 type;                                // 0x02
+  i8 guest_episode;                       // 0x03
+  char name[64];                          // 0x04
+} CUT_PLAYER_CLIP_CONFIG;
+
+// TCS layout, from saga-pc legoapi/cutscenes/cutscenes.h
+typedef struct CUT_PLAYER_ACTIVE { // size 0x20
+  CUT_PLAYER_CLIP_CONFIG *clips;   // 0x00
+  CUT_PLAYER_CLIP_CONFIG *active;  // 0x04
+  u16 clip_count;                  // 0x08
+  i16 return_door;                 // 0x0a
+  i16 *clip_text;                  // 0x0c
+  i16 *intro_text;                 // 0x10
+  i16 *midtro_text;                // 0x14
+  i16 *outro_text;                 // 0x18
+  i16 *ending_text;                // 0x1c
+} CUT_PLAYER_ACTIVE;
+
+extern struct CUT_PLAYER_ACTIVE *CutScenePlayer;
+
+// from saga-pc legoapi/cutscenes.cpp
+// FUNCTION: LEGOBATMAN 0x0061d710
+void CutScenePlayer_Reset(void) {
+  if (CutScenePlayer != NULL) {
+    CutScenePlayer->active = NULL;
+  }
+}
+
+// from saga-pc legoapi/cutscenes.cpp
+// FUNCTION: LEGOBATMAN 0x0061d760
+void *CutScenePlayer_Active(void) {
+  return CutScenePlayer != NULL ? CutScenePlayer->active : NULL;
+}
+
+// TCS layout, from saga-pc legoapi/text_tables.h
+typedef struct CUT_PLAYER_INST_ANIM {
+  u8 unknown_00[0x4c];
+  f32 time;
+  u32 flags;
+} CUT_PLAYER_INST_ANIM;
+
+nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
+
+f32 NuSpecialGetAnimEndFrame(nuhspecial_s *special);
+
+extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
+
+// from saga-pc legoapi/cutscenes.cpp
+// FUNCTION: LEGOBATMAN 0x0061dca0
+void CutScenePlayer_SetObjects(CUTINFO *owner) {
+  // MATCH-EXCEPTION: owner->player_states at each use; a local copy lets VC8
+  // pack the end frame into the dead parameter slot.
+  i32 i;
+  if (CutScenePlayer == NULL || CutScenePlayer->active == NULL) {
+    return;
+  }
+  if (owner->player_states == NULL) {
+    return;
+  }
+  for (i = 0; i < owner->player_state_count; ++i) {
+    u8 flags = owner->player_states[i].flags;
+    if ((flags & 1) != 0) {
+      NuSpecialSetVisibility(&owner->player_states[i].special, 1);
+    } else if ((flags & 2) != 0) {
+      NuSpecialSetVisibility(&owner->player_states[i].special, 0);
+    } else if ((flags & 4) != 0) {
+      f32 time = NuSpecialGetAnimEndFrame(&owner->player_states[i].special);
+      CUT_PLAYER_INST_ANIM *animation =
+          (CUT_PLAYER_INST_ANIM *)NuSpecialGetInstAnim(
+              &owner->player_states[i].special);
+      if (animation != NULL) {
+        animation->flags |= 1;
+        animation->time = time;
+      }
+    }
+  }
+}

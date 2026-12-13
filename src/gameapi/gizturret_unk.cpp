@@ -680,3 +680,44 @@ ADDGIZMOTYPE *GizTurrets_RegisterGizmo(i32 type_id) {
   turret_gizmotype_id = type_id;
   return &addtype;
 }
+
+// TCS layout, from saga-pc legoapi/gizmo/base/gizmessage.h
+typedef struct gizaimessage_s { // size 0x38
+  NULISTLNK links;              // 0x00
+  char name[32];                // 0x08
+  f32 value;                    // 0x28
+  i8 output_values[8];          // 0x2c
+  i8 output_count;              // 0x34
+  u8 unknown_35;                // 0x35
+  u16 flags;                    // 0x36
+} GIZAIMESSAGE;
+
+// TCS layout, from saga-pc legoapi/gizmo/base/gizmessage.h
+typedef struct gizaimessagesys_s { // size 0x18
+  i32 count;                       // 0x00
+  GIZAIMESSAGE *messages;          // 0x04
+  NULISTHDR free_list;             // 0x08
+  NULISTHDR active_list;           // 0x10
+} GIZAIMESSAGESYS;
+
+void *AISysBufferAlloc(VARIPTR *cursor, VARIPTR *end, u32 size);
+
+void ResetGizAIMessageSys(GIZAIMESSAGESYS *sys);
+
+// from saga-pc legoapi/gizmessage.cpp
+// FUNCTION: LEGOBATMAN 0x00663770
+GIZAIMESSAGESYS *CreateGizAIMessageSys(VARIPTR *buffer, VARIPTR *buffer_end,
+                                       i32 count) {
+  GIZAIMESSAGESYS *sys = (GIZAIMESSAGESYS *)AISysBufferAlloc(
+      buffer, buffer_end, sizeof(GIZAIMESSAGESYS));
+  if (sys != NULL) {
+    memset(sys, 0, sizeof(GIZAIMESSAGESYS));
+    sys->messages = (GIZAIMESSAGE *)AISysBufferAlloc(
+        buffer, buffer_end, (u32)count * sizeof(GIZAIMESSAGE));
+    if (sys->messages != NULL) {
+      sys->count = count;
+      ResetGizAIMessageSys(sys);
+    }
+  }
+  return sys;
+}
