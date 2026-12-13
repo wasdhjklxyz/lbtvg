@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Find our functions that saga-pc already has, byte for byte.
 
-    tools/sagapc_match.py [-o hits.tsv]
+    tools/sagapc_match.py [-o hits.tsv] [--names]
 
 saga-pc (ref/saga-pc: TCS PC, same engine, VC8 SP1) names and sources
 nearly all of its functions. This compiles each of its units with its own
@@ -16,8 +16,16 @@ every call target we already have a name for must be the same function
 saga-pc calls. Some saga-pc names are its own guesses: "in saga" means the
 name is also in ref/saga (TCS Android, built with symbols), so it's real.
 Prints counts; -o writes one line per hit.
+
+--names rewrites tools/symbols/sagapc-names.csv: for every address with no
+Mac name whose saga-pc hit is unique and agrees, the name, as method
+saga-pc (also in ref/saga: real) or saga-pc-guess (saga-pc's own: a hint,
+flagged like the Mac order/gapfill pairings). tools/progress.py load() reads
+it, so the todo list, make next and make brief see these names. Wrong one?
+List the address in tools/symbols/rejected.txt (dropped here too) or give
+the right name in confirmed.txt (a Mac-side name always wins).
 """
-import argparse, json, os, re, subprocess, sys
+import argparse, csv, json, os, re, subprocess, sys
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -68,6 +76,7 @@ def short(name):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("-o", type=Path, help="write the hits here as TSV")
+    ap.add_argument("--names", action="store_true", help=f"rewrite {progress.SAGAPC_NAMES.relative_to(ROOT)}")
     args = ap.parse_args()
 
     man = manifest.load()
@@ -80,7 +89,8 @@ def main():
         by_len[n].append(m)
 
     funcs, lib, names, state = progress.load()
-    known = {a: short(n) for a, n in names.items()}
+    mac = {a: n for a, n in names.items() if not progress.METHOD.get(a, "").startswith("saga-pc")}
+    known = {a: short(n) for a, n in mac.items()}  # not our own saga-pc names: the test stays the same
     known.update({a: short(n) for a, (_, n) in funcs.items() if a in lib})
 
     def target(t):  # through the incremental-link thunk
@@ -114,13 +124,15 @@ def main():
     def kind(a):
         if a in lib:
             return "library"
-        return state.get(a) or ("named" if a in names else "unnamed")
+        if state.get(a) in (progress.MATCHED, progress.STUB):
+            return state[a]
+        return "named" if a in mac else "unnamed"  # with or without a ghidra entry
 
     saga = progress.saga_bodies()
     rows = []
     for a, n, unit, name, st, agree in sorted(hits):
         unique = len(per_fn[unit, name]) == 1 and len(per_addr[a]) == 1
-        rows.append((a, n, kind(a), names.get(a, ""), unit, name, st, unique, agree, short(name) in saga))
+        rows.append((a, n, kind(a), mac.get(a, ""), unit, name, st, unique, agree, short(name) in saga))
     if args.o:
         with open(args.o, "w") as f:
             f.write("# addr\tlen\tours\tour name\tsaga-pc unit\tsaga-pc function\tsaga-pc status\tunique\t"
@@ -128,6 +140,22 @@ def main():
             for a, n, k, ours, unit, name, st, *flags in rows:
                 f.write(f"{a:08x}\t{n}\t{k}\t{ours}\t{unit}\t{name}\t{st}\t"
                         + "\t".join("yes" if x else "no" for x in flags) + "\n")
+
+    if args.names:
+        rejected = {int(line.split()[0], 16) for line in open(ROOT / "tools/symbols/rejected.txt")
+                    if line.strip() and not line.startswith("#")}
+        out = {}
+        for a, n, k, ours, unit, name, st, unique, agree, real in rows:
+            if unique and agree and a not in mac and a not in lib and a not in rejected:
+                out[a] = (short(name), "saga-pc" if real else "saga-pc-guess")
+        with open(progress.SAGAPC_NAMES, "w") as f:
+            f.write("# written by tools/sagapc_match.py --names: saga-pc (also in ref/saga) or "
+                    "saga-pc-guess (a hint); a Mac name in pc-names.csv wins\n")
+            w = csv.writer(f, lineterminator="\n")  # templates and operators keep their full signature: quoted
+            w.writerow(["pc_addr", "name", "method"])
+            w.writerows([f"{a:08x}", n, m] for a, (n, m) in sorted(out.items()))
+        print(f"wrote {progress.SAGAPC_NAMES.relative_to(ROOT)}: {len(out)} names, "
+              f"{sum(1 for _, m in out.values() if m == 'saga-pc-guess')} of them guesses")
 
     addrs = {}
     for r in rows:  # per address: unique and agreeing if any hit there is

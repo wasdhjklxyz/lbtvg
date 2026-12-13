@@ -8,7 +8,8 @@
     tools/new.py random any          a random todo of any kind
 
 1. Name: from src/ if already written (then it just says where), else the
-   Mac name (tools/symbols/pc-names.csv), else FUN_<addr>.
+   Mac name (tools/symbols/pc-names.csv), else saga-pc's
+   (tools/symbols/sagapc-names.csv), else FUN_<addr>.
 2. File, by evidence, strongest first:
    - written neighbours on both sides in the same file (functions of one
      source file are contiguous in the exe) -> that file
@@ -332,11 +333,14 @@ def main(argv):
         print(f"  make match FUNC=0x{addr:08x}")
         return
     rows = {int(r["pc_addr"], 16): r for r in csv.DictReader(open(ROOT / "tools/symbols/pc-names.csv"))}
+    pc = ROOT / "tools/symbols/sagapc-names.csv"
+    for r in csv.DictReader(l for l in open(pc) if not l.startswith("#")) if pc.exists() else ():
+        rows.setdefault(int(r["pc_addr"], 16), {"demangled": r["name"], "method": r["method"]})
     names = {a: r["demangled"] for a, r in rows.items()}
     method = rows[addr]["method"] if addr in rows else None
     if given:
         names[addr], method = given, "given"
-    weak = method in ("order", "gapfill")
+    weak = method in ("order", "gapfill", "saga-pc-guess")
     full = names.get(addr)
     name = short_name(full) if full else None
     hits = saga.find(name) if name else []
@@ -349,13 +353,14 @@ def main(argv):
     if method:
         trust = {"confirmed": "confirmed by hand", "given": "given on the command line: prove it by matching",
                  "strings": "strong (shared strings)",
-                 "calls": "good (call order)"}.get(method, f"HINT ({method}): check the code agrees before trusting it")
+                 "calls": "good (call order)", "saga-pc": "strong (saga-pc's byte match, a TCS symbol)"
+                 }.get(method, f"HINT ({method}): check the code agrees before trusting it")
         print(f"name:  {trust}")
     print(f"file:  {rel}  ({why})")
 
     if hits:
         body = hits[0][2].strip()
-        hint = f"// name is a Mac pairing hint ({method}): verify\n" if weak else ""
+        hint = f"// name is a pairing hint ({method}): verify\n" if weak else ""
         block = f"{hint}// from saga {saga_path}\n// FUNCTION: LEGOBATMAN 0x{addr:08x}\n{body}"
         insert(path, addr, block)
         ok, errs = compiles(path)
