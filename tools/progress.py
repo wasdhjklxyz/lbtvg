@@ -47,7 +47,7 @@ def load():
         names[int(r["pc_addr"], 16)] = r["demangled"]
         METHOD[int(r["pc_addr"], 16)] = r["method"]
     state = {}
-    for f in list(ROOT.glob("src/**/*.c")) + list(ROOT.glob("src/**/*.cpp")) + list(ROOT.glob("src/**/*.h")):
+    for f in list(ROOT.glob("src/**/*.c")) + list(ROOT.glob("src/**/*.cpp")):
         for kind, a in ANNOT.findall(f.read_text(errors="ignore")):
             a = int(a, 16)
             if state.get(a) != MATCHED:
@@ -270,7 +270,7 @@ def write_site(funcs, lib, names, state, saga, total, by, pct):
     import json, datetime
     where, src_name = {}, {}
     decl = re.compile(r"//\s*(?:FUNCTION|STUB):\s*LEGOBATMAN\s+0x([0-9a-fA-F]+)\n(?:\s*//.*\n)*\s*([^\n{;]*?)\s*(?:\{|;|$)", re.M)
-    for f in list(ROOT.glob("src/**/*.c")) + list(ROOT.glob("src/**/*.cpp")) + list(ROOT.glob("src/**/*.h")):
+    for f in list(ROOT.glob("src/**/*.c")) + list(ROOT.glob("src/**/*.cpp")):
         text = f.read_text(errors="ignore")
         for m in decl.finditer(text):
             a = int(m.group(1), 16)
