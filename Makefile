@@ -41,6 +41,10 @@ dxsdk:
 match:
 	tools/match.py $(FUNC)
 
+# check src/ against tools/symbols/manifest.tsv, as CI does (no exe needed)
+check:
+	tools/manifest.py verify -s
+
 # same, verbose: side-by-side disassembly even for matches
 match-v:
 	tools/match.py -v $(FUNC)
