@@ -38,7 +38,7 @@ jobs:
         with:
           sync-labels: true
 
-      - name: agent
+      - name: ai label
         run: |
           gh api "repos/$GITHUB_REPOSITORY/contents/.github/agent-trailers.txt?ref=$BASE" \
             --jq .content | base64 -d | grep -v '^#' | grep . > patterns
@@ -46,9 +46,9 @@ jobs:
             gh pr view "$PR" --json commits --jq '.commits[] | .messageHeadline, .messageBody'
           } > text
           if grep -iqEf patterns text; then
-            gh pr edit "$PR" --add-label agent
-          elif gh pr view "$PR" --json labels --jq '.labels[].name' | grep -qx agent; then
-            echo "::warning::Labelled agent, but no commit names the AI: add a Co-Authored-By trailer (CONTRIBUTING.md, AI agents)."
+            gh pr edit "$PR" --add-label ai
+          elif gh pr view "$PR" --json labels --jq '.labels[].name' | grep -qx ai; then
+            echo "::warning::Labelled ai, but no commit names the AI: add a Co-Authored-By trailer (CONTRIBUTING.md, AI agents)."
           fi
 
       - name: title
