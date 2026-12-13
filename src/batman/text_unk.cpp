@@ -145,6 +145,71 @@ i32 Text_GetMaxOverallStrings(void) { return Text_MaxStrings_Overall; }
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00408700
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+// from saga-pc legoapi/text.cpp
+// FUNCTION: LEGOBATMAN 0x0059dfc0
+i32 Text_StripComments(char *text, char *dest, i32 separators) {
+  i32 count = 0;
+  char *end = text + NuStrLen(text);
+
+  while (text <= end) {
+    char character = *text;
+    if (character == ';' || character == '#' ||
+        (character == '/' && *++text == '/')) {
+      ++text;
+      while ((character = *text) != '\r' && character != '\n' &&
+             character != '\0') {
+        ++text;
+      }
+    }
+    character = *text++;
+    if (separators != 0 && (character == '=' || character == ',')) {
+      character = ' ';
+    }
+    *dest++ = character;
+    ++count;
+  }
+  *dest = '\0';
+  return count;
+}
+
+f32 NuQFntPrintJustifiedW(VUFNT *, u16 *, f32, f32, f32, f32, f32, f32, f32,
+                          u32, struct numtx_s *);
+
+extern f32 INTROTEXT_SCALE;
+
+extern f32 INTROTEXT_Y;
+
+void NuQFntSetJustifiedTolerances(f32 squash, f32 stretch);
+
+void Text3DStringEncode(char *source, u16 *destination);
+
+void NuQFntSetSpaceWidth(VUFNT *, f32);
+
+extern struct vufnt_s *QFont2D;
+
+void SetQFont2D(void);
+
+extern i32 INTROTEXT_ID;
+
+// from saga-pc legoapi/text.cpp
+// FUNCTION: LEGOBATMAN 0x0059e070
+void IntroText_Draw(f32 alpha) {
+  u16 encoded[128];
+  u32 colour;
+  if (INTROTEXT_ID == -1) {
+    return;
+  }
+  SetQFont2D();
+  NuQFntSetSpaceWidth(QFont2D, 8.0f);
+  Text3DStringEncode(TTab[INTROTEXT_ID], encoded);
+  NuQFntSetJustifiedTolerances(1.0f, 1.0f);
+  colour = ((u32)((f64)alpha * 128.0) << 24) | 0x7f5f00;
+  NuQFntPrintJustifiedW(QFont2D, encoded, -0.85f, INTROTEXT_Y, 1.0f,
+                        INTROTEXT_SCALE, INTROTEXT_SCALE, 1.7f, 1.0f, colour,
+                        NULL);
+}
+
 // FUNCTION: LEGOBATMAN 0x005a0fa0
 static f32 NuSinApprox(i32 angle);
 
@@ -306,4 +371,68 @@ void ResetTimer(TIMER *timer, f32 reset_time) {
 void Unk_InlineUser_text_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
   v[0] = NuSinApprox(i);
+}
+
+extern f32 FRAMETIME;
+
+// from saga-pc legoapi/timing.cpp
+// FUNCTION: LEGOBATMAN 0x005a1090
+void UpdateTimer(TIMER *timer) {
+  timer->last_time_elapsed = timer->time_elapsed;
+  timer->time_elapsed += FRAMETIME;
+  timer->time_elapsed_mod_seconds += FRAMETIME;
+
+  while (timer->time_elapsed_mod_seconds >= 1.0f) {
+    timer->time_elapsed_mod_seconds -= 1.0f;
+  }
+
+  if (timer->update_count >= 0xffffffffu) {
+    return;
+  }
+
+  timer->update_count++;
+}
+
+// TCS layout, from saga-pc legoapi/core/input/timing.h
+typedef struct main_frame_counters_s { // size 0x5
+  i8 warmup_frame;                     // 0x0
+  i8 every_frame;                      // 0x1
+  i8 alternate_frame;                  // 0x2
+  i8 third_frame;                      // 0x3
+  i8 fourth_frame;                     // 0x4
+} MAINFRAMECOUNTERS;
+
+extern MAINFRAMECOUNTERS MainFrameCounters;
+
+// from saga-pc legoapi/timing.cpp
+// FUNCTION: LEGOBATMAN 0x005a15b0
+void ResetFrameCounters(void) {
+  MainFrameCounters.warmup_frame = 0;
+  MainFrameCounters.every_frame = -1;
+  MainFrameCounters.alternate_frame = -1;
+  MainFrameCounters.third_frame = -1;
+  MainFrameCounters.fourth_frame = -1;
+}
+
+extern i32 do_multiframe_update;
+
+// from saga-pc legoapi/timing.cpp
+// FUNCTION: LEGOBATMAN 0x005a15d0
+void UpdateFrameCounters(void) {
+  if (do_multiframe_update != 0) {
+    if (MainFrameCounters.warmup_frame > 0) {
+      MainFrameCounters.every_frame = 1;
+      MainFrameCounters.alternate_frame =
+          (MainFrameCounters.alternate_frame + 1) & 1;
+      if (++MainFrameCounters.third_frame == 3) {
+        MainFrameCounters.third_frame = 0;
+      }
+      MainFrameCounters.fourth_frame = (MainFrameCounters.fourth_frame + 1) & 3;
+    } else {
+      ++MainFrameCounters.warmup_frame;
+    }
+    return;
+  }
+
+  ResetFrameCounters();
 }

@@ -46,3 +46,11 @@ void Unk_InlineUser_powerup_unk(f32 *v, f32 a, i32 i) {
   v[1] = NuCosApprox(i);
   NuVec4Set(v, a, a, a, a);
 }
+
+i32 qrand(void);
+
+extern u8 CoinTab[4];
+
+// from saga-pc legogame/gizmopickup.cpp
+// FUNCTION: LEGOBATMAN 0x0048de30
+i32 GetRandomCoinType() { return CoinTab[qrand() / 16384]; }

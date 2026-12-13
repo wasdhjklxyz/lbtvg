@@ -10,6 +10,25 @@
 #include <stdio.h>
 #include <string.h>
 
+// TCS layout, from saga-pc nu2api/numath/nuang.h
+typedef i32 NUANG;
+
+void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
+
+i32 qrand(void);
+
+void NuVecRotateZ(NUVEC *out, NUVEC *input, NUANG angle);
+
+// from saga-pc legogame/game_obj.cpp
+// FUNCTION: LEGOBATMAN 0x0043d880
+void SetKillPartMom(NUVEC *momentum) {
+  momentum->x = 0.0f;
+  momentum->y = 1.0f;
+  momentum->z = 0.0f;
+  NuVecRotateZ(momentum, momentum, qrand());
+  NuVecRotateX(momentum, momentum, qrand());
+}
+
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x005c39c0
 static f32 NuVecMagInline(f32 *v);
