@@ -97,7 +97,7 @@ longer matches, or if `tools/reloccheck.py` finds a relocation that points
 somewhere the original's doesn't: match.py masks relocations, so a wrong
 global, callee, struct offset or float constant would otherwise pass), and
 refreshes `tools/symbols/sizes.tsv` and `fuzzy.tsv`. The progress map and
-todo list at https://wasdhjklxyz.github.io/lbtvg/ are built by CI on every
+todo list at https://lbtvg.wasdhjkl.xyz/ are built by CI on every
 push to main and never committed; `make progress` builds the same into
 `build/site/`.
 
