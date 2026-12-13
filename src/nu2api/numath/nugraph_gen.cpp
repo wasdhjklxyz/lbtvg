@@ -40,6 +40,48 @@ struct nugraph_s {  // size 0x5c
   f32 y_offset;     // 0x58
 };
 
+static i32 curve_points;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/numath_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0068e7e0
+extern "C" f32 nugraphGetXatT(nugraph_s *graph, f32 t) {
+  i32 index;
+  t *= (f32)curve_points;
+  // MATCH-EXCEPTION: The native index conversion adds 0.5 then truncates,
+  // including for negative positions.
+  // NOLINTNEXTLINE(bugprone-incorrect-roundings): retain the native index
+  // conversion.
+  index = (i32)(t + 0.5f);
+  if (index >= curve_points) {
+    index = curve_points - 1;
+  }
+  if (curve == NULL) {
+    return 0.0f;
+  }
+  return curve[index].x;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/numath_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0068e820
+extern "C" f32 nugraphGetYatT(nugraph_s *graph, f32 t) {
+  i32 index;
+  t *= (f32)curve_points;
+  // MATCH-EXCEPTION: The native index conversion adds 0.5 then truncates,
+  // including for negative positions.
+  // NOLINTNEXTLINE(bugprone-incorrect-roundings): retain the native index
+  // conversion.
+  index = (i32)(t + 0.5f);
+  if (index >= curve_points) {
+    index = curve_points - 1;
+  }
+  if (curve == NULL) {
+    return 0.0f;
+  }
+  return curve[index].y;
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numath_includes.cpp
 // FUNCTION: LEGOBATMAN 0x0068e860
@@ -155,4 +197,30 @@ f32 nugraphGetYatX(nugraph_s *graph, f32 x, i32 iterations) {
     }
   }
   return 0.0f;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/numath_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0068eed0
+extern "C" f32 nugraphGetYatXScaled(nugraph_s *graph, f32 x, i32 iterations) {
+  return graph->y_extent * graph->y_scale *
+         nugraphGetYatX(graph, x, iterations);
+}
+
+// TCS layout, from saga-pc nu2api/nufile/nufile.h
+typedef i32 NUFILE;
+
+int NuFileWrite(int file, void *data, int size);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/numath_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0068f210
+extern "C" i32 nugraphFileSaveGraphOnlyToFile(nugraph_s *graph, NUFILE file) {
+  i32 version = 2;
+  if (file != 0) {
+    NuFileWrite(file, &version, sizeof(version));
+    NuFileWrite(file, graph, sizeof(*graph));
+    return 1;
+  }
+  return 0;
 }
