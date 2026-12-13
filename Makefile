@@ -118,7 +118,7 @@ progress:
 	tools/progress.py --write
 
 # once per clone: pre-commit hook (format + match check + progress caches) and submodules that
-# follow pull/checkout (ref/saga stays on the pinned commit)
+# follow pull/checkout (ref/saga and ref/saga-pc stay on their pinned commits)
 hooks:
 	git config core.hooksPath tools/hooks
 	git config submodule.recurse true

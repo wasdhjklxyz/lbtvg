@@ -1,5 +1,7 @@
 # locals and the stack frame
 
+saga-pc's notes on the same compiler: [`stack-frames.md`](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/stack-frames.md) (local copy under `ref/saga-pc/docs/compiler/`).
+
 Stack frame size, local ordering, dead parameter slots, and how local declarations change stores and addressing.
 
 - [confirmed] **Extra stack frame (`sub esp, N`) in a small maths function** means

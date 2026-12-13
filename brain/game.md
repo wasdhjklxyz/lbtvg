@@ -33,6 +33,13 @@ evidence: `docs/recon.md`.
 - saga decompiles TCS for Android (`ref/saga`). Its bodies are a starting
   point, not an answer: different compiler, different options, sometimes a
   different version of the function. Names and types carry over best.
+- [confirmed] saga-pc decompiles TCS for PC (GOG) with our compiler and flags
+  (VC8 SP1 14.00.50727.762, `/O2 /Gy /GS /MT`; `ref/saga-pc`). A function
+  that's exact there is VC8 source for this engine. When its size there equals
+  ours it is usually a drop-in, give or take names and struct changes. TCS PC
+  even carries Batman's PC layer (`pcbatman.cpp`, `PcbatmanNuError` at its
+  0x401000). Look there before writing anything from scratch; `make brief`
+  does it for you.
 - [confirmed] Names come from the Mac build's symbols, paired by
   similarity. `make brief` says how each pairing was made; weak methods can
   be wrong, so check that the code agrees with the name.

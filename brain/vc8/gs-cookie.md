@@ -1,5 +1,7 @@
 # /GS cookies
 
+saga-pc's notes on the same compiler: [`stack-frames.md`](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/stack-frames.md) (local copy under `ref/saga-pc/docs/compiler/`).
+
 What triggers the /GS security cookie and how it changes the frame.
 
 - [confirmed] **A `/GS` cookie on a local struct** with `char` padding arrays: switch the

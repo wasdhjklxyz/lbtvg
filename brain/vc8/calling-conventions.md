@@ -1,5 +1,7 @@
 # calling conventions and registers
 
+saga-pc's notes on the same compiler: [`calls-and-hooks.md`](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/calls-and-hooks.md), [`registers.md`](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/registers.md) (local copy under `ref/saga-pc/docs/compiler/`).
+
 Custom register conventions of statics, ebx/esi/edi arguments, and stack vs register argument puzzles.
 
 - [confirmed] **`mov eax, ecx` at entry** of a member function usually means it returns

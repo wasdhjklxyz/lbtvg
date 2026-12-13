@@ -1,5 +1,7 @@
 # structs, bitfields and globals
 
+saga-pc's notes on the same compiler: [`idioms.md`](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/idioms.md) (local copy under `ref/saga-pc/docs/compiler/`).
+
 Bitfield insert sequences, flag words, global-vs-static behaviour and struct layouts that differ from saga.
 
 - [confirmed] **`test byte [x+1], 4` on a flags word** means the source tested a byte (or
