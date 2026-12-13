@@ -567,6 +567,49 @@ void NuSpecialClear(nuhspecial_s *special) {
 // GLOBAL: LEGOBATMAN 0x009a248c
 extern int nuspecial_clip_state;
 
+// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
+typedef struct nuprim_vertex_group_source_s { // size 0x8
+  u8 count;                                   // 0x0
+  u8 block_count;                             // 0x1
+  u8 flags;                                   // 0x2
+  u8 unknown_03;                              // 0x3
+  i8 *values;                                 // 0x4
+} NUPRIM_VERTEX_GROUP_SOURCE;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0070fd50
+NUPRIM_VERTEX_GROUP_SOURCE *NuVertexStatesCreate(VARIPTR *buffer, i32 count) {
+  NUPRIM_VERTEX_GROUP_SOURCE *states;
+  i32 blocks;
+  i32 size;
+  i32 i;
+  states = (NUPRIM_VERTEX_GROUP_SOURCE *)((buffer->addr + 3) & ~3);
+  buffer->addr = ((buffer->addr + 3) & ~3) + sizeof(NUPRIM_VERTEX_GROUP_SOURCE);
+  states->count = (u8)count;
+  states->flags = 0;
+  blocks = count / 16;
+  if (count % 16 != 0) {
+    ++blocks;
+  }
+  states->block_count = (u8)blocks;
+  states->values = (i8 *)((buffer->addr + 15) & ~15);
+  size = blocks * 16;
+  buffer->addr = ((buffer->addr + 15) & ~15) + size;
+  for (i = 0; i < size; ++i) {
+    states->values[i] = 0;
+  }
+  return states;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0070fdd0
+void NuVertexStatesSetGroupState(NUPRIM_VERTEX_GROUP_SOURCE *states, i32 group,
+                                 i32 value) {
+  states->values[group] = (i8)value;
+}
+
 // FUNCTION: LEGOBATMAN 0x0070fdf0
 int NuSpecialSetClipping(int enabled, int state) {
   int previous = nuspecial_clip_state;
@@ -964,6 +1007,24 @@ u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character) {
 
 unsigned char *NuUnicodeCharFromUTF8(unsigned short *dst, unsigned char *src);
 
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x007104c0
+void NuQFntEncodeUnicodeString(VUFNT *font, u16 *text) {
+  if (font == NULL) {
+    font = system_qfont;
+  }
+  if (font != NULL) {
+    while (*text != 0) {
+      *text = UnicodeToIndexFast(font->unicode_map, font->unicode_count, *text);
+      if (*text == 0xffff) {
+        *text = '?';
+      }
+      ++text;
+    }
+  }
+}
+
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00710510
 void NuQFntUTF8toQCode(VUFNT *font, char *text, u16 *encoded) {
@@ -1119,6 +1180,20 @@ struct TEXTURE_ANIM_PROGRAM {     // size 0x1bc
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00710a90
+void NuAccumulateDifference(i32 a, i32 b, i32 *total) { *total += a - b; }
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00710e10
+void NuQFntSet2d(VUFNT *font) {
+  NuQFntPushPrintMode(NUQFNT_MODE_2D);
+  NuQFntSet(font);
+  NuQFntPopPrintMode();
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00710e80
 void NuQFntSetScale2d(VUFNT *font, f32 x_scale, f32 y_scale) {
   NuQFntPushPrintMode(NUQFNT_MODE_2D);
@@ -1184,6 +1259,20 @@ void NuTexAnimProgSysInit(void) {
   texanim_rand.value = 0;
 }
 
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00711230
+TEXTURE_ANIM_PROGRAM *NuTexAnimProgFind(const char *name) {
+  TEXTURE_ANIM_PROGRAM *program;
+  for (program = (TEXTURE_ANIM_PROGRAM *)GHGTextureProgramsPC; program != NULL;
+       program = program->next) {
+    if (NuStrICmp(name, program->name) == 0) {
+      break;
+    }
+  }
+  return program;
+}
+
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x007112b0
 void NuTexAnimProgInit(TEXTURE_ANIM_PROGRAM *program) {
@@ -1235,6 +1324,27 @@ void NuTexAnimProgInit(TEXTURE_ANIM_PROGRAM *program) {
 #define TEXANIM_OP_TEX 0
 
 static i32 TextureAnimationLabelOffsetsPrivate[64] = {0};
+
+// TCS layout, from saga-pc nu2api/nufile/nufile.h
+typedef i32 NUFILE;
+
+void NuFileClose(int file);
+
+int NuFileWrite(int file, void *data, int size);
+
+int NuFileOpen(char *path, int mode);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00711390
+void NuTexAnimProgWrite(char *path, TEXTURE_ANIM_PROGRAM *program) {
+  NUFILE file = NuFileOpen(path, 1);
+  if (file != 0) {
+    NuFileWrite(file, program,
+                sizeof(*program) + program->instruction_count * 2);
+    NuFileClose(file);
+  }
+}
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp

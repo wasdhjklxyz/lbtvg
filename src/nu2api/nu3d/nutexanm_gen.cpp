@@ -473,6 +473,20 @@ void NuTexAnimSetSignals(u32 signals) {
   nta_sig_old = signals;
 }
 
+void NuTexAnimEnvProc(PC_TEXTURE_ANIM_ENV *environment);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00712ca0
+void NuTexAnimProcessList(TEXTURE_ANIMATION *animation) {
+  while (animation != NULL) {
+    if (animation->environment != NULL) {
+      NuTexAnimEnvProc(animation->environment);
+    }
+    animation = animation->next;
+  }
+}
+
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00712cd0
 void NuTexAnimResetList(TEXTURE_ANIMATION *animation) {
@@ -684,6 +698,32 @@ extern i32 ddmaxjoints;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00712e90
+void NuTexAnimRestart(void) {
+  PC_TEXTURE_ANIM_LIST *list;
+  for (list = ntal_first; list != NULL; list = list->next) {
+    NuTexAnimResetList((TEXTURE_ANIMATION *)list->first);
+  }
+}
+
+int NuStrICmp(const char *a, const char *b);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00712ec0
+TEXTURE_ANIMATION *NuTexAnimFind(TEXTURE_ANIMATION *animation,
+                                 const char *name) {
+  while (animation != NULL) {
+    if (NuStrICmp(animation->name, name) == 0) {
+      return animation;
+    }
+    animation = animation->next;
+  }
+  return NULL;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x007137c0
 void NuHGobjEvalAnimBlend(NUHGOBJ_EVAL *object,
                           NUANIM_LEGACY_HEADER *animation_a, f32 frame_a,
@@ -775,6 +815,17 @@ extern NUCAMERA global_camera;
 extern NUMTX debris_box_camera_cache;
 
 extern i32 NuRndrStopUpdate;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00713ac0
+void NuRndrSetDebrisRange(NUVEC *base, NUVEC *range) {
+  NuRndrDebBase = *base;
+  NuRndrDebRange = *range;
+  NuRndrDebRangeInv.x = 1.0f / NuRndrDebRange.x;
+  NuRndrDebRangeInv.y = 1.0f / NuRndrDebRange.y;
+  NuRndrDebRangeInv.z = 1.0f / NuRndrDebRange.z;
+}
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -1065,6 +1116,49 @@ extern NURNDRLIBSCENE currentScene;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00714ba0
+extern "C" void NuTextureBlendEffect(i32 arg0, i32 arg1, NUVEC4 *parameters) {
+  currentScene.texture_blend_arg0 = arg0;
+  currentScene.texture_blend_enabled = 1;
+  currentScene.texture_blend_arg1 = arg1;
+  currentScene.texture_blend_parameters = *parameters;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00714bf0
+extern "C" void NuCameraMotionBlurParams(const NUMTX *current) {
+  currentScene.motion_params_set = 1;
+  currentScene.motion_current = *current;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00714c10
+extern "C" void NuCameraMotionBlurEffect(const NUMTX *previous,
+                                         const NUMTX *current, f32 scale,
+                                         f32 maximum, f32 falloff) {
+  currentScene.motion_effect_set = 1;
+  currentScene.motion_previous = *previous;
+  currentScene.motion_current = *current;
+  currentScene.motion_scale = scale;
+  currentScene.motion_maximum = maximum;
+  currentScene.motion_falloff = falloff;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00714c60
+extern "C" void NuAccumulationMotionBlurParams(i32 frames, f32 blend,
+                                               f32 mode) {
+  currentScene.accumulation_blend = blend;
+  currentScene.accumulation_params_set = 1;
+  currentScene.accumulation_frames = frames;
+  currentScene.accumulation_mode = mode;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00714d10
 extern "C" void NuRndrSetShadowCoefficient(i32 index, f32 value) {
   switch (index) {
@@ -1111,4 +1205,22 @@ void NuLightSpeedBlurOldCameraPos(NUMTX *camera) {
   NU_POST_SPEED_PARAMETERS *parameters = &currentScene.speed_blur;
   parameters->current = *camera;
   NuMtxInv(&parameters->current, &parameters->current);
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00714ea0
+extern "C" f32 NuCeilf(f32 value) {
+  f32 result = (i32)value;
+  if (result < value) {
+    result += 1.0f;
+  }
+  return result;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00714ee0
+extern "C" f32 NuRndrClampf(f32 value, f32 minimum, f32 maximum) {
+  return value < minimum ? minimum : (value > maximum ? maximum : value);
 }

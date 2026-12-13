@@ -113,10 +113,43 @@ struct OcclusionManager { // size 0x170
   void SetEnabled(bool value);
 };
 
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00704210
+bool OcclusionManager::IsActive() { return initialized && enabled; }
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00704230
+void OcclusionManager::SetOccluderDotThreshold(f32 threshold) {
+  occluder_dot_threshold = threshold;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00704240
+void OcclusionManager::SetOccluderScreenThreshold(f32 threshold) {
+  occluder_screen_threshold = threshold;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00704250
+OccluderSet *OcclusionManager::GetCurrentSet() { return current_set; }
+
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x0072a920
 void OcclusionManager::RenderZPass() const {
   if (initialized && enabled) {
     current_set->RenderOccluders(true);
   }
+}
+
+extern OcclusionManager g_OcclusionManager;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0072af40
+void NuOcclusionManagerAddOccluderSphere(const NUVEC *center, f32 radius) {
+  g_OcclusionManager.AddOccluder(center, radius);
 }

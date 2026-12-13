@@ -206,6 +206,32 @@ extern u32 NuQFntMode;
 
 extern VUFNT *system_qfont;
 
+extern OcclusionManager g_OcclusionManager;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00735100
+extern "C" i32 NuOcclusionManagerIsOccludedSphere(const NUVEC *center,
+                                                  f32 radius) {
+  return g_OcclusionManager.IsOccludedSphere(center, radius) ? 1 : 0;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00735120
+extern "C" i32 NuOcclusionManagerIsOccludedOBB(const NUVEC *minimum,
+                                               const NUVEC *maximum,
+                                               const NUMTX *matrix) {
+  return g_OcclusionManager.IsOccludedOBB(minimum, maximum, matrix) ? 1 : 0;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00737930
+void NuQFntPrintCharWHook(void *, VUFNT *font, u16 *text, u32 flags) {
+  NuQFntPrintCharW(font, text, flags);
+}
+
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00737950
 void NuQFntPrintW(VUFNT *font, u16 *text) {

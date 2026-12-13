@@ -254,3 +254,16 @@ extern u32 NuPostEffectInitialisedFlags;
 i32 NuPostEffectIsInitialised(u32 mask) {
   return (NuPostEffectInitialisedFlags & mask) != 0;
 }
+
+#include <math.h>
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00701000
+extern "C" f32 PostGaussianWeight(f32 x, f32 y, f32 sigma) {
+  f32 exponent = -(x * x + y * y) / (2.0f * sigma * sigma);
+  f32 numerator = (f32)exp((f64)exponent);
+  f32 variance = 6.2831855f * sigma * sigma;
+  f32 denominator = (f32)sqrt((f64)variance);
+  return numerator / denominator;
+}
