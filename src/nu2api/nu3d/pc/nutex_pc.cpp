@@ -291,3 +291,238 @@ void Unk_InlineUser_VecWrap_006e4250(f32 *v) {
   NuVecCrossInline(v, v + 4, v + 8);
   NuVecMtxTransformInline(v, v + 4, v + 8);
 }
+
+extern i32 PCDeviceSamplerInvalidation[16][2];
+
+void PCDeviceSetSamplerState(u32, i32, u32);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006e7490
+void PCGraphicsSetSamplerTuple(u32 stage, const u32 *tuple) {
+  union {
+    f32 value;
+    u32 bits;
+  } bias;
+
+  PCDeviceSetSamplerState(stage, D3DSAMP_MAXMIPLEVEL, tuple[0] & 15);
+  if ((((tuple[0] >> 4) ^ tuple[0]) & 15) == 0) {
+    bias.value = -10.0f;
+    PCDeviceSetSamplerState(stage, D3DSAMP_MIPMAPLODBIAS, bias.bits);
+  } else {
+    bias.value = 0.0f;
+    PCDeviceSetSamplerState(stage, D3DSAMP_MIPMAPLODBIAS, bias.bits);
+  }
+  PCDeviceSetSamplerState(stage, D3DSAMP_ADDRESSU, (tuple[0] >> 8) & 7);
+  PCDeviceSetSamplerState(stage, D3DSAMP_ADDRESSV, (tuple[0] >> 11) & 7);
+  PCDeviceSetSamplerState(stage, D3DSAMP_ADDRESSW, (tuple[0] >> 14) & 7);
+  PCDeviceSetSamplerState(stage, D3DSAMP_MAGFILTER, (tuple[0] >> 17) & 7);
+  PCDeviceSetSamplerState(stage, D3DSAMP_MINFILTER, (tuple[0] >> 20) & 7);
+  PCDeviceSetSamplerState(stage, D3DSAMP_MIPFILTER, (tuple[0] >> 23) & 7);
+  PCDeviceSetSamplerState(stage, D3DSAMP_BORDERCOLOR, tuple[1]);
+  PCDeviceSamplerInvalidation[stage][0] = tuple[0];
+  PCDeviceSamplerInvalidation[stage][1] = tuple[1];
+}
+
+#define NUMTL_ZMODE_OFF 3 /* no z buffer */
+
+#define NUMTL_ZMODE_ALWAYS 2 /* z write without a z test */
+
+#define NUMTL_ZMODE_READ_ONLY 1 /* z test, no z write */
+
+#define NUMTL_ZMODE_NORMAL 0 /* z test (less or equal) and z write */
+
+void PCDeviceSetRenderState(i32, u32);
+
+extern i32 NuDisplayHandlerZMode;
+
+static void PCDisplayHandlerSetZMode(i32 mode) {
+  NuDisplayHandlerZMode = mode;
+  switch (mode) {
+  case NUMTL_ZMODE_NORMAL:
+    PCDeviceSetRenderState(D3DRS_ZENABLE, 1);
+    PCDeviceSetRenderState(D3DRS_ZWRITEENABLE, 1);
+    PCDeviceSetRenderState(D3DRS_ZFUNC, 4);
+    break;
+  case NUMTL_ZMODE_READ_ONLY:
+    PCDeviceSetRenderState(D3DRS_ZENABLE, 1);
+    PCDeviceSetRenderState(D3DRS_ZWRITEENABLE, 0);
+    PCDeviceSetRenderState(D3DRS_ZFUNC, 4);
+    break;
+  case NUMTL_ZMODE_ALWAYS:
+    PCDeviceSetRenderState(D3DRS_ZENABLE, 1);
+    PCDeviceSetRenderState(D3DRS_ZWRITEENABLE, 1);
+    PCDeviceSetRenderState(D3DRS_ZFUNC, 8);
+    break;
+  case NUMTL_ZMODE_OFF:
+    PCDeviceSetRenderState(D3DRS_ZENABLE, 0);
+    break;
+  }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006e7570
+extern "C" void PCDisplayHandlerSetZModeHook(i32 mode) {
+  PCDisplayHandlerSetZMode(mode);
+}
+
+// TCS layout, from saga-pc nu2api/nustencilshadows_PC.h
+typedef struct nutexbmp_s { // size 0x24
+  i32 type;                 // 0x00
+  i32 width;                // 0x04
+  i32 height;               // 0x08
+  i32 mips;                 // 0x0c
+  u8 *data;                 // 0x10
+  u8 *palette;              // 0x14
+  u32 unknown_18[3];        // 0x18
+} NUTEXBMP;
+
+static i32 NuQFntColumnDiffers8(NUTEXBMP *bitmap, i32 x, i32 y, i32 count,
+                                i32 value) {
+  i32 width = bitmap->width;
+  u8 *texel = bitmap->data + width * y + x;
+  i32 i;
+
+  for (i = 0; i < count; i++) {
+    if (*texel != value) {
+      return 1;
+    }
+    texel += width;
+  }
+  return 0;
+}
+
+static i32 NuQFntFindGlyphEnd8(NUTEXBMP *bitmap, i32 count, i32 *x, i32 *y,
+                               i32 value) {
+  while (1) {
+    if (!NuQFntColumnDiffers8(bitmap, *x, *y, count, value)) {
+      return 1;
+    }
+    (*x)++;
+    if (*x >= bitmap->width) {
+      *x = 0;
+      *y += count;
+      if (*y + count >= bitmap->height) {
+        return 0;
+      }
+    }
+  }
+}
+
+static i32 NuQFntFindGlyphStart8(NUTEXBMP *bitmap, i32 count, i32 *x, i32 *y,
+                                 i32 value) {
+  while (1) {
+    if (NuQFntColumnDiffers8(bitmap, *x, *y, count, value)) {
+      return 1;
+    }
+    (*x)++;
+    if (*x >= bitmap->width) {
+      *x = 0;
+      *y += count;
+      if (*y + count >= bitmap->height) {
+        return 0;
+      }
+    }
+  }
+}
+
+extern i32 NuQFntScanY;
+
+extern i32 NuQFntScanX;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006e7890
+i32 NuQFntNextGlyph8(NUTEXBMP *bitmap, i32 count, i32 value, f32 *x, f32 *y,
+                     f32 *width) {
+  i32 exhausted = 0;
+  i32 start;
+
+  if (!NuQFntFindGlyphStart8(bitmap, count, &NuQFntScanX, &NuQFntScanY,
+                             value)) {
+    exhausted = 1;
+    NuQFntScanX = 0;
+    NuQFntScanY = 0;
+  }
+  *x = (f32)NuQFntScanX;
+  *y = (f32)NuQFntScanY;
+  start = NuQFntScanX;
+  if (!NuQFntFindGlyphEnd8(bitmap, count, &NuQFntScanX, &NuQFntScanY, value)) {
+    exhausted = 1;
+    NuQFntScanX = bitmap->width;
+    NuQFntScanY = bitmap->height;
+  }
+  *width = (f32)(NuQFntScanX - start);
+  return exhausted;
+}
+
+static i32 NuQFntColumnOpaque32(NUTEXBMP *bitmap, i32 x, i32 y, i32 count) {
+  i32 width = bitmap->width;
+  u8 *alpha = bitmap->data + (width * y + x) * 4 + 3;
+  i32 i;
+
+  for (i = 0; i < count && y + i < bitmap->height; i++) {
+    if (*alpha != 0) {
+      return 1;
+    }
+    alpha += width * 4;
+  }
+  return 0;
+}
+
+static i32 NuQFntFindGlyphEnd32(NUTEXBMP *bitmap, i32 count, i32 *x, i32 *y) {
+  while (1) {
+    if (!NuQFntColumnOpaque32(bitmap, *x, *y, count)) {
+      return 1;
+    }
+    (*x)++;
+    if (*x >= bitmap->width) {
+      *x = 0;
+      *y += count;
+      if (*y + count >= bitmap->height) {
+        return 0;
+      }
+    }
+  }
+}
+
+static i32 NuQFntFindGlyphStart32(NUTEXBMP *bitmap, i32 count, i32 *x, i32 *y) {
+  while (1) {
+    if (NuQFntColumnOpaque32(bitmap, *x, *y, count)) {
+      return 1;
+    }
+    (*x)++;
+    if (*x >= bitmap->width) {
+      *x = 0;
+      *y += count;
+      if (*y + count >= bitmap->height) {
+        return 0;
+      }
+    }
+  }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006e7950
+i32 NuQFntNextGlyph32(NUTEXBMP *bitmap, i32 count, f32 *x, f32 *y, f32 *width) {
+  i32 exhausted = 0;
+  i32 start;
+
+  if (!NuQFntFindGlyphStart32(bitmap, count, &NuQFntScanX, &NuQFntScanY)) {
+    exhausted = 1;
+    NuQFntScanY = 0;
+    NuQFntScanX = 0;
+  }
+  *x = (f32)NuQFntScanX;
+  *y = (f32)NuQFntScanY;
+  start = NuQFntScanX;
+  if (!NuQFntFindGlyphEnd32(bitmap, count, &NuQFntScanX, &NuQFntScanY)) {
+    exhausted = 1;
+    NuQFntScanX = bitmap->width;
+    NuQFntScanY = bitmap->height;
+  }
+  *width = (f32)(NuQFntScanX - start);
+  return exhausted;
+}

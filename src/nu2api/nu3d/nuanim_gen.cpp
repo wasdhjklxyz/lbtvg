@@ -375,6 +375,252 @@ void CalcValue1648Get2Values(char *data, i32 quarter, i32 stride,
   }
 }
 
+#define ANI3_NODE_SCALE_COMPENSATE                                             \
+  0x10 /* the parent's scale is divided out                                    \
+        */
+
+#define ANI3_NODE_SCALE 0x8
+
+#define ANI3_NODE_BIND_ROTATION                                                \
+  0x20 /* the rotation is applied on top of the joint's bind matrix */
+
+#define PC_LEGACY_LIMIT_ANGLE(destination, maximum, minimum)                   \
+  do {                                                                         \
+    (destination) = (i32)((u32)(destination) & 0xffff);                        \
+    if ((destination) >= 0x8000)                                               \
+      (destination) -= 0x10000;                                                \
+    if ((destination) > (maximum))                                             \
+      (destination) = (maximum);                                               \
+    else if ((destination) < (minimum))                                        \
+      (destination) = (minimum);                                               \
+  } while (0)
+
+#define PC_NUANG_PER_RADIAN 10430.3779296875
+
+#define ANI3_NODE_ROTATION 0x1
+
+// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
+typedef struct NUHGOBJ_JOINT_OVERRIDE { // size 0x34
+  NUVEC rotation;                       // 0x00
+  NUVEC translation;                    // 0x0c
+  NUVEC scale;                          // 0x18
+  i16 rotation_max[3];                  // 0x24
+  i16 rotation_min[3];                  // 0x2a
+  u8 joint_index;                       // 0x30
+  u8 flags;                             // 0x31
+  u8 unknown_32[2];                     // 0x32
+} NUHGOBJ_JOINT_OVERRIDE;
+
+// TCS layout, from saga-pc nu2api/numath/nuang.h
+typedef i32 NUANG;
+
+// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
+typedef struct NUANGVEC { // size 0xc
+  NUANG x;                // 0x0
+  NUANG y;                // 0x4
+  NUANG z;                // 0x8
+} NUANGVEC;
+
+// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
+typedef struct NUANIM_TIME2 { // size 0x18
+  f32 time;                   // 0x00
+  f32 time_offset;            // 0x04
+  i32 chunk;                  // 0x08
+  u32 time_mask;              // 0x0c
+  u32 time_byte;              // 0x10
+  i32 chunk_frame;            // 0x14
+} NUANIM_TIME2;
+
+// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
+typedef union DWA_CURVE_CELL { // size 0x4
+  f32 constant;
+  void *encoded;
+} DWA_CURVE_CELL;
+
+static void Nu3dIncludesMtxFlipZ(NUMTX *matrix) {
+  matrix->m02 = -matrix->m02;
+  matrix->m12 = -matrix->m12;
+  matrix->m20 = -matrix->m20;
+  matrix->m21 = -matrix->m21;
+  matrix->m23 = -matrix->m23;
+  matrix->m32 = -matrix->m32;
+}
+
+void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+
+void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
+
+void NuMtxPreTranslate(numtx_s *m, nuvec_s *t);
+
+void NuMtxTranslate(numtx_s *m, nuvec_s *v);
+
+void NuMtxScaleVU0(NUMTX *, NUVEC *);
+
+void NuMtxPreScaleVU0(NUMTX *matrix, NUVEC *scale);
+
+static void Nu3dIncludesVecZero(NUVEC *v) { v->x = v->y = v->z = 0.0f; }
+
+void NuMtxMulRVU0(NUMTX *, NUMTX *, NUMTX *);
+
+void NuMtxSetRotateXYZVU0(NUMTX *matrix, struct NUANGVEC *angles);
+
+f32 NuAnimCurve2CalcValEx(DWA_CURVE_CELL *, NUANIM_TIME2 *, u32);
+
+void NuMtxSetIdentity(numtx_s *m);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0070e760
+void PCBuildLegacySkeletalJoint(DWA_CURVE_CELL *curves, i8 *formats,
+                                u8 node_flags, NUANIM_TIME2 *time,
+                                NUHGOBJ_EVAL_JOINT *joint, NUVEC *scale,
+                                NUVEC *parent_scale, NUMTX *matrix,
+                                NUHGOBJ_JOINT_OVERRIDE *override,
+                                NUVEC *root_translation,
+                                NUVEC *locator_translation) {
+  NUVEC translation;
+  NUANGVEC angles;
+  NUVEC negative_pivot;
+  u8 override_flags;
+  if (root_translation != NULL) {
+    root_translation->x = root_translation->y = root_translation->z = 0.0f;
+  }
+  if (locator_translation != NULL) {
+    locator_translation->x = locator_translation->y = locator_translation->z =
+        0.0f;
+  }
+  override_flags = override != NULL ? override->flags : 0;
+
+  if ((node_flags & ANI3_NODE_ROTATION) == 0 && (override_flags & 1) == 0) {
+    NuMtxSetIdentity(matrix);
+  } else {
+    NUVEC rotation;
+    if ((node_flags & ANI3_NODE_ROTATION) != 0) {
+      rotation.x = formats[3] == 0 ? curves[3].constant
+                                   : NuAnimCurve2CalcValEx(&curves[3], time,
+                                                           (u32)formats[3]);
+      rotation.y = formats[4] == 0 ? curves[4].constant
+                                   : NuAnimCurve2CalcValEx(&curves[4], time,
+                                                           (u32)formats[4]);
+      rotation.z = formats[5] == 0 ? curves[5].constant
+                                   : NuAnimCurve2CalcValEx(&curves[5], time,
+                                                           (u32)formats[5]);
+    } else {
+      rotation.x = rotation.y = rotation.z = 0.0f;
+    }
+    if ((override_flags & 1) != 0) {
+      rotation.x = override->rotation.x + rotation.x;
+      rotation.y = override->rotation.y + rotation.y;
+      rotation.z = override->rotation.z + rotation.z;
+      angles.x = (i32)(rotation.x * PC_NUANG_PER_RADIAN);
+      angles.y = (i32)(rotation.y * PC_NUANG_PER_RADIAN);
+      angles.z = (i32)(rotation.z * PC_NUANG_PER_RADIAN);
+      if ((override_flags & 8) != 0) {
+        PC_LEGACY_LIMIT_ANGLE(angles.x, override->rotation_max[0],
+                              override->rotation_min[0]);
+      }
+      if ((override_flags & 0x10) != 0) {
+        PC_LEGACY_LIMIT_ANGLE(angles.y, override->rotation_max[1],
+                              override->rotation_min[1]);
+      }
+      if ((override_flags & 0x20) != 0) {
+        PC_LEGACY_LIMIT_ANGLE(angles.z, override->rotation_max[2],
+                              override->rotation_min[2]);
+      }
+    } else {
+      angles.x = (i32)(rotation.x * PC_NUANG_PER_RADIAN);
+      angles.y = (i32)(rotation.y * PC_NUANG_PER_RADIAN);
+      angles.z = (i32)(rotation.z * PC_NUANG_PER_RADIAN);
+    }
+    NuMtxSetRotateXYZVU0(matrix, &angles);
+  }
+  if ((node_flags & ANI3_NODE_BIND_ROTATION) != 0) {
+    NuMtxMulRVU0(matrix, matrix, &joint->bind_matrix);
+  }
+
+  if ((node_flags & ANI3_NODE_SCALE) == 0 && (override_flags & 4) == 0) {
+    /* Original three DWORD loads/stores: preserve all IEEE payload bits. */
+    memcpy(scale, parent_scale, sizeof(*scale));
+  } else {
+    if ((node_flags & ANI3_NODE_SCALE) != 0) {
+      scale->x = formats[6] == 0
+                     ? curves[6].constant
+                     : NuAnimCurve2CalcValEx(&curves[6], time, (u32)formats[6]);
+      scale->y = formats[7] == 0
+                     ? curves[7].constant
+                     : NuAnimCurve2CalcValEx(&curves[7], time, (u32)formats[7]);
+      scale->z = formats[8] == 0
+                     ? curves[8].constant
+                     : NuAnimCurve2CalcValEx(&curves[8], time, (u32)formats[8]);
+    } else {
+      Nu3dIncludesVecZero(scale);
+    }
+    if ((override_flags & 4) != 0) {
+      scale->x = (f32)((f64)scale->x + override->scale.x);
+      scale->y = scale->y + override->scale.y;
+      scale->z = scale->z + override->scale.z;
+    }
+    NuMtxPreScaleVU0(matrix, scale);
+    scale->x = scale->x * parent_scale->x;
+    scale->y = scale->y * parent_scale->y;
+    scale->z = scale->z * parent_scale->z;
+  }
+  if ((node_flags & ANI3_NODE_SCALE_COMPENSATE) != 0) {
+    NUVEC reciprocal;
+    /* Equality detects either signed zero; unordered values proceed to
+     * reciprocal just as original x87 parity tests, no NaN safety guard. */
+    if (parent_scale->x == 0.0f || parent_scale->y == 0.0f ||
+        parent_scale->z == 0.0f) {
+      reciprocal.x = 0.0f;
+      reciprocal.y = 0.0f;
+      reciprocal.z = 0.0f;
+    } else {
+      reciprocal.x = (f32)(1.0 / parent_scale->x);
+      reciprocal.y = (f32)(1.0 / parent_scale->y);
+      reciprocal.z = (f32)(1.0 / parent_scale->z);
+    }
+    NuMtxScaleVU0(matrix, &reciprocal);
+    scale->x = scale->x * reciprocal.x;
+    scale->y = scale->y * reciprocal.y;
+    scale->z = scale->z * reciprocal.z;
+  }
+
+  /* Translation is always evaluated, independent of node flag2. */
+  translation.x = formats[0] == 0 ? curves[0].constant
+                                  : NuAnimCurve2CalcValEx(&curves[0], time,
+                                                          (u32)formats[0]);
+  translation.y = formats[1] == 0 ? curves[1].constant
+                                  : NuAnimCurve2CalcValEx(&curves[1], time,
+                                                          (u32)formats[1]);
+  translation.z = formats[2] == 0 ? curves[2].constant
+                                  : NuAnimCurve2CalcValEx(&curves[2], time,
+                                                          (u32)formats[2]);
+  if (root_translation != NULL) {
+    root_translation->x = translation.x;
+    root_translation->y = translation.y;
+    root_translation->z = -translation.z;
+  }
+  if ((override_flags & 2) != 0) {
+    translation.x = (f32)((f64)translation.x + override->translation.x);
+    translation.y = translation.y + override->translation.y;
+    translation.z = translation.z + override->translation.z;
+  }
+  NuMtxTranslate(matrix, &translation);
+  if ((joint->flags & 8) != 0) {
+    NuMtxPreTranslate(matrix, &joint->pivot);
+    negative_pivot.x = -joint->pivot.x;
+    negative_pivot.y = -joint->pivot.y;
+    negative_pivot.z = -joint->pivot.z;
+    NuMtxTranslate(matrix, &negative_pivot);
+    if (locator_translation != NULL) {
+      NuVecMtxRotate(locator_translation, &joint->pivot, matrix);
+      NuVecSub(locator_translation, locator_translation, &joint->pivot);
+      locator_translation->z = (f32)(locator_translation->z * -1.0);
+    }
+  }
+  Nu3dIncludesMtxFlipZ(matrix);
+}
+
 // FUNCTION: LEGOBATMAN 0x0072c750
 void NuAnimDataChunkDestroy(NUANIMDATACHUNK *chunk) {
   int destroy_curves = chunk->shared_data == 0;
@@ -395,4 +641,22 @@ void NuAnimDataChunkDestroy(NUANIMDATACHUNK *chunk) {
     NuMemFreeFn(chunk->curve_sets, __FILE__, 0x556);
   }
   NuMemFreeFn(chunk, __FILE__, 0x558);
+}
+
+void NuDisplayListUpdateSpecial(struct nuhspecial_s *special);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0072d910
+void NuSpecialUpdate(nuhspecial_s *special) {
+  if (special == NULL || special->display_special == NULL ||
+      special->scene == NULL) {
+    return;
+  }
+  if (special->scene->display_list == NULL ||
+      (special->scene->display_list->instance_visibility_enabled & 1) == 0) {
+    return;
+  }
+  special->display_special->flags |= 0x400;
+  NuDisplayListUpdateSpecial(special);
 }

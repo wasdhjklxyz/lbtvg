@@ -176,6 +176,52 @@ struct NuMotionAccumFilter : NuMotionAccumFilterGen {
   virtual void render();
 };
 
+#include "../numath/nuplane.h"
+
+#include "nuspecial.h"
+
+#include "../numath/nuvec.h"
+
+// TCS layout, from saga-pc nu2api/nudynamiclight_gen.h
+typedef struct pc_frustum_group_s { // size 0x380
+  u8 unknown_0000[0x1a0];           // 0x000
+  NUPLANE planes[12];               // 0x1a0
+  i32 plane_count;                  // 0x260
+  u8 unknown_0264[0x11c];           // 0x264
+} PC_FRUSTUM_GROUP;
+
+// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
+class PCFrustumClipSet { // size 0x714
+public:
+  PC_FRUSTUM_GROUP first_group; // 0x000
+  u8 unknown_0380[0x390];       // 0x380
+  i32 active_render_set_count;  // 0x710
+  i32 TestBoxes(const NUVEC *, const NUVEC *);
+  bool TestBox(const NUVEC *minimum, const NUVEC *maximum, i32 group_index);
+  i32 TestSpecial(nuhspecial_s *special, NUMTX *matrix);
+  bool TestCenterExtent(const NUVEC *center, const NUVEC *extent,
+                        i32 group_index);
+  i32 TestCenterExtentBoxes(const NUVEC *center, const NUVEC *extent);
+};
+
+bool TestBox(const NUVEC *minimum, const NUVEC *maximum, i32 group_index);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x007292b0
+bool PCFrustumClipSet::TestCenterExtent(const NUVEC *center,
+                                        const NUVEC *extent, i32 group_index) {
+  __declspec(align(16)) NUVEC maximum;
+  __declspec(align(16)) NUVEC minimum;
+  minimum.x = center->x - extent->x;
+  minimum.y = center->y - extent->y;
+  minimum.z = center->z - extent->z;
+  maximum.x = center->x + extent->x;
+  maximum.y = center->y + extent->y;
+  maximum.z = center->z + extent->z;
+  return TestBox(&minimum, &maximum, group_index);
+}
+
 // FUNCTION: LEGOBATMAN 0x00729330
 NuMotionAccumFilter::NuMotionAccumFilter() {}
 

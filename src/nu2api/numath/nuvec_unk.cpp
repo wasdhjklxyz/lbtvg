@@ -2000,6 +2000,37 @@ i32 Unk_InlineUser_NuASin_00684030(f32 a) { return NuASin(a); }
 
 void NuVec4MtxTransformH(NUVEC4 *, const NUVEC4 *, const struct numtx_s *);
 
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/numath_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0068b7c0
+extern "C" NUVEC NuBezierCubicPatchEvaluate(NUVEC *control, f32 u, f32 v) {
+  u32 i;
+  u32 j;
+  f32 remaining_u = 1.0f - u;
+  f32 remaining_v = 1.0f - v;
+  f32 weights_u[4];
+  f32 weights_v[4];
+  NUVEC result;
+  weights_u[0] = remaining_u * remaining_u * remaining_u;
+  weights_u[1] = 3.0f * remaining_u * remaining_u * u;
+  weights_u[2] = 3.0f * remaining_u * u * u;
+  weights_u[3] = u * u * u;
+  weights_v[0] = remaining_v * remaining_v * remaining_v;
+  weights_v[1] = 3.0f * remaining_v * remaining_v * v;
+  weights_v[2] = 3.0f * remaining_v * v * v;
+  weights_v[3] = v * v * v;
+  result.x = 0.0f;
+  result.y = 0.0f;
+  result.z = 0.0f;
+  for (i = 0; i < sizeof(weights_u) / sizeof(weights_u[0]); ++i) {
+    for (j = 0; j < sizeof(weights_v) / sizeof(weights_v[0]); ++j) {
+      NuVecScaleAccum(&result, control + i + j * 4,
+                      weights_u[i] * weights_v[j]);
+    }
+  }
+  return result;
+}
+
 // from saga-pc nu2api/numath_includes.cpp
 // FUNCTION: LEGOBATMAN 0x0068da10
 extern "C" f32 NuBez3EvaluateX(NUVEC4 *control, f32 t) {

@@ -89,3 +89,69 @@ VUFNT *NuQFntDuplicate(VUFNT *font, i32 flags, i32 render_plane, VARIPTR *buf,
   NuMtlSetCurrentRenderPlane(previous_render_plane);
   return duplicate;
 }
+
+void NuTimeBarInitEx(VARIPTR *buffer, VARIPTR end);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00730880
+void NuTimeBarInit(void) {
+  VARIPTR unused_buffer;
+  unused_buffer.addr = 0;
+  NuTimeBarInitEx(NULL, unused_buffer);
+}
+
+#include "../numath/numtx.h"
+
+#include "../numath/nuvec.h"
+
+// TCS layout, from saga-pc nu2api/nu3d/nucamera.h
+typedef struct nucamera_s { // size 0x78
+  NUMTX mtx;                // 0x00
+  f32 fov;                  // 0x40
+  f32 aspect;               // 0x44
+  f32 near_clip;            // 0x48
+  f32 far_clip;             // 0x4c
+  f32 projection_offset_x;  // 0x50
+  f32 projection_offset_y;  // 0x54
+  f32 projection_scale_x;   // 0x58
+  f32 projection_scale_y;   // 0x5c
+  f32 near_clip_override;   // 0x60
+  f32 far_clip_override;    // 0x64
+  f32 portal_nearclip;      // 0x68
+  NUVEC scale;              // 0x6c
+} NUCAMERA;
+
+extern NUCAMERA NuPortalRestoreCamera;
+
+void NuRndrBoundingBox(NUVEC *minimum, NUVEC *maximum, struct numtx_s *matrix,
+                       i32 colour);
+
+extern NUMTX NuMtxSetIdentityTemplate;
+
+void NuCameraSet(NUCAMERA *camera);
+
+extern NUCAMERA NuPortalDebugCamera;
+
+extern i32 NuPortalCameraSelect;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00730890
+void NuPortalDrawDebugBox(NUVEC *center, NUVEC *extent, i32 colour) {
+  __declspec(align(16)) NUVEC maximum;
+  __declspec(align(16)) NUVEC minimum;
+  maximum.x = center->x + extent->x;
+  maximum.y = center->y + extent->y;
+  maximum.z = center->z + extent->z;
+  minimum.x = center->x - extent->x;
+  minimum.y = center->y - extent->y;
+  minimum.z = center->z - extent->z;
+  if (NuPortalCameraSelect == 1) {
+    NuCameraSet(&NuPortalDebugCamera);
+  }
+  NuRndrBoundingBox(&minimum, &maximum, &NuMtxSetIdentityTemplate, colour);
+  if (NuPortalCameraSelect == 1) {
+    NuCameraSet(&NuPortalRestoreCamera);
+  }
+}

@@ -233,3 +233,24 @@ void Unk_InlineUser_Hs_006fdb00(f32 *v, i32 i) {
   NuPrimPushCoordSystemInline(i);
   NuPrimPopCoordSystemInline();
 }
+
+extern u8 NuPostLastFrameEffect;
+
+extern i32 NuPostEffectsRan;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006ff130
+void NuPostEffectReset(void) {
+  NuPostEffectsRan = 0;
+  NuPostLastFrameEffect = 0;
+}
+
+extern u32 NuPostEffectInitialisedFlags;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006ff190
+i32 NuPostEffectIsInitialised(u32 mask) {
+  return (NuPostEffectInitialisedFlags & mask) != 0;
+}

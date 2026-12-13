@@ -269,6 +269,22 @@ void NuMtlAnimate(f32 frame_time) {
   NuMtlAnimateShaderMtlTextures(frame_time);
 }
 
+#include "../numath/nuvec.h"
+
+extern "C" f32 NuFsqrt(f32 f);
+
+i32 NuAtan2D(f32 dx, f32 dy);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00727670
+extern "C" void NuRndrAnglesBetweenPoints(NUVEC *direction, f32 *pitch,
+                                          f32 *yaw) {
+  *yaw = (f32)NuAtan2D(direction->x, direction->z);
+  *pitch = (f32)NuAtan2D(-direction->y, NuFsqrt(direction->x * direction->x +
+                                                direction->z * direction->z));
+}
+
 // FUNCTION: LEGOBATMAN 0x00727b40
 void NuMtlUpdate(NUMTL *mtl) {
   NuMtlUpdatePS(mtl);
@@ -310,4 +326,54 @@ void NuDynamicLight::destroy(NuDynamicLight *light) {
       g_dynamicLightUsed[i] = 0;
     }
   }
+}
+
+#include "../numath/nuvec4.h"
+
+// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
+typedef struct ANI3_JOINT { // size 0x30
+  NUVEC4 translation;       // 0x00
+  NUVEC4 rotation;          // 0x10
+  NUVEC4 scale;             // 0x20
+} ANI3_JOINT;
+
+// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
+typedef struct ANI3_BUFFER { // size 0x10
+  i32 joint_count;           // 0x0
+  i16 max_joints;            // 0x4
+  u8 use_quaternions;        // 0x6
+  u8 pad_07;                 // 0x7
+
+  union { // size 0x4
+    ANI3_JOINT *joints;
+    f32 *animation_values;
+  }; // 0x8
+
+  u8 *joint_flags; // 0xc
+} ANI3_BUFFER;
+
+extern ANI3_BUFFER *globalbuffer;
+
+extern i32 MaxAnimJoints;
+
+void buildBitCountTable(void);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0072c1c0
+void NuAnimInit(i32 max_joints, VARIPTR *buffer, VARIPTR end) {
+  ANI3_BUFFER *header;
+  buildBitCountTable();
+  MaxAnimJoints = max_joints;
+
+  header = (ANI3_BUFFER *)((buffer->addr + 15u) & ~15u);
+  buffer->addr = ((buffer->addr + 15u) & ~15u) + sizeof(ANI3_BUFFER);
+  header->joints = (ANI3_JOINT *)((buffer->addr + 15u) & ~15u);
+  buffer->addr =
+      ((buffer->addr + 15u) & ~15u) + (u32)max_joints * sizeof(ANI3_JOINT);
+  header->joint_flags = buffer->u8_ptr;
+  buffer->addr += (u32)max_joints;
+  header->max_joints = (i16)max_joints;
+  header->joint_count = 0;
+  globalbuffer = header;
 }
