@@ -236,7 +236,9 @@ typedef struct PLATCALLBACK {
 } PLATCALLBACK;
 
 typedef struct TERRAIN_SPATIAL_NODE {
-  u16 point_count;
+  u16 point_count;   // 0x0
+  u16 material_mask; // 0x2
+  NUVEC points[1];   // 0x4
 } TERRAIN_SPATIAL_NODE;
 
 typedef struct TERRPICKUPSET {
@@ -1344,6 +1346,39 @@ i32 HitTerrPoly(TERRAIN_SHAPE *surface, i32 group_index) {
     result = 1;
   }
   return result;
+}
+
+// Stores each run's x/z bounds in the y of its first four points. `first`
+// never advances, so with 3+ points this never returns (as in the exe).
+// FUNCTION: LEGOBATMAN 0x0056f610
+void TerrainScanWallSpline(TERRAIN_SPATIAL_NODE *node) {
+  u32 first = 0;
+  while ((node->point_count - 3) >= (i32)first) {
+    NUVEC minimum;
+    NUVEC maximum;
+    i32 count = 16;
+    i32 i;
+    if (node->point_count + 1 < count)
+      count = node->point_count + 1;
+    maximum = node->points[first];
+    minimum = maximum;
+    for (i = 1; i < count; ++i) {
+      if (node->points[first + i].x < minimum.x)
+        minimum.x = node->points[first + i].x;
+      if (node->points[first + i].z < minimum.z)
+        minimum.z = node->points[first + i].z;
+      if (node->points[first + i].x > maximum.x)
+        maximum.x = node->points[first + i].x;
+      if (node->points[first + i].z > maximum.z)
+        maximum.z = node->points[first + i].z;
+    }
+    node->points[first].y = minimum.x;
+    node->points[first + 1].y = maximum.x;
+    node->points[first + 2].y = minimum.z;
+    node->points[first + 3].y = maximum.z;
+  }
+  if (first < (u32)(node->point_count + 1))
+    node->points[first].y = 2147483648.0f;
 }
 
 // FUNCTION: LEGOBATMAN 0x0056f8c0
