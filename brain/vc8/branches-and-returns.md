@@ -98,3 +98,6 @@ How if/else, ternaries, early returns and boolean expressions decide block layou
 - [confirmed] **`index > -1` is `cmp -1; jle`; `index >= 0` is `test; jl`.**
 - [confirmed] **A separate `if (p == NULL) return -1;` ahead of an `||` chain** puts
   that epilogue first even when the chain shares its tail.
+- [confirmed] **Early `return -1` checks as separate `if`s keep each return inline
+  after its test**; one `||` chain moves the return block to the end
+  (NewMSituTerrEx, NewPlatInst, NewPlatInstMSitu, AddPickupTerrRot; terrain.c).

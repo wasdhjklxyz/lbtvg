@@ -36,3 +36,12 @@ Loop guards, rotation, unrolling, search loops, and switch/case lowering.
 - [confirmed] **`&save[i]` indexing** matched where `save++` did not (GizSpinner_ResetAll).
 - [confirmed] **Inlined find-index loop** (`cmp eax, -1; jne` after it): `found = -1;
   for (...) if (...) { found = i; break; } if (found == -1) return X;`.
+- [confirmed] **Unrolled vs loop is per function**: RotateTerrain's 4 vertices matched
+  written out (a loop changed the first/last vertex's x87 order), while
+  DeRotateTerrain matched as a loop; terrainpickupinit's bounds loop only
+  matched fully unrolled. Try both (terrain.c).
+- [confirmed] **`for (i < 128) a[i] = -1` is `rep stosd`; `memset(a, 0xff, sizeof a)`
+  stays a call** (terrain.c).
+- [confirmed] **Count-down loops** come from `for (j = n; j > 0; j--, p++)` (terrain.c).
+- [likely] **A min/max stored only when it changes** (`if (a < m) m = a;`) is not
+  saga's MIN/MAX macro (terrain.c).

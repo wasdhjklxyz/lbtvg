@@ -74,3 +74,6 @@ When VC8 reloads memory or keeps it in a register, how expression spelling chang
 - [confirmed] **A static is aliasable once the TU takes its address anywhere**:
   `TerrPoly = &TerrPolyInfo` in one function made two others reload around
   byte stores; they only matched with that function in the file (terrain.c).
+- [confirmed] **Global pointer vs local copy decides registers both ways**: `CurTerr->`
+  at every use fixed ebx/esi in AddPickupTerrRot, NewPlatPickupInst needed
+  the local; `TerI->f` vs `query->f` flipped an fld/fadd (DeRotatePoint).
