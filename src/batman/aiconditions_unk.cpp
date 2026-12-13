@@ -8,6 +8,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
+#include <string.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0044c560
@@ -1047,19 +1048,21 @@ void *Condition_TurretAliveInit(AISYS_s *sys, char *name, AISCRIPT_s *script) {
 
 struct GIZTURRET_s {
   u8 pad0[0x13a];
-  u16 flags_lo : 4; // 0x13a
-  u16 dead : 2;     // bits 4-5
-  u16 flags_hi : 10;
+  u16 flags; // 0x13a, bits 4-5: dead
 };
 
-// STUB: LEGOBATMAN 0x0044d7e0
-// close: orig loads the u16 with movzx and tests al; ours tests the byte.
+// from saga-pc legogame/gameaiscript.cpp
+// FUNCTION: LEGOBATMAN 0x0044d7e0
 f32 Condition_TurretAlive(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                           AIPACKET_s *packet, char *str, void *argument) {
-  // 0x13a: turret flags.
   GIZTURRET_s *turret = (GIZTURRET_s *)argument;
-  if (turret != NULL && turret->dead == 0)
-    return 1.0f;
+  u16 flags;
+  if (turret != NULL) {
+    memcpy(&flags, &turret->flags, sizeof(flags));
+    if ((flags & 0x30) == 0) {
+      return 1.0f;
+    }
+  }
   return 0.0f;
 }
 
@@ -1947,12 +1950,13 @@ f32 Condition_LastLevel(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 // GLOBAL: LEGOBATMAN 0x00ad210c
 extern GIZAIMESSAGESYS_s *gizaimessagesys;
 
-// STUB: LEGOBATMAN 0x0044ff10
-// close: orig keeps a zero in eax for the checks and the NULL argument.
+// from saga-pc legogame/gameaiscript.cpp
+// FUNCTION: LEGOBATMAN 0x0044ff10
 void *Condition_MessageInit(AISYS_s *system, char *name, AISCRIPT_s *script) {
-  GIZAIMESSAGE_s *message = NULL;
-  if (name != NULL && system != NULL && gizaimessagesys != NULL)
-    return CheckGizAIMessage(gizaimessagesys, name, message);
+  void *message = NULL;
+  if (name != NULL && system != NULL && gizaimessagesys != NULL) {
+    message = CheckGizAIMessage(gizaimessagesys, name, NULL);
+  }
   return message;
 }
 
