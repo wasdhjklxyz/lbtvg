@@ -73,9 +73,9 @@ it.
 
 ## AI agents
 
-Fully allowed. Agents should read `CLAUDE.md`, `docs/setup.md` and
-`docs/workflow.md` first, run everything inside `nix develop`, and never write
-to `orig/`. The same rule applies to everyone: it counts if it matches.
+Fully allowed. Agents start at [`AGENTS.md`](AGENTS.md): the loop, where
+notes go, and a prompt to start one with. The same rule applies to everyone:
+it counts if it matches.
 
 One hard rule, for transparency: a commit an AI helped write ends with a
 trailer naming it, e.g. `Co-Authored-By: Claude <noreply@anthropic.com>`.
