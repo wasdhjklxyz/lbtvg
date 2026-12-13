@@ -591,17 +591,17 @@ char *NuStrRChr(char *s, char c) {
 }
 
 void NuUnicodeToAscii(char *dst, const unsigned short *src);
-void NuAsciiToUnicode(unsigned short *dst, const char *src);
+int NuAsciiToUnicode(unsigned short *dst, const char *src);
 int NuStrLenW(const unsigned short *s);
 
-// from saga-pc nu2api/nucore_includes.c
-// FUNCTION: LEGOBATMAN 0x006dc5a0
+// STUB: LEGOBATMAN 0x006dc5a0
+// Ours inlines NuAsciiToUnicode (the original calls it) and swaps the two
+// buffers.
 int NuSPrintfW(NUWCHAR *dest, NUWCHAR *format, ...) {
-  // The original initializes this local but never reads it.
   int length = 0;
   va_list args;
-  char ascii_format[256];
   char text[256];
+  char ascii_format[256];
   NuUnicodeToAscii(ascii_format, format);
   va_start(args, format);
   vsprintf(text, ascii_format, args);
@@ -610,24 +610,16 @@ int NuSPrintfW(NUWCHAR *dest, NUWCHAR *format, ...) {
   return NuStrLenW(dest);
 }
 
-// from saga-pc nu2api/nucore_includes.c (void, as there: VC8 then inlines it
-// where the original does)
 // FUNCTION: LEGOBATMAN 0x006d8560
-void NuAsciiToUnicode(unsigned short *dst, const char *src) {
-  int pos = 0;
-
+int NuAsciiToUnicode(unsigned short *dst, const char *src) {
+  int n = 0;
   *dst = 0;
-  if (src == NULL) {
-    return;
+  if (src) {
+    for (; src[n] != 0; n++)
+      dst[n] = (unsigned char)src[n];
+    dst[n] = 0;
   }
-  if (dst == NULL) {
-    return;
-  }
-
-  for (; src[pos] != '\0'; pos++) {
-    dst[pos] = (u8)src[pos];
-  }
-  dst[pos] = '\0';
+  return n;
 }
 
 // FUNCTION: LEGOBATMAN 0x006d7720
