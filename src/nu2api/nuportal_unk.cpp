@@ -143,6 +143,22 @@ i32 VisibilityTreeClipNode(NUVEC *center, NUVEC *extent, f32 far_distance,
   return 1;
 }
 
+static VARIPTR fstack;
+
+static u8 fstackmem[0x3000];
+
+static VARIPTR fstack_top;
+
+static VARIPTR fstack_limit;
+
+// from saga nu2api/nu3d/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00718460
+void NuPortalInit(void) {
+  fstack.void_ptr = fstackmem;
+  fstack_top.addr = (((size_t)fstackmem) + 15) & ~(size_t)15;
+  fstack_limit.void_ptr = fstackmem + 0x3000;
+}
+
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x007184f0
 void NuPortalSetActiveDirect(NUPORTAL *portal, i32 active) {
