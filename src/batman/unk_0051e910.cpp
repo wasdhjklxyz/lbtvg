@@ -228,6 +228,13 @@ extern "C" void PcInputSeekFloat(f32 *value, f32 target, f32 rate) {
   *value += target;
 }
 
+// from saga-pc nu2api/PCInput.cpp; captured_port at runtime offset 0x6608
+// (PCInput.h)
+// FUNCTION: LEGOBATMAN 0x0051f8f0
+extern "C" i32 PcInputCapturedPort(void) {
+  return *(i32 *)((u8 *)g_inputRemap + 0x6608);
+}
+
 // from saga-pc nu2api/PCInput.cpp
 // FUNCTION: LEGOBATMAN 0x0051fb20
 extern "C" i32 NuKeyGet(u32 *modifiers) {
