@@ -92,6 +92,20 @@ extern i32 startnewgame_initiated;
 
 extern i32 MenuLoadOccurred;
 
+// TCS layout, from saga-pc nu2api/pc_options.h; only the bloom fields are
+// needed for the setters below (full struct in nuwin32_unk.cpp).
+typedef struct PC_WINDOW_OPTIONS { // size 0x460
+  u8 pad00[0x440];                 // 0x000
+  i32 bloommethod;                 // 0x440
+  i32 desiredbloommethod;          // 0x444
+
+  void SetBloomMethod(i32 value);
+} PC_WINDOW_OPTIONS;
+
+// from saga-pc nu2api/pc_options.cpp
+// FUNCTION: LEGOBATMAN 0x004b19c0
+void PC_WINDOW_OPTIONS::SetBloomMethod(i32 value) { bloommethod = value; }
+
 // from saga-pc legogame/menu.cpp
 // FUNCTION: LEGOBATMAN 0x004b2ee0
 void MenuEnterNewGame(MENU *menu) {
