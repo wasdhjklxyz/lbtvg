@@ -74,6 +74,9 @@ extern NUPLANE VisibilityDepthPlane;
 
 extern NUPLANE VisibilityAbsoluteDepthPlane;
 
+// FUNCTION: LEGOBATMAN 0x00717ae0
+extern "C" void NuTimeBarSetRender() {}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00717f90

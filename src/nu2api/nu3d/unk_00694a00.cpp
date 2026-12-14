@@ -81,3 +81,8 @@ void ShaderBuilderGen::buildHeader(nushadermtldesc_s const *desc,
 void Unk_InlineUser_unk_00694a00(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
+
+// FUNCTION: LEGOBATMAN 0x00695140
+extern "C" bool __stdcall CreateShader(i32 a, i32 b, i32 c, i32 d) {
+  return false;
+}

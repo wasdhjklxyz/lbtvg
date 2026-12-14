@@ -28,6 +28,7 @@ struct NuPostFilterGen {
 
 struct NuMotionAccumFilterGen : NuPostFilterGen {
   NuMotionAccumFilterGen();
+  virtual void initResources();
   virtual void initTextureResources(i32 width, i32 height);
   virtual void destroyTextureResources();
 
@@ -55,6 +56,9 @@ NuMotionAccumFilterGen::NuMotionAccumFilterGen() {
 }
 
 // SYNTHETIC: LEGOBATMAN 0x00701330 NuMotionAccumFilterGen::`scalar deleting destructor'
+
+// FUNCTION: LEGOBATMAN 0x00701350
+void NuMotionAccumFilterGen::initResources() {}
 
 // FUNCTION: LEGOBATMAN 0x00701370
 void NuMotionAccumFilterGen::initTextureResources(i32 width, i32 height) {

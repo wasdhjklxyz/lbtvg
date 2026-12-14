@@ -64,6 +64,14 @@ typedef struct nudisplaylist_s {       // size 0x44
   u8 unknown_003c[8];                  // 0x3c
 } NUDISPLAYLIST;
 
+extern i32 g_unk029f45f4;
+void NuThreadCriticalSectionBegin(i32 cs);
+
+// FUNCTION: LEGOBATMAN 0x0071fe20
+extern "C" void NuDisplayListBeginCriticalSection() {
+  NuThreadCriticalSectionBegin(g_unk029f45f4);
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00721a40
