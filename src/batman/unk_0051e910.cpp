@@ -282,6 +282,13 @@ i32 NuKeyboard_db(i32 key) {
   return 0;
 }
 
+// GLOBAL: LEGOBATMAN 0x009d01a8
+extern u8 PcPressedScanCodes[256];
+
+// from saga-pc nu2api/PCInput.cpp
+// FUNCTION: LEGOBATMAN 0x0051ff50
+extern "C" void PcKeyUp(i32 scan_code) { PcPressedScanCodes[scan_code] = 0; }
+
 // FUNCTION: LEGOBATMAN 0x00522550
 extern "C" i32 NuPadGetDeadzoneByPortPS(i32 port) {
   if ((u32)(port - 10) <= 3) {
