@@ -72,7 +72,7 @@ struct BDWORLD_s {
 // GLOBAL: LEGOBATMAN 0x00ad1c04
 extern BDWORLD_s *g_unk00ad1c04;
 
-// STUB: LEGOBATMAN 0x00657e60
+// FUNCTION: LEGOBATMAN 0x00657e60
 // only the g_unk00ad1c00 store is scheduled earlier than the original
 void Backdrop_piece(NUFPAR *parser) {
   if (NuFParGetWord(parser) && g_unk00ad1bfc != 0) {
