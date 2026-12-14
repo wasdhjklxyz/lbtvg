@@ -107,6 +107,39 @@ void NuPostFilterGen::resetAll() {}
 // FUNCTION: LEGOBATMAN 0x006e4730
 bool NuPostFilterGen::isEnabled() { return enabled; }
 
+// Minimal GRAPHICS_RENDER_TEXTURE view (saga-pc nu3d_includes.h): u16
+// width/height/mip_count near the top, flags union at 0x20 (verified by match).
+struct UnkGraphicsRenderTexture {
+  void *resource; // 0x00
+  u16 width;      // 0x04
+  u16 height;     // 0x06
+  u16 depth;      // 0x08
+  u16 mip_count;  // 0x0a
+  u8 pad0c[0x14]; // 0x0c
+  u32 flags;      // 0x20
+};
+
+// from saga-pc nu3d_pc_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006e4900
+i32 PCGraphicsEffectTextureWidth(UnkGraphicsRenderTexture *texture) {
+  return texture->width;
+}
+
+// FUNCTION: LEGOBATMAN 0x006e4910
+i32 PCGraphicsEffectTextureHeight(UnkGraphicsRenderTexture *texture) {
+  return texture->height;
+}
+
+// FUNCTION: LEGOBATMAN 0x006e4950
+i32 PCGraphicsEffectTextureMipCount(UnkGraphicsRenderTexture *texture) {
+  return texture->mip_count;
+}
+
+// FUNCTION: LEGOBATMAN 0x006e5160
+u32 *PCGraphicsEffectTextureSampler(UnkGraphicsRenderTexture *texture) {
+  return &texture->flags;
+}
+
 // FUNCTION: LEGOBATMAN 0x006e6170
 void NuTexUpdateSize(NuTex *tex) {
   D3DSURFACE_DESC desc;

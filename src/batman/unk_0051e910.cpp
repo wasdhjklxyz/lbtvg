@@ -26,6 +26,9 @@ struct Unk0051e910 {
 
 extern i8 PcInputActionOrder[20];
 
+// FUNCTION: LEGOBATMAN 0x0051e240
+extern "C" i32 PcInput_GetFirstKeyboardPort(void) { return 10; }
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/PCInput.cpp
 // FUNCTION: LEGOBATMAN 0x0051e250
@@ -54,6 +57,20 @@ void Unk0051e910::Reset() {
 extern signed char g_pcInputUnk009d02a9;
 
 i32 NuPadGetPort(i32 player);
+
+// from saga-pc nu2api/PCInput.cpp; mouse.position[0] at 0x62fc+0x30 (PCInput.h)
+class InputRemapClass;
+extern InputRemapClass *g_inputRemap; // 0x009cfaf4, declared again further down
+
+struct Unk0051ee50MouseRuntime {
+  u8 pad[0x632c];
+  f32 position_x;
+};
+
+// FUNCTION: LEGOBATMAN 0x0051ee50
+extern "C" f32 PcInputMouseX(void) {
+  return ((Unk0051ee50MouseRuntime *)g_inputRemap)->position_x;
+}
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/PCInput.cpp

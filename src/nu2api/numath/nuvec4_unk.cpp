@@ -256,3 +256,15 @@ void NuQuatLerp2(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t) {
     out->w = (to->w - from->w) * t + from->w;
   }
 }
+
+// from saga-pc nushadermanager_gen.cpp: ref_count at 0x4 (ShaderManager.h
+// NuShaderObject)
+struct Unk00693010Shader {
+  i32 marker;
+  i32 ref_count;
+};
+
+// FUNCTION: LEGOBATMAN 0x00693010
+void NuShaderManagerReleaseShader(Unk00693010Shader *shader) {
+  --shader->ref_count;
+}
