@@ -53,6 +53,22 @@ jobs:
           # artifacts outlive an attempt: a re-run (after a flaky deploy) would
           # otherwise leave two "github-pages" and deploy-pages refuses both
           name: github-pages-${{ github.run_attempt }}
+      # deploy-pages lists the run's artifacts once, right after the upload
+      # finalizes, and the list API lags it by a beat ("Found 0 artifact(s)").
+      # Wait until it shows up instead of failing the run red.
+      - name: wait for the artifact to be listed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: github-pages-${{ github.run_attempt }}
+        run: |
+          for i in $(seq 1 15); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+                  --jq "[.artifacts[] | select(.name == env.NAME)] | length")
+            [ "$n" = 1 ] && exit 0
+            sleep 2
+          done
+          echo "::error::$NAME never showed up in the artifact list"
+          exit 1
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         with:
