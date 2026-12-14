@@ -73,6 +73,15 @@ make match FUNC=0x5b2ce0 # until it says matched
   how: `docs/manifest.md`). Red means something doesn't match; the job
   summary says what.
 
+### no test files
+
+`make check` is the test: `src/` compiles to the bytes in the manifest. We
+don't add unit tests, test files or test CI steps, and a PR that adds one
+will have it removed. That includes a regression test for a `tools/` fix.
+Small tool changes are verified by reading them; run the tool with your
+change and say what you ran in the PR body. If a tool grows complicated
+enough to want a test suite, open an issue and we'll decide first.
+
 ## shared headers
 
 Struct layouts and globals live in shared headers (`*_unk.h` etc.), and a
