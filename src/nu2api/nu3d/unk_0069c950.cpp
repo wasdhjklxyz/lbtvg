@@ -24,6 +24,15 @@ struct nushaderobjectbase_s {
 typedef struct nushaderobjectbase_s NUSHADEROBJECTBASE;
 
 // from saga nu2api/nu3d/nushaderobjectbase.cpp
+// FUNCTION: LEGOBATMAN 0x0069c9a0
+void NuShaderObjectBaseCreate(NUSHADEROBJECTBASE *shader) {
+  shader->field0 = -1;
+  shader->field1 = 0;
+  shader->field3 = 0;
+  shader->key = 0;
+}
+
+// from saga nu2api/nu3d/nushaderobjectbase.cpp
 // FUNCTION: LEGOBATMAN 0x0069c9c0
 void NuShaderObjectBaseDestroy(NUSHADEROBJECTBASE *shader) {
   shader->field1 = 0;
