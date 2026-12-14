@@ -100,11 +100,18 @@ typedef struct PC_WINDOW_OPTIONS { // size 0x460
   i32 desiredbloommethod;          // 0x444
 
   void SetBloomMethod(i32 value);
+  void SetDesiredBloomMethod(i32 value);
 } PC_WINDOW_OPTIONS;
 
 // from saga-pc nu2api/pc_options.cpp
 // FUNCTION: LEGOBATMAN 0x004b19c0
 void PC_WINDOW_OPTIONS::SetBloomMethod(i32 value) { bloommethod = value; }
+
+// from saga-pc nu2api/pc_options.cpp
+// FUNCTION: LEGOBATMAN 0x004b19d0
+void PC_WINDOW_OPTIONS::SetDesiredBloomMethod(i32 value) {
+  desiredbloommethod = value;
+}
 
 // from saga-pc legogame/menu.cpp
 // FUNCTION: LEGOBATMAN 0x004b2ee0
