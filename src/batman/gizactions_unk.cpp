@@ -592,6 +592,15 @@ nuvec_s *GizmoForce_GetPos(GIZMO_s *gizmo) {
   return NULL;
 }
 
+i32 NuAtan2D(f32 dx, f32 dy);
+
+// from saga legoapi/gizmos/traps/gizforce.cpp
+// FUNCTION: LEGOBATMAN 0x00487520
+u16 GizForces_AngleToForce(nuvec_s *position, GIZFORCE_s *force) {
+  return NuAtan2D(force->position.x - position->x,
+                  force->position.z - position->z);
+}
+
 // FUNCTION: LEGOBATMAN 0x00487810
 i32 GizForces_GetMaxGizmos(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
