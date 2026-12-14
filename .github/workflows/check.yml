@@ -8,8 +8,8 @@ on:
   pull_request:
   push:
     branches: [main]
-  # merges made by pr.yml's auto-merge are pushed with the Actions token,
-  # which starts no workflows: re-check main daily (also keeps the cache warm)
+  # merges made by pr.yml's auto-merge with the Actions token (no App set up)
+  # start no workflows: re-check main daily (also keeps the cache warm)
   schedule:
     - cron: "23 5 * * *"
   workflow_dispatch:
