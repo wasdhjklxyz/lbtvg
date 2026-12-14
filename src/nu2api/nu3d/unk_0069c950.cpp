@@ -30,6 +30,14 @@ void NuShaderObjectBaseDestroy(NUSHADEROBJECTBASE *shader) {
 }
 
 // from saga-pc nu2api/nushaderobjectbase.cpp
+// FUNCTION: LEGOBATMAN 0x0069c9d0
+void NuShaderObjectBaseInit(NUSHADEROBJECTBASE *shader, const u32 *key,
+                            i32 index) {
+  shader->key = *key;
+  shader->field0 = index;
+}
+
+// from saga-pc nu2api/nushaderobjectbase.cpp
 // FUNCTION: LEGOBATMAN 0x0069ca10
 extern "C" void NuShaderObjectBaseSetWaterSpeed(f32 speed) {
   PCShaderWaterThetaStep = (f32)((f64)speed * TerrainScanMargin10);
