@@ -4,6 +4,7 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numusic/numusic_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00618710
@@ -249,11 +250,7 @@ void CS_go_through_door(NUFPAR *parser) {
     NuStrCpy(CS_CutInfo->door_name, parser->word_buf);
 }
 
-struct MusicManager {
-  i32 GetTrackHandle(i32 track_class, char *name);
-};
-
-extern MusicManager music_man;
+extern NuMusic music_man;
 
 // FUNCTION: LEGOBATMAN 0x00619200
 void CS_sfx(NUFPAR *parser) {
