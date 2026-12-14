@@ -3,6 +3,8 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "area_unk.h"
+#include "gizmo_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x005caa40
 static f32 NuFabs(f32 f);
@@ -99,19 +101,6 @@ typedef struct GIZBUILDITPROGRESS_s {
   u8 built[0x40];  // 0x20
 } GIZBUILDITPROGRESS;
 
-typedef struct GIZMO_s {
-  void *object;
-} GIZMO;
-
-typedef struct ADDGIZMOTYPE_s {
-  char *name;        // 0x00
-  char *prefix;      // 0x04
-  u16 progress_size; // 0x08
-  void *fns[0x1c];   // 0x0c
-} ADDGIZMOTYPE;
-
-// GLOBAL: LEGOBATMAN 0x00960118
-extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
 // GLOBAL: LEGOBATMAN 0x009604c8
 extern i32 g_unk009604c8; // the build-it special move
 // GLOBAL: LEGOBATMAN 0x00abe218
@@ -386,11 +375,6 @@ typedef struct BUILDITANIMSET_s {
   BUILDITANIMOBJ *objects; // 0x24
 } BUILDITANIMSET;
 
-struct AREADATA_s {
-  u8 pad0[0x7c];
-  u32 flags7c; // 0x7c
-};
-
 // FUNCTION: LEGOBATMAN 0x005cd170
 i32 GizBuildIts_Load(void *world_ptr, void *sys_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -439,7 +423,7 @@ i32 GizBuildIts_Load(void *world_ptr, void *sys_ptr) {
       }
       if (version >= 9)
         b->f6c = EdFileReadFloat();
-      else if (world->area != NULL && (world->area->flags7c & 1))
+      else if (world->area != NULL && (world->area->flags & 1))
         b->f6c = 12.0f;
       else
         b->f6c = 1.75f;
@@ -500,34 +484,34 @@ ADDGIZMOTYPE *GizBuildIts_RegisterGizmo(i32 type_id) {
   addtype.name = name;
   addtype.prefix = "";
   addtype.progress_size = sizeof(GIZBUILDITPROGRESS);
-  addtype.fns[0] = (void *)GizBuildIts_GetMaxGizmos;
-  addtype.fns[1] = (void *)GizBuildIts_AddGizmos;
-  addtype.fns[2] = (void *)GizBuildIts_EarlyUpdate;
-  addtype.fns[3] = (void *)GizBuildIts_LateUpdate;
-  addtype.fns[4] = (void *)GizBuildIts_Draw;
-  addtype.fns[5] = NULL;
-  addtype.fns[6] = (void *)GizmoBuildit_GetGizmoName;
-  addtype.fns[7] = (void *)GizmoBuildit_GetOutput;
-  addtype.fns[8] = (void *)GizmoBuildit_GetOutputName;
-  addtype.fns[9] = (void *)GizmoBuildit_GetNumOutputs;
-  addtype.fns[10] = (void *)GizmoBuildit_Activate;
-  addtype.fns[11] = NULL;
-  addtype.fns[12] = (void *)GizmoBuildit_SetVisibility;
-  addtype.fns[13] = NULL;
-  addtype.fns[14] = (void *)GizmoBuildit_GetPos;
-  addtype.fns[15] = NULL;
-  addtype.fns[16] = NULL;
-  addtype.fns[17] = NULL;
-  addtype.fns[18] = NULL;
-  addtype.fns[19] = (void *)GizBuildIts_AllocateProgressData;
-  addtype.fns[20] = (void *)GizBuildIts_ClearProgress;
-  addtype.fns[21] = (void *)GizBuildIts_StoreProgress;
-  addtype.fns[22] = (void *)GizBuildIts_Reset;
-  addtype.fns[23] = (void *)GizBuildIts_ReserveBufferSpace;
-  addtype.fns[24] = (void *)GizBuildIts_Load;
-  addtype.fns[25] = NULL;
-  addtype.fns[26] = (void *)GizBuildIts_PostLoad;
-  addtype.fns[27] = NULL;
+  addtype.fns.get_max_gizmos_fn = GizBuildIts_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = GizBuildIts_AddGizmos;
+  addtype.fns.early_update_fn = GizBuildIts_EarlyUpdate;
+  addtype.fns.late_update_fn = GizBuildIts_LateUpdate;
+  addtype.fns.draw_fn = GizBuildIts_Draw;
+  addtype.fns.panel_draw_fn = NULL;
+  addtype.fns.get_gizmo_name_fn = GizmoBuildit_GetGizmoName;
+  addtype.fns.get_output_fn = GizmoBuildit_GetOutput;
+  addtype.fns.get_output_name_fn = GizmoBuildit_GetOutputName;
+  addtype.fns.get_num_outputs_fn = GizmoBuildit_GetNumOutputs;
+  addtype.fns.activate_fn = GizmoBuildit_Activate;
+  addtype.fns.activate_rev_fn = NULL;
+  addtype.fns.set_visibility_fn = GizmoBuildit_SetVisibility;
+  addtype.fns.get_visibility_fn = NULL;
+  addtype.fns.get_pos_fn = GizmoBuildit_GetPos;
+  addtype.fns.using_special_fn = NULL;
+  addtype.fns.bolt_hit_plat_fn = NULL;
+  addtype.fns.get_best_bolt_target_fn = NULL;
+  addtype.fns.bolt_hit_fn = NULL;
+  addtype.fns.allocate_progress_data_fn = GizBuildIts_AllocateProgressData;
+  addtype.fns.clear_progress_fn = GizBuildIts_ClearProgress;
+  addtype.fns.store_progress_fn = GizBuildIts_StoreProgress;
+  addtype.fns.reset_fn = GizBuildIts_Reset;
+  addtype.fns.reserve_buffer_space_fn = GizBuildIts_ReserveBufferSpace;
+  addtype.fns.load_fn = GizBuildIts_Load;
+  addtype.fns.pre_load_fn = NULL;
+  addtype.fns.post_load_fn = GizBuildIts_PostLoad;
+  addtype.fns.add_level_sfx_fn = NULL;
   buildit_gizmotype_id = type_id;
   return &addtype;
 }

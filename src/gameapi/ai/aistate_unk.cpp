@@ -297,6 +297,100 @@ i32 AIPathCheckExtents(AIPATH *path, NUVEC *position) {
   return 1;
 }
 
+// TCS layout, from saga-pc gameapi/ai/aisys/aisys.h
+typedef struct AIANTINODE {    // size 0x58
+  NUVEC position;              // 0x00
+  f32 radius;                  // 0x0c
+  f32 min_y;                   // 0x10
+  f32 min_y_offset;            // 0x14
+  f32 max_y;                   // 0x18
+  f32 max_y_offset;            // 0x1c
+  nuhspecial_s special_handle; // 0x20
+  NUVEC special_position;      // 0x2c
+  i32 rotation;                // 0x38
+  i32 rotation_offset;         // 0x3c
+  f32 base_radius;             // 0x40
+  f32 base_height;             // 0x44
+  u8 enabled;                  // 0x48
+  u8 game_flags;               // 0x49
+  u8 type;                     // 0x4a
+  u8 has_special;              // 0x4b
+  u8 unknown_4c_b[0x4];        // 0x4c
+
+  union { // size 0x8
+
+    struct {              // size 0x8
+      u8 special_type;    // 0x50
+      u8 unknown_51[0x7]; // 0x51
+    };
+
+    i64 object_mask; /* the grabber's single-frame node: the objects it keeps
+                        away */
+
+    u32 excluded_character_types[2]; /* one bit per object id */
+  }; // 0x50
+} AIANTINODE;
+
+extern f32 default_path_heighttol;
+
+extern AIANTINODE dynamic_antinodes[64];
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/aisysall.c
+// FUNCTION: LEGOBATMAN 0x006a78a0
+AIANTINODE *AIAntinodeCreate(NUVEC *position, f32 radius) {
+  i32 index;
+  for (index = 0; index < 64; ++index) {
+    AIANTINODE *antinode = &dynamic_antinodes[index];
+    if (antinode->enabled == 0) {
+      memset(antinode, 0, sizeof(*antinode));
+      antinode->enabled = 1;
+      antinode->game_flags |= 1;
+      antinode->position = *position;
+      antinode->radius = radius;
+      antinode->min_y = antinode->position.y - default_path_heighttol;
+      antinode->max_y = antinode->position.y + default_path_heighttol;
+      return antinode;
+    }
+  }
+  return NULL;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/aisysall.c
+// FUNCTION: LEGOBATMAN 0x006a7980
+void AIAntinodeDestroy(AIANTINODE *antinode) {
+  if ((antinode->game_flags & 1) != 0) {
+    memset(antinode, 0, sizeof(*antinode));
+  }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/aisysall.c
+// FUNCTION: LEGOBATMAN 0x006a79a0
+void AIAntinodeCullSingleFrame(void) {
+  i32 index;
+  for (index = 0; index < 64; ++index) {
+    AIANTINODE *antinode = &dynamic_antinodes[index];
+    if (antinode->enabled != 0 && (antinode->game_flags & 4) != 0) {
+      memset(antinode, 0, sizeof(*antinode));
+    }
+  }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/aisysall.c
+// FUNCTION: LEGOBATMAN 0x006a79d0
+void AIAntinodeMove(AIANTINODE *antinode, NUVEC *position, f32 radius,
+                    f32 below, f32 above) {
+  if (antinode != NULL) {
+    antinode->position = *position;
+    antinode->radius = radius;
+    antinode->min_y = antinode->position.y - below;
+    antinode->max_y = antinode->position.y + above;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x006a9ac0
 AILOCATOR_s *AIPathFindLocator(AISYS_s *sys, char *name) {
   if (sys != NULL) {

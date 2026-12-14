@@ -3,6 +3,8 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "area_unk.h"
+#include "gizmo_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x0066f570
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -35,25 +37,6 @@ typedef struct EDGIZSHADOW_s {
   f32 f34;           // 0x34
   i32 preset;        // 0x38
 } EDGIZSHADOW;
-
-struct AREADATA_s {
-  u8 pad0[0x7c];
-  u8 flags; // 0x7c
-};
-
-typedef struct GIZMO_s {
-  void *object;
-} GIZMO;
-
-typedef struct ADDGIZMOTYPE_s {
-  char *name;        // 0x00
-  char *prefix;      // 0x04
-  u16 progress_size; // 0x08
-  void *fns[0x1c];   // 0x0c
-} ADDGIZMOTYPE;
-
-// GLOBAL: LEGOBATMAN 0x00960118
-extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 char EdFileReadChar();
@@ -183,7 +166,7 @@ i32 edGizShadow_Load(void *world_ptr, void *unused) {
     }
     if (version < 8) {
       if (world->area != NULL)
-        shadow->preset = (world->area->flags & 1) ? 2 : 1;
+        shadow->preset = (*(u8 *)&world->area->flags & 1) ? 2 : 1;
     } else if (version < 9) {
       shadow->f0c = 0.4f;
       edGizShadow_SetPreset(shadow, 1);
@@ -227,31 +210,31 @@ ADDGIZMOTYPE *EdGizShadowMachine_RegisterGizmo(i32 type_id) {
   addtype.name = "ShadowEditor";
   addtype.prefix = "";
   addtype.progress_size = 0;
-  addtype.fns[0] = (void *)edGizShadow_GetMaxGizmos;
-  addtype.fns[1] = (void *)edGizShadow_AddGizmos;
-  addtype.fns[2] = NULL;
-  addtype.fns[3] = NULL;
-  addtype.fns[4] = NULL;
-  addtype.fns[5] = NULL;
-  addtype.fns[6] = (void *)edGizShadow_GetGizmoName;
-  addtype.fns[7] = (void *)edGizShadow_GetOutput;
-  addtype.fns[8] = (void *)edGizShadow_GetOutputName;
-  addtype.fns[9] = (void *)edGizShadow_GetNumOutputs;
-  addtype.fns[10] = NULL;
-  addtype.fns[11] = NULL;
-  addtype.fns[12] = NULL;
-  addtype.fns[13] = NULL;
-  addtype.fns[14] = NULL;
-  addtype.fns[15] = NULL;
-  addtype.fns[16] = NULL;
-  addtype.fns[17] = NULL;
-  addtype.fns[18] = NULL;
-  addtype.fns[19] = NULL;
-  addtype.fns[20] = NULL;
-  addtype.fns[21] = NULL;
-  addtype.fns[22] = NULL;
-  addtype.fns[23] = (void *)edGizShadow_ReserveBufferSpace;
-  addtype.fns[24] = (void *)edGizShadow_Load;
+  addtype.fns.get_max_gizmos_fn = edGizShadow_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = edGizShadow_AddGizmos;
+  addtype.fns.early_update_fn = NULL;
+  addtype.fns.late_update_fn = NULL;
+  addtype.fns.draw_fn = NULL;
+  addtype.fns.panel_draw_fn = NULL;
+  addtype.fns.get_gizmo_name_fn = edGizShadow_GetGizmoName;
+  addtype.fns.get_output_fn = edGizShadow_GetOutput;
+  addtype.fns.get_output_name_fn = edGizShadow_GetOutputName;
+  addtype.fns.get_num_outputs_fn = edGizShadow_GetNumOutputs;
+  addtype.fns.activate_fn = NULL;
+  addtype.fns.activate_rev_fn = NULL;
+  addtype.fns.set_visibility_fn = NULL;
+  addtype.fns.get_visibility_fn = NULL;
+  addtype.fns.get_pos_fn = NULL;
+  addtype.fns.using_special_fn = NULL;
+  addtype.fns.bolt_hit_plat_fn = NULL;
+  addtype.fns.get_best_bolt_target_fn = NULL;
+  addtype.fns.bolt_hit_fn = NULL;
+  addtype.fns.allocate_progress_data_fn = NULL;
+  addtype.fns.clear_progress_fn = NULL;
+  addtype.fns.store_progress_fn = NULL;
+  addtype.fns.reset_fn = NULL;
+  addtype.fns.reserve_buffer_space_fn = edGizShadow_ReserveBufferSpace;
+  addtype.fns.load_fn = edGizShadow_Load;
   edGizShadow_gizmotype_id = type_id;
   return &addtype;
 }

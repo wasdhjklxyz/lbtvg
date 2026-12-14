@@ -155,6 +155,105 @@ void AddDebrisEffect(i32 *, i32, f32, f32, f32);
 
 extern EDPP_PARTICLE edpp_ptls[512];
 
+#include <string.h>
+
+// TCS layout, from saga-pc gameapi/edtools/edanim_internal.h
+typedef struct edanim_param_s { // size 0x2d4
+  i32 instance_id;              // 0x000
+  i32 effect_count;             // 0x004
+  i32 sound_count;              // 0x008
+  i32 control_mode;             // 0x00c
+  i32 control_switch;           // 0x010
+  f32 control_distance;         // 0x014
+  f32 switch_delay;             // 0x018
+  char effect_names[8][16];     // 0x01c
+  i32 effect_ids[8];            // 0x09c
+  i32 effect_intervals[8];      // 0x0bc
+  i32 effect_flags[8];          // 0x0dc
+  f32 effect_positions[8][3];   // 0x0fc
+  i16 effect_angles[8];         // 0x15c
+  i16 effect_angle_ranges[8];   // 0x16c
+  f32 previous_time;            // 0x17c
+  char sound_names[8][16];      // 0x180
+  i32 sound_ids[8];             // 0x200
+  i32 sound_flags[8];           // 0x220
+  f32 sound_values[8];          // 0x240
+  NUVEC sound_positions[8];     // 0x260
+  i32 platform_id;              // 0x2c0
+  f32 bounce_impulse;           // 0x2c4
+  f32 bounce_spring;            // 0x2c8
+  f32 bounce_damping;           // 0x2cc
+  i8 page;                      // 0x2d0
+  u8 unknown_2d1[3];            // 0x2d1
+} EDANIM_PARAM;
+
+void edanimSoundPlace(i32 sound_index, NUVEC *position);
+
+extern i32 edanim_sound_type;
+
+extern i32 edanim_nearest_param_id;
+
+extern EDANIM_PARAM AnimParams[64];
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0057dd20
+void AddRotatedDebrisEffect(i32 *handle, i32 effect, f32 x, f32 y, f32 z,
+                            i16 rotation_x, i16 rotation_y) {
+  AddDebrisEffect(handle, effect, x, y, z);
+  DebrisEmitterOrientation(*handle, rotation_x, rotation_y, 0);
+}
+
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00580290
+void edanimSoundCreate(NUVEC *position) {
+  i32 index = AnimParams[edanim_nearest_param_id].sound_count;
+  if (index != 8 && edanim_sound_type != -1) {
+    edanimSoundPlace(index, position);
+    AnimParams[edanim_nearest_param_id].sound_ids[index] = edanim_sound_type;
+    AnimParams[edanim_nearest_param_id].sound_flags[index] = 1;
+    strcpy(AnimParams[edanim_nearest_param_id].sound_names[index], NULL);
+    AnimParams[edanim_nearest_param_id].sound_values[index] = 50.0f;
+    ++AnimParams[edanim_nearest_param_id].sound_count;
+  }
+}
+
+void edgraStartPage(i8 page);
+
+extern i32 edgra_page_vectors_valid[8];
+
+extern i32 edgra_page_calculate_done[8];
+
+extern i32 edgra_page_used[8];
+
+extern i32 edgra_page_on[8];
+
+void NuFadeObjInit(void);
+
+void NuWindInit(void);
+
+extern i32 edgra_units_used;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00580620
+void edgraInitAllClumps(void) {
+  i32 page;
+  edgra_units_used = 0;
+  NuWindInit();
+  NuFadeObjInit();
+  for (page = 0; page < 8; ++page) {
+    edgra_page_on[page] = 0;
+  }
+  for (page = 0; page < 8; ++page) {
+    if (edgra_page_used[page]) {
+      edgra_page_calculate_done[page] = 0;
+      edgra_page_vectors_valid[page] = 0;
+      edgraStartPage((i8)page);
+    }
+  }
+}
+
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x00581590
 void edppStartSingleEffect(i32 index) {
@@ -195,6 +294,73 @@ void edppStartSingleEffect(i32 index) {
       (u8)edpp_ptls[index].detail_levels;
 }
 
+#define EDPP_SHELVED 99999
+
+void DebFreeInstantly(i32 *);
+
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00581960
+void edppPtlShelve(i32 index) {
+  if (edpp_ptls[index].instance_id != -1 &&
+      edpp_ptls[index].instance_id != EDPP_SHELVED) {
+    DebFreeInstantly(&edpp_ptls[index].instance_id);
+    edpp_ptls[index].instance_id = EDPP_SHELVED;
+  }
+}
+
+extern i32 edpp_instances_used;
+
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x005819a0
+void edppPtlDestroy(i32 index) {
+  if (edpp_ptls[index].instance_id != -1) {
+    if (edpp_ptls[index].instance_id != EDPP_SHELVED) {
+      DebFreeInstantly(&edpp_ptls[index].instance_id);
+    }
+    --edpp_instances_used;
+    edpp_ptls[index].instance_id = -1;
+  }
+}
+
+void *TerrainInitEx(i32 level_num, void *buf, void *buf_end, i32 options,
+                    char *path, void *gscn, i32 scene_id, u32 max_group_indices,
+                    u32 max_groups, u32 max_platforms);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00581dd0
+void *terraininit(i32 level_num, void *buffer, void *buffer_end, i32 options,
+                  char *path, void *scene, i32 group) {
+  return TerrainInitEx(level_num, buffer, buffer_end, options, path, scene,
+                       group, 0x1000, 0xc00, 0x100);
+}
+
+void NewTerrainScaleYMask(NUVEC *, NUVEC *, u8 *, i32, f32, f32, f32, i32, i32,
+                          i32);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00583180
+extern "C" void NewTerrainScaleY(NUVEC *position, NUVEC *movement,
+                                 u8 *hit_flags, i32 object_index, f32 radius,
+                                 f32 collision_radius, f32 object_scale,
+                                 i32 embedded_retry, i32 scan_flags) {
+  NewTerrainScaleYMask(position, movement, hit_flags, object_index, radius,
+                       collision_radius, object_scale, embedded_retry,
+                       scan_flags, 0);
+}
+
+i32 NewRayCastScaleYMask(NUVEC *, NUVEC *, f32, f32, i32, u32);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x005831d0
+extern "C" i32 NewRayCastScaleY(NUVEC *position, NUVEC *movement, f32 radius,
+                                f32 scale_y, i32 scan_flags) {
+  return NewRayCastScaleYMask(position, movement, radius, scale_y, scan_flags,
+                              0);
+}
+
 // from saga legoapi/render/fx/parts.cpp
 // FUNCTION: LEGOBATMAN 0x005834f0
 void AddFiniteShotDebrisEffect(i32 *handle, i32 effect, NUVEC *position,
@@ -213,5 +379,30 @@ void AddScaledFiniteShotDebrisEffect(i32 *key, i32 effect, NUVEC *position,
   if (scaled != -1) {
     AddFiniteShotDebrisEffect2(key, scaled, position, orientation, momentum,
                                count);
+  }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00583560
+void AddFiniteShotDebrisEffectUserData(i32 *handle, i32 effect, NUVEC *position,
+                                       i32 count, void *user_data) {
+  AddFiniteShotDebrisEffect2(handle, effect, position, NULL, NULL, count);
+  if (*handle != -1) {
+    debkeydata[*handle].user_data = user_data;
+  }
+}
+
+extern struct TERRAIN_SET *CurrentTerrain;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00583760
+void NewTerrain(NUVEC *position, NUVEC *movement, u8 *hit_flags,
+                i32 object_index, f32 radius, f32 collision_radius,
+                i32 scan_flags) {
+  if (CurrentTerrain != NULL) {
+    NewTerrainScaleYMask(position, movement, hit_flags, object_index, radius,
+                         collision_radius, 1.0f, 0, scan_flags, 0);
   }
 }

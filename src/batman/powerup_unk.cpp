@@ -54,3 +54,15 @@ extern u8 CoinTab[4];
 // from saga-pc legogame/gizmopickup.cpp
 // FUNCTION: LEGOBATMAN 0x0048de30
 i32 GetRandomCoinType() { return CoinTab[qrand() / 16384]; }
+
+// from saga-pc legogame/gizmopickup.cpp
+// FUNCTION: LEGOBATMAN 0x0048de50
+extern "C" i32 IsACoinType(i32 type) {
+  i32 i;
+  for (i = 0; i < 4; ++i) {
+    if (CoinTab[i] == type) {
+      return 1;
+    }
+  }
+  return 0;
+}

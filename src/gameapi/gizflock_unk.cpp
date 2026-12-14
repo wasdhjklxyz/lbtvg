@@ -3,6 +3,7 @@
 
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "gizmo_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00665780
@@ -158,20 +159,6 @@ typedef struct GIZFLOCKPROGRESS_s {
   u32 a8[1]; // 0x08
   u32 ac[1]; // 0x0c
 } GIZFLOCKPROGRESS;
-
-typedef struct GIZMO_s {
-  void *object;
-} GIZMO;
-
-typedef struct ADDGIZMOTYPE_s {
-  char *name;        // 0x00
-  char *prefix;      // 0x04
-  u16 progress_size; // 0x08
-  void *fns[0x1c];   // 0x0c
-} ADDGIZMOTYPE;
-
-// GLOBAL: LEGOBATMAN 0x00960118
-extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
 
 i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
@@ -504,37 +491,37 @@ ADDGIZMOTYPE *GizFlock_RegisterGizmo(i32 type_id) {
 
   addtype = Default_ADDGIZMOTYPE;
   addtype.progress_size = 0;
-  addtype.fns[3] = NULL;
-  addtype.fns[5] = NULL;
-  addtype.fns[11] = NULL;
-  addtype.fns[12] = NULL;
-  addtype.fns[13] = NULL;
-  addtype.fns[15] = NULL;
-  addtype.fns[16] = NULL;
-  addtype.fns[17] = NULL;
-  addtype.fns[18] = NULL;
-  addtype.fns[25] = NULL;
-  addtype.fns[26] = NULL;
-  addtype.fns[27] = NULL;
+  addtype.fns.late_update_fn = NULL;
+  addtype.fns.panel_draw_fn = NULL;
+  addtype.fns.activate_rev_fn = NULL;
+  addtype.fns.set_visibility_fn = NULL;
+  addtype.fns.get_visibility_fn = NULL;
+  addtype.fns.using_special_fn = NULL;
+  addtype.fns.bolt_hit_plat_fn = NULL;
+  addtype.fns.get_best_bolt_target_fn = NULL;
+  addtype.fns.bolt_hit_fn = NULL;
+  addtype.fns.pre_load_fn = NULL;
+  addtype.fns.post_load_fn = NULL;
+  addtype.fns.add_level_sfx_fn = NULL;
   flock_gizmotype_id = type_id;
   addtype.name = "GizFlock";
   addtype.prefix = "";
-  addtype.fns[0] = (void *)GizFlock_GetMaxGizmos;
-  addtype.fns[1] = (void *)GizFlock_AddGizmos;
-  addtype.fns[2] = (void *)GizFlock_EarlyUpdate;
-  addtype.fns[4] = (void *)GizFlock_Draw;
-  addtype.fns[6] = (void *)GizFlock_GetGizmoName;
-  addtype.fns[7] = (void *)GizFlock_GetOutput;
-  addtype.fns[8] = (void *)GizFlock_GetOutputName;
-  addtype.fns[9] = (void *)GizFlock_GetNumOutputs;
-  addtype.fns[10] = (void *)GizFlock_Activate;
-  addtype.fns[14] = (void *)GizFlock_GetPos;
-  addtype.fns[19] = (void *)GizFlock_AllocateProgressData;
-  addtype.fns[20] = (void *)GizFlock_ClearProgress;
-  addtype.fns[21] = (void *)GizFlock_StoreProgress;
-  addtype.fns[22] = (void *)GizFlock_Reset;
-  addtype.fns[23] = (void *)GizFlock_ReserveBufferSpace;
-  addtype.fns[24] = (void *)GizFlock_Load;
+  addtype.fns.get_max_gizmos_fn = GizFlock_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = GizFlock_AddGizmos;
+  addtype.fns.early_update_fn = GizFlock_EarlyUpdate;
+  addtype.fns.draw_fn = GizFlock_Draw;
+  addtype.fns.get_gizmo_name_fn = GizFlock_GetGizmoName;
+  addtype.fns.get_output_fn = GizFlock_GetOutput;
+  addtype.fns.get_output_name_fn = GizFlock_GetOutputName;
+  addtype.fns.get_num_outputs_fn = GizFlock_GetNumOutputs;
+  addtype.fns.activate_fn = GizFlock_Activate;
+  addtype.fns.get_pos_fn = GizFlock_GetPos;
+  addtype.fns.allocate_progress_data_fn = GizFlock_AllocateProgressData;
+  addtype.fns.clear_progress_fn = GizFlock_ClearProgress;
+  addtype.fns.store_progress_fn = GizFlock_StoreProgress;
+  addtype.fns.reset_fn = GizFlock_Reset;
+  addtype.fns.reserve_buffer_space_fn = GizFlock_ReserveBufferSpace;
+  addtype.fns.load_fn = GizFlock_Load;
   return &addtype;
 }
 

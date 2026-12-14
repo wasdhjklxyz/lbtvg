@@ -1,6 +1,7 @@
 // batman/unk_00485150.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/gizmo_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
@@ -50,21 +51,8 @@ typedef struct GIZBOMBGENPROGRESS_s {
   u32 visible_masks[3]; // 0x0c
 } GIZBOMBGENPROGRESS;
 
-typedef struct GIZMO_s {
-  void *object;
-} GIZMO;
-
 typedef struct GIZMOSYS_s GIZMOSYS;
 
-typedef struct ADDGIZMOTYPE_s {
-  char *name;        // 0x00
-  char *prefix;      // 0x04
-  u16 progress_size; // 0x08
-  void *fns[0x1c];   // 0x0c
-} ADDGIZMOTYPE;
-
-// GLOBAL: LEGOBATMAN 0x00960118
-extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
 // GLOBAL: LEGOBATMAN 0x009c5a60
 extern i32 g_unk009c5a60; // saga: come_from_an_editor
 
@@ -286,34 +274,34 @@ ADDGIZMOTYPE *GizBombGen_RegisterGizmo(i32 type_id) {
   addtype.name = name;
   addtype.prefix = "";
   addtype.progress_size = sizeof(GIZBOMBGENPROGRESS);
-  addtype.fns[0] = (void *)GizBombGens_GetMaxGizmos;
-  addtype.fns[1] = (void *)GizBombGens_AddGizmos;
-  addtype.fns[2] = NULL;
-  addtype.fns[3] = (void *)GizBombGens_Update;
-  addtype.fns[4] = NULL;
-  addtype.fns[5] = NULL;
-  addtype.fns[6] = (void *)GizmoBombGen_GetGizmoName;
-  addtype.fns[7] = (void *)GizmoBombGen_GetOutput;
-  addtype.fns[8] = (void *)GizmoBombGen_GetOutputName;
-  addtype.fns[9] = (void *)GizmoBombGen_GetNumOutputs;
-  addtype.fns[10] = (void *)GizmoBombGen_Activate;
-  addtype.fns[11] = NULL;
-  addtype.fns[12] = (void *)GizmoBombGen_SetVisibility;
-  addtype.fns[13] = NULL;
-  addtype.fns[14] = (void *)GizmoBombGen_GetPos;
-  addtype.fns[15] = NULL;
-  addtype.fns[16] = NULL;
-  addtype.fns[17] = NULL;
-  addtype.fns[18] = NULL;
-  addtype.fns[19] = (void *)GizBombGens_AllocateProgressData;
-  addtype.fns[20] = (void *)GizBombGens_ClearProgress;
-  addtype.fns[21] = (void *)GizBombGens_StoreProgress;
-  addtype.fns[22] = (void *)GizBombGens_SetResetFlag;
-  addtype.fns[23] = (void *)GizBombGens_ReserveBufferSpace;
-  addtype.fns[24] = (void *)GizBombGens_Load;
-  addtype.fns[25] = NULL;
-  addtype.fns[26] = NULL;
-  addtype.fns[27] = NULL;
+  addtype.fns.get_max_gizmos_fn = GizBombGens_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = GizBombGens_AddGizmos;
+  addtype.fns.early_update_fn = NULL;
+  addtype.fns.late_update_fn = GizBombGens_Update;
+  addtype.fns.draw_fn = NULL;
+  addtype.fns.panel_draw_fn = NULL;
+  addtype.fns.get_gizmo_name_fn = GizmoBombGen_GetGizmoName;
+  addtype.fns.get_output_fn = GizmoBombGen_GetOutput;
+  addtype.fns.get_output_name_fn = GizmoBombGen_GetOutputName;
+  addtype.fns.get_num_outputs_fn = GizmoBombGen_GetNumOutputs;
+  addtype.fns.activate_fn = GizmoBombGen_Activate;
+  addtype.fns.activate_rev_fn = NULL;
+  addtype.fns.set_visibility_fn = GizmoBombGen_SetVisibility;
+  addtype.fns.get_visibility_fn = NULL;
+  addtype.fns.get_pos_fn = GizmoBombGen_GetPos;
+  addtype.fns.using_special_fn = NULL;
+  addtype.fns.bolt_hit_plat_fn = NULL;
+  addtype.fns.get_best_bolt_target_fn = NULL;
+  addtype.fns.bolt_hit_fn = NULL;
+  addtype.fns.allocate_progress_data_fn = GizBombGens_AllocateProgressData;
+  addtype.fns.clear_progress_fn = GizBombGens_ClearProgress;
+  addtype.fns.store_progress_fn = GizBombGens_StoreProgress;
+  addtype.fns.reset_fn = GizBombGens_SetResetFlag;
+  addtype.fns.reserve_buffer_space_fn = GizBombGens_ReserveBufferSpace;
+  addtype.fns.load_fn = GizBombGens_Load;
+  addtype.fns.pre_load_fn = NULL;
+  addtype.fns.post_load_fn = NULL;
+  addtype.fns.add_level_sfx_fn = NULL;
   bombgen_gizmotype_id = type_id;
   return &addtype;
 }

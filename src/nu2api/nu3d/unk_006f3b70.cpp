@@ -139,6 +139,68 @@ void PCRebaseNativeScene(NUGSCN *scene, u32 delta) {
 
 f32 NuPowFast(f32, f32);
 
+void PCDeviceSetGammaRamp(const void *ramp);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006f1230
+void PCSetGammaRamp(f32 gamma) {
+  u16 ramp[3][256];
+  for (i32 i = 0; i < 256; ++i) {
+    i32 value = i * gamma * 255.0;
+    i32 entry = 0;
+    if (value > 0x7fff) {
+      value -= 0x7fff;
+      entry = 1;
+      if (value > 0x7fff) {
+        value = 0x7fff;
+      }
+    }
+    entry = entry * -0x8000 | value;
+    ramp[0][i] = entry;
+    ramp[1][i] = entry;
+    ramp[2][i] = entry;
+  }
+  PCDeviceSetGammaRamp(ramp);
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006f12f0
+void PCApplyGammaTable(u8 *colour, const u8 *table, i32 offset) {
+  i32 r;
+  i32 g;
+  i32 b;
+  if (colour[0] == 0 && colour[1] == 0 && colour[2] == 0) {
+    b = g = r = table[0];
+  } else {
+    r = table[colour[0]] + offset;
+    g = table[colour[1]] + offset;
+    b = table[colour[2]] + offset;
+  }
+  if (r > 255) {
+    r = 255;
+  }
+  if (g > 255) {
+    g = 255;
+  }
+  if (b > 255) {
+    b = 255;
+  }
+  if (r < 0) {
+    r = 0;
+  }
+  if (g < 0) {
+    g = 0;
+  }
+  if (b < 0) {
+    b = 0;
+  }
+  colour[0] = r;
+  colour[1] = g;
+  colour[2] = b;
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 // FUNCTION: LEGOBATMAN 0x006f1380
@@ -252,6 +314,125 @@ i32 NuHGobjRndrMtxDwa(NUHGOBJ_EVAL *, struct numtx_s *, i32, i16 *,
 void NuHGobjEval(NUHGOBJ_EVAL *, i32, NUHGOBJ_JOINT_OVERRIDE *,
                  struct numtx_s *);
 
+#include <string.h>
+
+// TCS layout, from saga-pc externals.h
+typedef struct D3DXVECTOR3 D3DXVECTOR3;
+
+// TCS layout, from saga-pc externals.h
+typedef struct D3DXMATRIX D3DXMATRIX;
+
+void NuMtxInv(numtx_s *m, numtx_s *m0);
+
+D3DXMATRIX *__stdcall D3DXMatrixLookAtLH(D3DXMATRIX *, const D3DXVECTOR3 *,
+                                         const D3DXVECTOR3 *,
+                                         const D3DXVECTOR3 *);
+
+void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
+
+void NuMtxGetTranslation(numtx_s *m, nuvec_s *t);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006f1db0
+extern "C" void NuCameraLookAt(NUMTX *camera, NUVEC *target) {
+  NUVEC up = {0.0f, 1.0f, 0.0f};
+  if (camera != NULL) {
+    NUVEC position;
+    NUMTX positioned;
+    NUVEC at;
+    NUVEC eye;
+    NUMTX view;
+    NUMTX result;
+
+    NuMtxGetTranslation(camera, &position);
+    NuMtxSetTranslation(&positioned, &position);
+    at.x = target->x;
+    at.y = target->y;
+    at.z = target->z;
+    eye.x = position.x;
+    eye.y = position.y;
+    eye.z = position.z;
+    D3DXMatrixLookAtLH((D3DXMATRIX *)&view, (D3DXVECTOR3 *)&eye,
+                       (D3DXVECTOR3 *)&at, (D3DXVECTOR3 *)&up);
+    memcpy(&result, &view, sizeof(result));
+    NuMtxInv(&result, &result);
+    *camera = result;
+  }
+}
+
+// TCS layout, from saga-pc nu2api/nu3d/nucamera.h
+typedef struct nucamera_s { // size 0x78
+  NUMTX mtx;                // 0x00
+  f32 fov;                  // 0x40
+  f32 aspect;               // 0x44
+  f32 near_clip;            // 0x48
+  f32 far_clip;             // 0x4c
+  f32 projection_offset_x;  // 0x50
+  f32 projection_offset_y;  // 0x54
+  f32 projection_scale_x;   // 0x58
+  f32 projection_scale_y;   // 0x5c
+  f32 near_clip_override;   // 0x60
+  f32 far_clip_override;    // 0x64
+  f32 portal_nearclip;      // 0x68
+  NUVEC scale;              // 0x6c
+} NUCAMERA;
+
+extern NUCAMERA global_camera;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006f1f80
+void NuCameraGetGlobalParameters(NUMTX *mtx, f32 *fov, f32 *aspect,
+                                 f32 *near_clip, f32 *far_clip,
+                                 f32 *portal_nearclip) {
+  *mtx = global_camera.mtx;
+  *fov = global_camera.fov;
+  *aspect = global_camera.aspect;
+  *near_clip = global_camera.near_clip;
+  *far_clip = global_camera.far_clip;
+  *portal_nearclip = global_camera.portal_nearclip;
+}
+
+NUMTX *NuCameraGetClippingMtx(void);
+
+i32 NuCameraClipTestExtents(NUVEC *, NUVEC *, NUMTX *, f32, i32);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006f2d80
+i32 NuCameraClipTestExtentsDefault(NUVEC *min, NUVEC *max) {
+  return NuCameraClipTestExtents(min, max, NuCameraGetClippingMtx(), 0.0f, 0);
+}
+
+NUHGOBJ_EVAL *NuGHGRead(char *, VARIPTR *, VARIPTR);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006f2dd0
+NUHGOBJ_EVAL *fun_00604b80(VARIPTR *buffer, char *name) {
+  VARIPTR end;
+  end.addr = 0xffffffff;
+  return NuGHGRead(name, buffer, end);
+}
+
+#define NUHGOBJ_POI_NO_JOINT 0xff
+
+void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006f2df0
+void NuHGobjPOILocalMtxFromIX(NUHGOBJ_EVAL *object, u8 index, NUMTX *joints,
+                              NUMTX *result) {
+  NUHGOBJ_POI *poi = &object->points[index];
+  if (poi->joint_index == NUHGOBJ_POI_NO_JOINT) {
+    *result = poi->matrix;
+  } else {
+    NuMtxMulVU0(result, &poi->matrix, &joints[poi->joint_index]);
+  }
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 // FUNCTION: LEGOBATMAN 0x006f2e50
@@ -273,6 +454,11 @@ NUHGOBJ_POI *NuHGobjGetPOI(NUHGOBJ_EVAL *object, u8 index) {
   }
   return NULL;
 }
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006f2ee0
+i32 fun_00604c90(void) { return 16; }
 
 // FUNCTION: LEGOBATMAN 0x006f37b0
 extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels,
@@ -428,6 +614,31 @@ NuSSAOFilter::NuSSAOFilter() {
 NuSSAOFilter::~NuSSAOFilter() {}
 
 // SYNTHETIC: LEGOBATMAN 0x006f3d60 NuSSAOFilter::`scalar deleting destructor'
+
+#define D3DRS_FOGTABLEMODE 35
+
+#define D3DRS_FOGENABLE 28
+
+void PCDeviceSetRenderState(i32, u32);
+
+extern i32 PCFogEnabled;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006f54a0
+void PCFogSetMode(i32 enable, i32 mode) {
+  PCFogEnabled = enable != 0;
+  PCDeviceSetRenderState(D3DRS_FOGENABLE, PCFogEnabled);
+  if (enable) {
+    if (mode == 1) {
+      PCDeviceSetRenderState(D3DRS_FOGTABLEMODE, 1);
+    } else {
+      PCDeviceSetRenderState(D3DRS_FOGTABLEMODE, 3);
+    }
+  } else {
+    PCDeviceSetRenderState(D3DRS_FOGTABLEMODE, 0);
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x006f7ab0
 bool NuMainFilterGen::isEnabled() { return active_filter_count != 0; }

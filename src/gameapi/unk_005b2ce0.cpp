@@ -4,6 +4,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gizmo_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x005b2df0
@@ -112,21 +113,6 @@ typedef struct SPINNERPROGRESS_s {
   u8 data[0x100];
 } SPINNERPROGRESS;
 
-typedef struct GIZMO_s {
-  void *object; // 0x00
-  u8 pad4[2];
-  u8 type_id; // 0x06
-} GIZMO;
-
-typedef struct ADDGIZMOTYPE_s {
-  char *name;        // 0x00
-  char *prefix;      // 0x04
-  u16 progress_size; // 0x08
-  void *fns[0x1c];   // 0x0c
-} ADDGIZMOTYPE;
-
-// GLOBAL: LEGOBATMAN 0x00960118
-extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
 // GLOBAL: LEGOBATMAN 0x0095fe64
 extern char Spinner_OutputNameBuf[];
 
@@ -696,37 +682,37 @@ ADDGIZMOTYPE *Spinner_RegisterGizmo(i32 type_id) {
   static ADDGIZMOTYPE addtype;
 
   addtype = Default_ADDGIZMOTYPE;
-  addtype.fns[3] = NULL;
-  addtype.fns[11] = NULL;
-  addtype.fns[13] = NULL;
-  addtype.fns[25] = NULL;
-  addtype.fns[26] = NULL;
-  addtype.fns[27] = NULL;
+  addtype.fns.late_update_fn = NULL;
+  addtype.fns.activate_rev_fn = NULL;
+  addtype.fns.get_visibility_fn = NULL;
+  addtype.fns.pre_load_fn = NULL;
+  addtype.fns.post_load_fn = NULL;
+  addtype.fns.add_level_sfx_fn = NULL;
   spinner_gizmotype_id = type_id;
   addtype.name = "Spinner";
   addtype.prefix = "";
   addtype.progress_size = sizeof(SPINNERPROGRESS);
-  addtype.fns[0] = (void *)GizSpinner_GetMaxGizmos;
-  addtype.fns[1] = (void *)GizSpinner_AddGizmos;
-  addtype.fns[2] = (void *)GizSpinners_Update;
-  addtype.fns[4] = (void *)GizSpinner_Draw;
-  addtype.fns[5] = (void *)GizSpinner_PanelDraw;
-  addtype.fns[6] = (void *)GizSpinner_GetGizmoName;
-  addtype.fns[7] = (void *)GizSpinner_GetOutput;
-  addtype.fns[8] = (void *)GizSpinner_GetOutputName;
-  addtype.fns[9] = (void *)GizSpinner_GetNumOutputs;
-  addtype.fns[10] = (void *)GizSpinner_Activate;
-  addtype.fns[12] = (void *)GizSpinner_SetVisibility;
-  addtype.fns[14] = (void *)GizSpinner_GetPos;
-  addtype.fns[15] = (void *)GizSpinner_UsingSpecial;
-  addtype.fns[16] = (void *)GizSpinner_BoltHitPlat;
-  addtype.fns[17] = (void *)GizSpinner_GetBestBoltTarget;
-  addtype.fns[18] = (void *)GizSpinner_HasBoltHit;
-  addtype.fns[19] = (void *)GizSpinner_AllocateProgressData;
-  addtype.fns[20] = (void *)GizSpinner_ClearProgress;
-  addtype.fns[21] = (void *)GizSpinner_StoreProgressData;
-  addtype.fns[22] = (void *)GizSpinner_ResetAll;
-  addtype.fns[23] = (void *)GizSpinner_ReserveBufferSpace;
-  addtype.fns[24] = (void *)GizSpinner_Load;
+  addtype.fns.get_max_gizmos_fn = GizSpinner_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = GizSpinner_AddGizmos;
+  addtype.fns.early_update_fn = GizSpinners_Update;
+  addtype.fns.draw_fn = GizSpinner_Draw;
+  addtype.fns.panel_draw_fn = GizSpinner_PanelDraw;
+  addtype.fns.get_gizmo_name_fn = GizSpinner_GetGizmoName;
+  addtype.fns.get_output_fn = GizSpinner_GetOutput;
+  addtype.fns.get_output_name_fn = GizSpinner_GetOutputName;
+  addtype.fns.get_num_outputs_fn = GizSpinner_GetNumOutputs;
+  addtype.fns.activate_fn = GizSpinner_Activate;
+  addtype.fns.set_visibility_fn = GizSpinner_SetVisibility;
+  addtype.fns.get_pos_fn = GizSpinner_GetPos;
+  addtype.fns.using_special_fn = (GIZMOUSINGSPECIALFN)GizSpinner_UsingSpecial;
+  addtype.fns.bolt_hit_plat_fn = (GIZMOBOLTHITPLATFN)GizSpinner_BoltHitPlat;
+  addtype.fns.get_best_bolt_target_fn = (void *)GizSpinner_GetBestBoltTarget;
+  addtype.fns.bolt_hit_fn = (void *)GizSpinner_HasBoltHit;
+  addtype.fns.allocate_progress_data_fn = GizSpinner_AllocateProgressData;
+  addtype.fns.clear_progress_fn = GizSpinner_ClearProgress;
+  addtype.fns.store_progress_fn = GizSpinner_StoreProgressData;
+  addtype.fns.reset_fn = GizSpinner_ResetAll;
+  addtype.fns.reserve_buffer_space_fn = GizSpinner_ReserveBufferSpace;
+  addtype.fns.load_fn = GizSpinner_Load;
   return &addtype;
 }

@@ -359,3 +359,23 @@ extern "C" i32 NuPSFileOpen(char *path, i32 mode) {
     return -1;
   return fh;
 }
+
+// TCS layout, from saga-pc gamelib/util/gamelib_util_types.h
+struct NetStatCounters { // size 0x10
+  u32 values[4];         // 0x0
+  NetStatCounters();
+  void Clear();
+  NetStatCounters &KeepMax(const NetStatCounters &other);
+  NetStatCounters &operator+=(const NetStatCounters &other);
+  NetStatCounters &operator-=(const NetStatCounters &other);
+};
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gamelib/net/NetStats.cpp
+// FUNCTION: LEGOBATMAN 0x006e40b0
+void NetStatCounters::Clear() {
+  values[0] = 0;
+  values[1] = 0;
+  values[2] = 0;
+  values[3] = 0;
+}

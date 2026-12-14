@@ -1,6 +1,7 @@
 // batman/unk_005b9e30.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/gizmo_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -81,19 +82,6 @@ typedef struct LEVERPROGRESS_s {
   u32 visible[1]; // 0x08
 } LEVERPROGRESS;
 
-typedef struct GIZMO_s {
-  void *object;
-} GIZMO;
-
-typedef struct ADDGIZMOTYPE_s {
-  char *name;        // 0x00
-  char *prefix;      // 0x04
-  u16 progress_size; // 0x08
-  void *fns[0x1c];   // 0x0c
-} ADDGIZMOTYPE;
-
-// GLOBAL: LEGOBATMAN 0x00960118
-extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
 // GLOBAL: LEGOBATMAN 0x00960050
 extern char *Lever_OutputName;
 
@@ -798,34 +786,34 @@ ADDGIZMOTYPE *Levers_RegisterGizmo(i32 type_id) {
   addtype.name = name;
   addtype.prefix = "";
   addtype.progress_size = sizeof(LEVERPROGRESS);
-  addtype.fns[0] = (void *)Levers_GetMaxGizmos;
-  addtype.fns[1] = (void *)Levers_AddGizmos;
-  addtype.fns[2] = NULL;
-  addtype.fns[3] = (void *)Levers_Update;
-  addtype.fns[4] = (void *)Levers_Draw;
-  addtype.fns[5] = NULL;
-  addtype.fns[6] = (void *)Lever_GetGizmoName;
-  addtype.fns[7] = (void *)Lever_GetOutput;
-  addtype.fns[8] = (void *)Lever_GetOutputName;
-  addtype.fns[9] = (void *)Lever_GetNumOutputs;
-  addtype.fns[10] = (void *)Lever_Activate;
-  addtype.fns[11] = (void *)Lever_ActivateRev;
-  addtype.fns[12] = (void *)Lever_SetVisibility;
-  addtype.fns[13] = NULL;
-  addtype.fns[14] = NULL;
-  addtype.fns[15] = NULL;
-  addtype.fns[16] = NULL;
-  addtype.fns[17] = NULL;
-  addtype.fns[18] = NULL;
-  addtype.fns[19] = (void *)Levers_AllocateProgressData;
-  addtype.fns[20] = (void *)Levers_ClearProgress;
-  addtype.fns[21] = (void *)Levers_StoreProgress;
-  addtype.fns[22] = (void *)Levers_Reset;
-  addtype.fns[23] = (void *)Levers_ReserveBufferSpace;
-  addtype.fns[24] = (void *)Levers_Load;
-  addtype.fns[25] = NULL;
-  addtype.fns[26] = NULL;
-  addtype.fns[27] = NULL;
+  addtype.fns.get_max_gizmos_fn = Levers_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = Levers_AddGizmos;
+  addtype.fns.early_update_fn = NULL;
+  addtype.fns.late_update_fn = Levers_Update;
+  addtype.fns.draw_fn = Levers_Draw;
+  addtype.fns.panel_draw_fn = NULL;
+  addtype.fns.get_gizmo_name_fn = Lever_GetGizmoName;
+  addtype.fns.get_output_fn = Lever_GetOutput;
+  addtype.fns.get_output_name_fn = Lever_GetOutputName;
+  addtype.fns.get_num_outputs_fn = Lever_GetNumOutputs;
+  addtype.fns.activate_fn = Lever_Activate;
+  addtype.fns.activate_rev_fn = Lever_ActivateRev;
+  addtype.fns.set_visibility_fn = Lever_SetVisibility;
+  addtype.fns.get_visibility_fn = NULL;
+  addtype.fns.get_pos_fn = NULL;
+  addtype.fns.using_special_fn = NULL;
+  addtype.fns.bolt_hit_plat_fn = NULL;
+  addtype.fns.get_best_bolt_target_fn = NULL;
+  addtype.fns.bolt_hit_fn = NULL;
+  addtype.fns.allocate_progress_data_fn = Levers_AllocateProgressData;
+  addtype.fns.clear_progress_fn = Levers_ClearProgress;
+  addtype.fns.store_progress_fn = Levers_StoreProgress;
+  addtype.fns.reset_fn = Levers_Reset;
+  addtype.fns.reserve_buffer_space_fn = Levers_ReserveBufferSpace;
+  addtype.fns.load_fn = Levers_Load;
+  addtype.fns.pre_load_fn = NULL;
+  addtype.fns.post_load_fn = NULL;
+  addtype.fns.add_level_sfx_fn = NULL;
   lever_gizmotype_id = type_id;
   return &addtype;
 }

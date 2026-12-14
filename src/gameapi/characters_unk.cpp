@@ -3,6 +3,7 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "area_unk.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -354,12 +355,6 @@ struct APICHARACTERMODELLIST_s {
   u8 pad03;
 };
 
-typedef struct AREADATA_s {
-  u8 pad0[0x7c];
-  u8 flags7c; // 0x7c, 0x40: keep area models during cutscenes
-  u8 pad7d[0xbc - 0x7d];
-} AREADATA;
-
 // GLOBAL: LEGOBATMAN 0x00aca554
 extern AREADATA *ADataList;
 
@@ -380,7 +375,7 @@ void GameLoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
     APICHARACTERMODELLIST_s *model;
 
     if (CutScenePlayer_Active() != 0 && area != -1 &&
-        !(ADataList[area].flags7c & 0x40))
+        !(ADataList[area].flags & 0x40))
       strip = 1;
     else
       strip = 0;

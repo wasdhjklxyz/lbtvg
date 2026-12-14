@@ -2,6 +2,7 @@
 
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
+#include "../nu2api/numusic/numusic_unk.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
 #include <string.h>
@@ -1446,11 +1447,7 @@ void LC_AL_flat_terrain(NUFPAR *parser) {
 
 i32 GetSfxId(char *name);
 
-struct MusicManager {
-  i32 GetTrackHandle(i32 track_class, char *name);
-};
-
-extern MusicManager music_man;
+extern NuMusic music_man;
 
 // FUNCTION: LEGOBATMAN 0x0060daf0
 void LC_AL_farclip_hack(NUFPAR *parser) {

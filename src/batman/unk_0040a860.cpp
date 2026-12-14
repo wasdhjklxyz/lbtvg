@@ -1,6 +1,7 @@
 // batman/unk_0040a860.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/gizmo_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -60,25 +61,11 @@ typedef struct ATTRACTOPROGRESS_s {
   u32 filled[1];  // 0x28
 } ATTRACTOPROGRESS;
 
-typedef struct GIZMO_s {
-  void *object;
-} GIZMO;
-
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 typedef struct GIZMOSYS_s GIZMOSYS;
 i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS *gizmo_sys, i32 type_id, void *a, void *object);
-
-typedef struct ADDGIZMOTYPE_s {
-  char *name;        // 0x00
-  char *prefix;      // 0x04
-  u16 progress_size; // 0x08
-  void *fns[0x1c];   // 0x0c
-} ADDGIZMOTYPE;
-
-// GLOBAL: LEGOBATMAN 0x00960118
-extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
 
 // GLOBAL: LEGOBATMAN 0x0093578c
 static char *Attracto_OutputName = "Filled";
@@ -582,33 +569,33 @@ ADDGIZMOTYPE *Attractos_RegisterGizmo(i32 type_id) {
   addtype.name = name;
   addtype.prefix = "";
   addtype.progress_size = sizeof(ATTRACTOPROGRESS);
-  addtype.fns[0] = (void *)Attractos_GetMaxGizmos;
-  addtype.fns[1] = (void *)Attractos_AddGizmos;
-  addtype.fns[2] = NULL;
-  addtype.fns[3] = (void *)Attractos_Update;
-  addtype.fns[4] = (void *)Attractos_Draw;
-  addtype.fns[5] = NULL;
-  addtype.fns[6] = (void *)Attracto_GetGizmoName;
-  addtype.fns[7] = (void *)Attracto_GetOutput;
-  addtype.fns[8] = (void *)Attracto_GetOutputName;
-  addtype.fns[9] = (void *)Attracto_GetNumOutputs;
-  addtype.fns[10] = (void *)Attracto_Activate;
-  addtype.fns[11] = NULL;
-  addtype.fns[12] = (void *)Attracto_SetVisibility;
-  addtype.fns[13] = NULL;
-  addtype.fns[14] = (void *)Attracto_GetPos;
-  addtype.fns[15] = NULL;
-  addtype.fns[16] = NULL;
-  addtype.fns[17] = NULL;
-  addtype.fns[18] = NULL;
-  addtype.fns[19] = (void *)Attractos_AllocateProgressData;
-  addtype.fns[20] = (void *)Attractos_ClearProgress;
-  addtype.fns[21] = (void *)Attractos_StoreProgress;
-  addtype.fns[22] = (void *)Attractos_Reset;
-  addtype.fns[23] = (void *)Attractos_ReserveBufferSpace;
-  addtype.fns[24] = (void *)Attractos_Load;
-  addtype.fns[25] = NULL;
-  addtype.fns[26] = NULL;
-  addtype.fns[27] = NULL;
+  addtype.fns.get_max_gizmos_fn = Attractos_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = Attractos_AddGizmos;
+  addtype.fns.early_update_fn = NULL;
+  addtype.fns.late_update_fn = Attractos_Update;
+  addtype.fns.draw_fn = Attractos_Draw;
+  addtype.fns.panel_draw_fn = NULL;
+  addtype.fns.get_gizmo_name_fn = Attracto_GetGizmoName;
+  addtype.fns.get_output_fn = Attracto_GetOutput;
+  addtype.fns.get_output_name_fn = Attracto_GetOutputName;
+  addtype.fns.get_num_outputs_fn = Attracto_GetNumOutputs;
+  addtype.fns.activate_fn = Attracto_Activate;
+  addtype.fns.activate_rev_fn = NULL;
+  addtype.fns.set_visibility_fn = Attracto_SetVisibility;
+  addtype.fns.get_visibility_fn = NULL;
+  addtype.fns.get_pos_fn = Attracto_GetPos;
+  addtype.fns.using_special_fn = NULL;
+  addtype.fns.bolt_hit_plat_fn = NULL;
+  addtype.fns.get_best_bolt_target_fn = NULL;
+  addtype.fns.bolt_hit_fn = NULL;
+  addtype.fns.allocate_progress_data_fn = Attractos_AllocateProgressData;
+  addtype.fns.clear_progress_fn = Attractos_ClearProgress;
+  addtype.fns.store_progress_fn = Attractos_StoreProgress;
+  addtype.fns.reset_fn = Attractos_Reset;
+  addtype.fns.reserve_buffer_space_fn = Attractos_ReserveBufferSpace;
+  addtype.fns.load_fn = Attractos_Load;
+  addtype.fns.pre_load_fn = NULL;
+  addtype.fns.post_load_fn = NULL;
+  addtype.fns.add_level_sfx_fn = NULL;
   return &addtype;
 }

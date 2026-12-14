@@ -5,13 +5,13 @@ Annotates .rdata operands with the string, or the f32/f64 value when it is
 not a string, and call targets with their Mac name (tools/symbols/pc-names.csv)
 or the annotated src/ name. Faster than ghidra for "what does this compile to".
 """
-import csv, re, struct, sys
+import csv, os, re, struct, sys
 from pathlib import Path
 import pefile
 from capstone import Cs, CS_ARCH_X86, CS_MODE_32
 
 ROOT = Path(__file__).resolve().parent.parent
-pe = pefile.PE(str(ROOT / "orig/LEGOBatman.exe"))
+pe = pefile.PE(os.environ.get("EXE", str(ROOT / "orig/LEGOBatman.exe")))
 base = pe.OPTIONAL_HEADER.ImageBase
 secs = {s.Name.rstrip(b"\0").decode(): s for s in pe.sections}
 rd = secs[".rdata"]

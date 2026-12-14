@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gizmo_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x00662a10
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -40,10 +41,6 @@ typedef struct GIZSPECIALPROGRESS_s {
   u32 reversed[8]; // 0x20
 } GIZSPECIALPROGRESS;
 
-typedef struct GIZMO_s {
-  void *object;
-} GIZMO;
-
 i32 NuStrLen(const char *s);
 i32 NuStrICmp(const char *a, const char *b);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
@@ -52,16 +49,6 @@ void GameAnimSet_JumpToStart(void *anim_set);
 void GameAnimSet_Play(void *anim_set, f32 speed, i32 a);
 void GameAnimSet_Stop(void *anim_set);
 void GameAnimSet_SetVisibility(void *anim_set, i32 visible);
-
-typedef struct ADDGIZMOTYPE_s {
-  char *name;        // 0x00
-  char *prefix;      // 0x04
-  u16 progress_size; // 0x08
-  void *fns[0x1c];   // 0x0c
-} ADDGIZMOTYPE;
-
-// GLOBAL: LEGOBATMAN 0x00960118
-extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
 
 // GLOBAL: LEGOBATMAN 0x00967ae4
 static char gizSpec_prefix[] = "qaz_";
@@ -338,34 +325,34 @@ ADDGIZMOTYPE *GizSpecial_RegisterGizmo(i32 type_id) {
   addtype.name = "NuSpecial";
   addtype.prefix = gizSpec_prefix;
   addtype.progress_size = 0;
-  addtype.fns[0] = (void *)GizSpecial_GetMaxGizmos;
-  addtype.fns[1] = (void *)GizSpecial_AddGizmos;
-  addtype.fns[2] = NULL;
-  addtype.fns[3] = NULL;
-  addtype.fns[4] = NULL;
-  addtype.fns[5] = NULL;
-  addtype.fns[6] = (void *)GizSpecial_GetGizmoName;
-  addtype.fns[7] = (void *)GizSpecial_GetOutput;
-  addtype.fns[8] = (void *)GizSpecial_GetOutputName;
-  addtype.fns[9] = (void *)GizSpecial_GetNumOutputs;
-  addtype.fns[10] = (void *)GizSpecial_Activate;
-  addtype.fns[11] = (void *)GizSpecial_ActivateRev;
-  addtype.fns[12] = (void *)GizSpecial_SetVisibility;
-  addtype.fns[13] = NULL;
-  addtype.fns[14] = (void *)GizSpecial_GetPos;
-  addtype.fns[15] = (void *)GizSpecial_UsingSpecial;
-  addtype.fns[16] = NULL;
-  addtype.fns[17] = NULL;
-  addtype.fns[18] = NULL;
-  addtype.fns[19] = (void *)GizSpecial_AllocateProgressData;
-  addtype.fns[20] = (void *)GizSpecial_ClearProgress;
-  addtype.fns[21] = (void *)GizSpecial_StoreProgress;
-  addtype.fns[22] = (void *)GizSpecial_Reset;
-  addtype.fns[23] = (void *)GizSpecial_ReserveBuffer;
-  addtype.fns[24] = NULL;
-  addtype.fns[25] = NULL;
-  addtype.fns[26] = NULL;
-  addtype.fns[27] = NULL;
+  addtype.fns.get_max_gizmos_fn = GizSpecial_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = GizSpecial_AddGizmos;
+  addtype.fns.early_update_fn = NULL;
+  addtype.fns.late_update_fn = NULL;
+  addtype.fns.draw_fn = NULL;
+  addtype.fns.panel_draw_fn = NULL;
+  addtype.fns.get_gizmo_name_fn = GizSpecial_GetGizmoName;
+  addtype.fns.get_output_fn = GizSpecial_GetOutput;
+  addtype.fns.get_output_name_fn = GizSpecial_GetOutputName;
+  addtype.fns.get_num_outputs_fn = GizSpecial_GetNumOutputs;
+  addtype.fns.activate_fn = GizSpecial_Activate;
+  addtype.fns.activate_rev_fn = GizSpecial_ActivateRev;
+  addtype.fns.set_visibility_fn = GizSpecial_SetVisibility;
+  addtype.fns.get_visibility_fn = NULL;
+  addtype.fns.get_pos_fn = GizSpecial_GetPos;
+  addtype.fns.using_special_fn = (GIZMOUSINGSPECIALFN)GizSpecial_UsingSpecial;
+  addtype.fns.bolt_hit_plat_fn = NULL;
+  addtype.fns.get_best_bolt_target_fn = NULL;
+  addtype.fns.bolt_hit_fn = NULL;
+  addtype.fns.allocate_progress_data_fn = GizSpecial_AllocateProgressData;
+  addtype.fns.clear_progress_fn = GizSpecial_ClearProgress;
+  addtype.fns.store_progress_fn = GizSpecial_StoreProgress;
+  addtype.fns.reset_fn = GizSpecial_Reset;
+  addtype.fns.reserve_buffer_space_fn = GizSpecial_ReserveBuffer;
+  addtype.fns.load_fn = NULL;
+  addtype.fns.pre_load_fn = NULL;
+  addtype.fns.post_load_fn = NULL;
+  addtype.fns.add_level_sfx_fn = NULL;
   gizspecial_gizmotype_id = type_id;
   return &addtype;
 }

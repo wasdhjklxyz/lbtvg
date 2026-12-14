@@ -96,3 +96,49 @@ void PCDebugPrintAligned(u32 colour, f32 x, f32 y, i32 align,
   NuQFntSetColour(system_qfont, colour);
   NuQFntPrintV(system_qfont, format, args);
 }
+
+void PCDeviceSetGammaRamp(const void *ramp);
+
+f32 NuPow(f32 base, f32 exponent);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nuwin32/d3dApiCalls.cpp
+// FUNCTION: LEGOBATMAN 0x00529830
+extern "C" void PcSetGammaPower(f32 gamma) {
+  u16 ramp[3][256];
+  i32 i;
+  for (i = 0; i != 256; ++i) {
+    f32 level = i / 255.0;
+    i32 value = NuPow(level, gamma) * 65535.0;
+    if (value >= 0xffff) {
+      value = 0xffff;
+    }
+    value = value <= 0 ? 0 : value;
+    ramp[0][i] = value;
+    ramp[1][i] = value;
+    ramp[2][i] = value;
+  }
+  PCDeviceSetGammaRamp(ramp);
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nuwin32/d3dApiCalls.cpp
+// FUNCTION: LEGOBATMAN 0x005298f0
+extern "C" void PcSetGammaContrast(f32 gamma) {
+  u16 ramp[3][256];
+  i32 i;
+  for (i = 0; i != 256; ++i) {
+    f32 level = i / 255.0;
+    i32 value;
+    level = (level - 0.5) * gamma + 0.5;
+    value = level * 65535.0;
+    if (value >= 0xffff) {
+      value = 0xffff;
+    }
+    value = value <= 0 ? 0 : value;
+    ramp[0][i] = value;
+    ramp[1][i] = value;
+    ramp[2][i] = value;
+  }
+  PCDeviceSetGammaRamp(ramp);
+}

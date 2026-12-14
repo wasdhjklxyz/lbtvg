@@ -1,6 +1,7 @@
 // batman/unk_0048eee0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/gizmo_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -59,10 +60,6 @@ typedef struct GIZPANELSYS_s {
 
 i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
-
-typedef struct GIZMO_s {
-  void *object;
-} GIZMO;
 
 extern "C" void DeletePlatinst(i32 id);
 extern "C" i16 NewPlatPickupInst(void *m, i32 type);
@@ -245,6 +242,61 @@ char *GizPanel_GetGizmoName(GIZMO *gizmo) {
   return NULL;
 }
 
+#define PANEL_IN_USE 0x1 /* a character works the panel */
+
+// TCS layout, from saga-pc legoapi/gizmos/object/gizpanel.h
+typedef struct panel_movement_s { // size 0x90
+  NUMTX matrix;                   // 0x00
+  char name[16];                  // 0x40
+  NUVEC position;                 // 0x50
+  u16 y_rotation;                 // 0x5c
+  u8 unknown_5e[3];               // 0x5e
+  u8 model_variant;               // 0x61
+
+  union { // size 0x1
+    u8 flags;
+
+    struct {               // size 0x1
+      u8 in_use : 1;       // 0x62:0
+      u8 used : 1;         // 0x62:1
+      u8 visible : 1;      // 0x62:2
+      u8 active : 1;       // 0x62:3
+      u8 arm_out : 1;      // 0x62:4
+      u8 no_models : 1;    // 0x62:5
+      u8 no_target : 1;    // 0x62:6
+      u8 alt_animated : 1; // 0x62:7
+    };
+  }; // 0x62
+
+  union { // size 0x1
+    u8 draw_flags;
+
+    struct {                    // size 0x1
+      u8 alt_base : 1;          // 0x63:0
+      u8 casts_shadow : 1;      // 0x63:1
+      u8 no_voice_in_story : 1; // 0x63:2
+      u8 : 5;                   // 0x63:3
+    };
+  }; // 0x63
+
+  NUVEC floor_position; // 0x64
+  NUVEC target_offset;  // 0x70
+  u16 arm_pitch;        // 0x7c
+  u16 arm_roll;         // 0x7e
+  u16 arm_x_rotation;   // 0x80
+  u16 target_pitch;     // 0x82
+  u16 target_roll;      // 0x84
+  i16 platform_id;      // 0x86
+  f32 activation_time;  // 0x88
+  f32 target_scale;     // 0x8c
+} PANEL_MOVEMENT;
+
+// from saga-pc legogame/gizpanel.cpp
+// FUNCTION: LEGOBATMAN 0x004907a0
+extern "C" i32 GizPanel_BeingUsed(PANEL_MOVEMENT *panel) {
+  return panel->flags & PANEL_IN_USE;
+}
+
 // FUNCTION: LEGOBATMAN 0x004907b0
 i32 GizPanel_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
   GIZPANEL *panel = (GIZPANEL *)gizmo->object;
@@ -277,16 +329,6 @@ void GizPanels_ClearProgress(void *world, void *progress_ptr) {
     progress[2] = -1;
   }
 }
-
-typedef struct ADDGIZMOTYPE_s {
-  char *name;        // 0x00
-  char *prefix;      // 0x04
-  u16 progress_size; // 0x08
-  void *fns[0x1c];   // 0x0c
-} ADDGIZMOTYPE;
-
-// GLOBAL: LEGOBATMAN 0x00960118
-extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
 
 void GizPanel_Update(void *world, void *unused, f32 dt);
 void GizPanels_Draw(void *world, void *unused, f32 dt);
@@ -415,37 +457,37 @@ ADDGIZMOTYPE *GizPanel_RegisterGizmo(i32 type_id) {
   static ADDGIZMOTYPE addtype;
 
   addtype = Default_ADDGIZMOTYPE;
-  addtype.fns[2] = NULL;
-  addtype.fns[5] = NULL;
-  addtype.fns[11] = NULL;
-  addtype.fns[13] = NULL;
-  addtype.fns[14] = NULL;
-  addtype.fns[15] = NULL;
-  addtype.fns[16] = NULL;
-  addtype.fns[17] = NULL;
-  addtype.fns[18] = NULL;
-  addtype.fns[25] = NULL;
-  addtype.fns[26] = NULL;
+  addtype.fns.early_update_fn = NULL;
+  addtype.fns.panel_draw_fn = NULL;
+  addtype.fns.activate_rev_fn = NULL;
+  addtype.fns.get_visibility_fn = NULL;
+  addtype.fns.get_pos_fn = NULL;
+  addtype.fns.using_special_fn = NULL;
+  addtype.fns.bolt_hit_plat_fn = NULL;
+  addtype.fns.get_best_bolt_target_fn = NULL;
+  addtype.fns.bolt_hit_fn = NULL;
+  addtype.fns.pre_load_fn = NULL;
+  addtype.fns.post_load_fn = NULL;
   panel_gizmotype_id = type_id;
   addtype.name = "Panel";
   addtype.prefix = "";
   addtype.progress_size = 0xc;
-  addtype.fns[0] = (void *)GizPanels_GetMaxGizmos;
-  addtype.fns[1] = (void *)GizPanels_AddGizmos;
-  addtype.fns[3] = (void *)GizPanel_Update;
-  addtype.fns[4] = (void *)GizPanels_Draw;
-  addtype.fns[6] = (void *)GizPanel_GetGizmoName;
-  addtype.fns[7] = (void *)GizPanel_GetOutput;
-  addtype.fns[8] = (void *)GizPanel_GetOutputName;
-  addtype.fns[9] = (void *)GizPanel_GetNumOutputs;
-  addtype.fns[10] = (void *)GizPanel_Activate;
-  addtype.fns[12] = (void *)GizPanel_SetVisibility;
-  addtype.fns[19] = (void *)GizPanels_AllocateProgressData;
-  addtype.fns[20] = (void *)GizPanels_ClearProgress;
-  addtype.fns[21] = (void *)GizPanels_StoreProgress;
-  addtype.fns[22] = (void *)GizPanels_Reset;
-  addtype.fns[23] = (void *)GizPanels_ReserveBufferSpace;
-  addtype.fns[24] = (void *)GizPanels_Load;
-  addtype.fns[27] = (void *)GizPanels_AddLevelSfx;
+  addtype.fns.get_max_gizmos_fn = GizPanels_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = GizPanels_AddGizmos;
+  addtype.fns.late_update_fn = GizPanel_Update;
+  addtype.fns.draw_fn = GizPanels_Draw;
+  addtype.fns.get_gizmo_name_fn = GizPanel_GetGizmoName;
+  addtype.fns.get_output_fn = GizPanel_GetOutput;
+  addtype.fns.get_output_name_fn = GizPanel_GetOutputName;
+  addtype.fns.get_num_outputs_fn = GizPanel_GetNumOutputs;
+  addtype.fns.activate_fn = GizPanel_Activate;
+  addtype.fns.set_visibility_fn = GizPanel_SetVisibility;
+  addtype.fns.allocate_progress_data_fn = GizPanels_AllocateProgressData;
+  addtype.fns.clear_progress_fn = GizPanels_ClearProgress;
+  addtype.fns.store_progress_fn = GizPanels_StoreProgress;
+  addtype.fns.reset_fn = GizPanels_Reset;
+  addtype.fns.reserve_buffer_space_fn = GizPanels_ReserveBufferSpace;
+  addtype.fns.load_fn = GizPanels_Load;
+  addtype.fns.add_level_sfx_fn = GizPanels_AddLevelSfx;
   return &addtype;
 }

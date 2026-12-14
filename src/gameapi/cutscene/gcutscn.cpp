@@ -117,6 +117,62 @@ struct Unk006ca380 {
   int itemCount;
 };
 
+#include "../../nu2api/numath/numtx.h"
+
+void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/cutscene_include.cpp
+// FUNCTION: LEGOBATMAN 0x006ca9a0
+void CalculateLocatorDirection(i32 direction, NUMTX *matrix, NUVEC *out) {
+  switch (direction) {
+  case 0:
+  case 1:
+    out->z = 0.0f;
+    out->x = 0.0f;
+    out->y = 1.0f;
+    return;
+  case 2:
+    out->z = 0.0f;
+    out->x = 0.0f;
+    out->y = -1.0f;
+    return;
+  case 3:
+    out->x = -1.0f;
+    out->y = 0.0f;
+    out->z = 0.0f;
+    break;
+  case 4:
+    out->x = 1.0f;
+    out->y = 0.0f;
+    out->z = 0.0f;
+    break;
+  case 5:
+    out->x = 0.0f;
+    out->y = -1.0f;
+    out->z = 0.0f;
+    break;
+  case 6:
+    out->x = 0.0f;
+    out->y = 1.0f;
+    out->z = 0.0f;
+    break;
+  case 7:
+    out->x = 0.0f;
+    out->y = 0.0f;
+    out->z = 1.0f;
+    break;
+  case 8:
+    out->x = 0.0f;
+    out->y = 0.0f;
+    out->z = -1.0f;
+    break;
+  default:
+    return;
+  }
+  NuVecMtxRotate(out, out, matrix);
+}
+
 // FUNCTION: LEGOBATMAN 0x006cc620
 void GCutsceneSetCallback_ad7590(GCutsceneItemCallback fn) {
   g_cutsceneCallback_ad7590 = fn;

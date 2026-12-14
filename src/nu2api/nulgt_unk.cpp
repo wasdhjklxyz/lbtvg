@@ -32,6 +32,82 @@ extern NULGTLASER NuLgtLaserData[64];
 
 extern i32 NuLgtLaserCnt;
 
+#define NUDLISTITEM_JUMP 1 /* continue at the item `next` points to */
+
+#define NUDLIST_NEXT 0x8d
+
+// TCS layout, from saga-pc nu2api/nu3d/nudlist.h
+typedef struct nudisplaylistitem_s { // size 0x10
+  u8 type;                           // 0x0
+  u8 id;                             // 0x1
+  u8 unknown_02[2];                  // 0x2
+  void *next;                        // 0x4
+  u32 data[2];                       // 0x8
+} NUDISPLAYLISTITEM;
+
+// TCS layout, from saga-pc nu2api/nu3d/nudlist.h
+typedef struct nudisplaylist_s {       // size 0x44
+  struct nudisplay_list_s *scene;      // 0x00
+  i32 material_id;                     // 0x04
+  struct nurndrlibstate_s *state;      // 0x08
+  NUDISPLAYLISTITEM *mtl_item;         // 0x0c
+  NUDISPLAYLISTITEM *first;            // 0x10
+  NUDISPLAYLISTITEM *mtl_last;         // 0x14
+  NUDISPLAYLISTITEM *dynamic_geometry; // 0x18
+  u32 texture_slots;                   // 0x1c
+  u32 bitfield;                        // 0x20
+  NUDISPLAYLISTITEM *items;            // 0x24
+  NUDISPLAYLISTITEM *scene_first[2];   // 0x28
+  NUDISPLAYLISTITEM *scene_next;       // 0x30
+  i32 scene_buffer;                    // 0x34
+  i32 scene_item_count;                // 0x38
+  u8 unknown_003c[8];                  // 0x3c
+} NUDISPLAYLIST;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00721a40
+extern "C" void NuDisplayListAppendJump(NUDISPLAYLIST *list, void *next,
+                                        NUDISPLAYLISTITEM *item) {
+  list->mtl_last->next = next;
+  NUDISPLAYLISTITEM *target = &list->dynamic_geometry[1];
+  item->type = NUDLIST_NEXT;
+  item->next = target;
+  item->id = NUDLISTITEM_JUMP;
+  list->mtl_last = item;
+}
+
+// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
+typedef struct nurndrlibstate_s { // size 0x34
+  u32 unknown_00[2];              // 0x00
+  struct numtl_s *mtl;            // 0x08
+  u32 unknown_0c[2];              // 0x0c
+  i32 tex_id;                     // 0x14
+  u16 unknown_18;                 // 0x18
+  u16 unknown_1a;                 // 0x1a
+  u16 unknown_1c;                 // 0x1c
+  i16 konst_id;                   // 0x1e
+  i32 global_id;                  // 0x20
+  i16 lights_id;                  // 0x24
+  u16 unknown_26;                 // 0x26
+  u16 unknown_28;                 // 0x28
+  u16 unknown_2a;                 // 0x2a
+  i16 camera_id;                  // 0x2c
+  i16 fog_id;                     // 0x2e
+  i16 vertex_groups_id;           // 0x30
+  i16 reflection_id;              // 0x32
+} NURNDRLIBSTATE;
+
+void NuDisplayListResetStateCache(NURNDRLIBSTATE *state);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00722270
+void NuDisplayListResetMaterialCursor(NUDISPLAYLIST *list) {
+  NuDisplayListResetStateCache(list->state);
+  list->mtl_last = list->first;
+}
+
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 // FUNCTION: LEGOBATMAN 0x007227b0
 void NuLgtLaser(i32 type, f32 width, f32 segment_length, f32 width_wobble,

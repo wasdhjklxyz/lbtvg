@@ -100,3 +100,94 @@ void MenuEnterNewGame(MENU *menu) {
     saveload_autosave = -1;
   }
 }
+
+extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
+                       f32 y_scale, f32 z_scale, u32 alignment, u8 red,
+                       u8 green, u8 blue);
+
+extern f32 STATSPOSY;
+
+extern i32 menu_flash;
+
+void Text_MakeScore(u32 score, char *text);
+
+extern i32 MenuStopDraw;
+
+void BackupMenu(void);
+
+void NuPadMapPlayerToPort(int player, int port);
+
+void ResumeGame(i32 play_sound);
+
+extern i8 DropInPendingPlayer;
+
+extern i8 DropInConfigurationPlayer;
+
+i32 PcControlUpdate(struct FRAME_PAD *, struct FRAME_PAD *, f32);
+
+extern f32 FRAMETIME;
+
+extern struct FRAME_PAD **Game_NuPad;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc legogame/menu.cpp
+// FUNCTION: LEGOBATMAN 0x004b3a80
+void MenuUpdateControlSetup(MENU *) {
+  i32 result = PcControlUpdate(Game_NuPad[0], Game_NuPad[1], FRAMETIME);
+  if (DropInConfigurationPlayer >= 0) {
+    if (result == 3) {
+      DropInPendingPlayer = DropInConfigurationPlayer;
+      DropInConfigurationPlayer = -1;
+      ResumeGame(0);
+    } else if (result == 2) {
+      NuPadMapPlayerToPort(DropInConfigurationPlayer, -1);
+      DropInConfigurationPlayer = -1;
+      ResumeGame(0);
+    }
+  } else if (!result) {
+    BackupMenu();
+  }
+}
+
+// from saga-pc legogame/menu.cpp
+// FUNCTION: LEGOBATMAN 0x004b5800
+void MenuDrawBonusWin(MENU *unused0) {
+  if (MenuStopDraw == 0) {
+    i32 green;
+    i32 red;
+    char text[256];
+    Text_MakeScore(1000000, text);
+    red = 255;
+    green = 191;
+    if (menu_flash != 0) {
+      red = 191;
+      green = 143;
+    }
+    Text3D(text, 0.0f, STATSPOSY, 1.0f, 1.0f, 1.0f, 1.0f, 0, red, green, 0);
+  }
+}
+
+void SmartText(char *, f32, f32, f32, f32, f32, f32, i32, i32, i32, i32, f32,
+               i32);
+
+extern i16 dat_00880fc4;
+
+extern char **TTab;
+
+// from saga-pc legogame/menu.cpp
+// FUNCTION: LEGOBATMAN 0x004b5930
+void MenuDrawBonusComplete(MENU *menu) {
+  i32 red;
+  i32 green;
+  if (MenuStopDraw != 0) {
+    return;
+  }
+  red = 255;
+  green = 191;
+  if (menu_flash != 0) {
+    red = 191;
+    green = 143;
+  }
+  SmartText(TTab[dat_00880fc4], 0.0f, STATSPOSY, 1.0f, 1.0f, 1.0f, 1.0f, 0, red,
+            green, 0, 1.7f, 1);
+}

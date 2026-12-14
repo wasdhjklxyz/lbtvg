@@ -5,6 +5,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "gizmo_unk.h"
 #include <stddef.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -532,19 +533,6 @@ void Minicam_AddSubtitle(const MINICAM_ADDSUBTITLE_s *add) {
   }
 }
 
-typedef struct GIZMO_s {
-  void *object;
-} GIZMO;
-
-typedef struct ADDGIZMOTYPE_s {
-  char *name;        // 0x00
-  char *prefix;      // 0x04
-  u16 progress_size; // 0x08
-  void *fns[0x1c];   // 0x0c
-} ADDGIZMOTYPE;
-
-// GLOBAL: LEGOBATMAN 0x00960118
-extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
 // GLOBAL: LEGOBATMAN 0x00963708
 i32 door_gizmotype_id = -1;
 
@@ -610,34 +598,34 @@ ADDGIZMOTYPE *Door_RegisterGizmo(i32 type_id) {
   addtype.name = "Door";
   addtype.prefix = "";
   addtype.progress_size = 0;
-  addtype.fns[0] = (void *)Door_GetMaxGizmos;
-  addtype.fns[1] = (void *)Door_AddGizmos;
-  addtype.fns[2] = NULL;
-  addtype.fns[3] = NULL;
-  addtype.fns[4] = NULL;
-  addtype.fns[5] = NULL;
-  addtype.fns[6] = (void *)Door_GetGizmoName;
-  addtype.fns[7] = (void *)Door_GetOutput;
-  addtype.fns[8] = (void *)Door_GetOutputName;
-  addtype.fns[9] = (void *)Door_GetNumOutputs;
-  addtype.fns[10] = (void *)Door_Activate;
-  addtype.fns[11] = NULL;
-  addtype.fns[12] = NULL;
-  addtype.fns[13] = NULL;
-  addtype.fns[14] = NULL;
-  addtype.fns[15] = NULL;
-  addtype.fns[16] = NULL;
-  addtype.fns[17] = NULL;
-  addtype.fns[18] = NULL;
-  addtype.fns[19] = NULL;
-  addtype.fns[20] = NULL;
-  addtype.fns[21] = NULL;
-  addtype.fns[22] = NULL;
-  addtype.fns[23] = NULL;
-  addtype.fns[24] = NULL;
-  addtype.fns[25] = NULL;
-  addtype.fns[26] = NULL;
-  addtype.fns[27] = NULL;
+  addtype.fns.get_max_gizmos_fn = Door_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = Door_AddGizmos;
+  addtype.fns.early_update_fn = NULL;
+  addtype.fns.late_update_fn = NULL;
+  addtype.fns.draw_fn = NULL;
+  addtype.fns.panel_draw_fn = NULL;
+  addtype.fns.get_gizmo_name_fn = Door_GetGizmoName;
+  addtype.fns.get_output_fn = Door_GetOutput;
+  addtype.fns.get_output_name_fn = Door_GetOutputName;
+  addtype.fns.get_num_outputs_fn = Door_GetNumOutputs;
+  addtype.fns.activate_fn = Door_Activate;
+  addtype.fns.activate_rev_fn = NULL;
+  addtype.fns.set_visibility_fn = NULL;
+  addtype.fns.get_visibility_fn = NULL;
+  addtype.fns.get_pos_fn = NULL;
+  addtype.fns.using_special_fn = NULL;
+  addtype.fns.bolt_hit_plat_fn = NULL;
+  addtype.fns.get_best_bolt_target_fn = NULL;
+  addtype.fns.bolt_hit_fn = NULL;
+  addtype.fns.allocate_progress_data_fn = NULL;
+  addtype.fns.clear_progress_fn = NULL;
+  addtype.fns.store_progress_fn = NULL;
+  addtype.fns.reset_fn = NULL;
+  addtype.fns.reserve_buffer_space_fn = NULL;
+  addtype.fns.load_fn = NULL;
+  addtype.fns.pre_load_fn = NULL;
+  addtype.fns.post_load_fn = NULL;
+  addtype.fns.add_level_sfx_fn = NULL;
   door_gizmotype_id = type_id;
   return &addtype;
 }

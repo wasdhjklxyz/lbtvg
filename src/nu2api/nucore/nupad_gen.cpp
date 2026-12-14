@@ -289,6 +289,76 @@ void NuPadUnk006d7400::setExternalMemoryPool(void *pool, unsigned long size) {
   i8 = (int)pool + size;
 }
 
+// from saga-pc nu2api/nucore_includes.c
+// FUNCTION: LEGOBATMAN 0x006d74a0
+i32 NuStrCpyWC(char *dst, const char *src, const char *replacement) {
+  i32 copied = 0;
+  if (src == NULL) {
+    *dst = '\0';
+  } else {
+    do {
+      if (*src != '*') {
+        *dst = *src;
+        ++dst;
+        ++copied;
+      } else {
+        const char *cursor = replacement;
+        if (cursor != NULL) {
+          while (cursor != NULL && *cursor != '\0') {
+            *dst = *cursor;
+            ++dst;
+            ++cursor;
+            ++copied;
+          }
+        }
+      }
+    } while (*src++ != '\0');
+  }
+  return copied;
+}
+
+// TCS layout, from saga-pc nu2api/nucore/nustring.h
+typedef u16 NUWCHAR;
+
+// from saga-pc nu2api/nucore_includes.c
+// FUNCTION: LEGOBATMAN 0x006d7930
+i32 NuStrNCpyW(NUWCHAR *dst, const NUWCHAR *src, i32 n) {
+  i32 count = 0;
+
+  if (src == NULL) {
+    *dst = 0;
+    return 0;
+  }
+
+  do {
+    n--;
+    if (n <= 0) {
+      *dst = 0;
+      count++;
+      break;
+    }
+
+    *dst = *src;
+    dst++;
+    count++;
+  } while (*src++ != 0);
+
+  return count - 1;
+}
+
+NUWCHAR NuToUpperW(NUWCHAR c);
+
+// from saga-pc nu2api/nucore_includes.c
+// FUNCTION: LEGOBATMAN 0x006d7d10
+void NuStrUprW(NUWCHAR *dst, const NUWCHAR *src) {
+  while (*src != 0) {
+    *dst = NuToUpperW(*src);
+    ++dst;
+    ++src;
+  }
+  *dst = *src;
+}
+
 // from saga nu2api/nucore/nustring_c.cpp
 // FUNCTION: LEGOBATMAN 0x006d7f60
 f32 NuAToF(char *string) {

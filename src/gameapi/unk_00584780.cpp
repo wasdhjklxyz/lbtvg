@@ -374,6 +374,20 @@ i32 edpartLookupObjectInScene(char *name, NUGSCN *scene) {
   return -1;
 }
 
+extern "C" i32 LookupDebrisEffectPageOnly(char *name, char page);
+
+i32 LookupDebrisEffect(char *);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/objectsall.cpp
+// FUNCTION: LEGOBATMAN 0x00585020
+i32 LookupDebrisEffectOnLoadPage(char *name) {
+  if (edpart_load_particle_page == -1) {
+    return LookupDebrisEffect(name);
+  }
+  return LookupDebrisEffectPageOnly(name, edpart_load_particle_page);
+}
+
 // FUNCTION: LEGOBATMAN 0x00585040
 void edpartSetParticlePage(i32 page) { edpart_load_particle_page = page; }
 
@@ -388,4 +402,41 @@ void Unk_InlineUser_unk_00584780(f32 *v, f32 a, i32 i) {
 // matched.
 void Unk_InlineUser_2_unk_00584780(f32 *v, f32 a, i32 i) {
   NuMtxCopyInline(v + 32, v + 16);
+}
+
+extern NUGSCN *edbits_base_scene;
+
+// from saga-pc gameapi/objectsall.cpp
+// FUNCTION: LEGOBATMAN 0x00585050
+i32 edpartLookupObject(char *name) {
+  if (edbits_base_scene == NULL) {
+    return -1;
+  }
+  return edpartLookupObjectInScene(name, edbits_base_scene);
+}
+
+extern i32 part_emits_used;
+
+// from saga-pc gameapi/objectsall.cpp
+// FUNCTION: LEGOBATMAN 0x00586770
+void edpartDestroy(i32 index) {
+  if (part_emits[index].effect_id != -1) {
+    --part_emits_used;
+    part_emits[index].effect_id = -1;
+  }
+}
+
+void AddVariableShotPARTEffect(i32, NUVEC *, f32, f32, NUMTX *);
+
+i32 CreateScaledPARTEffect(i32, f32);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/objectsall.cpp
+// FUNCTION: LEGOBATMAN 0x00588c30
+void AddScaledVariableShotPARTEffect(i32 effect, NUVEC *position, f32 rate,
+                                     f32 time, NUMTX *orientation, f32 scale) {
+  i32 scaled = CreateScaledPARTEffect(effect, scale);
+  if (scaled != -1) {
+    AddVariableShotPARTEffect(scaled, position, rate, time, orientation);
+  }
 }

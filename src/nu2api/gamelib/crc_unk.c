@@ -189,6 +189,107 @@ extern i16 NuSound3GroupSampleIds[512];
 
 extern SFX_GROUP NuSound3Groups[128];
 
+extern u16 SfxBits[100];
+
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x005584d0
+void SetSfxBit_OnEx(i32 sfx_id) {
+  i32 word;
+  if ((u32)sfx_id <= 0x63f) {
+    word = sfx_id / 16;
+    if (word < 100) {
+      SfxBits[word] |= (u16)(1u << (sfx_id & 0xf));
+    }
+  }
+}
+
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00558500
+void SetSfxBit_OffEx(i32 sfx_id) {
+  i32 word;
+  if ((u32)sfx_id <= 0x63f) {
+    word = sfx_id / 16;
+    if (word < 100) {
+      SfxBits[word] &= (u16)(0xffff - (1u << (sfx_id & 0xf)));
+    }
+  }
+}
+
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00558540
+i32 SfxBitEx(i32 sfx_id) {
+  i32 word;
+  if ((u32)sfx_id <= 0x63f) {
+    word = sfx_id / 16;
+    if (word < 100) {
+      if (SfxBits[word] & (u16)(1 << (sfx_id & 0xf))) {
+        return 1;
+      }
+      return 0;
+    }
+  }
+  return -1;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00558800
+void SfxBitsSetAll(u16 *bits) { memset(bits, -1, 200); }
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00558860
+void SfxBitMaskTable(u16 *bits, const u16 *mask) {
+  i32 index;
+  for (index = 0; index < 100; index++) {
+    bits[index] &= mask[index];
+  }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x005588e0
+void PrepareSounds(const u16 *sounds) {
+  i32 index;
+  for (index = 0; index < 100; index++) {
+    SfxBits[index] |= sounds[index];
+  }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00558940
+void PrepareAllSounds(void) {
+  i32 index;
+  for (index = 0; index < 100; index++) {
+    SfxBits[index] = 0xffff;
+  }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00558960
+void MaskSounds(const u16 *mask) {
+  i32 index;
+  for (index = 0; index < 100; index++) {
+    SfxBits[index] &= mask[index];
+  }
+}
+
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00558ca0
+i32 GroupBuffer_InGroup(i32 group_id, i32 sample_id) {
+  i32 index = NuSound3Groups[group_id].first_sample;
+  i32 group_end = index + NuSound3Groups[group_id].sample_count;
+
+  for (; index < group_end; index++) {
+    if (NuSound3GroupSampleIds[index] == sample_id) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x00558ce0
 i32 GroupBuffer_GetSample(i32 group_id, i32 sequential) {
@@ -212,4 +313,17 @@ i32 GroupBuffer_GetSample(i32 group_id, i32 sequential) {
   }
   return NuSound3GroupSampleIds[first_sample +
                                 ((nusound_seed >> 16) % sample_count)];
+}
+
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00558d60
+i32 GroupBuffer_GetNumInGroup(i32 group_id) {
+  return NuSound3Groups[group_id].sample_count;
+}
+
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00558d70
+i32 GroupBuffer_GetSampleByIndex(i32 group_id, i32 sample_index) {
+  return NuSound3GroupSampleIds[NuSound3Groups[group_id].first_sample +
+                                sample_index];
 }

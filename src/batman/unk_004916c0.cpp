@@ -1,6 +1,7 @@
 // batman/unk_004916c0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/gizmo_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -36,10 +37,6 @@ typedef struct GIZTORPMACHINESYS_s {
   i32 count;                // 0x04
   f32 f8;                   // 0x08
 } GIZTORPMACHINESYS;
-
-typedef struct GIZMO_s {
-  void *object;
-} GIZMO;
 
 typedef struct GTLEVEL_s {
   u8 pad0[0x116];
@@ -228,15 +225,6 @@ void GizTorpedoes_SetReset(void *world, void *system_ptr, void *progress_ptr) {
   }
 }
 
-typedef struct ADDGIZMOTYPE_s {
-  char *name;        // 0x00
-  char *prefix;      // 0x04
-  u16 progress_size; // 0x08
-  void *fns[0x1c];   // 0x0c
-} ADDGIZMOTYPE;
-
-// GLOBAL: LEGOBATMAN 0x00960118
-extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
 // GLOBAL: LEGOBATMAN 0x009c8fe4
 i32 giztorpmachine_gizmotype_id;
 
@@ -254,31 +242,31 @@ ADDGIZMOTYPE *GizTorpMachine_RegisterGizmo(i32 type_id) {
   addtype.name = "Torp Machine";
   addtype.prefix = "";
   addtype.progress_size = 0x18;
-  addtype.fns[0] = (void *)GizTorp_GetMaxGizmos;
-  addtype.fns[1] = (void *)GizTorp_AddGizmos;
-  addtype.fns[2] = NULL;
-  addtype.fns[3] = (void *)GizTorp_Update;
-  addtype.fns[4] = (void *)GizTorp_Draw;
-  addtype.fns[5] = NULL;
-  addtype.fns[6] = (void *)GizTorp_GetGizmoName;
-  addtype.fns[7] = (void *)GizTorp_GetOutput;
-  addtype.fns[8] = (void *)GizTorp_GetOutputName;
-  addtype.fns[9] = (void *)GizTorp_GetNumOutputs;
-  addtype.fns[10] = (void *)GizTorp_Activate;
-  addtype.fns[11] = (void *)GizTorp_ActivateRev;
-  addtype.fns[12] = (void *)GizTorp_SetVisibility;
-  addtype.fns[13] = NULL;
-  addtype.fns[14] = NULL;
-  addtype.fns[15] = NULL;
-  addtype.fns[16] = NULL;
-  addtype.fns[17] = NULL;
-  addtype.fns[18] = NULL;
-  addtype.fns[19] = (void *)GizTorpedo_AllocateProgressData;
-  addtype.fns[20] = (void *)GizTorpedo_ClearProgress;
-  addtype.fns[21] = (void *)GizTorpedo_StoreProgress;
-  addtype.fns[22] = (void *)GizTorpedoes_SetReset;
-  addtype.fns[23] = (void *)GizTorps_ReserveBufferSpace;
-  addtype.fns[24] = (void *)GizTorp_Load;
+  addtype.fns.get_max_gizmos_fn = GizTorp_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = GizTorp_AddGizmos;
+  addtype.fns.early_update_fn = NULL;
+  addtype.fns.late_update_fn = GizTorp_Update;
+  addtype.fns.draw_fn = GizTorp_Draw;
+  addtype.fns.panel_draw_fn = NULL;
+  addtype.fns.get_gizmo_name_fn = GizTorp_GetGizmoName;
+  addtype.fns.get_output_fn = GizTorp_GetOutput;
+  addtype.fns.get_output_name_fn = GizTorp_GetOutputName;
+  addtype.fns.get_num_outputs_fn = GizTorp_GetNumOutputs;
+  addtype.fns.activate_fn = GizTorp_Activate;
+  addtype.fns.activate_rev_fn = (GIZMOACTIVATEREVFN)GizTorp_ActivateRev;
+  addtype.fns.set_visibility_fn = GizTorp_SetVisibility;
+  addtype.fns.get_visibility_fn = NULL;
+  addtype.fns.get_pos_fn = NULL;
+  addtype.fns.using_special_fn = NULL;
+  addtype.fns.bolt_hit_plat_fn = NULL;
+  addtype.fns.get_best_bolt_target_fn = NULL;
+  addtype.fns.bolt_hit_fn = NULL;
+  addtype.fns.allocate_progress_data_fn = GizTorpedo_AllocateProgressData;
+  addtype.fns.clear_progress_fn = GizTorpedo_ClearProgress;
+  addtype.fns.store_progress_fn = GizTorpedo_StoreProgress;
+  addtype.fns.reset_fn = GizTorpedoes_SetReset;
+  addtype.fns.reserve_buffer_space_fn = GizTorps_ReserveBufferSpace;
+  addtype.fns.load_fn = GizTorp_Load;
   giztorpmachine_gizmotype_id = type_id;
   return &addtype;
 }

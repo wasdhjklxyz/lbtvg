@@ -4,6 +4,8 @@
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
+#include "area_unk.h"
+#include "gizmo_unk.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -86,10 +88,6 @@ typedef struct GIZTURRETPROGRESS_s {
   u8 shots[0x40]; // 0x30
 } GIZTURRETPROGRESS;
 
-typedef struct GIZMO_s {
-  void *object;
-} GIZMO;
-
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 void Unk00604f10(void *parts, i32 visible);
@@ -109,11 +107,6 @@ typedef struct TURRETANIMSET_s {
   u8 pad0[0x24];
   TURRETANIMOBJ *objects; // 0x24
 } TURRETANIMSET;
-
-struct AREADATA_s {
-  u8 pad0[0x7c];
-  u32 flags7c; // 0x7c
-};
 
 // GLOBAL: LEGOBATMAN 0x00967a18
 extern u8 g_unk00967a18; // turret file version
@@ -153,7 +146,7 @@ static void GizTurret_ClearUnk0065fac0(GIZTURRET_s *turret) {
   turret->b130 = 1;
   turret->s124 = -1;
   turret->b12d = -1;
-  if (g_unk00960894->area != NULL && (g_unk00960894->area->flags7c & 1))
+  if (g_unk00960894->area != NULL && (g_unk00960894->area->flags & 1))
     turret->f120 = 12.0f;
   else
     turret->f120 = 1.75f;
@@ -217,7 +210,7 @@ i32 GizTurrets_Load(void *world_ptr, void *sys_ptr) {
     EdFileReadNuVec(&turret->v114);
     if (version >= 6)
       turret->f120 = EdFileReadFloat();
-    else if (world->area != NULL && (world->area->flags7c & 1))
+    else if (world->area != NULL && (world->area->flags & 1))
       turret->f120 = 12.0f;
     else
       turret->f120 = 1.75f;
@@ -500,15 +493,6 @@ GIZAIMESSAGE_s *CheckGizAIMessage(GIZAIMESSAGESYS_s *sys, char const *name,
 
 typedef struct GIZMOSYS_s GIZMOSYS;
 
-typedef struct ADDGIZMOTYPE_s {
-  char *name;        // 0x00
-  char *prefix;      // 0x04
-  u16 progress_size; // 0x08
-  void *fns[0x1c];   // 0x0c
-} ADDGIZMOTYPE;
-
-// GLOBAL: LEGOBATMAN 0x00960118
-extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
 // GLOBAL: LEGOBATMAN 0x00ad210c
 extern GIZAIMESSAGESYS_s *gizaimessagesys;
 // GLOBAL: LEGOBATMAN 0x00967b94
@@ -583,34 +567,34 @@ ADDGIZMOTYPE *GizAIMessage_RegisterGizmo(i32 type_id) {
   addtype.name = "Message";
   addtype.prefix = gizaimessage_prefix;
   addtype.progress_size = 0;
-  addtype.fns[0] = (void *)GizAIMessage_GetMaxGizmos;
-  addtype.fns[1] = (void *)GizAIMessage_AddGizmos;
-  addtype.fns[2] = NULL;
-  addtype.fns[3] = NULL;
-  addtype.fns[4] = NULL;
-  addtype.fns[5] = NULL;
-  addtype.fns[6] = (void *)GizAIMessage_GetGizmoName;
-  addtype.fns[7] = (void *)GizAIMessage_GetOutput;
-  addtype.fns[8] = (void *)GizAIMessage_GetOutputName;
-  addtype.fns[9] = (void *)GizAIMessage_GetNumOutputs;
-  addtype.fns[10] = NULL;
-  addtype.fns[11] = NULL;
-  addtype.fns[12] = NULL;
-  addtype.fns[13] = NULL;
-  addtype.fns[14] = NULL;
-  addtype.fns[15] = NULL;
-  addtype.fns[16] = NULL;
-  addtype.fns[17] = NULL;
-  addtype.fns[18] = NULL;
-  addtype.fns[19] = NULL;
-  addtype.fns[20] = NULL;
-  addtype.fns[21] = NULL;
-  addtype.fns[22] = NULL;
-  addtype.fns[23] = NULL;
-  addtype.fns[24] = NULL;
-  addtype.fns[25] = NULL;
-  addtype.fns[26] = NULL;
-  addtype.fns[27] = NULL;
+  addtype.fns.get_max_gizmos_fn = GizAIMessage_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = GizAIMessage_AddGizmos;
+  addtype.fns.early_update_fn = NULL;
+  addtype.fns.late_update_fn = NULL;
+  addtype.fns.draw_fn = NULL;
+  addtype.fns.panel_draw_fn = NULL;
+  addtype.fns.get_gizmo_name_fn = GizAIMessage_GetGizmoName;
+  addtype.fns.get_output_fn = GizAIMessage_GetOutput;
+  addtype.fns.get_output_name_fn = GizAIMessage_GetOutputName;
+  addtype.fns.get_num_outputs_fn = GizAIMessage_GetNumOutputs;
+  addtype.fns.activate_fn = NULL;
+  addtype.fns.activate_rev_fn = NULL;
+  addtype.fns.set_visibility_fn = NULL;
+  addtype.fns.get_visibility_fn = NULL;
+  addtype.fns.get_pos_fn = NULL;
+  addtype.fns.using_special_fn = NULL;
+  addtype.fns.bolt_hit_plat_fn = NULL;
+  addtype.fns.get_best_bolt_target_fn = NULL;
+  addtype.fns.bolt_hit_fn = NULL;
+  addtype.fns.allocate_progress_data_fn = NULL;
+  addtype.fns.clear_progress_fn = NULL;
+  addtype.fns.store_progress_fn = NULL;
+  addtype.fns.reset_fn = NULL;
+  addtype.fns.reserve_buffer_space_fn = NULL;
+  addtype.fns.load_fn = NULL;
+  addtype.fns.pre_load_fn = NULL;
+  addtype.fns.post_load_fn = NULL;
+  addtype.fns.add_level_sfx_fn = NULL;
   gizaimessage_gizmotype_id = type_id;
   return &addtype;
 }
@@ -649,34 +633,34 @@ ADDGIZMOTYPE *GizTurrets_RegisterGizmo(i32 type_id) {
   addtype.name = name;
   addtype.prefix = "";
   addtype.progress_size = sizeof(GIZTURRETPROGRESS);
-  addtype.fns[0] = (void *)GizTurrets_GetMaxGizmos;
-  addtype.fns[1] = (void *)GizTurrets_AddGizmos;
-  addtype.fns[2] = NULL;
-  addtype.fns[3] = (void *)GizTurrets_LateUpdate;
-  addtype.fns[4] = (void *)GizTurrets_Draw;
-  addtype.fns[5] = NULL;
-  addtype.fns[6] = (void *)GizTurret_GetGizmoName;
-  addtype.fns[7] = (void *)GizTurret_GetOutput;
-  addtype.fns[8] = (void *)GizTurret_GetOutputName;
-  addtype.fns[9] = (void *)GizTurret_GetNumOutputs;
-  addtype.fns[10] = (void *)GizTurret_Activate;
-  addtype.fns[11] = (void *)GizTurret_ActivateRev;
-  addtype.fns[12] = (void *)GizTurret_SetVisibility;
-  addtype.fns[13] = NULL;
-  addtype.fns[14] = (void *)GizTurret_GetPos;
-  addtype.fns[15] = NULL;
-  addtype.fns[16] = (void *)GizTurrets_BoltHitPlat;
-  addtype.fns[17] = (void *)GizTurrets_GetBestBoltTarget;
-  addtype.fns[18] = (void *)GizTurrets_BoltHit;
-  addtype.fns[19] = (void *)GizTurrets_AllocateProgressData;
-  addtype.fns[20] = (void *)GizTurrets_ClearProgress;
-  addtype.fns[21] = (void *)GizTurrets_StoreProgress;
-  addtype.fns[22] = (void *)GizTurrets_Reset;
-  addtype.fns[23] = (void *)GizTurrets_ReserveBufferSpace;
-  addtype.fns[24] = (void *)GizTurrets_Load;
-  addtype.fns[25] = NULL;
-  addtype.fns[26] = (void *)GizTurrets_PostLoad;
-  addtype.fns[27] = (void *)GizTurrets_AddLevelSfx;
+  addtype.fns.get_max_gizmos_fn = GizTurrets_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = GizTurrets_AddGizmos;
+  addtype.fns.early_update_fn = NULL;
+  addtype.fns.late_update_fn = GizTurrets_LateUpdate;
+  addtype.fns.draw_fn = GizTurrets_Draw;
+  addtype.fns.panel_draw_fn = NULL;
+  addtype.fns.get_gizmo_name_fn = GizTurret_GetGizmoName;
+  addtype.fns.get_output_fn = GizTurret_GetOutput;
+  addtype.fns.get_output_name_fn = GizTurret_GetOutputName;
+  addtype.fns.get_num_outputs_fn = GizTurret_GetNumOutputs;
+  addtype.fns.activate_fn = GizTurret_Activate;
+  addtype.fns.activate_rev_fn = GizTurret_ActivateRev;
+  addtype.fns.set_visibility_fn = GizTurret_SetVisibility;
+  addtype.fns.get_visibility_fn = NULL;
+  addtype.fns.get_pos_fn = GizTurret_GetPos;
+  addtype.fns.using_special_fn = NULL;
+  addtype.fns.bolt_hit_plat_fn = (GIZMOBOLTHITPLATFN)GizTurrets_BoltHitPlat;
+  addtype.fns.get_best_bolt_target_fn = (void *)GizTurrets_GetBestBoltTarget;
+  addtype.fns.bolt_hit_fn = (void *)GizTurrets_BoltHit;
+  addtype.fns.allocate_progress_data_fn = GizTurrets_AllocateProgressData;
+  addtype.fns.clear_progress_fn = GizTurrets_ClearProgress;
+  addtype.fns.store_progress_fn = GizTurrets_StoreProgress;
+  addtype.fns.reset_fn = GizTurrets_Reset;
+  addtype.fns.reserve_buffer_space_fn = GizTurrets_ReserveBufferSpace;
+  addtype.fns.load_fn = GizTurrets_Load;
+  addtype.fns.pre_load_fn = NULL;
+  addtype.fns.post_load_fn = GizTurrets_PostLoad;
+  addtype.fns.add_level_sfx_fn = GizTurrets_AddLevelSfx;
   turret_gizmotype_id = type_id;
   return &addtype;
 }

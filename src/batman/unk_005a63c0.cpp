@@ -2,6 +2,7 @@
 // The rest of this TU is the Mac's Techno file (.. Technos_RegisterGizmo
 // 0x5a82d0); callbacks named by their RegisterGizmo slot.
 
+#include "../gameapi/gizmo_unk.h"
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
@@ -36,10 +37,6 @@ typedef struct TECHNOPROGRESS_s {
   u32 visible[1]; // 0x04
   u32 done[1];    // 0x08
 } TECHNOPROGRESS;
-
-typedef struct GIZMO_s {
-  void *object;
-} GIZMO;
 
 i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
@@ -222,16 +219,6 @@ nuvec_s *Techno_GetPos(GIZMO *gizmo) {
   return NULL;
 }
 
-typedef struct ADDGIZMOTYPE_s {
-  char *name;        // 0x00
-  char *prefix;      // 0x04
-  u16 progress_size; // 0x08
-  void *fns[0x1c];   // 0x0c
-} ADDGIZMOTYPE;
-
-// GLOBAL: LEGOBATMAN 0x00960118
-extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
-
 void Technos_EarlyUpdate(void *world, void *unused, f32 dt);
 void Technos_LateUpdate(void *world, void *unused, f32 dt);
 void Technos_Draw(void *world, void *unused, f32 dt);
@@ -255,34 +242,34 @@ ADDGIZMOTYPE *Technos_RegisterGizmo(i32 type_id) {
   addtype.name = name;
   addtype.prefix = "";
   addtype.progress_size = sizeof(TECHNOPROGRESS);
-  addtype.fns[0] = (void *)Technos_GetMaxGizmos;
-  addtype.fns[1] = (void *)Technos_AddGizmos;
-  addtype.fns[2] = (void *)Technos_EarlyUpdate;
-  addtype.fns[3] = (void *)Technos_LateUpdate;
-  addtype.fns[4] = (void *)Technos_Draw;
-  addtype.fns[5] = NULL;
-  addtype.fns[6] = (void *)Techno_GetGizmoName;
-  addtype.fns[7] = (void *)Techno_GetOutput;
-  addtype.fns[8] = (void *)Techno_GetOutputName;
-  addtype.fns[9] = (void *)Techno_GetNumOutputs;
-  addtype.fns[10] = (void *)Techno_Activate;
-  addtype.fns[11] = NULL;
-  addtype.fns[12] = (void *)Techno_SetVisibility;
-  addtype.fns[13] = NULL;
-  addtype.fns[14] = (void *)Techno_GetPos;
-  addtype.fns[15] = NULL;
-  addtype.fns[16] = NULL;
-  addtype.fns[17] = NULL;
-  addtype.fns[18] = NULL;
-  addtype.fns[19] = (void *)Technos_AllocateProgressData;
-  addtype.fns[20] = (void *)Technos_ClearProgress;
-  addtype.fns[21] = (void *)Technos_StoreProgress;
-  addtype.fns[22] = (void *)Technos_Reset;
-  addtype.fns[23] = (void *)Technos_ReserveBufferSpace;
-  addtype.fns[24] = (void *)Technos_Load;
-  addtype.fns[25] = NULL;
-  addtype.fns[26] = NULL;
-  addtype.fns[27] = NULL;
+  addtype.fns.get_max_gizmos_fn = Technos_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = Technos_AddGizmos;
+  addtype.fns.early_update_fn = Technos_EarlyUpdate;
+  addtype.fns.late_update_fn = Technos_LateUpdate;
+  addtype.fns.draw_fn = Technos_Draw;
+  addtype.fns.panel_draw_fn = NULL;
+  addtype.fns.get_gizmo_name_fn = Techno_GetGizmoName;
+  addtype.fns.get_output_fn = Techno_GetOutput;
+  addtype.fns.get_output_name_fn = Techno_GetOutputName;
+  addtype.fns.get_num_outputs_fn = Techno_GetNumOutputs;
+  addtype.fns.activate_fn = Techno_Activate;
+  addtype.fns.activate_rev_fn = NULL;
+  addtype.fns.set_visibility_fn = Techno_SetVisibility;
+  addtype.fns.get_visibility_fn = NULL;
+  addtype.fns.get_pos_fn = Techno_GetPos;
+  addtype.fns.using_special_fn = NULL;
+  addtype.fns.bolt_hit_plat_fn = NULL;
+  addtype.fns.get_best_bolt_target_fn = NULL;
+  addtype.fns.bolt_hit_fn = NULL;
+  addtype.fns.allocate_progress_data_fn = Technos_AllocateProgressData;
+  addtype.fns.clear_progress_fn = Technos_ClearProgress;
+  addtype.fns.store_progress_fn = Technos_StoreProgress;
+  addtype.fns.reset_fn = Technos_Reset;
+  addtype.fns.reserve_buffer_space_fn = Technos_ReserveBufferSpace;
+  addtype.fns.load_fn = Technos_Load;
+  addtype.fns.pre_load_fn = NULL;
+  addtype.fns.post_load_fn = NULL;
+  addtype.fns.add_level_sfx_fn = NULL;
   techno_gizmotype_id = type_id;
   return &addtype;
 }

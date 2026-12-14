@@ -4,6 +4,8 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numusic/numusic_unk.h"
+#include "area_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00618710
@@ -249,11 +251,7 @@ void CS_go_through_door(NUFPAR *parser) {
     NuStrCpy(CS_CutInfo->door_name, parser->word_buf);
 }
 
-struct MusicManager {
-  i32 GetTrackHandle(i32 track_class, char *name);
-};
-
-extern MusicManager music_man;
+extern NuMusic music_man;
 
 // FUNCTION: LEGOBATMAN 0x00619200
 void CS_sfx(NUFPAR *parser) {
@@ -351,9 +349,6 @@ typedef struct LEVELDATA_s {
   u32 flags;     // 0x64
   u8 pad68[0x150 - 0x68];
 } LEVELDATA;
-typedef struct AREADATA_s {
-  u8 pad0[0xbc];
-} AREADATA;
 
 LEVELDATA *Level_FindByName(char *name, i32 *idx_out);
 LEVELDATA *Area_FindStatusLevel(AREADATA *area, i32 *indexDest);

@@ -22,6 +22,82 @@ void SpecialSfxLoad(char *path, WORLDINFO *world);
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 
+#include "../nu2api/numath/numtx.h"
+
+void AddVariableShotDebrisEffectTimed5(i32, NUVEC *, NUVEC *, NUVEC *, i32, f32,
+                                       NUMTX *, NUMTX *, u16, i8);
+
+extern f32 debris_time_increment;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0057d450
+void AddVariableShotDebrisEffectMtx4(i32 effect, NUVEC *position,
+                                     NUVEC *momentum, i32 count,
+                                     NUMTX *emitter_orientation,
+                                     NUMTX *particle_orientation, u16 priority,
+                                     i8 flags) {
+  AddVariableShotDebrisEffectTimed5(
+      effect, position, momentum, NULL, count * 30, debris_time_increment,
+      emitter_orientation, particle_orientation, priority, flags);
+}
+
+void AddVariableShotDebrisEffectTimed1(i32, NUVEC *, i32, f32, i16, i16,
+                                       NUMTX *);
+
+i32 CreateScaledEffect(i32, f32);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0057d6b0
+i32 AddScaledVariableShotDebrisEffect(i32 effect, NUVEC *position, i32 count,
+                                      f32 time, i16 z_rotation, i16 y_rotation,
+                                      f32 scale) {
+  i32 scaled = CreateScaledEffect(effect, scale);
+  if (scaled != -1) {
+    AddVariableShotDebrisEffectTimed1(scaled, position, count, time, z_rotation,
+                                      y_rotation, NULL);
+  }
+  return scaled;
+}
+
+void AddVariableShotDebrisEffectTimed3(i32, NUVEC *, NUVEC *, i32, f32, NUMTX *,
+                                       NUMTX *);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0057d7a0
+i32 AddScaledVariableShotDebrisEffect3(i32 effect, NUVEC *position,
+                                       NUVEC *momentum, i32 count, f32 time,
+                                       NUMTX *emitter_orientation,
+                                       NUMTX *particle_orientation, f32 scale) {
+  i32 scaled = CreateScaledEffect(effect, scale);
+  if (scaled != -1) {
+    AddVariableShotDebrisEffectTimed3(scaled, position, momentum, count, time,
+                                      emitter_orientation,
+                                      particle_orientation);
+  }
+  return scaled;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0057d850
+i32 AddScaledVariableShotDebrisEffect5(i32 effect, NUVEC *position,
+                                       NUVEC *momentum, NUVEC *position_delta,
+                                       i32 count, f32 time,
+                                       NUMTX *emitter_orientation,
+                                       NUMTX *particle_orientation,
+                                       u16 priority, i8 flags, f32 scale) {
+  i32 scaled = CreateScaledEffect(effect, scale);
+  if (scaled != -1) {
+    AddVariableShotDebrisEffectTimed5(
+        scaled, position, momentum, position_delta, count, time,
+        emitter_orientation, particle_orientation, priority, flags);
+  }
+  return scaled;
+}
+
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00674bd0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);

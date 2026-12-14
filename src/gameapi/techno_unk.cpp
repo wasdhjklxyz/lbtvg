@@ -4,6 +4,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameobject_unk.h"
+#include "gizmo_unk.h"
 #include <stdio.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -189,22 +190,6 @@ typedef struct GRAPPLEPROGRESS_s {
   u32 active[1];  // 0x00
   u32 visible[1]; // 0x04
 } GRAPPLEPROGRESS;
-
-typedef struct GIZMO_s {
-  void *object;
-  u8 pad4[2];
-  u8 type_id; // 0x06
-} GIZMO;
-
-typedef struct ADDGIZMOTYPE_s {
-  char *name;        // 0x00
-  char *prefix;      // 0x04
-  u16 progress_size; // 0x08
-  void *fns[0x1c];   // 0x0c
-} ADDGIZMOTYPE;
-
-// GLOBAL: LEGOBATMAN 0x00960118
-extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
 
 i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
@@ -551,34 +536,34 @@ ADDGIZMOTYPE *Grapples_RegisterGizmo(i32 type_id) {
   addtype.name = name;
   addtype.prefix = "";
   addtype.progress_size = sizeof(GRAPPLEPROGRESS);
-  addtype.fns[0] = (void *)Grapples_GetMaxGizmos;
-  addtype.fns[1] = (void *)Grapples_AddGizmos;
-  addtype.fns[2] = NULL;
-  addtype.fns[3] = (void *)Grapples_Update;
-  addtype.fns[4] = (void *)Grapples_Draw;
-  addtype.fns[5] = NULL;
-  addtype.fns[6] = (void *)Grapple_GetGizmoName;
-  addtype.fns[7] = (void *)Grapple_GetOutput;
-  addtype.fns[8] = (void *)Grapple_GetOutputName;
-  addtype.fns[9] = (void *)Grapple_GetNumOutputs;
-  addtype.fns[10] = (void *)Grapple_Activate;
-  addtype.fns[11] = NULL;
-  addtype.fns[12] = (void *)Grapple_SetVisibility;
-  addtype.fns[13] = NULL;
-  addtype.fns[14] = NULL;
-  addtype.fns[15] = NULL;
-  addtype.fns[16] = NULL;
-  addtype.fns[17] = NULL;
-  addtype.fns[18] = NULL;
-  addtype.fns[19] = (void *)Grapples_AllocateProgressData;
-  addtype.fns[20] = (void *)Grapples_ClearProgress;
-  addtype.fns[21] = (void *)Grapples_StoreProgress;
-  addtype.fns[22] = (void *)Grapples_Reset;
-  addtype.fns[23] = (void *)Grapples_ReserveBufferSpace;
-  addtype.fns[24] = (void *)Grapples_Load;
-  addtype.fns[25] = NULL;
-  addtype.fns[26] = NULL;
-  addtype.fns[27] = NULL;
+  addtype.fns.get_max_gizmos_fn = Grapples_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = Grapples_AddGizmos;
+  addtype.fns.early_update_fn = NULL;
+  addtype.fns.late_update_fn = Grapples_Update;
+  addtype.fns.draw_fn = Grapples_Draw;
+  addtype.fns.panel_draw_fn = NULL;
+  addtype.fns.get_gizmo_name_fn = Grapple_GetGizmoName;
+  addtype.fns.get_output_fn = Grapple_GetOutput;
+  addtype.fns.get_output_name_fn = Grapple_GetOutputName;
+  addtype.fns.get_num_outputs_fn = Grapple_GetNumOutputs;
+  addtype.fns.activate_fn = Grapple_Activate;
+  addtype.fns.activate_rev_fn = NULL;
+  addtype.fns.set_visibility_fn = Grapple_SetVisibility;
+  addtype.fns.get_visibility_fn = NULL;
+  addtype.fns.get_pos_fn = NULL;
+  addtype.fns.using_special_fn = NULL;
+  addtype.fns.bolt_hit_plat_fn = NULL;
+  addtype.fns.get_best_bolt_target_fn = NULL;
+  addtype.fns.bolt_hit_fn = NULL;
+  addtype.fns.allocate_progress_data_fn = Grapples_AllocateProgressData;
+  addtype.fns.clear_progress_fn = Grapples_ClearProgress;
+  addtype.fns.store_progress_fn = Grapples_StoreProgress;
+  addtype.fns.reset_fn = Grapples_Reset;
+  addtype.fns.reserve_buffer_space_fn = Grapples_ReserveBufferSpace;
+  addtype.fns.load_fn = Grapples_Load;
+  addtype.fns.pre_load_fn = NULL;
+  addtype.fns.post_load_fn = NULL;
+  addtype.fns.add_level_sfx_fn = NULL;
   grapple_gizmotype_id = type_id;
   return &addtype;
 }

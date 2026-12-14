@@ -10,7 +10,8 @@ on:
   push:
     branches: [main]
   # merges made by auto-merge (.github/workflows/pr.yml) are pushed with the
-  # Actions token, which starts no workflows: rebuild hourly as well
+  # Actions token, which starts no workflows: rebuild hourly as well (a fallback
+  # once pr.yml merges with its App token, whose merges do push)
   schedule:
     - cron: "41 * * * *"
   # claims (#6) show on the map as soon as they're opened or closed

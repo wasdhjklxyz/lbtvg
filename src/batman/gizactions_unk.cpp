@@ -1,5 +1,7 @@
 // batman/, file unknown: gizmo flow actions (0x00483e20).
 
+#include "../gameapi/area_unk.h"
+#include "../gameapi/gizmo_unk.h"
 #include "../nu2api/nucore/nustring.h"
 
 struct GIZFLOW_s;
@@ -16,10 +18,6 @@ struct GIZOBSTACLE_s {
   u32 stay_open : 1; // 0xc8 bit 13
   u32 stay_shut : 1; // 0xc8 bit 14
   u32 flags_c8_hi : 17;
-};
-
-struct GIZMO_s {
-  void *object; // 0x00
 };
 
 // GLOBAL: LEGOBATMAN 0x0095ff24
@@ -367,16 +365,6 @@ typedef struct GIZFORCEPROGRESS_s {
   u8 a70[0x40]; // 0x70
 } GIZFORCEPROGRESS;
 
-typedef struct ADDGIZMOTYPE_s {
-  char *name;        // 0x00
-  char *prefix;      // 0x04
-  u16 progress_size; // 0x08
-  void *fns[0x1c];   // 0x0c
-} ADDGIZMOTYPE;
-
-// GLOBAL: LEGOBATMAN 0x00960118
-extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
-
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
@@ -398,11 +386,6 @@ void GizmoFileReadGameAnimSet(GAMEANIMSET_s *set, void *world,
 i32 GizmoBlowupGetNameTableId(char *name);
 i32 GizmoFileReadName(char *name);
 int NuSpecialFind(void *scene, nuhspecial_s *out, char *name, i32 a);
-
-struct AREADATA_s {
-  u8 pad0[0x7c];
-  u32 flags7c; // 0x7c
-};
 
 // FUNCTION: LEGOBATMAN 0x004864a0
 // No Mac symbol; strncpy order (dst, src, size) is the one whose caller
@@ -529,7 +512,7 @@ i32 GizForces_Load(void *world_ptr, void *sys_ptr) {
     }
     if (version >= 10)
       force->f9c = EdFileReadFloat();
-    else if (world->area != NULL && (world->area->flags7c & 1))
+    else if (world->area != NULL && (world->area->flags & 1))
       force->f9c = 12.0f;
     else
       force->f9c = 1.75f;
@@ -731,34 +714,34 @@ ADDGIZMOTYPE *GizForce_RegisterGizmo(i32 type_id) {
   addtype.name = name;
   addtype.prefix = "";
   addtype.progress_size = sizeof(GIZFORCEPROGRESS);
-  addtype.fns[0] = (void *)GizForces_GetMaxGizmos;
-  addtype.fns[1] = (void *)GizForces_AddGizmos;
-  addtype.fns[2] = NULL;
-  addtype.fns[3] = (void *)GizForces_Update;
-  addtype.fns[4] = (void *)GizForces_Draw;
-  addtype.fns[5] = NULL;
-  addtype.fns[6] = (void *)GizmoForce_GetGizmoName;
-  addtype.fns[7] = (void *)GizmoForce_GetOutput;
-  addtype.fns[8] = (void *)GizmoForce_GetOutputName;
-  addtype.fns[9] = (void *)GizmoForce_GetNumOutputs;
-  addtype.fns[10] = (void *)GizmoForce_Activate;
-  addtype.fns[11] = (void *)GizmoForce_ActivateRev;
-  addtype.fns[12] = (void *)GizmoForce_SetVisibility;
-  addtype.fns[13] = NULL;
-  addtype.fns[14] = (void *)GizmoForce_GetPos;
-  addtype.fns[15] = NULL;
-  addtype.fns[16] = (void *)GizForces_BoltHitPlat;
-  addtype.fns[17] = (void *)GizForces_GetBestBoltTarget;
-  addtype.fns[18] = (void *)GizForces_BoltHit;
-  addtype.fns[19] = (void *)GizForces_AllocateProgressData;
-  addtype.fns[20] = (void *)GizForces_ClearProgress;
-  addtype.fns[21] = (void *)GizForces_StoreProgress;
-  addtype.fns[22] = (void *)GizForces_Reset;
-  addtype.fns[23] = (void *)GizForces_ReserveBufferSpace;
-  addtype.fns[24] = (void *)GizForces_Load;
-  addtype.fns[25] = NULL;
-  addtype.fns[26] = (void *)GizForces_PostLoad;
-  addtype.fns[27] = (void *)GizForces_AddLevelSfx;
+  addtype.fns.get_max_gizmos_fn = GizForces_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = GizForces_AddGizmos;
+  addtype.fns.early_update_fn = NULL;
+  addtype.fns.late_update_fn = GizForces_Update;
+  addtype.fns.draw_fn = GizForces_Draw;
+  addtype.fns.panel_draw_fn = NULL;
+  addtype.fns.get_gizmo_name_fn = GizmoForce_GetGizmoName;
+  addtype.fns.get_output_fn = GizmoForce_GetOutput;
+  addtype.fns.get_output_name_fn = GizmoForce_GetOutputName;
+  addtype.fns.get_num_outputs_fn = GizmoForce_GetNumOutputs;
+  addtype.fns.activate_fn = GizmoForce_Activate;
+  addtype.fns.activate_rev_fn = GizmoForce_ActivateRev;
+  addtype.fns.set_visibility_fn = GizmoForce_SetVisibility;
+  addtype.fns.get_visibility_fn = NULL;
+  addtype.fns.get_pos_fn = GizmoForce_GetPos;
+  addtype.fns.using_special_fn = NULL;
+  addtype.fns.bolt_hit_plat_fn = (GIZMOBOLTHITPLATFN)GizForces_BoltHitPlat;
+  addtype.fns.get_best_bolt_target_fn = (void *)GizForces_GetBestBoltTarget;
+  addtype.fns.bolt_hit_fn = (void *)GizForces_BoltHit;
+  addtype.fns.allocate_progress_data_fn = GizForces_AllocateProgressData;
+  addtype.fns.clear_progress_fn = GizForces_ClearProgress;
+  addtype.fns.store_progress_fn = GizForces_StoreProgress;
+  addtype.fns.reset_fn = GizForces_Reset;
+  addtype.fns.reserve_buffer_space_fn = GizForces_ReserveBufferSpace;
+  addtype.fns.load_fn = GizForces_Load;
+  addtype.fns.pre_load_fn = NULL;
+  addtype.fns.post_load_fn = GizForces_PostLoad;
+  addtype.fns.add_level_sfx_fn = GizForces_AddLevelSfx;
   force_gizmotype_id = type_id;
   return &addtype;
 }

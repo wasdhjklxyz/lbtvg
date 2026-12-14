@@ -1,7 +1,8 @@
 # Claims (#6) are issues labelled `claim`.
 # - finish (hourly): a claim whose `Closes #N` PR has merged is closed. GitHub
 #   does that itself for a human's merge, but not for auto-merge, which
-#   pr.yml enables with the Actions token (#21 stayed open after #44).
+#   pr.yml enables with the Actions token when no merge App is set up (#21
+#   stayed open after #44).
 # - expire (daily): one quiet for 14 days is marked stale and closed 3 days
 #   later, so abandoned work frees itself; any comment resets the clock.
 # Pull requests are never touched.

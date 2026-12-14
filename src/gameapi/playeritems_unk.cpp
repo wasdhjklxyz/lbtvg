@@ -3,6 +3,7 @@
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nulist.h"
+#include "area_unk.h"
 #include <string.h>
 
 struct PLAYERITEMTYPESYS_s;
@@ -178,11 +179,6 @@ void ResetCoinPacket(COINPACKET_s *packet) {
 struct LEVELDATA_s {
   u32 pad0[0x64 / 4];
   u32 flags; // 0x64
-};
-
-struct AREADATA_s {
-  u32 pad0[0x7c / 4];
-  u32 flags; // 0x7c
 };
 
 // GLOBAL: LEGOBATMAN 0x00ab0898

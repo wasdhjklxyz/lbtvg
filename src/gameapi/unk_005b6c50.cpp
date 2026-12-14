@@ -3,6 +3,8 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "area_unk.h"
+#include "gizmo_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x005b6c50
 static f32 NuSinApprox(i32 angle);
@@ -128,19 +130,6 @@ typedef struct OBSTACLETRIGGER_s {
   nuvec_s *pos; // 0x04
 } OBSTACLETRIGGER;
 
-typedef struct GIZMO_s {
-  void *object;
-} GIZMO;
-
-typedef struct ADDGIZMOTYPE_s {
-  char *name;        // 0x00
-  char *prefix;      // 0x04
-  u16 progress_size; // 0x08
-  void *fns[0x1c];   // 0x0c
-} ADDGIZMOTYPE;
-
-// GLOBAL: LEGOBATMAN 0x00960118
-extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
 // GLOBAL: LEGOBATMAN 0x00ab0650
 extern OBSTACLETRIGGER GizObstacle_Triggers[16];
 // GLOBAL: LEGOBATMAN 0x00ab06d0
@@ -173,11 +162,6 @@ void GizmoFileReadGameAnimSet(GAMEANIMOBJ *set, void *world,
 i32 GizmoBlowupGetNameTableId(char *name);
 i32 GizmoFileReadName(char *name);
 extern "C" i32 GetSfxId(char *name);
-
-struct AREADATA_s {
-  u8 pad0[0x7c];
-  u32 flags7c; // 0x7c
-};
 
 // GLOBAL: LEGOBATMAN 0x00ab06e0
 extern void (*g_unk00ab06e0)(void *world, GIZOBSTACLE *obstacle);
@@ -282,7 +266,7 @@ i32 GizObstacles_Load(void *world_ptr, void *sys_ptr) {
       }
       if (version >= 11)
         obs->fb0 = EdFileReadFloat();
-      else if (world->area != NULL && (world->area->flags7c & 1))
+      else if (world->area != NULL && (world->area->flags & 1))
         obs->fb0 = 12.0f;
       else
         obs->fb0 = 1.75f;
@@ -925,34 +909,34 @@ ADDGIZMOTYPE *GizObstacles_RegisterGizmo(i32 type_id) {
   addtype.name = name;
   addtype.prefix = "";
   addtype.progress_size = sizeof(GIZOBSTACLEPROGRESS);
-  addtype.fns[0] = (void *)GizObstacles_GetMaxGizmos;
-  addtype.fns[1] = (void *)GizObstacles_AddGizmos;
-  addtype.fns[2] = NULL;
-  addtype.fns[3] = (void *)GizObstacles_Update;
-  addtype.fns[4] = (void *)GizObstacles_Draw;
-  addtype.fns[5] = NULL;
-  addtype.fns[6] = (void *)GizmoObstacle_GetGizmoName;
-  addtype.fns[7] = (void *)GizmoObstacle_GetOutput;
-  addtype.fns[8] = (void *)GizmoObstacle_GetOutputName;
-  addtype.fns[9] = (void *)GizmoObstacle_GetNumOutputs;
-  addtype.fns[10] = (void *)GizmoObstacle_Activate;
-  addtype.fns[11] = (void *)GizmoObstacle_ActivateRev;
-  addtype.fns[12] = (void *)GizmoObstacle_SetVisibility;
-  addtype.fns[13] = NULL;
-  addtype.fns[14] = (void *)GizmoObstacle_GetPos;
-  addtype.fns[15] = NULL;
-  addtype.fns[16] = (void *)GizObstacles_BoltHitPlat;
-  addtype.fns[17] = (void *)GizObstacles_GetBestBoltTarget;
-  addtype.fns[18] = (void *)GizObstacles_BoltHit;
-  addtype.fns[19] = (void *)GizObstacles_AllocateProgressData;
-  addtype.fns[20] = (void *)GizObstacles_ClearProgress;
-  addtype.fns[21] = (void *)GizObstacles_StoreProgress;
-  addtype.fns[22] = (void *)GizObstacles_Reset;
-  addtype.fns[23] = (void *)GizObstacles_ReserveBufferSpace;
-  addtype.fns[24] = (void *)GizObstacles_Load;
-  addtype.fns[25] = NULL;
-  addtype.fns[26] = (void *)GizObstacles_PostLoad;
-  addtype.fns[27] = (void *)GizObstacles_AddLevelSfx;
+  addtype.fns.get_max_gizmos_fn = GizObstacles_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = GizObstacles_AddGizmos;
+  addtype.fns.early_update_fn = NULL;
+  addtype.fns.late_update_fn = GizObstacles_Update;
+  addtype.fns.draw_fn = GizObstacles_Draw;
+  addtype.fns.panel_draw_fn = NULL;
+  addtype.fns.get_gizmo_name_fn = GizmoObstacle_GetGizmoName;
+  addtype.fns.get_output_fn = GizmoObstacle_GetOutput;
+  addtype.fns.get_output_name_fn = GizmoObstacle_GetOutputName;
+  addtype.fns.get_num_outputs_fn = GizmoObstacle_GetNumOutputs;
+  addtype.fns.activate_fn = GizmoObstacle_Activate;
+  addtype.fns.activate_rev_fn = GizmoObstacle_ActivateRev;
+  addtype.fns.set_visibility_fn = GizmoObstacle_SetVisibility;
+  addtype.fns.get_visibility_fn = NULL;
+  addtype.fns.get_pos_fn = GizmoObstacle_GetPos;
+  addtype.fns.using_special_fn = NULL;
+  addtype.fns.bolt_hit_plat_fn = GizObstacles_BoltHitPlat;
+  addtype.fns.get_best_bolt_target_fn = (void *)GizObstacles_GetBestBoltTarget;
+  addtype.fns.bolt_hit_fn = (void *)GizObstacles_BoltHit;
+  addtype.fns.allocate_progress_data_fn = GizObstacles_AllocateProgressData;
+  addtype.fns.clear_progress_fn = GizObstacles_ClearProgress;
+  addtype.fns.store_progress_fn = GizObstacles_StoreProgress;
+  addtype.fns.reset_fn = GizObstacles_Reset;
+  addtype.fns.reserve_buffer_space_fn = GizObstacles_ReserveBufferSpace;
+  addtype.fns.load_fn = GizObstacles_Load;
+  addtype.fns.pre_load_fn = NULL;
+  addtype.fns.post_load_fn = GizObstacles_PostLoad;
+  addtype.fns.add_level_sfx_fn = GizObstacles_AddLevelSfx;
   obstacle_gizmotype_id = type_id;
   return &addtype;
 }
