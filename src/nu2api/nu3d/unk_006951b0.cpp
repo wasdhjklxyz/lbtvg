@@ -115,7 +115,7 @@ struct nushaderobject_s {
   u32 key;                                      // 0x08
   i32 field3;                                   // 0x0c
   PC_SHADER_PARAMETER_LOCAL *active_parameters; // 0x10
-  i32 field4;                                   // 0x14
+  i32 version;                                  // 0x14
   u32 compiled_state;                           // 0x18
 };
 typedef nushaderobject_s NUSHADEROBJECT;
@@ -123,6 +123,8 @@ typedef nushaderobject_s NUSHADEROBJECT;
 struct nushaderobjectbase_s; // defined in unk_0069c950.cpp
 typedef struct nushaderobjectbase_s NUSHADEROBJECTBASE;
 void NuShaderObjectBaseCreate(NUSHADEROBJECTBASE *shader);
+void NuShaderObjectBaseInit(NUSHADEROBJECTBASE *shader, const u32 *key,
+                            i32 index);
 
 // from saga-pc nu2api/nushaderobject.cpp
 // FUNCTION: LEGOBATMAN 0x006960e0
@@ -130,4 +132,14 @@ void NuShaderObjectCreate(NUSHADEROBJECT *shader) {
   NuShaderObjectBaseCreate((NUSHADEROBJECTBASE *)shader);
   shader->active_parameters = 0;
   shader->compiled_state = 0;
+}
+
+// from saga-pc nu2api/nushaderobject.cpp
+// FUNCTION: LEGOBATMAN 0x00696100
+void NuShaderObjectInit(NUSHADEROBJECT *shader, const u32 *key, i32 index,
+                        const char *vertex_source, i32 vertex_length,
+                        const char *pixel_source, i32 pixel_length,
+                        i32 version) {
+  NuShaderObjectBaseInit((NUSHADEROBJECTBASE *)shader, key, index);
+  shader->version = version;
 }
