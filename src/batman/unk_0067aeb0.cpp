@@ -72,6 +72,24 @@ i32 saveloadCheckSlotsUsed(void) {
   return used;
 }
 
+#include "../nu2api/nucore/nuapi_unk.h"
+
+#include <windows.h>
+
+static i32 statuswait;
+
+static u32 savetimer;
+
+// from saga-pc nu2api/socksysall.c
+// FUNCTION: LEGOBATMAN 0x0067b680
+void saveloadASCallEachFrame(void) {
+  if (statuswait != 0 && (i32)(GetTickCount() - savetimer) > 1000) {
+    statuswait = 0;
+    saveload_getinfo();
+    saveload_status = 1;
+  }
+}
+
 // from saga-pc nu2api/socksysall.c
 // FUNCTION: LEGOBATMAN 0x0067b720
 void saveloadInit(VARIPTR *buffer, VARIPTR end, i32 size, const char *product,

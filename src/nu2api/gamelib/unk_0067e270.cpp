@@ -31,7 +31,14 @@ typedef struct nufpar_s {
 } NUFPAR;
 
 typedef struct SOCK_s {
-  u8 pad0[0x184];
+  u8 pad0[0x090];
+  f32 camera_position_seek;  // 0x090
+  f32 camera_angle_seek;     // 0x094
+  u8 pad1[0x04];             // 0x098
+  f32 camera_local_x_ratio;  // 0x09c
+  f32 camera_vertical_ratio; // 0x0a0
+  f32 camera_lateral_ratio;  // 0x0a4
+  u8 pad2[0x184 - 0x0a8];
 } SOCK;
 
 typedef struct SOCKSYS_s {
@@ -45,6 +52,7 @@ i32 NuFParPushComCTX(NUFPAR *parser, void *commands);
 i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParGetWord(NUFPAR *parser);
 i32 NuFParGetInt(NUFPAR *parser);
+f32 NuFParGetFloat(NUFPAR *parser);
 void NuFParInterpretWordCTX(NUFPAR *parser, void *ctx);
 void NuFParDestroy(NUFPAR *parser);
 i32 NuStrICmp(const char *a, const char *b);
@@ -139,6 +147,26 @@ void SockSysPointAlongSpline(NUVEC *result, NUGSPLINE *spline, i32 segment,
   result->x = from->x + (to->x - from->x) * ratio;
   result->y = from->y + (to->y - from->y) * ratio;
   result->z = from->z + (to->z - from->z) * ratio;
+}
+
+// from saga-pc nu2api/socksysall.c
+// FUNCTION: LEGOBATMAN 0x00680320
+void SockParCamPosSeek(NUFPAR *parser, void *) {
+  sockpar_sock->camera_position_seek = NuFabs(NuFParGetFloat(parser));
+}
+
+// from saga-pc nu2api/socksysall.c
+// FUNCTION: LEGOBATMAN 0x00680360
+void SockParCamAngSeek(NUFPAR *parser, void *) {
+  sockpar_sock->camera_angle_seek = NuFabs(NuFParGetFloat(parser));
+}
+
+// from saga-pc nu2api/socksysall.c
+// FUNCTION: LEGOBATMAN 0x006803c0
+void SockParCamLateralRatio(NUFPAR *parser, void *) {
+  const f32 ratio = NuFParGetFloat(parser);
+  sockpar_sock->camera_local_x_ratio = ratio;
+  sockpar_sock->camera_lateral_ratio = ratio;
 }
 
 // from saga-pc nu2api/socksysall.c

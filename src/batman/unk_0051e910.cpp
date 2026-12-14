@@ -240,6 +240,18 @@ class InputRemapClass;
 extern InputRemapClass
     *g_inputRemap; // defined in pcsettingsmanager_unk.cpp, 0x009cfaf4
 
+// from saga-pc nu2api/PCInput.cpp
+// FUNCTION: LEGOBATMAN 0x0051fe20
+i32 NuKeyboard_db(i32 key) {
+  i32 page = g_nuKeyboardPageIndex;
+  u8 current = g_nuKeyboardPages[(page << 8) + key];
+  if (current != 0 &&
+      (current ^ g_nuKeyboardPages[((page ^ 1) << 8) + key]) != 0) {
+    return 1;
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x00522550
 extern "C" i32 NuPadGetDeadzoneByPortPS(i32 port) {
   if ((u32)(port - 10) <= 3) {
