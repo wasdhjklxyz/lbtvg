@@ -1135,6 +1135,23 @@ typedef struct nuqfnt_render_data_s { // size 0x58
   f32 y_scale;                        // 0x54
 } NUQFNT_RENDER_DATA;
 
+typedef void NUQFNT;
+
+typedef struct rndrstream_s RNDRSTREAM;
+
+void NuQFntSetMtxRS(RNDRSTREAM *stream, NUQFNT *font, NUMTX *mtx);
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00710980
+void NuQFntSetMtx(VUFNT *font, NUMTX *mtx) {
+  if (font == NULL) {
+    font = system_qfont;
+  }
+  if (font != NULL) {
+    font->platform_data->matrix = *mtx;
+  }
+}
+
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x007109b0
 void NuQFntSetColour(VUFNT *font, u32 colour) {

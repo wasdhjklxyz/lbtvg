@@ -26,6 +26,7 @@ typedef struct MISSIONSYS_s {
   MISSIONDATA *mission;          // 0x04
   unsigned char timer[0x1d - 8]; // 0x08 TIMER_s
   unsigned char active;          // 0x1d
+  unsigned char flags;           // 0x1e (bit 0 = pickups, saga-pc missions.h)
 } MISSIONSYS;
 
 // GLOBAL: LEGOBATMAN 0x00acd7f8
@@ -144,4 +145,34 @@ MISSIONDATA *Mission_Active(MISSIONSYS *ms) {
 void Unk_InlineUser_unk_0062bf50(f32 *v, f32 a, i32 i) {
   v[0] = NuSinApprox(i);
   NuVec4Set(v, a, a, a, a);
+}
+
+// from saga legoapi/world/missions.cpp
+// FUNCTION: LEGOBATMAN 0x0062dbd0
+i32 Mission_CurrentState(MISSIONSYS *ms) {
+  if (ms == 0) {
+    ms = MissionSys;
+    if (ms == 0) {
+      return 0;
+    }
+  }
+  if (ms->active != 0 && ms->mission != 0) {
+    return (i32)ms->active;
+  }
+  return 0;
+}
+
+// from saga-pc legoapi/missions.cpp
+// FUNCTION: LEGOBATMAN 0x0062dd50
+i32 Missions_PickupsOff(MISSIONSYS *ms) {
+  if (ms == 0) {
+    ms = MissionSys;
+    if (ms == 0) {
+      return 0;
+    }
+  }
+  if (ms->active == 0 || ms->mission == 0 || (ms->flags & 1) != 0) {
+    return 0;
+  }
+  return 1;
 }
