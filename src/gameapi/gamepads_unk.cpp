@@ -4,6 +4,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numusic/numusic_unk.h"
 #include <string.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -200,12 +201,8 @@ void GameAudio_SetActionMusicTimes(f32 initial_delay, f32 hold_time) {
   sticky_attack_timeout[1] = hold_time;
 }
 
-struct MusicManager {
-  void SetClassVolume(i32 classes, f32 volume);
-};
-
 // GLOBAL: LEGOBATMAN 0x00a95dc0
-extern MusicManager music_man;
+extern NuMusic music_man;
 
 // FUNCTION: LEGOBATMAN 0x0059f340
 void legoSetMusicVolume(float v) { music_man.SetClassVolume(0x23, v); }

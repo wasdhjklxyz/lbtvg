@@ -2,17 +2,12 @@
 // unproven.
 
 #include "../nucore/common.h"
+#include "../numusic/numusic_unk.h"
 
 typedef struct nusound_filename_info_s nusound_filename_info_s;
 
-struct MusicManager {
-  void Initialise(char *cfg, void *unk, VARIPTR *buffer_start,
-                  VARIPTR buffer_end);
-  void GetSoundFiles(nusound_filename_info_s **finfo, void *unk);
-};
-
 // GLOBAL: LEGOBATMAN 0x00a95dc0
-extern MusicManager music_man;
+extern NuMusic music_man;
 // GLOBAL: LEGOBATMAN 0x0095d910
 extern char *audio_ps2_music_ext;
 // GLOBAL: LEGOBATMAN 0x00a958f0

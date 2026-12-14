@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numusic/numusic_unk.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
 #include <string.h>
@@ -24,15 +25,8 @@ extern i32 Paused;
 // GLOBAL: LEGOBATMAN 0x00ab0940
 extern i32 NetPaused;
 
-struct MusicManager {
-  void SetFader(f32 volume, f32 time);
-  void PauseTrack(i32 classes);
-  void ResumeTrack(i32 classes);
-  i32 GetTrackHandle(u32 classes, const char *name);
-};
-
 // GLOBAL: LEGOBATMAN 0x00a95dc0
-extern MusicManager music_man;
+extern NuMusic music_man;
 
 class InteractiveDisplay;
 class InteractiveDisplayManager {
