@@ -23,6 +23,7 @@ void Unk_InlineUser_0067e270(f32 *v, f32 a, i32 i) {
 }
 
 #include "../nucore/common.h"
+#include "../numath/nuvec.h"
 #include <stddef.h>
 
 typedef struct nufpar_s {
@@ -38,7 +39,10 @@ typedef struct SOCK_s {
   f32 camera_local_x_ratio;  // 0x09c
   f32 camera_vertical_ratio; // 0x0a0
   f32 camera_lateral_ratio;  // 0x0a4
-  u8 pad2[0x184 - 0x0a8];
+  NUVEC camera_arena_offset; // 0x0a8, saga-pc socksys.h
+  f32 camera_rail_offset;    // 0x0b4, saga-pc socksys.h
+  NUVEC camera_arena_blend;  // 0x0b8, saga-pc socksys.h
+  u8 pad2[0x184 - 0x0c4];
 } SOCK;
 
 typedef struct SOCKSYS_s {
@@ -167,6 +171,15 @@ void SockParCamLateralRatio(NUFPAR *parser, void *) {
   const f32 ratio = NuFParGetFloat(parser);
   sockpar_sock->camera_local_x_ratio = ratio;
   sockpar_sock->camera_lateral_ratio = ratio;
+}
+
+// from saga-pc nu2api/socksysall.c
+// FUNCTION: LEGOBATMAN 0x006804f0
+void SockParOffsetBlendRatio(NUFPAR *parser, void *) {
+  const f32 ratio = NuFParGetFloat(parser);
+  sockpar_sock->camera_arena_blend.z = ratio;
+  sockpar_sock->camera_arena_blend.y = ratio;
+  sockpar_sock->camera_arena_blend.x = ratio;
 }
 
 // from saga-pc nu2api/socksysall.c
