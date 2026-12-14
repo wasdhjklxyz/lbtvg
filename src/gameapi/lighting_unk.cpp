@@ -81,6 +81,26 @@ void SetZeroLights(void) {
 
 void NuLightSpotFadeSet(u32 fade);
 
+// GLOBAL: LEGOBATMAN 0x0094c09c
+extern i32 g_shadowMethod;
+
+// GLOBAL: LEGOBATMAN 0x0094c0a4
+extern u8 g_shadowsEnabled;
+
+struct nulight_s;
+
+// GLOBAL: LEGOBATMAN 0x00ad0bcc
+extern nulight_s *PCShadowCurrentLight;
+
+void NuSpecialAddShadowLight(nulight_s *light);
+
+// from saga legoapi/render/light/lighting.cpp
+// FUNCTION: LEGOBATMAN 0x0063fb40
+void EnableShadowMapRendering(i32) {
+  if (g_shadowsEnabled != 0 && g_shadowMethod == 2)
+    NuSpecialAddShadowLight(PCShadowCurrentLight);
+}
+
 // from saga-pc legoapi/lighting.cpp
 // FUNCTION: LEGOBATMAN 0x0063fb80
 extern "C" void SetSpotLightMode(void) { NuLightSpotFadeSet(0x80808080); }
