@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "area_unk.h"
 #include "gizmo_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x0066f570
@@ -36,11 +37,6 @@ typedef struct EDGIZSHADOW_s {
   f32 f34;           // 0x34
   i32 preset;        // 0x38
 } EDGIZSHADOW;
-
-struct AREADATA_s {
-  u8 pad0[0x7c];
-  u8 flags; // 0x7c
-};
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 char EdFileReadChar();
@@ -170,7 +166,7 @@ i32 edGizShadow_Load(void *world_ptr, void *unused) {
     }
     if (version < 8) {
       if (world->area != NULL)
-        shadow->preset = (world->area->flags & 1) ? 2 : 1;
+        shadow->preset = (*(u8 *)&world->area->flags & 1) ? 2 : 1;
     } else if (version < 9) {
       shadow->f0c = 0.4f;
       edGizShadow_SetPreset(shadow, 1);

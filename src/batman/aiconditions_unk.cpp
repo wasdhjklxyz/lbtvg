@@ -2,6 +2,7 @@
 // (0x0044da30..0x00452120).
 
 #include "../gameapi/ai/aisys_unk.h"
+#include "../gameapi/area_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../nu2api/nucore/nulist.h"
 #include "../nu2api/nucore/nustring.h"
@@ -1485,13 +1486,6 @@ void *Area_FindByName(char *name, void *unk);
 void *Condition_AreaCompleteInit(AISYS_s *sys, char *name, AISCRIPT_s *script) {
   return name != NULL ? Area_FindByName(name, NULL) : NULL;
 }
-
-struct AREADATA_s {
-  u8 pad0[0x60];
-  i16 levels[0x12]; // 0x60
-  u8 index;         // 0x84
-  u8 level_count;   // 0x85
-};
 
 // FUNCTION: LEGOBATMAN 0x00452550
 f32 Condition_AreaComplete(AISYS_s *sys, AISCRIPTPROCESS_s *process,

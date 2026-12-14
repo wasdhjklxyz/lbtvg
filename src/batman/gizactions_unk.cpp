@@ -1,5 +1,6 @@
 // batman/, file unknown: gizmo flow actions (0x00483e20).
 
+#include "../gameapi/area_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../nu2api/nucore/nustring.h"
 
@@ -386,11 +387,6 @@ i32 GizmoBlowupGetNameTableId(char *name);
 i32 GizmoFileReadName(char *name);
 int NuSpecialFind(void *scene, nuhspecial_s *out, char *name, i32 a);
 
-struct AREADATA_s {
-  u8 pad0[0x7c];
-  u32 flags7c; // 0x7c
-};
-
 // FUNCTION: LEGOBATMAN 0x004864a0
 // No Mac symbol; strncpy order (dst, src, size) is the one whose caller
 // matches (src before dst loads the argument registers the other way round).
@@ -516,7 +512,7 @@ i32 GizForces_Load(void *world_ptr, void *sys_ptr) {
     }
     if (version >= 10)
       force->f9c = EdFileReadFloat();
-    else if (world->area != NULL && (world->area->flags7c & 1))
+    else if (world->area != NULL && (world->area->flags & 1))
       force->f9c = 12.0f;
     else
       force->f9c = 1.75f;

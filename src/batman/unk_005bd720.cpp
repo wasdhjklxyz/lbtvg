@@ -1,6 +1,7 @@
 // batman/unk_005bd720.cpp: TU of unknown name; saga keeps this code in
 // legoapi/menus/screens/gamestructure.cpp (Mac: PauseGame .. Game_Configure).
 
+#include "../gameapi/area_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/numusic_unk.h"
@@ -288,16 +289,6 @@ i32 Game_Exit(i32 last_area) {
   return 0;
 }
 
-struct AREADATA_s {
-  u8 pad0[0x7c];
-  u32 flags; // 0x7c
-  u8 pad80[0x8c - 0x80];
-  u16 challenge_trial_time; // 0x8c
-  u8 pad8e[0x98 - 0x8e];
-  i32 i98[2]; // 0x98, indexed by FreePlay (TrueHeroBarActive)
-  u8 pada0[0xbc - 0xa0];
-};
-
 typedef struct AREASAVE_s {
   u8 done[2]; // indexed by FreePlay (TrueHeroBarActive)
   u8 pad2;
@@ -583,7 +574,7 @@ i32 TrueHeroBarActive() {
                Game_AreaSave[g_unk00960894->i124].done[1] != 0) {
       return 0;
     }
-    return g_unk00960894->area->i98[mode];
+    return g_unk00960894->area->true_hero_targets[mode];
   }
   return 0;
 }

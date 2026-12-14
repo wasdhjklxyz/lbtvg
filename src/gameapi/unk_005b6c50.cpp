@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "area_unk.h"
 #include "gizmo_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x005b6c50
@@ -162,11 +163,6 @@ i32 GizmoBlowupGetNameTableId(char *name);
 i32 GizmoFileReadName(char *name);
 extern "C" i32 GetSfxId(char *name);
 
-struct AREADATA_s {
-  u8 pad0[0x7c];
-  u32 flags7c; // 0x7c
-};
-
 // GLOBAL: LEGOBATMAN 0x00ab06e0
 extern void (*g_unk00ab06e0)(void *world, GIZOBSTACLE *obstacle);
 // GLOBAL: LEGOBATMAN 0x00ab06e8
@@ -270,7 +266,7 @@ i32 GizObstacles_Load(void *world_ptr, void *sys_ptr) {
       }
       if (version >= 11)
         obs->fb0 = EdFileReadFloat();
-      else if (world->area != NULL && (world->area->flags7c & 1))
+      else if (world->area != NULL && (world->area->flags & 1))
         obs->fb0 = 12.0f;
       else
         obs->fb0 = 1.75f;

@@ -1,5 +1,6 @@
 // gameapi/area_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "area_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -13,19 +14,6 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x005f6db0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-typedef struct AREADATA_s {
-  u16 pad0[0x40 / 2];
-  char file[0x20]; // 0x40
-  i16 levels[0xe]; // 0x60
-  u32 flags;       // 0x7c
-  u32 pad80;
-  u8 pad84;
-  u8 level_count; // 0x85
-  u16 pad86[(0x92 - 0x86) / 2];
-  i16 minikit_id; // 0x92
-  u16 pad94[(0xbc - 0x94) / 2];
-} AREADATA;
 
 // GLOBAL: LEGOBATMAN 0x00aca560
 extern i32 AREACOUNT;
