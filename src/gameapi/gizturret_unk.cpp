@@ -4,6 +4,7 @@
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
+#include "area_unk.h"
 #include "gizmo_unk.h"
 #include <stddef.h>
 #include <string.h>
@@ -107,11 +108,6 @@ typedef struct TURRETANIMSET_s {
   TURRETANIMOBJ *objects; // 0x24
 } TURRETANIMSET;
 
-struct AREADATA_s {
-  u8 pad0[0x7c];
-  u32 flags7c; // 0x7c
-};
-
 // GLOBAL: LEGOBATMAN 0x00967a18
 extern u8 g_unk00967a18; // turret file version
 
@@ -150,7 +146,7 @@ static void GizTurret_ClearUnk0065fac0(GIZTURRET_s *turret) {
   turret->b130 = 1;
   turret->s124 = -1;
   turret->b12d = -1;
-  if (g_unk00960894->area != NULL && (g_unk00960894->area->flags7c & 1))
+  if (g_unk00960894->area != NULL && (g_unk00960894->area->flags & 1))
     turret->f120 = 12.0f;
   else
     turret->f120 = 1.75f;
@@ -214,7 +210,7 @@ i32 GizTurrets_Load(void *world_ptr, void *sys_ptr) {
     EdFileReadNuVec(&turret->v114);
     if (version >= 6)
       turret->f120 = EdFileReadFloat();
-    else if (world->area != NULL && (world->area->flags7c & 1))
+    else if (world->area != NULL && (world->area->flags & 1))
       turret->f120 = 12.0f;
     else
       turret->f120 = 1.75f;

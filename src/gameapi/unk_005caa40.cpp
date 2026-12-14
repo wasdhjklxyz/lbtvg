@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "area_unk.h"
 #include "gizmo_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x005caa40
@@ -374,11 +375,6 @@ typedef struct BUILDITANIMSET_s {
   BUILDITANIMOBJ *objects; // 0x24
 } BUILDITANIMSET;
 
-struct AREADATA_s {
-  u8 pad0[0x7c];
-  u32 flags7c; // 0x7c
-};
-
 // FUNCTION: LEGOBATMAN 0x005cd170
 i32 GizBuildIts_Load(void *world_ptr, void *sys_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -427,7 +423,7 @@ i32 GizBuildIts_Load(void *world_ptr, void *sys_ptr) {
       }
       if (version >= 9)
         b->f6c = EdFileReadFloat();
-      else if (world->area != NULL && (world->area->flags7c & 1))
+      else if (world->area != NULL && (world->area->flags & 1))
         b->f6c = 12.0f;
       else
         b->f6c = 1.75f;

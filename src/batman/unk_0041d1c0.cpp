@@ -1,6 +1,7 @@
 // batman/unk_0041d1c0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/area_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
@@ -97,11 +98,6 @@ i32 Collection_CheckFloatingVehicleFn(i32 id) {
 
 // FUNCTION: LEGOBATMAN 0x0041d800
 i32 Collection_CheckFlyingVehicleFn(i32 id) { return g_unk00acb82c[id].flying; }
-
-typedef struct AREADATA_s {
-  u8 pad0[0x7c];
-  u32 flags; // 0x7c
-} AREADATA;
 
 typedef struct COLLECTION_s COLLECTION;
 

@@ -3,6 +3,7 @@
 // ClearGameObjects .. GameObjectRotation).
 
 #include "../gameapi/ai/aisys_unk.h"
+#include "../gameapi/area_unk.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
@@ -144,16 +145,11 @@ void GameObjectDimensions(GameObject_s *object) {
     g_unk00ab3650(object);
 }
 
-struct AREADATA_s {
-  u8 pad0[0x80];
-  f32 f80; // 0x80, ScaleGameObject: radius multiplier
-};
-
 // FUNCTION: LEGOBATMAN 0x005bea10
 void ScaleGameObject(GameObject_s *object) {
   if (object->b24c != -1 && g_unk00960894->area != NULL)
-    object->scaled_radius =
-        object->p54->radius2c * object->scale * g_unk00960894->area->f80;
+    object->scaled_radius = object->p54->radius2c * object->scale *
+                            g_unk00960894->area->object_scale;
   else
     object->scaled_radius = object->p54->radius2c * object->scale;
   object->collision_radius = object->f1530 * object->scale;

@@ -4,6 +4,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "area_unk.h"
 #include "gizmo_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -244,11 +245,6 @@ void GizmoPickups_StoreProgress(void *world_ptr, void *unused,
 
 void GizmoPickups_Draw(void *world, void *unused, f32 dt);
 void GizmoPickups_Update(void *world, void *unused, f32 dt);
-typedef struct AREADATA_s {
-  u8 pad0[0x7c];
-  u32 flags; // 0x7c
-  u8 pad80[0xbc - 0x80];
-} AREADATA;
 
 // GLOBAL: LEGOBATMAN 0x00aca554
 extern AREADATA *ADataList;

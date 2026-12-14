@@ -2,6 +2,7 @@
 // legoapi/characters/core/players.cpp.
 
 #include "../gameapi/ai/aisys_unk.h"
+#include "../gameapi/area_unk.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
@@ -1231,11 +1232,6 @@ bool FindFurthestPlayerFromVec(nuvec_s *position, GameObject_s **found,
   return *found ? true : false;
 }
 
-struct AREADATA_s {
-  u8 pad0[0x7c];
-  u32 flags7c; // 0x7c
-};
-
 // GLOBAL: LEGOBATMAN 0x00ab3980
 extern GameObject_s *player;
 // GLOBAL: LEGOBATMAN 0x00ab3984
@@ -1248,7 +1244,7 @@ struct HINT_s {
 
 // FUNCTION: LEGOBATMAN 0x005c2b40
 i32 PlayerToggle_UpdateHint(HINT_s *hint) {
-  if ((g_unk00960894->area != NULL && (g_unk00960894->area->flags7c & 0x40)) ||
+  if ((g_unk00960894->area != NULL && (g_unk00960894->area->flags & 0x40)) ||
       hint->b16 != 0 || FreePlay == 0 ||
       (player != NULL && (player->b1fc & 0x80) && player->p1158 != NULL) ||
       (player2 != NULL && (player2->b1fc & 0x80) && player2->p1158 != NULL))
