@@ -107,15 +107,26 @@ void NuPostFilterGen::resetAll() {}
 // FUNCTION: LEGOBATMAN 0x006e4730
 bool NuPostFilterGen::isEnabled() { return enabled; }
 
-// Minimal GRAPHICS_RENDER_TEXTURE view (saga-pc nu3d_includes.h): flags union
-// at 0x1c.
-struct Unk006e5160Texture {
-  u8 pad[0x20];
-  u32 flags;
+// Minimal GRAPHICS_RENDER_TEXTURE view (saga-pc nu3d_includes.h): u16
+// width/height/mip_count near the top, flags union at 0x20 (verified by match).
+struct UnkGraphicsRenderTexture {
+  void *resource; // 0x00
+  u16 width;      // 0x04
+  u16 height;     // 0x06
+  u16 depth;      // 0x08
+  u16 mip_count;  // 0x0a
+  u8 pad0c[0x14]; // 0x0c
+  u32 flags;      // 0x20
 };
 
+// from saga-pc nu3d_pc_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006e4900
+i32 PCGraphicsEffectTextureWidth(UnkGraphicsRenderTexture *texture) {
+  return texture->width;
+}
+
 // FUNCTION: LEGOBATMAN 0x006e5160
-u32 *PCGraphicsEffectTextureSampler(Unk006e5160Texture *texture) {
+u32 *PCGraphicsEffectTextureSampler(UnkGraphicsRenderTexture *texture) {
   return &texture->flags;
 }
 
