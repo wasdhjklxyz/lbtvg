@@ -33,7 +33,8 @@ typedef struct nufpar_s {
 typedef struct SOCK_s {
   u8 pad0[0x90];
   f32 camera_position_seek; // 0x090 (saga-pc socksys.h)
-  u8 pad1[0x08];
+  f32 camera_angle_seek;    // 0x094 (saga-pc socksys.h)
+  u8 pad1[0x04];
   f32 camera_local_x_ratio; // 0x09c (saga-pc socksys.h)
   u8 pad2[0x04];
   f32 camera_lateral_ratio; // 0x0a4 (saga-pc socksys.h)
@@ -152,6 +153,12 @@ void SockSysPointAlongSpline(NUVEC *result, NUGSPLINE *spline, i32 segment,
 // FUNCTION: LEGOBATMAN 0x00680320
 void SockParCamPosSeek(NUFPAR *parser, void *context) {
   sockpar_sock->camera_position_seek = NuFabs(NuFParGetFloat(parser));
+}
+
+// from saga-pc nu2api/socksysall.c
+// FUNCTION: LEGOBATMAN 0x00680360
+void SockParCamAngSeek(NUFPAR *parser, void *context) {
+  sockpar_sock->camera_angle_seek = NuFabs(NuFParGetFloat(parser));
 }
 
 // from saga-pc nu2api/socksysall.c
