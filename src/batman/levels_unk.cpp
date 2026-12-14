@@ -13,6 +13,7 @@ struct TRENCHRUN_s {
   u8 reserved_0x18[8];
 };
 
+// GLOBAL: LEGOBATMAN 0x009ceacc
 TRENCHRUN_s trenchrun;
 
 // from saga legoapi/world/levels/episodeIV.cpp
