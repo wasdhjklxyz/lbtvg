@@ -206,15 +206,6 @@ typedef struct GIZDIGPROGRESS_s {
   u32 a40[4];     // 0x40, flags bit 15
 } GIZDIGPROGRESS;
 
-typedef struct ADDGIZMOTYPE_s {
-  char *name;        // 0x00
-  char *prefix;      // 0x04
-  u16 progress_size; // 0x08
-  void *fns[0x1c];   // 0x0c
-} ADDGIZMOTYPE;
-
-// GLOBAL: LEGOBATMAN 0x00960118
-extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
 // GLOBAL: LEGOBATMAN 0x009604cc
 extern i32 g_unk009604cc; // the dig special move
 
@@ -595,30 +586,30 @@ ADDGIZMOTYPE *GizDig_RegisterGizmo(i32 type_id) {
   addtype.name = name;
   addtype.prefix = "";
   addtype.progress_size = sizeof(GIZDIGPROGRESS);
-  addtype.fns[0] = (void *)GizDigs_GetMaxGizmos;
-  addtype.fns[1] = (void *)GizDigs_AddGizmos;
-  addtype.fns[2] = (void *)GizDigs_EarlyUpdate;
-  addtype.fns[3] = (void *)GizDigs_LateUpdate;
-  addtype.fns[4] = (void *)GizDigs_Draw;
-  addtype.fns[5] = NULL;
-  addtype.fns[6] = (void *)GizmoDig_GetGizmoName;
-  addtype.fns[7] = (void *)GizmoDig_GetOutput;
-  addtype.fns[8] = (void *)GizmoDig_GetOutputName;
-  addtype.fns[9] = (void *)GizmoDig_GetNumOutputs;
-  addtype.fns[10] = (void *)GizmoDig_Activate;
-  addtype.fns[12] = (void *)GizmoDig_SetVisibility;
-  addtype.fns[13] = NULL;
-  addtype.fns[14] = (void *)GizmoDig_GetPos;
-  addtype.fns[15] = NULL;
-  addtype.fns[19] = (void *)GizDigs_AllocateProgressData;
-  addtype.fns[20] = (void *)GizDigs_ClearProgress;
-  addtype.fns[21] = (void *)GizDigs_StoreProgress;
-  addtype.fns[22] = (void *)GizDigs_Reset;
-  addtype.fns[23] = (void *)GizDigs_ReserveBufferSpace;
-  addtype.fns[24] = (void *)GizDigs_Load;
-  addtype.fns[25] = NULL;
-  addtype.fns[26] = (void *)GizDigs_PostLoad;
-  addtype.fns[27] = (void *)GizDigs_AddLevelSfx;
+  addtype.fns.get_max_gizmos_fn = GizDigs_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = GizDigs_AddGizmos;
+  addtype.fns.early_update_fn = GizDigs_EarlyUpdate;
+  addtype.fns.late_update_fn = GizDigs_LateUpdate;
+  addtype.fns.draw_fn = GizDigs_Draw;
+  addtype.fns.panel_draw_fn = NULL;
+  addtype.fns.get_gizmo_name_fn = GizmoDig_GetGizmoName;
+  addtype.fns.get_output_fn = GizmoDig_GetOutput;
+  addtype.fns.get_output_name_fn = GizmoDig_GetOutputName;
+  addtype.fns.get_num_outputs_fn = GizmoDig_GetNumOutputs;
+  addtype.fns.activate_fn = GizmoDig_Activate;
+  addtype.fns.set_visibility_fn = GizmoDig_SetVisibility;
+  addtype.fns.get_visibility_fn = NULL;
+  addtype.fns.get_pos_fn = GizmoDig_GetPos;
+  addtype.fns.using_special_fn = NULL;
+  addtype.fns.allocate_progress_data_fn = GizDigs_AllocateProgressData;
+  addtype.fns.clear_progress_fn = GizDigs_ClearProgress;
+  addtype.fns.store_progress_fn = GizDigs_StoreProgress;
+  addtype.fns.reset_fn = GizDigs_Reset;
+  addtype.fns.reserve_buffer_space_fn = GizDigs_ReserveBufferSpace;
+  addtype.fns.load_fn = GizDigs_Load;
+  addtype.fns.pre_load_fn = NULL;
+  addtype.fns.post_load_fn = GizDigs_PostLoad;
+  addtype.fns.add_level_sfx_fn = GizDigs_AddLevelSfx;
   dig_gizmotype_id = type_id;
   return &addtype;
 }

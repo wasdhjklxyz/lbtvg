@@ -59,16 +59,6 @@ typedef struct TELEPORTPROGRESS_s {
   u32 visible[1]; // 0x04
 } TELEPORTPROGRESS;
 
-typedef struct ADDGIZMOTYPE_s {
-  char *name;        // 0x00
-  char *prefix;      // 0x04
-  u16 progress_size; // 0x08
-  void *fns[0x1c];   // 0x0c
-} ADDGIZMOTYPE;
-
-// GLOBAL: LEGOBATMAN 0x00960118
-extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
-
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
@@ -302,31 +292,31 @@ ADDGIZMOTYPE *Teleport_RegisterGizmo(i32 type_id) {
   addtype.name = "Teleport";
   addtype.prefix = Teleport_Prefix;
   addtype.progress_size = 0;
-  addtype.fns[0] = (void *)Teleport_GetMaxGizmos;
-  addtype.fns[1] = (void *)Teleport_AddGizmos;
-  addtype.fns[2] = NULL;
-  addtype.fns[3] = NULL;
-  addtype.fns[4] = (void *)Teleports_Draw;
-  addtype.fns[5] = NULL;
-  addtype.fns[6] = (void *)Teleport_GetGizmoName;
-  addtype.fns[7] = (void *)Teleport_GetOutput;
-  addtype.fns[8] = (void *)Teleport_GetOutputName;
-  addtype.fns[9] = (void *)Teleport_GetNumOutputs;
-  addtype.fns[10] = (void *)Teleport_Activate;
-  addtype.fns[11] = (void *)Teleport_ActivateRev;
-  addtype.fns[12] = (void *)Teleport_SetVisibility;
-  addtype.fns[13] = (void *)Teleport_GetVisibility;
-  addtype.fns[14] = NULL;
-  addtype.fns[15] = NULL;
-  addtype.fns[19] = (void *)Teleports_AllocateProgressData;
-  addtype.fns[20] = (void *)Teleports_ClearProgress;
-  addtype.fns[21] = (void *)Teleports_StoreProgress;
-  addtype.fns[22] = (void *)Teleports_Reset;
-  addtype.fns[23] = (void *)Teleports_ReserveBufferSpace;
-  addtype.fns[24] = (void *)Teleports_Load;
-  addtype.fns[25] = NULL;
-  addtype.fns[26] = NULL;
-  addtype.fns[27] = NULL;
+  addtype.fns.get_max_gizmos_fn = Teleport_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = Teleport_AddGizmos;
+  addtype.fns.early_update_fn = NULL;
+  addtype.fns.late_update_fn = NULL;
+  addtype.fns.draw_fn = Teleports_Draw;
+  addtype.fns.panel_draw_fn = NULL;
+  addtype.fns.get_gizmo_name_fn = Teleport_GetGizmoName;
+  addtype.fns.get_output_fn = Teleport_GetOutput;
+  addtype.fns.get_output_name_fn = Teleport_GetOutputName;
+  addtype.fns.get_num_outputs_fn = Teleport_GetNumOutputs;
+  addtype.fns.activate_fn = Teleport_Activate;
+  addtype.fns.activate_rev_fn = Teleport_ActivateRev;
+  addtype.fns.set_visibility_fn = Teleport_SetVisibility;
+  addtype.fns.get_visibility_fn = Teleport_GetVisibility;
+  addtype.fns.get_pos_fn = NULL;
+  addtype.fns.using_special_fn = NULL;
+  addtype.fns.allocate_progress_data_fn = Teleports_AllocateProgressData;
+  addtype.fns.clear_progress_fn = Teleports_ClearProgress;
+  addtype.fns.store_progress_fn = Teleports_StoreProgress;
+  addtype.fns.reset_fn = Teleports_Reset;
+  addtype.fns.reserve_buffer_space_fn = Teleports_ReserveBufferSpace;
+  addtype.fns.load_fn = Teleports_Load;
+  addtype.fns.pre_load_fn = NULL;
+  addtype.fns.post_load_fn = NULL;
+  addtype.fns.add_level_sfx_fn = NULL;
   teleport_gizmotype_id = type_id;
   return &addtype;
 }

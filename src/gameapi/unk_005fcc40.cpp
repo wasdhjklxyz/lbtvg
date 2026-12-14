@@ -98,16 +98,6 @@ typedef struct ZIPUPSTATE_s {
   i16 sfx;   // 0x34
 } ZIPUPSTATE;
 
-typedef struct ADDGIZMOTYPE_s {
-  char *name;        // 0x00
-  char *prefix;      // 0x04
-  u16 progress_size; // 0x08
-  void *fns[0x1c];   // 0x0c
-} ADDGIZMOTYPE;
-
-// GLOBAL: LEGOBATMAN 0x00960118
-extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
-
 i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
@@ -490,34 +480,34 @@ ADDGIZMOTYPE *ZipUps_RegisterGizmo(i32 type_id) {
   addtype.name = name;
   addtype.prefix = "";
   addtype.progress_size = sizeof(ZIPUPPROGRESS);
-  addtype.fns[0] = (void *)ZipUps_GetMaxGizmos;
-  addtype.fns[1] = (void *)ZipUps_AddGizmos;
-  addtype.fns[2] = NULL;
-  addtype.fns[3] = (void *)ZipUps_Update;
-  addtype.fns[4] = (void *)ZipUps_Draw;
-  addtype.fns[5] = NULL;
-  addtype.fns[6] = (void *)ZipUp_GetGizmoName;
-  addtype.fns[7] = (void *)ZipUp_GetOutput;
-  addtype.fns[8] = (void *)ZipUp_GetOutputName;
-  addtype.fns[9] = (void *)ZipUp_GetNumOutputs;
-  addtype.fns[10] = (void *)ZipUp_Activate;
-  addtype.fns[11] = (void *)ZipUp_ActivateRev;
-  addtype.fns[12] = (void *)ZipUp_SetVisibility;
-  addtype.fns[13] = NULL;
-  addtype.fns[14] = NULL;
-  addtype.fns[15] = NULL;
-  addtype.fns[16] = NULL;
-  addtype.fns[17] = NULL;
-  addtype.fns[18] = NULL;
-  addtype.fns[19] = (void *)ZipUps_AllocateProgressData;
-  addtype.fns[20] = (void *)ZipUps_ClearProgress;
-  addtype.fns[21] = (void *)ZipUps_StoreProgress;
-  addtype.fns[22] = (void *)ZipUps_Reset;
-  addtype.fns[23] = (void *)ZipUps_ReserveBufferSpace;
-  addtype.fns[24] = (void *)ZipUps_Load;
-  addtype.fns[25] = NULL;
-  addtype.fns[26] = NULL;
-  addtype.fns[27] = NULL;
+  addtype.fns.get_max_gizmos_fn = ZipUps_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = ZipUps_AddGizmos;
+  addtype.fns.early_update_fn = NULL;
+  addtype.fns.late_update_fn = ZipUps_Update;
+  addtype.fns.draw_fn = ZipUps_Draw;
+  addtype.fns.panel_draw_fn = NULL;
+  addtype.fns.get_gizmo_name_fn = ZipUp_GetGizmoName;
+  addtype.fns.get_output_fn = ZipUp_GetOutput;
+  addtype.fns.get_output_name_fn = ZipUp_GetOutputName;
+  addtype.fns.get_num_outputs_fn = ZipUp_GetNumOutputs;
+  addtype.fns.activate_fn = ZipUp_Activate;
+  addtype.fns.activate_rev_fn = ZipUp_ActivateRev;
+  addtype.fns.set_visibility_fn = ZipUp_SetVisibility;
+  addtype.fns.get_visibility_fn = NULL;
+  addtype.fns.get_pos_fn = NULL;
+  addtype.fns.using_special_fn = NULL;
+  addtype.fns.bolt_hit_plat_fn = NULL;
+  addtype.fns.get_best_bolt_target_fn = NULL;
+  addtype.fns.bolt_hit_fn = NULL;
+  addtype.fns.allocate_progress_data_fn = ZipUps_AllocateProgressData;
+  addtype.fns.clear_progress_fn = ZipUps_ClearProgress;
+  addtype.fns.store_progress_fn = ZipUps_StoreProgress;
+  addtype.fns.reset_fn = ZipUps_Reset;
+  addtype.fns.reserve_buffer_space_fn = ZipUps_ReserveBufferSpace;
+  addtype.fns.load_fn = ZipUps_Load;
+  addtype.fns.pre_load_fn = NULL;
+  addtype.fns.post_load_fn = NULL;
+  addtype.fns.add_level_sfx_fn = NULL;
   zipup_gizmotype_id = type_id;
   return &addtype;
 }

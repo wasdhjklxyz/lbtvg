@@ -2306,15 +2306,6 @@ void Blowups_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   GizBlowup_InitTerrain();
 }
 
-typedef struct ADDGIZMOTYPE_s {
-  char *name;        // 0x00
-  char *prefix;      // 0x04
-  u16 progress_size; // 0x08
-  void *fns[0x1c];   // 0x0c
-} ADDGIZMOTYPE;
-
-// GLOBAL: LEGOBATMAN 0x00960118
-extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
 // GLOBAL: LEGOBATMAN 0x00961104
 extern i32 blowup_gizmotype_id;
 
@@ -2535,34 +2526,34 @@ ADDGIZMOTYPE *NewBlowup_RegisterGizmo(i32 type_id) {
   addtype.name = name;
   addtype.prefix = "";
   addtype.progress_size = sizeof(BLOWUPPROGRESS);
-  addtype.fns[0] = (void *)Blowup_GetMaxGizmos;
-  addtype.fns[1] = (void *)Blowup_AddGizmos;
-  addtype.fns[2] = (void *)GizmoBlowupEarlyUpdate;
-  addtype.fns[3] = (void *)GizmoBlowupLateUpdate;
-  addtype.fns[4] = (void *)GizmoBlowupBurstDraw;
-  addtype.fns[5] = NULL;
-  addtype.fns[6] = (void *)Blowup_GetGizmoName;
-  addtype.fns[7] = (void *)Blowup_GetOutput;
-  addtype.fns[8] = (void *)Blowup_GetOutputName;
-  addtype.fns[9] = (void *)Blowup_GetNumOutputs;
-  addtype.fns[10] = (void *)Blowup_Activate;
-  addtype.fns[11] = (void *)Blowup_ActivateRev;
-  addtype.fns[12] = (void *)Blowup_SetVisibility;
-  addtype.fns[13] = (void *)Blowup_GetVisibility;
-  addtype.fns[14] = (void *)GizmoBlowup_GetPos;
-  addtype.fns[15] = NULL;
-  addtype.fns[16] = NULL;
-  addtype.fns[17] = NULL;
-  addtype.fns[18] = NULL;
-  addtype.fns[19] = (void *)Blowup_AllocateProgressData;
-  addtype.fns[20] = (void *)Blowup_ClearProgress;
-  addtype.fns[21] = (void *)Blowup_StoreProgress;
-  addtype.fns[22] = (void *)Blowups_Reset;
-  addtype.fns[23] = (void *)gizmoblowup_reservebuffers;
-  addtype.fns[24] = (void *)gizmoblowup_Load;
-  addtype.fns[25] = (void *)gizmoblowup_PreLoad;
-  addtype.fns[26] = NULL;
-  addtype.fns[27] = (void *)GizmoBlowups_AddLevelSfx;
+  addtype.fns.get_max_gizmos_fn = Blowup_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = Blowup_AddGizmos;
+  addtype.fns.early_update_fn = GizmoBlowupEarlyUpdate;
+  addtype.fns.late_update_fn = GizmoBlowupLateUpdate;
+  addtype.fns.draw_fn = GizmoBlowupBurstDraw;
+  addtype.fns.panel_draw_fn = NULL;
+  addtype.fns.get_gizmo_name_fn = Blowup_GetGizmoName;
+  addtype.fns.get_output_fn = Blowup_GetOutput;
+  addtype.fns.get_output_name_fn = Blowup_GetOutputName;
+  addtype.fns.get_num_outputs_fn = Blowup_GetNumOutputs;
+  addtype.fns.activate_fn = Blowup_Activate;
+  addtype.fns.activate_rev_fn = Blowup_ActivateRev;
+  addtype.fns.set_visibility_fn = Blowup_SetVisibility;
+  addtype.fns.get_visibility_fn = Blowup_GetVisibility;
+  addtype.fns.get_pos_fn = GizmoBlowup_GetPos;
+  addtype.fns.using_special_fn = NULL;
+  addtype.fns.bolt_hit_plat_fn = NULL;
+  addtype.fns.get_best_bolt_target_fn = NULL;
+  addtype.fns.bolt_hit_fn = NULL;
+  addtype.fns.allocate_progress_data_fn = Blowup_AllocateProgressData;
+  addtype.fns.clear_progress_fn = Blowup_ClearProgress;
+  addtype.fns.store_progress_fn = Blowup_StoreProgress;
+  addtype.fns.reset_fn = Blowups_Reset;
+  addtype.fns.reserve_buffer_space_fn = gizmoblowup_reservebuffers;
+  addtype.fns.load_fn = gizmoblowup_Load;
+  addtype.fns.pre_load_fn = (GIZMOPOSTLOADFN)gizmoblowup_PreLoad;
+  addtype.fns.post_load_fn = NULL;
+  addtype.fns.add_level_sfx_fn = GizmoBlowups_AddLevelSfx;
   blowup_gizmotype_id = type_id;
   return &addtype;
 }

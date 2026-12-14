@@ -52,16 +52,6 @@ typedef struct PLUGPROGRESS_s {
   u8 b48[0x80];     // 0x48
 } PLUGPROGRESS;
 
-typedef struct ADDGIZMOTYPE_s {
-  char *name;        // 0x00
-  char *prefix;      // 0x04
-  u16 progress_size; // 0x08
-  void *fns[0x1c];   // 0x0c
-} ADDGIZMOTYPE;
-
-// GLOBAL: LEGOBATMAN 0x00960118
-extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
-
 i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
@@ -333,34 +323,34 @@ ADDGIZMOTYPE *Plugs_RegisterGizmo(i32 type_id) {
   addtype.name = Plug_Name;
   addtype.prefix = "";
   addtype.progress_size = sizeof(PLUGPROGRESS);
-  addtype.fns[0] = (void *)Plugs_GetMaxGizmos;
-  addtype.fns[1] = (void *)Plugs_AddGizmos;
-  addtype.fns[2] = NULL;
-  addtype.fns[3] = (void *)Plugs_Update;
-  addtype.fns[4] = (void *)Plugs_Draw;
-  addtype.fns[5] = NULL;
-  addtype.fns[6] = (void *)Plug_GetGizmoName;
-  addtype.fns[7] = (void *)Plug_GetOutput;
-  addtype.fns[8] = (void *)Plug_GetOutputName;
-  addtype.fns[9] = (void *)Plug_GetNumOutputs;
-  addtype.fns[10] = (void *)Plug_Activate;
-  addtype.fns[11] = (void *)Plug_ActivateRev;
-  addtype.fns[12] = (void *)Plug_SetVisibility;
-  addtype.fns[13] = NULL;
-  addtype.fns[14] = (void *)Plug_GetPos;
-  addtype.fns[15] = NULL;
-  addtype.fns[16] = NULL;
-  addtype.fns[17] = NULL;
-  addtype.fns[18] = NULL;
-  addtype.fns[19] = (void *)Plugs_AllocateProgressData;
-  addtype.fns[20] = (void *)Plugs_ClearProgress;
-  addtype.fns[21] = (void *)Plugs_StoreProgress;
-  addtype.fns[22] = (void *)Plugs_Reset;
-  addtype.fns[23] = (void *)Plugs_ReserveBufferSpace;
-  addtype.fns[24] = (void *)Plugs_Load;
-  addtype.fns[25] = NULL;
-  addtype.fns[26] = NULL;
-  addtype.fns[27] = NULL;
+  addtype.fns.get_max_gizmos_fn = Plugs_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = Plugs_AddGizmos;
+  addtype.fns.early_update_fn = NULL;
+  addtype.fns.late_update_fn = Plugs_Update;
+  addtype.fns.draw_fn = Plugs_Draw;
+  addtype.fns.panel_draw_fn = NULL;
+  addtype.fns.get_gizmo_name_fn = Plug_GetGizmoName;
+  addtype.fns.get_output_fn = Plug_GetOutput;
+  addtype.fns.get_output_name_fn = Plug_GetOutputName;
+  addtype.fns.get_num_outputs_fn = Plug_GetNumOutputs;
+  addtype.fns.activate_fn = Plug_Activate;
+  addtype.fns.activate_rev_fn = Plug_ActivateRev;
+  addtype.fns.set_visibility_fn = Plug_SetVisibility;
+  addtype.fns.get_visibility_fn = NULL;
+  addtype.fns.get_pos_fn = Plug_GetPos;
+  addtype.fns.using_special_fn = NULL;
+  addtype.fns.bolt_hit_plat_fn = NULL;
+  addtype.fns.get_best_bolt_target_fn = NULL;
+  addtype.fns.bolt_hit_fn = NULL;
+  addtype.fns.allocate_progress_data_fn = Plugs_AllocateProgressData;
+  addtype.fns.clear_progress_fn = Plugs_ClearProgress;
+  addtype.fns.store_progress_fn = Plugs_StoreProgress;
+  addtype.fns.reset_fn = Plugs_Reset;
+  addtype.fns.reserve_buffer_space_fn = Plugs_ReserveBufferSpace;
+  addtype.fns.load_fn = Plugs_Load;
+  addtype.fns.pre_load_fn = NULL;
+  addtype.fns.post_load_fn = NULL;
+  addtype.fns.add_level_sfx_fn = NULL;
   plug_gizmotype_id = type_id;
   return &addtype;
 }

@@ -235,15 +235,6 @@ typedef struct AIPROCESSORGIZMO_s {
   u32 disabled : 1; // 0x60 bit 1
 } AIPROCESSORGIZMO;
 
-typedef struct ADDGIZMOTYPE_s {
-  char *name;        // 0x00
-  char *prefix;      // 0x04
-  u16 progress_size; // 0x08
-  void *fns[0x1c];   // 0x0c
-} ADDGIZMOTYPE;
-
-// GLOBAL: LEGOBATMAN 0x00960118
-extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
 // GLOBAL: LEGOBATMAN 0x0093b0a8
 extern char AIProcessor_OutputName[];
 
@@ -295,21 +286,36 @@ ADDGIZMOTYPE *AIProcessor_RegisterGizmo(i32 type_id) {
 
   addtype = Default_ADDGIZMOTYPE;
   addtype.progress_size = 0;
-  addtype.fns[2] = NULL;
-  addtype.fns[3] = NULL;
-  addtype.fns[4] = NULL;
-  addtype.fns[5] = NULL;
-  for (i32 i = 11; i < 28; i++)
-    addtype.fns[i] = NULL;
+  addtype.fns.early_update_fn = NULL;
+  addtype.fns.late_update_fn = NULL;
+  addtype.fns.draw_fn = NULL;
+  addtype.fns.panel_draw_fn = NULL;
+  addtype.fns.activate_rev_fn = NULL;
+  addtype.fns.set_visibility_fn = NULL;
+  addtype.fns.get_visibility_fn = NULL;
+  addtype.fns.get_pos_fn = NULL;
+  addtype.fns.using_special_fn = NULL;
+  addtype.fns.bolt_hit_plat_fn = NULL;
+  addtype.fns.get_best_bolt_target_fn = NULL;
+  addtype.fns.bolt_hit_fn = NULL;
+  addtype.fns.allocate_progress_data_fn = NULL;
+  addtype.fns.clear_progress_fn = NULL;
+  addtype.fns.store_progress_fn = NULL;
+  addtype.fns.reset_fn = NULL;
+  addtype.fns.reserve_buffer_space_fn = NULL;
+  addtype.fns.load_fn = NULL;
+  addtype.fns.pre_load_fn = NULL;
+  addtype.fns.post_load_fn = NULL;
+  addtype.fns.add_level_sfx_fn = NULL;
   addtype.name = "AIProcessor";
   addtype.prefix = "ai_";
-  addtype.fns[0] = (void *)AIProcessor_GetMaxGizmos;
-  addtype.fns[1] = (void *)AIProcessor_AddGizmos;
-  addtype.fns[6] = (void *)AIProcessor_GetGizmoName;
-  addtype.fns[7] = (void *)AIProcessor_GetOutput;
-  addtype.fns[8] = (void *)AIProcessor_GetOutputName;
-  addtype.fns[9] = (void *)AIProcessor_GetNumOutputs;
-  addtype.fns[10] = (void *)AIProcessor_Activate;
+  addtype.fns.get_max_gizmos_fn = AIProcessor_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = AIProcessor_AddGizmos;
+  addtype.fns.get_gizmo_name_fn = AIProcessor_GetGizmoName;
+  addtype.fns.get_output_fn = AIProcessor_GetOutput;
+  addtype.fns.get_output_name_fn = AIProcessor_GetOutputName;
+  addtype.fns.get_num_outputs_fn = AIProcessor_GetNumOutputs;
+  addtype.fns.activate_fn = AIProcessor_Activate;
   return &addtype;
 }
 

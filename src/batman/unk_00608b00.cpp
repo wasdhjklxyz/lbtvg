@@ -81,15 +81,6 @@ typedef struct PUSHBLOCKPROGRESS_s {
   nuvec_s pos[3][16]; // 0x1c, block then its parts
 } PUSHBLOCKPROGRESS;
 
-typedef struct ADDGIZMOTYPE_s {
-  char *name;        // 0x00
-  char *prefix;      // 0x04
-  u16 progress_size; // 0x08
-  void *fns[0x1c];   // 0x0c
-} ADDGIZMOTYPE;
-
-// GLOBAL: LEGOBATMAN 0x00960118
-extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
 // GLOBAL: LEGOBATMAN 0x00962f9c
 extern char PushBlock_OutputNameBuf[];
 
@@ -427,33 +418,33 @@ ADDGIZMOTYPE *PushBlocks_RegisterGizmo(i32 type_id) {
   addtype.name = name;
   addtype.prefix = "";
   addtype.progress_size = sizeof(PUSHBLOCKPROGRESS);
-  addtype.fns[0] = (void *)PushBlocks_GetMaxGizmos;
-  addtype.fns[1] = (void *)PushBlocks_AddGizmos;
-  addtype.fns[2] = (void *)PushBlocks_Update;
-  addtype.fns[3] = NULL;
-  addtype.fns[4] = NULL;
-  addtype.fns[5] = NULL;
-  addtype.fns[6] = (void *)PushBlock_GetGizmoName;
-  addtype.fns[7] = (void *)PushBlock_GetOutput;
-  addtype.fns[8] = (void *)PushBlock_GetOutputName;
-  addtype.fns[9] = (void *)PushBlock_GetNumOutputs;
-  addtype.fns[10] = (void *)PushBlock_Activate;
-  addtype.fns[12] = (void *)PushBlock_SetVisibility;
-  addtype.fns[13] = NULL;
-  addtype.fns[14] = NULL;
-  addtype.fns[15] = NULL;
-  addtype.fns[16] = (void *)PushBlock_BoltHitPlat;
-  addtype.fns[17] = NULL;
-  addtype.fns[18] = NULL;
-  addtype.fns[19] = (void *)PushBlocks_AllocateProgressData;
-  addtype.fns[20] = (void *)PushBlocks_ClearProgress;
-  addtype.fns[21] = (void *)PushBlocks_StoreProgress;
-  addtype.fns[22] = (void *)PushBlocks_Reset;
-  addtype.fns[23] = (void *)PushBlocks_ReserveBufferSpace;
-  addtype.fns[24] = (void *)PushBlocks_Load;
-  addtype.fns[25] = NULL;
-  addtype.fns[26] = (void *)PushBlocks_PostLoad;
-  addtype.fns[27] = NULL;
+  addtype.fns.get_max_gizmos_fn = PushBlocks_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = PushBlocks_AddGizmos;
+  addtype.fns.early_update_fn = PushBlocks_Update;
+  addtype.fns.late_update_fn = NULL;
+  addtype.fns.draw_fn = NULL;
+  addtype.fns.panel_draw_fn = NULL;
+  addtype.fns.get_gizmo_name_fn = PushBlock_GetGizmoName;
+  addtype.fns.get_output_fn = PushBlock_GetOutput;
+  addtype.fns.get_output_name_fn = PushBlock_GetOutputName;
+  addtype.fns.get_num_outputs_fn = PushBlock_GetNumOutputs;
+  addtype.fns.activate_fn = PushBlock_Activate;
+  addtype.fns.set_visibility_fn = PushBlock_SetVisibility;
+  addtype.fns.get_visibility_fn = NULL;
+  addtype.fns.get_pos_fn = NULL;
+  addtype.fns.using_special_fn = NULL;
+  addtype.fns.bolt_hit_plat_fn = (GIZMOBOLTHITPLATFN)PushBlock_BoltHitPlat;
+  addtype.fns.get_best_bolt_target_fn = NULL;
+  addtype.fns.bolt_hit_fn = NULL;
+  addtype.fns.allocate_progress_data_fn = PushBlocks_AllocateProgressData;
+  addtype.fns.clear_progress_fn = PushBlocks_ClearProgress;
+  addtype.fns.store_progress_fn = PushBlocks_StoreProgress;
+  addtype.fns.reset_fn = PushBlocks_Reset;
+  addtype.fns.reserve_buffer_space_fn = PushBlocks_ReserveBufferSpace;
+  addtype.fns.load_fn = PushBlocks_Load;
+  addtype.fns.pre_load_fn = NULL;
+  addtype.fns.post_load_fn = PushBlocks_PostLoad;
+  addtype.fns.add_level_sfx_fn = NULL;
   pushblock_gizmotype_id = type_id;
   return &addtype;
 }
