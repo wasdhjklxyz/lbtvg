@@ -32,7 +32,10 @@ typedef struct nufpar_s {
 } NUFPAR;
 
 typedef struct SOCK_s {
-  u8 pad0[0x090];
+  u8 pad0[0x074];
+  f32 mid_force_inner_radius; // 0x074, saga-pc socksys.h
+  f32 mid_force_outer_radius; // 0x078, saga-pc socksys.h
+  u8 pad07c[0x090 - 0x07c];
   f32 camera_position_seek;  // 0x090
   f32 camera_angle_seek;     // 0x094
   u8 pad1[0x04];             // 0x098
@@ -151,6 +154,17 @@ void SockSysPointAlongSpline(NUVEC *result, NUGSPLINE *spline, i32 segment,
   result->x = from->x + (to->x - from->x) * ratio;
   result->y = from->y + (to->y - from->y) * ratio;
   result->z = from->z + (to->z - from->z) * ratio;
+}
+
+// from saga-pc nu2api/socksysall.c
+// FUNCTION: LEGOBATMAN 0x00680140
+void SockParMidRangeOuter(NUFPAR *parser, void *) {
+  f32 radius = NuFParGetFloat(parser);
+  if (radius >= 0.0f && radius > sockpar_sock->mid_force_inner_radius) {
+    sockpar_sock->mid_force_outer_radius = radius;
+  } else {
+    sockpar_sock->mid_force_outer_radius = sockpar_sock->mid_force_inner_radius;
+  }
 }
 
 // from saga-pc nu2api/socksysall.c
