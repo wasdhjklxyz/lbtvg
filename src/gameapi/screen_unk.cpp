@@ -289,6 +289,27 @@ void BackDrop_Dump(void) {
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x00a97c44
+i32 GameFogSnap;
+
+// GLOBAL: LEGOBATMAN 0x00a97bf8
+f32 GameFogDuration;
+
+// GLOBAL: LEGOBATMAN 0x00a97bf4
+void *GameFogSet;
+
+// GLOBAL: LEGOBATMAN 0x00a97bf0
+f32 GameFogTime;
+
+// from saga-pc legoapi/screen.cpp
+// FUNCTION: LEGOBATMAN 0x005a4820
+void GameFog_Reset(void) {
+  GameFogSnap = 1;
+  GameFogDuration = 0.0f;
+  GameFogSet = 0;
+  GameFogTime = 0.0f;
+}
+
 // from saga-pc legoapi/screen.cpp
 // FUNCTION: LEGOBATMAN 0x005a51e0
 void KeepPointOnScreen(NUVEC *position, NUVEC *velocity) {

@@ -106,3 +106,40 @@ struct PC_SHADER_PARAMETER_LOCAL { // size 0xc
 // from saga-pc nu2api/nushaderobject.cpp
 // FUNCTION: LEGOBATMAN 0x00695c70
 i32 PC_SHADER_PARAMETER_LOCAL::GetRegisterIndex() { return register_index; }
+
+// TCS layout, from saga-pc nu2api/nu3d/ShaderManager.h (only the fields up
+// to 0x18, which is what's written here; full size 0x4d8)
+struct nushaderobject_s {
+  i32 field0;                                   // 0x00
+  i32 field1;                                   // 0x04
+  u32 key;                                      // 0x08
+  i32 field3;                                   // 0x0c
+  PC_SHADER_PARAMETER_LOCAL *active_parameters; // 0x10
+  i32 version;                                  // 0x14
+  u32 compiled_state;                           // 0x18
+};
+typedef nushaderobject_s NUSHADEROBJECT;
+
+struct nushaderobjectbase_s; // defined in unk_0069c950.cpp
+typedef struct nushaderobjectbase_s NUSHADEROBJECTBASE;
+void NuShaderObjectBaseCreate(NUSHADEROBJECTBASE *shader);
+void NuShaderObjectBaseInit(NUSHADEROBJECTBASE *shader, const u32 *key,
+                            i32 index);
+
+// from saga-pc nu2api/nushaderobject.cpp
+// FUNCTION: LEGOBATMAN 0x006960e0
+void NuShaderObjectCreate(NUSHADEROBJECT *shader) {
+  NuShaderObjectBaseCreate((NUSHADEROBJECTBASE *)shader);
+  shader->active_parameters = 0;
+  shader->compiled_state = 0;
+}
+
+// from saga-pc nu2api/nushaderobject.cpp
+// FUNCTION: LEGOBATMAN 0x00696100
+void NuShaderObjectInit(NUSHADEROBJECT *shader, const u32 *key, i32 index,
+                        const char *vertex_source, i32 vertex_length,
+                        const char *pixel_source, i32 pixel_length,
+                        i32 version) {
+  NuShaderObjectBaseInit((NUSHADEROBJECTBASE *)shader, key, index);
+  shader->version = version;
+}

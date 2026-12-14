@@ -1711,6 +1711,10 @@ extern "C" f32 NuFneg(f32 v) {
 
 static f32 fetol = 0.01f;
 
+// The global NuFsign (0x00688fe0) lives in nusign_unk.cpp: this TU already
+// has the static NuFsign copy (0x684000) from nuinline_unk.h, and VC8 rejects
+// an extern "C" definition of the same name in one TU (C2732).
+
 // from saga-pc nu2api/numath_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00689010
 extern "C" i32 NuEquiv(f32 a, f32 b) {
