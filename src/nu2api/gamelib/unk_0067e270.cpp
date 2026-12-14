@@ -156,6 +156,12 @@ void SockParCamPosSeek(NUFPAR *parser, void *) {
 }
 
 // from saga-pc nu2api/socksysall.c
+// FUNCTION: LEGOBATMAN 0x00680360
+void SockParCamAngSeek(NUFPAR *parser, void *) {
+  sockpar_sock->camera_angle_seek = NuFabs(NuFParGetFloat(parser));
+}
+
+// from saga-pc nu2api/socksysall.c
 // FUNCTION: LEGOBATMAN 0x006803c0
 void SockParCamLateralRatio(NUFPAR *parser, void *) {
   const f32 ratio = NuFParGetFloat(parser);
