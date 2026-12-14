@@ -38,7 +38,9 @@ typedef struct SOCK_s {
   f32 camera_local_x_ratio;  // 0x09c
   f32 camera_vertical_ratio; // 0x0a0
   f32 camera_lateral_ratio;  // 0x0a4
-  u8 pad2[0x184 - 0x0a8];
+  u8 pad2[0x0b8 - 0x0a8];
+  f32 camera_arena_blend[3]; // 0x0b8, saga-pc socksys.h NUVEC
+  u8 pad3[0x184 - 0x0c4];
 } SOCK;
 
 typedef struct SOCKSYS_s {
@@ -167,6 +169,15 @@ void SockParCamLateralRatio(NUFPAR *parser, void *) {
   const f32 ratio = NuFParGetFloat(parser);
   sockpar_sock->camera_local_x_ratio = ratio;
   sockpar_sock->camera_lateral_ratio = ratio;
+}
+
+// from saga-pc nu2api/socksysall.c (exact there, same size)
+// FUNCTION: LEGOBATMAN 0x006804f0
+void SockParOffsetBlendRatio(NUFPAR *parser, void *) {
+  const f32 ratio = NuFParGetFloat(parser);
+  sockpar_sock->camera_arena_blend[2] = ratio;
+  sockpar_sock->camera_arena_blend[1] = ratio;
+  sockpar_sock->camera_arena_blend[0] = ratio;
 }
 
 // from saga-pc nu2api/socksysall.c
