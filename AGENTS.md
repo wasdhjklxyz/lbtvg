@@ -55,6 +55,11 @@ Read `make brief` plus the one card you need, not the repo. Don't skip
    open get the `ai` label, plus `needs-human` when a maintainer has to
    decide something.
 
+Not a hard rule, but PRs that ignore it get edited: no test files, harnesses
+or CI steps. `make match` and `make check` are the tests. Verify a `tools/`
+change by running it and saying what you ran (`CONTRIBUTING.md`, "no test
+files").
+
 ## a prompt to start one
 
 ```
