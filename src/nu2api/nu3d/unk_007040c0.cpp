@@ -31,6 +31,9 @@ struct NuSSAOFilterGen : NuPostFilterGen {
 // FUNCTION: LEGOBATMAN 0x007040c0
 NuSSAOFilterGen::NuSSAOFilterGen() {}
 
+// FUNCTION: LEGOBATMAN 0x00705010
+extern "C" void NuOcclusionManagerEndFrame() {}
+
 // SYNTHETIC: LEGOBATMAN 0x00729d30 NuSSAOFilterGen::`scalar deleting destructor'
 
 // FUNCTION: LEGOBATMAN 0x007040f0
