@@ -319,6 +319,30 @@ extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane) {
   return previous_render_plane;
 }
 
+// from saga nu2api/nu3d/nu3d_includes.cpp
+typedef struct nugscn_s NUGSCN;
+typedef struct nunativetex_s {
+  i32 width;
+  i32 height;
+  u8 checksum[16];
+  i32 ref_count;
+  void *image_data;
+  u32 size;
+  i32 platform;
+} NUNATIVETEX;
+// GLOBAL: LEGOBATMAN 0x029f1884
+extern NUNATIVETEX **g_unk029f1884;
+
+// FUNCTION: LEGOBATMAN 0x007282e0
+void NuTexAddReference(i32 tex_id, NUGSCN *scene) {
+  if (tex_id <= 0)
+    return;
+  NUNATIVETEX *tex = g_unk029f1884[tex_id - 1];
+  if (tex != 0) {
+    tex->ref_count++;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0072b040
 void NuDynamicLight::destroy(NuDynamicLight *light) {
   for (int i = 0; i < 20; i++) {
