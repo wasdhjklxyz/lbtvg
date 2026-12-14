@@ -188,6 +188,14 @@ void SockParCamLateralRatio(NUFPAR *parser, void *) {
 }
 
 // from saga-pc nu2api/socksysall.c
+// FUNCTION: LEGOBATMAN 0x00680410
+void SockParCamOffset(NUFPAR *parser, void *) {
+  sockpar_sock->camera_arena_offset.x = NuFParGetFloat(parser);
+  sockpar_sock->camera_arena_offset.y = NuFParGetFloat(parser);
+  sockpar_sock->camera_arena_offset.z = NuFParGetFloat(parser);
+}
+
+// from saga-pc nu2api/socksysall.c
 // FUNCTION: LEGOBATMAN 0x006804f0
 void SockParOffsetBlendRatio(NUFPAR *parser, void *) {
   const f32 ratio = NuFParGetFloat(parser);
