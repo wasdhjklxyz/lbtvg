@@ -125,6 +125,11 @@ i32 PCGraphicsEffectTextureWidth(UnkGraphicsRenderTexture *texture) {
   return texture->width;
 }
 
+// FUNCTION: LEGOBATMAN 0x006e4910
+i32 PCGraphicsEffectTextureHeight(UnkGraphicsRenderTexture *texture) {
+  return texture->height;
+}
+
 // FUNCTION: LEGOBATMAN 0x006e5160
 u32 *PCGraphicsEffectTextureSampler(UnkGraphicsRenderTexture *texture) {
   return &texture->flags;
