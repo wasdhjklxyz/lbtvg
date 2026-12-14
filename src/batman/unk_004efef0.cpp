@@ -261,16 +261,6 @@ void Signals_ClearProgress(void *world, void *progress_data) {
   }
 }
 
-typedef struct ADDGIZMOTYPE_s {
-  char *name;        // 0x00
-  char *prefix;      // 0x04
-  u16 progress_size; // 0x08
-  void *fns[0x1c];   // 0x0c
-} ADDGIZMOTYPE;
-
-// GLOBAL: LEGOBATMAN 0x00960118
-extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
-
 void Signals_LateUpdate(void *world, void *unused, f32 dt);
 void Signals_Draw(void *world, void *unused, f32 dt);
 void Signals_StoreProgress(void *world, void *unused, void *progress);
@@ -288,34 +278,34 @@ ADDGIZMOTYPE *Signals_RegisterGizmo(i32 type_id) {
   addtype.name = name;
   addtype.prefix = "";
   addtype.progress_size = sizeof(SIGNALPROGRESS);
-  addtype.fns[0] = (void *)Signals_GetMaxGizmos;
-  addtype.fns[1] = (void *)Signals_AddGizmos;
-  addtype.fns[2] = (void *)Signals_EarlyUpdate;
-  addtype.fns[3] = (void *)Signals_LateUpdate;
-  addtype.fns[4] = (void *)Signals_Draw;
-  addtype.fns[5] = NULL;
-  addtype.fns[6] = (void *)Signal_GetGizmoName;
-  addtype.fns[7] = (void *)Signal_GetOutput;
-  addtype.fns[8] = (void *)Signal_GetOutputName;
-  addtype.fns[9] = (void *)Signal_GetNumOutputs;
-  addtype.fns[10] = (void *)Signal_Activate;
-  addtype.fns[11] = (void *)Signal_ActivateRev;
-  addtype.fns[12] = (void *)Signal_SetGizmoVisibility;
-  addtype.fns[13] = NULL;
-  addtype.fns[14] = (void *)Signal_GetPos;
-  addtype.fns[15] = NULL;
-  addtype.fns[16] = NULL;
-  addtype.fns[17] = NULL;
-  addtype.fns[18] = NULL;
-  addtype.fns[19] = (void *)Signals_AllocateProgressData;
-  addtype.fns[20] = (void *)Signals_ClearProgress;
-  addtype.fns[21] = (void *)Signals_StoreProgress;
-  addtype.fns[22] = (void *)Signals_Reset;
-  addtype.fns[23] = (void *)Signals_ReserveBufferSpace;
-  addtype.fns[24] = (void *)Signals_Load;
-  addtype.fns[25] = NULL;
-  addtype.fns[26] = NULL;
-  addtype.fns[27] = NULL;
+  addtype.fns.get_max_gizmos_fn = Signals_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = Signals_AddGizmos;
+  addtype.fns.early_update_fn = Signals_EarlyUpdate;
+  addtype.fns.late_update_fn = Signals_LateUpdate;
+  addtype.fns.draw_fn = Signals_Draw;
+  addtype.fns.panel_draw_fn = NULL;
+  addtype.fns.get_gizmo_name_fn = Signal_GetGizmoName;
+  addtype.fns.get_output_fn = Signal_GetOutput;
+  addtype.fns.get_output_name_fn = Signal_GetOutputName;
+  addtype.fns.get_num_outputs_fn = Signal_GetNumOutputs;
+  addtype.fns.activate_fn = Signal_Activate;
+  addtype.fns.activate_rev_fn = Signal_ActivateRev;
+  addtype.fns.set_visibility_fn = Signal_SetGizmoVisibility;
+  addtype.fns.get_visibility_fn = NULL;
+  addtype.fns.get_pos_fn = Signal_GetPos;
+  addtype.fns.using_special_fn = NULL;
+  addtype.fns.bolt_hit_plat_fn = NULL;
+  addtype.fns.get_best_bolt_target_fn = NULL;
+  addtype.fns.bolt_hit_fn = NULL;
+  addtype.fns.allocate_progress_data_fn = Signals_AllocateProgressData;
+  addtype.fns.clear_progress_fn = Signals_ClearProgress;
+  addtype.fns.store_progress_fn = Signals_StoreProgress;
+  addtype.fns.reset_fn = Signals_Reset;
+  addtype.fns.reserve_buffer_space_fn = Signals_ReserveBufferSpace;
+  addtype.fns.load_fn = Signals_Load;
+  addtype.fns.pre_load_fn = NULL;
+  addtype.fns.post_load_fn = NULL;
+  addtype.fns.add_level_sfx_fn = NULL;
   return &addtype;
 }
 

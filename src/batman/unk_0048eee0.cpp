@@ -330,16 +330,6 @@ void GizPanels_ClearProgress(void *world, void *progress_ptr) {
   }
 }
 
-typedef struct ADDGIZMOTYPE_s {
-  char *name;        // 0x00
-  char *prefix;      // 0x04
-  u16 progress_size; // 0x08
-  void *fns[0x1c];   // 0x0c
-} ADDGIZMOTYPE;
-
-// GLOBAL: LEGOBATMAN 0x00960118
-extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
-
 void GizPanel_Update(void *world, void *unused, f32 dt);
 void GizPanels_Draw(void *world, void *unused, f32 dt);
 void *GizPanels_ReserveBufferSpace(void *world);
@@ -467,37 +457,37 @@ ADDGIZMOTYPE *GizPanel_RegisterGizmo(i32 type_id) {
   static ADDGIZMOTYPE addtype;
 
   addtype = Default_ADDGIZMOTYPE;
-  addtype.fns[2] = NULL;
-  addtype.fns[5] = NULL;
-  addtype.fns[11] = NULL;
-  addtype.fns[13] = NULL;
-  addtype.fns[14] = NULL;
-  addtype.fns[15] = NULL;
-  addtype.fns[16] = NULL;
-  addtype.fns[17] = NULL;
-  addtype.fns[18] = NULL;
-  addtype.fns[25] = NULL;
-  addtype.fns[26] = NULL;
+  addtype.fns.early_update_fn = NULL;
+  addtype.fns.panel_draw_fn = NULL;
+  addtype.fns.activate_rev_fn = NULL;
+  addtype.fns.get_visibility_fn = NULL;
+  addtype.fns.get_pos_fn = NULL;
+  addtype.fns.using_special_fn = NULL;
+  addtype.fns.bolt_hit_plat_fn = NULL;
+  addtype.fns.get_best_bolt_target_fn = NULL;
+  addtype.fns.bolt_hit_fn = NULL;
+  addtype.fns.pre_load_fn = NULL;
+  addtype.fns.post_load_fn = NULL;
   panel_gizmotype_id = type_id;
   addtype.name = "Panel";
   addtype.prefix = "";
   addtype.progress_size = 0xc;
-  addtype.fns[0] = (void *)GizPanels_GetMaxGizmos;
-  addtype.fns[1] = (void *)GizPanels_AddGizmos;
-  addtype.fns[3] = (void *)GizPanel_Update;
-  addtype.fns[4] = (void *)GizPanels_Draw;
-  addtype.fns[6] = (void *)GizPanel_GetGizmoName;
-  addtype.fns[7] = (void *)GizPanel_GetOutput;
-  addtype.fns[8] = (void *)GizPanel_GetOutputName;
-  addtype.fns[9] = (void *)GizPanel_GetNumOutputs;
-  addtype.fns[10] = (void *)GizPanel_Activate;
-  addtype.fns[12] = (void *)GizPanel_SetVisibility;
-  addtype.fns[19] = (void *)GizPanels_AllocateProgressData;
-  addtype.fns[20] = (void *)GizPanels_ClearProgress;
-  addtype.fns[21] = (void *)GizPanels_StoreProgress;
-  addtype.fns[22] = (void *)GizPanels_Reset;
-  addtype.fns[23] = (void *)GizPanels_ReserveBufferSpace;
-  addtype.fns[24] = (void *)GizPanels_Load;
-  addtype.fns[27] = (void *)GizPanels_AddLevelSfx;
+  addtype.fns.get_max_gizmos_fn = GizPanels_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = GizPanels_AddGizmos;
+  addtype.fns.late_update_fn = GizPanel_Update;
+  addtype.fns.draw_fn = GizPanels_Draw;
+  addtype.fns.get_gizmo_name_fn = GizPanel_GetGizmoName;
+  addtype.fns.get_output_fn = GizPanel_GetOutput;
+  addtype.fns.get_output_name_fn = GizPanel_GetOutputName;
+  addtype.fns.get_num_outputs_fn = GizPanel_GetNumOutputs;
+  addtype.fns.activate_fn = GizPanel_Activate;
+  addtype.fns.set_visibility_fn = GizPanel_SetVisibility;
+  addtype.fns.allocate_progress_data_fn = GizPanels_AllocateProgressData;
+  addtype.fns.clear_progress_fn = GizPanels_ClearProgress;
+  addtype.fns.store_progress_fn = GizPanels_StoreProgress;
+  addtype.fns.reset_fn = GizPanels_Reset;
+  addtype.fns.reserve_buffer_space_fn = GizPanels_ReserveBufferSpace;
+  addtype.fns.load_fn = GizPanels_Load;
+  addtype.fns.add_level_sfx_fn = GizPanels_AddLevelSfx;
   return &addtype;
 }

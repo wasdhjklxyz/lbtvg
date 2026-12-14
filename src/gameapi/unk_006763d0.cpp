@@ -215,15 +215,6 @@ i32 Puzzle_GetVisibility(GIZMO *gizmo) {
   return 0;
 }
 
-typedef struct ADDGIZMOTYPE_s {
-  char *name;        // 0x00
-  char *prefix;      // 0x04
-  u16 progress_size; // 0x08
-  void *fns[0x1c];   // 0x0c
-} ADDGIZMOTYPE;
-
-// GLOBAL: LEGOBATMAN 0x00960118
-extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
 // GLOBAL: LEGOBATMAN 0x00968a64
 static char *Puzzle_Prefix = "PZL_";
 
@@ -245,32 +236,32 @@ ADDGIZMOTYPE *Puzzle_RegisterGizmo(i32 type_id) {
   addtype = Default_ADDGIZMOTYPE;
   addtype.prefix = Puzzle_Prefix;
   addtype.progress_size = 0;
-  addtype.fns[2] = NULL;
-  addtype.fns[3] = NULL;
-  addtype.fns[5] = NULL;
-  addtype.fns[11] = NULL;
-  addtype.fns[14] = NULL;
-  addtype.fns[15] = NULL;
-  addtype.fns[27] = NULL;
+  addtype.fns.early_update_fn = NULL;
+  addtype.fns.late_update_fn = NULL;
+  addtype.fns.panel_draw_fn = NULL;
+  addtype.fns.activate_rev_fn = NULL;
+  addtype.fns.get_pos_fn = NULL;
+  addtype.fns.using_special_fn = NULL;
+  addtype.fns.add_level_sfx_fn = NULL;
   addtype.name = "Puzzle";
-  addtype.fns[0] = (void *)Puzzle_GetMaxGizmos;
-  addtype.fns[1] = (void *)Puzzle_AddGizmos;
-  addtype.fns[4] = (void *)Puzzles_Draw;
-  addtype.fns[6] = (void *)Puzzle_GetGizmoName;
-  addtype.fns[7] = (void *)Puzzle_GetOutput;
-  addtype.fns[8] = (void *)Puzzle_GetOutputName;
-  addtype.fns[9] = (void *)Puzzle_GetNumOutputs;
-  addtype.fns[10] = (void *)Puzzle_Activate;
-  addtype.fns[12] = (void *)Puzzle_SetVisibility;
-  addtype.fns[13] = (void *)Puzzle_GetVisibility;
-  addtype.fns[19] = (void *)Puzzle_AllocateProgress;
-  addtype.fns[20] = (void *)Puzzle_ClearProgress;
-  addtype.fns[21] = (void *)Puzzle_StoreProgress;
-  addtype.fns[22] = (void *)Puzzles_Reset;
-  addtype.fns[23] = (void *)Puzzles_ReserveBufferSpace;
-  addtype.fns[24] = (void *)Puzzles_Load;
-  addtype.fns[25] = (void *)Puzzles_X25Unk006763f0;
-  addtype.fns[26] = (void *)Puzzles_PostLoadUnk006789c0;
+  addtype.fns.get_max_gizmos_fn = Puzzle_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = Puzzle_AddGizmos;
+  addtype.fns.draw_fn = Puzzles_Draw;
+  addtype.fns.get_gizmo_name_fn = Puzzle_GetGizmoName;
+  addtype.fns.get_output_fn = Puzzle_GetOutput;
+  addtype.fns.get_output_name_fn = Puzzle_GetOutputName;
+  addtype.fns.get_num_outputs_fn = Puzzle_GetNumOutputs;
+  addtype.fns.activate_fn = Puzzle_Activate;
+  addtype.fns.set_visibility_fn = Puzzle_SetVisibility;
+  addtype.fns.get_visibility_fn = Puzzle_GetVisibility;
+  addtype.fns.allocate_progress_data_fn = Puzzle_AllocateProgress;
+  addtype.fns.clear_progress_fn = Puzzle_ClearProgress;
+  addtype.fns.store_progress_fn = Puzzle_StoreProgress;
+  addtype.fns.reset_fn = Puzzles_Reset;
+  addtype.fns.reserve_buffer_space_fn = Puzzles_ReserveBufferSpace;
+  addtype.fns.load_fn = Puzzles_Load;
+  addtype.fns.pre_load_fn = (GIZMOPOSTLOADFN)Puzzles_X25Unk006763f0;
+  addtype.fns.post_load_fn = Puzzles_PostLoadUnk006789c0;
   puzzle_gizmotype_id = type_id;
   return &addtype;
 }

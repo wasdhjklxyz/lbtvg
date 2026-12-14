@@ -30,16 +30,6 @@ typedef struct GIZTIMER_s {
   char name[0x10]; // 0x0c
 } GIZTIMER;
 
-typedef struct ADDGIZMOTYPE_s {
-  char *name;        // 0x00
-  char *prefix;      // 0x04
-  u16 progress_size; // 0x08
-  void *fns[0x1c];   // 0x0c
-} ADDGIZMOTYPE;
-
-// GLOBAL: LEGOBATMAN 0x00960118
-extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
-
 i32 NuStrLen(const char *s);
 void NuStrNCpy(char *dst, const char *src, i32 n);
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
@@ -171,34 +161,34 @@ ADDGIZMOTYPE *GizTimer_RegisterGizmo(i32 type_id) {
   addtype.name = "GizTimer";
   addtype.prefix = "";
   addtype.progress_size = 0;
-  addtype.fns[0] = (void *)GizTimer_GetMaxGizmos;
-  addtype.fns[1] = (void *)GizTimer_AddGizmos;
-  addtype.fns[2] = (void *)GizTimer_Update;
-  addtype.fns[3] = NULL;
-  addtype.fns[4] = NULL;
-  addtype.fns[5] = NULL;
-  addtype.fns[6] = (void *)GizTimer_GetGizmoName;
-  addtype.fns[7] = (void *)GizTimer_GetOutput;
-  addtype.fns[8] = (void *)GizTimer_GetOutputName;
-  addtype.fns[9] = (void *)GizTimer_GetNumOutputs;
-  addtype.fns[10] = (void *)GizTimer_Activate;
-  addtype.fns[11] = NULL;
-  addtype.fns[12] = NULL;
-  addtype.fns[13] = NULL;
-  addtype.fns[14] = NULL;
-  addtype.fns[15] = NULL;
-  addtype.fns[16] = NULL;
-  addtype.fns[17] = NULL;
-  addtype.fns[18] = NULL;
-  addtype.fns[19] = NULL;
-  addtype.fns[20] = NULL;
-  addtype.fns[21] = NULL;
-  addtype.fns[22] = NULL;
-  addtype.fns[23] = (void *)GizTimer_ReserveBufferSpace;
-  addtype.fns[24] = (void *)GizTimer_Load;
-  addtype.fns[25] = NULL;
-  addtype.fns[26] = NULL;
-  addtype.fns[27] = NULL;
+  addtype.fns.get_max_gizmos_fn = GizTimer_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = GizTimer_AddGizmos;
+  addtype.fns.early_update_fn = GizTimer_Update;
+  addtype.fns.late_update_fn = NULL;
+  addtype.fns.draw_fn = NULL;
+  addtype.fns.panel_draw_fn = NULL;
+  addtype.fns.get_gizmo_name_fn = GizTimer_GetGizmoName;
+  addtype.fns.get_output_fn = GizTimer_GetOutput;
+  addtype.fns.get_output_name_fn = GizTimer_GetOutputName;
+  addtype.fns.get_num_outputs_fn = GizTimer_GetNumOutputs;
+  addtype.fns.activate_fn = GizTimer_Activate;
+  addtype.fns.activate_rev_fn = NULL;
+  addtype.fns.set_visibility_fn = NULL;
+  addtype.fns.get_visibility_fn = NULL;
+  addtype.fns.get_pos_fn = NULL;
+  addtype.fns.using_special_fn = NULL;
+  addtype.fns.bolt_hit_plat_fn = NULL;
+  addtype.fns.get_best_bolt_target_fn = NULL;
+  addtype.fns.bolt_hit_fn = NULL;
+  addtype.fns.allocate_progress_data_fn = NULL;
+  addtype.fns.clear_progress_fn = NULL;
+  addtype.fns.store_progress_fn = NULL;
+  addtype.fns.reset_fn = NULL;
+  addtype.fns.reserve_buffer_space_fn = GizTimer_ReserveBufferSpace;
+  addtype.fns.load_fn = GizTimer_Load;
+  addtype.fns.pre_load_fn = NULL;
+  addtype.fns.post_load_fn = NULL;
+  addtype.fns.add_level_sfx_fn = NULL;
   giztimer_gizmotype_id = type_id;
   return &addtype;
 }

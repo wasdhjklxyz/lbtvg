@@ -63,15 +63,6 @@ typedef struct SHARDSPECIAL_s {
   u8 padf;
 } SHARDSPECIAL;
 
-typedef struct ADDGIZMOTYPE_s {
-  char *name;        // 0x00
-  char *prefix;      // 0x04
-  u16 progress_size; // 0x08
-  void *fns[0x1c];   // 0x0c
-} ADDGIZMOTYPE;
-
-// GLOBAL: LEGOBATMAN 0x00960118
-extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
 // GLOBAL: LEGOBATMAN 0x00960964
 extern SHARDSYS *ShardSys;
 // GLOBAL: LEGOBATMAN 0x0096096c
@@ -334,34 +325,34 @@ ADDGIZMOTYPE *Shards_RegisterGizmo(i32 type_id) {
   addtype.name = Shard_Name;
   addtype.prefix = "";
   addtype.progress_size = sizeof(SHARDPROGRESS);
-  addtype.fns[0] = (void *)Shards_GetMaxGizmos;
-  addtype.fns[1] = (void *)Shards_AddGizmos;
-  addtype.fns[2] = (void *)Shards_UpdateBeforeCharacters;
-  addtype.fns[3] = (void *)Shards_UpdateAfterCharacters;
-  addtype.fns[4] = (void *)Shards_Draw;
-  addtype.fns[5] = NULL;
-  addtype.fns[6] = (void *)Shard_GetGizmoName;
-  addtype.fns[7] = (void *)Shard_GetOutput;
-  addtype.fns[8] = (void *)Shard_GetOutputName;
-  addtype.fns[9] = (void *)Shard_GetNumOutputs;
-  addtype.fns[10] = (void *)Shard_Activate;
-  addtype.fns[11] = NULL;
-  addtype.fns[12] = (void *)Shard_SetVisibility;
-  addtype.fns[13] = NULL;
-  addtype.fns[14] = NULL;
-  addtype.fns[15] = NULL;
-  addtype.fns[16] = NULL;
-  addtype.fns[17] = NULL;
-  addtype.fns[18] = NULL;
-  addtype.fns[19] = (void *)Shards_AllocateProgressData;
-  addtype.fns[20] = (void *)Shards_ClearProgress;
-  addtype.fns[21] = (void *)Shards_StoreProgress;
-  addtype.fns[22] = (void *)Shards_Reset;
-  addtype.fns[23] = (void *)Shards_ReserveBufferSpace;
-  addtype.fns[24] = (void *)Shards_Load;
-  addtype.fns[25] = NULL;
-  addtype.fns[26] = NULL;
-  addtype.fns[27] = NULL;
+  addtype.fns.get_max_gizmos_fn = Shards_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = Shards_AddGizmos;
+  addtype.fns.early_update_fn = Shards_UpdateBeforeCharacters;
+  addtype.fns.late_update_fn = Shards_UpdateAfterCharacters;
+  addtype.fns.draw_fn = Shards_Draw;
+  addtype.fns.panel_draw_fn = NULL;
+  addtype.fns.get_gizmo_name_fn = Shard_GetGizmoName;
+  addtype.fns.get_output_fn = Shard_GetOutput;
+  addtype.fns.get_output_name_fn = Shard_GetOutputName;
+  addtype.fns.get_num_outputs_fn = Shard_GetNumOutputs;
+  addtype.fns.activate_fn = Shard_Activate;
+  addtype.fns.activate_rev_fn = NULL;
+  addtype.fns.set_visibility_fn = Shard_SetVisibility;
+  addtype.fns.get_visibility_fn = NULL;
+  addtype.fns.get_pos_fn = NULL;
+  addtype.fns.using_special_fn = NULL;
+  addtype.fns.bolt_hit_plat_fn = NULL;
+  addtype.fns.get_best_bolt_target_fn = NULL;
+  addtype.fns.bolt_hit_fn = NULL;
+  addtype.fns.allocate_progress_data_fn = Shards_AllocateProgressData;
+  addtype.fns.clear_progress_fn = Shards_ClearProgress;
+  addtype.fns.store_progress_fn = Shards_StoreProgress;
+  addtype.fns.reset_fn = Shards_Reset;
+  addtype.fns.reserve_buffer_space_fn = Shards_ReserveBufferSpace;
+  addtype.fns.load_fn = Shards_Load;
+  addtype.fns.pre_load_fn = NULL;
+  addtype.fns.post_load_fn = NULL;
+  addtype.fns.add_level_sfx_fn = NULL;
   return &addtype;
 }
 

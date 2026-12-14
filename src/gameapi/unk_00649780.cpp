@@ -64,15 +64,6 @@ typedef struct TIGHTROPEPROGRESS_s {
   u32 visible[1]; // 0x04
 } TIGHTROPEPROGRESS;
 
-typedef struct ADDGIZMOTYPE_s {
-  char *name;        // 0x00
-  char *prefix;      // 0x04
-  u16 progress_size; // 0x08
-  void *fns[0x1c];   // 0x0c
-} ADDGIZMOTYPE;
-
-// GLOBAL: LEGOBATMAN 0x00960118
-extern ADDGIZMOTYPE Default_ADDGIZMOTYPE;
 // GLOBAL: LEGOBATMAN 0x009604ec
 extern i32 g_unk009604ec; // tightrope special moves
 // GLOBAL: LEGOBATMAN 0x009604f0
@@ -323,33 +314,33 @@ ADDGIZMOTYPE *TightRopes_RegisterGizmo(i32 type_id) {
   addtype.name = name;
   addtype.prefix = "";
   addtype.progress_size = sizeof(TIGHTROPEPROGRESS);
-  addtype.fns[0] = (void *)TightRopes_GetMaxGizmos;
-  addtype.fns[1] = (void *)TightRopes_AddGizmos;
-  addtype.fns[2] = (void *)TightRopes_EarlyUpdate;
-  addtype.fns[3] = (void *)TightRopes_LateUpdate;
-  addtype.fns[4] = (void *)TightRopes_Draw;
-  addtype.fns[5] = NULL;
-  addtype.fns[6] = (void *)TightRope_GetGizmoName;
-  addtype.fns[7] = (void *)TightRope_GetOutput;
-  addtype.fns[8] = (void *)TightRope_GetOutputName;
-  addtype.fns[9] = (void *)TightRope_GetNumOutputs;
-  addtype.fns[10] = (void *)TightRope_Activate;
-  addtype.fns[11] = NULL;
-  addtype.fns[12] = (void *)TightRope_SetVisibility;
-  addtype.fns[13] = NULL;
-  addtype.fns[14] = NULL;
-  addtype.fns[15] = NULL;
-  addtype.fns[16] = NULL;
-  addtype.fns[17] = NULL;
-  addtype.fns[18] = NULL;
-  addtype.fns[19] = (void *)TightRopes_AllocateProgressData;
-  addtype.fns[20] = (void *)TightRopes_ClearProgress;
-  addtype.fns[21] = (void *)TightRopes_StoreProgress;
-  addtype.fns[22] = (void *)TightRopes_Reset;
-  addtype.fns[23] = (void *)TightRopes_ReserveBufferSpace;
-  addtype.fns[24] = (void *)TightRopes_Load;
-  addtype.fns[25] = NULL;
-  addtype.fns[26] = NULL;
-  addtype.fns[27] = (void *)TightRopes_AddLevelSfx;
+  addtype.fns.get_max_gizmos_fn = TightRopes_GetMaxGizmos;
+  addtype.fns.add_gizmos_fn = TightRopes_AddGizmos;
+  addtype.fns.early_update_fn = TightRopes_EarlyUpdate;
+  addtype.fns.late_update_fn = TightRopes_LateUpdate;
+  addtype.fns.draw_fn = TightRopes_Draw;
+  addtype.fns.panel_draw_fn = NULL;
+  addtype.fns.get_gizmo_name_fn = TightRope_GetGizmoName;
+  addtype.fns.get_output_fn = TightRope_GetOutput;
+  addtype.fns.get_output_name_fn = TightRope_GetOutputName;
+  addtype.fns.get_num_outputs_fn = TightRope_GetNumOutputs;
+  addtype.fns.activate_fn = TightRope_Activate;
+  addtype.fns.activate_rev_fn = NULL;
+  addtype.fns.set_visibility_fn = TightRope_SetVisibility;
+  addtype.fns.get_visibility_fn = NULL;
+  addtype.fns.get_pos_fn = NULL;
+  addtype.fns.using_special_fn = NULL;
+  addtype.fns.bolt_hit_plat_fn = NULL;
+  addtype.fns.get_best_bolt_target_fn = NULL;
+  addtype.fns.bolt_hit_fn = NULL;
+  addtype.fns.allocate_progress_data_fn = TightRopes_AllocateProgressData;
+  addtype.fns.clear_progress_fn = TightRopes_ClearProgress;
+  addtype.fns.store_progress_fn = TightRopes_StoreProgress;
+  addtype.fns.reset_fn = TightRopes_Reset;
+  addtype.fns.reserve_buffer_space_fn = TightRopes_ReserveBufferSpace;
+  addtype.fns.load_fn = TightRopes_Load;
+  addtype.fns.pre_load_fn = NULL;
+  addtype.fns.post_load_fn = NULL;
+  addtype.fns.add_level_sfx_fn = TightRopes_AddLevelSfx;
   return &addtype;
 }
