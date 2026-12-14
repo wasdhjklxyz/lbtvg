@@ -40,6 +40,12 @@ extern i32 NuAnimDataBitCountInitialized;
 
 extern u8 NuAnimDataBitCount[256];
 
+// from saga nu2api/nu3d/nu3d_includes.cpp
+static f32 nu2api_paused = 0.0f;
+
+// FUNCTION: LEGOBATMAN 0x0070a4c0
+void NuPause(i32 paused) { nu2api_paused = (f32)paused; }
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x0070a4d0
