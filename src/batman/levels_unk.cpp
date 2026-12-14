@@ -7,6 +7,20 @@
 #include <stddef.h>
 #include <string.h>
 
+struct TRENCHRUN_s {
+  GameObject_s *objects[3];
+  NUVEC position;
+  u8 reserved_0x18[8];
+};
+
+TRENCHRUN_s trenchrun;
+
+// from saga legoapi/world/levels/episodeIV.cpp
+// FUNCTION: LEGOBATMAN 0x0050a340
+void DeathStarBattleDReset(WORLDINFO_s *) {
+  memset(&trenchrun, 0, sizeof(trenchrun));
+}
+
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00512780
 static void NuMtxCopyInline(f32 *dst, f32 *src);
