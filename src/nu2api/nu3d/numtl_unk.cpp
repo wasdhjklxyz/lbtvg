@@ -3,7 +3,11 @@
 #include "../nucore/common.h"
 
 typedef struct numtl_s {
-  unsigned char pad0[0x2c0];
+  unsigned char pad0[0x1d0];
+  // NUSHADERMTLDESC shader is at 0xb4 (saga-pc nu2api/nu3d/numtl.h);
+  // animation_offsets sits at 0x11c inside it.
+  f32 animation_offsets[4][2]; // 0x1d0
+  unsigned char pad1[0x2c0 - 0x1f0];
   u16 version; // 0x2c0, bumped by NuMtlUpdate
   u16 filler5;
 } NUMTL;
@@ -261,6 +265,13 @@ void NuMtlAnimateShaderMtlTextures(f32 frame_time);
 void NuDisplayListAnimateMtls(f32 frame_time);
 
 extern f32 FrameMaterialAnimationSpeed;
+
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006efa40
+void NuMtlSetUVOffsetPS(NUMTL *mtl, u32 layer, f32 u, f32 v) {
+  mtl->animation_offsets[layer][0] = u;
+  mtl->animation_offsets[layer][1] = v;
+}
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 // FUNCTION: LEGOBATMAN 0x006efb50
