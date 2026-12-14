@@ -26,6 +26,9 @@ struct Unk0051e910 {
 
 extern i8 PcInputActionOrder[20];
 
+// FUNCTION: LEGOBATMAN 0x0051e240
+extern "C" i32 PcInput_GetFirstKeyboardPort(void) { return 10; }
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/PCInput.cpp
 // FUNCTION: LEGOBATMAN 0x0051e250
