@@ -122,6 +122,21 @@ extern i32 MenuSFX;
 // GLOBAL: LEGOBATMAN 0x0099e384
 extern i32 GameMenuLevel;
 
+// GLOBAL: LEGOBATMAN 0x0099e3ac
+extern void (*drawslotsfn)(f32, f32, i32, i32);
+
+// from saga-pc gameapi/gamemenuall.cpp
+// FUNCTION: LEGOBATMAN 0x006bf410
+void MenuInitialise(MENUFNINFO *menu_info, i32 menu_id_count,
+                    i32 language_count,
+                    void (*draw_save_slots_fn)(f32, f32, i32, i32),
+                    i32 is_fade_enabled, i32 is_shadow_enabled) {
+  MenuInitialiseEx(menu_info, menu_id_count, language_count, 0, is_fade_enabled,
+                   is_shadow_enabled);
+  if (draw_save_slots_fn != 0)
+    drawslotsfn = draw_save_slots_fn;
+}
+
 // from saga legoapi/menus/screens/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x006bf550
 void MenuReset(void) {
