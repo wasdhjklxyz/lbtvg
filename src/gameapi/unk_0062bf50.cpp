@@ -145,3 +145,18 @@ void Unk_InlineUser_unk_0062bf50(f32 *v, f32 a, i32 i) {
   v[0] = NuSinApprox(i);
   NuVec4Set(v, a, a, a, a);
 }
+
+// from saga legoapi/world/missions.cpp
+// FUNCTION: LEGOBATMAN 0x0062dbd0
+i32 Mission_CurrentState(MISSIONSYS *ms) {
+  if (ms == 0) {
+    ms = MissionSys;
+    if (ms == 0) {
+      return 0;
+    }
+  }
+  if (ms->active != 0 && ms->mission != 0) {
+    return (i32)ms->active;
+  }
+  return 0;
+}
