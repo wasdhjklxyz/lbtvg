@@ -9,6 +9,11 @@
 #  - title check: it becomes the squash commit's subject, "area: what".
 # GitHub blocks pull_request_target by default (2026-12-02): this file is
 # allowed under Settings > Actions > Policies.
+# Auto-merge is enabled with a GitHub App's token when the repo has variable
+# MERGE_APP_CLIENT_ID and secret MERGE_APP_PRIVATE_KEY (an App installed on
+# this repo only, Contents + Pull requests read/write). Its merges start the
+# push workflows (check, progress) and close `Closes #N` claims; the Actions
+# token's merges start nothing. Without the App it falls back to that token.
 name: pr
 
 on:
@@ -33,6 +38,15 @@ jobs:
       TITLE: ${{ github.event.pull_request.title }}
       BASE: ${{ github.event.pull_request.base.sha }}
     steps:
+      - id: app
+        if: ${{ vars.MERGE_APP_CLIENT_ID != '' }}
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.MERGE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.MERGE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
       - id: paths
         uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
         with:
@@ -60,8 +74,12 @@ jobs:
 
       - name: auto-merge
         if: ${{ !github.event.pull_request.draft && contains(steps.paths.outputs.all-labels, 'src-only') }}
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
         run: gh pr merge "$PR" --auto --squash
 
       - name: no auto-merge
         if: ${{ failure() || !contains(steps.paths.outputs.all-labels, 'src-only') }}
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
         run: gh pr merge "$PR" --disable-auto || true
