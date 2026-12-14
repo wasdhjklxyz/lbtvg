@@ -2,7 +2,8 @@
 """Progress: map and todo list, all derived from src/ annotations.
 
     tools/progress.py            print the summary (and refresh sizes.tsv if
-                                 orig/ has the exe; the pre-commit hook runs this)
+                                 orig/ has the exe; only this entry point writes
+                                 it: load() in make next/brief/new only reads)
     tools/progress.py --write [DIR]   also build the progress map into DIR
                                  (default build/site): site/ plus data.json
                                  and todo.md. CI publishes it to GitHub Pages
@@ -44,7 +45,9 @@ WEAK = ("order", "gapfill", "saga-pc-guess")
 SAGAPC_NAMES = ROOT / "tools/symbols/sagapc-names.csv"
 
 
-def load():
+def load(refresh=False):
+    """refresh: rewrite SIZES from the exe. Only progress.py's own run (make
+    progress, the pre-commit hook) asks for it; make next/brief/new read."""
     funcs = {}  # addr -> (size, ghidra name)
     for line in open(ROOT / "tools/symbols/functions.tsv"):
         if line.startswith("#"):
@@ -95,9 +98,10 @@ def load():
             while n and body[n - 1] in (0xCC, 0x90):
                 n -= 1
             funcs[a] = (n, "FUN_%08x" % a)
-        SIZES.write_text("# addr\tsize  (annotated functions ghidra missed; tools/progress.py "
-                         "writes this when orig/ has the exe)\n" +
-                         "".join(f"{a:08x}\t{funcs[a][0]}\n" for a in sorted(missing)))
+        if refresh:
+            SIZES.write_text("# addr\tsize  (annotated functions ghidra missed; tools/progress.py "
+                             "writes this when orig/ has the exe)\n" +
+                             "".join(f"{a:08x}\t{funcs[a][0]}\n" for a in sorted(missing)))
     elif missing:
         cached = {}
         if SIZES.exists():
@@ -447,7 +451,7 @@ def write_site(out, funcs, lib, names, state, saga, total, by, pct, claims):
 
 
 def main(argv):
-    funcs, lib, names, state = load()
+    funcs, lib, names, state = load(refresh=True)
     total, by, pct = summary(funcs, lib, state)
     print(f"{by[MATCHED][0]} functions matched, {by[MATCHED][1]:,} / {total:,} bytes of game code "
           f"({pct:.2f}%); {by[STUB][0]} stubs; {by[NAMED][0]} named todo; {by[UNKNOWN][0]} unnamed todo.")
