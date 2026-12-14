@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include <windows.h>
 
 // FUNCTION: LEGOBATMAN 0x0067aeb0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -70,6 +71,20 @@ i32 saveloadCheckSlotsUsed(void) {
     }
   }
   return used;
+}
+
+static i32 statuswait;
+
+static i32 savetimer;
+
+// from saga-pc nu2api/socksysall.c
+// FUNCTION: LEGOBATMAN 0x0067b680
+void saveloadASCallEachFrame(void) {
+  if (statuswait != 0 && (i32)(GetTickCount() - savetimer) > 1000) {
+    statuswait = 0;
+    saveload_getinfo();
+    saveload_status = 1;
+  }
 }
 
 // from saga-pc nu2api/socksysall.c
