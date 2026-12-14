@@ -130,6 +130,11 @@ i32 PCGraphicsEffectTextureHeight(UnkGraphicsRenderTexture *texture) {
   return texture->height;
 }
 
+// FUNCTION: LEGOBATMAN 0x006e4950
+i32 PCGraphicsEffectTextureMipCount(UnkGraphicsRenderTexture *texture) {
+  return texture->mip_count;
+}
+
 // FUNCTION: LEGOBATMAN 0x006e5160
 u32 *PCGraphicsEffectTextureSampler(UnkGraphicsRenderTexture *texture) {
   return &texture->flags;
