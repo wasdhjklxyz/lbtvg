@@ -2,6 +2,7 @@
 // (0x004556b0..0x004717b0).
 
 #include "../gameapi/ai/aisys_unk.h"
+#include "../gameapi/gizmo_unk.h"
 #include "../nu2api/nucore/nulist.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numusic/numusic_unk.h"
@@ -1927,10 +1928,6 @@ struct SetPathAISys_s {
 void AISysCharacterSetPath(void *ai, SetPathAIPath_s *path);
 void AISysGetCharacterPathPos(AISYS_s *sys, GameObject_s *obj, void *ai, i32 a,
                               i32 b);
-
-struct GIZMO_s {
-  void *object; // 0x00
-};
 
 GIZMO_s *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name);
 // GLOBAL: LEGOBATMAN 0x0095fc30

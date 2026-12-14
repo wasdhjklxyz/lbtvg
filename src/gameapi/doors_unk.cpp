@@ -5,6 +5,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "gizmo_unk.h"
 #include <stddef.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -531,10 +532,6 @@ void Minicam_AddSubtitle(const MINICAM_ADDSUBTITLE_s *add) {
     Minicam.subtitle_count++;
   }
 }
-
-typedef struct GIZMO_s {
-  void *object;
-} GIZMO;
 
 typedef struct ADDGIZMOTYPE_s {
   char *name;        // 0x00

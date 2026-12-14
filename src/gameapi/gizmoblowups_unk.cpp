@@ -6,6 +6,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gizmo_unk.h"
 #include <string.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -113,10 +114,6 @@ struct GIZMOBLOWUP_s {
   u16 torpedo_type : 3; // 0x126
   f32 scale;            // 0x128
 };
-
-typedef struct GIZMO_s {
-  void *object;
-} GIZMO;
 
 // GLOBAL: LEGOBATMAN 0x009696f0
 extern numtx_s numtx_identity;

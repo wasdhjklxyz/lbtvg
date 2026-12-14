@@ -1,6 +1,7 @@
 // batman/unk_00608b00.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/gizmo_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -79,10 +80,6 @@ typedef struct PUSHBLOCKPROGRESS_s {
   u32 f18[1];         // 0x18, stored bits
   nuvec_s pos[3][16]; // 0x1c, block then its parts
 } PUSHBLOCKPROGRESS;
-
-typedef struct GIZMO_s {
-  void *object;
-} GIZMO;
 
 typedef struct ADDGIZMOTYPE_s {
   char *name;        // 0x00

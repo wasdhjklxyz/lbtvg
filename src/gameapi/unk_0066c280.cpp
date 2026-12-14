@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gizmo_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x0066c280
 static f32 NuFabs(f32 f);
@@ -57,10 +58,6 @@ typedef struct TELEPORTPROGRESS_s {
   u32 enabled[1]; // 0x00
   u32 visible[1]; // 0x04
 } TELEPORTPROGRESS;
-
-typedef struct GIZMO_s {
-  void *object;
-} GIZMO;
 
 typedef struct ADDGIZMOTYPE_s {
   char *name;        // 0x00

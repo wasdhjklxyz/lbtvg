@@ -6,6 +6,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gizmo_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0063ae60
@@ -204,10 +205,6 @@ typedef struct GIZDIGPROGRESS_s {
   u32 a30[4];     // 0x30, flags bit 12
   u32 a40[4];     // 0x40, flags bit 15
 } GIZDIGPROGRESS;
-
-typedef struct GIZMO_s {
-  void *object;
-} GIZMO;
 
 typedef struct ADDGIZMOTYPE_s {
   char *name;        // 0x00

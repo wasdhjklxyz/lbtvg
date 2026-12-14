@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gizmo_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x00629750
 static f32 NuSinApprox(i32 angle);
@@ -58,10 +59,6 @@ typedef struct SECURITYDOORPROGRESS_s {
   u32 active[1];  // 0x04
   u32 open[1];    // 0x08
 } SECURITYDOORPROGRESS;
-
-typedef struct GIZMO_s {
-  void *object;
-} GIZMO;
 
 typedef struct ADDGIZMOTYPE_s {
   char *name;        // 0x00

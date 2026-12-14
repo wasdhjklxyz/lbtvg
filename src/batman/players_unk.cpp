@@ -2,6 +2,7 @@
 // legoapi/characters/core/players.cpp.
 
 #include "../gameapi/ai/aisys_unk.h"
+#include "../gameapi/gizmo_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -351,13 +352,6 @@ void RegisterGizmoTypes(variptr_u *buffer, variptr_u *buffer_end,
   }
 }
 
-typedef struct GIZMO_s {
-  void *object; // 0x00
-  u16 unk4;     // 0x04
-  u8 type_id;   // 0x06
-  u8 pad7;
-} GIZMO;
-
 typedef struct GIZMOSET_s {
   GIZMOTYPE *type; // 0x00
   i32 count;       // 0x04
@@ -589,7 +583,7 @@ GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object) {
       if (gizmo != NULL) {
         if (object != NULL)
           gizmo->object = object;
-        gizmo->unk4 = 0;
+        gizmo->user_index = 0;
         gizmo->type_id = (u8)type_id;
         set->count++;
         return gizmo;

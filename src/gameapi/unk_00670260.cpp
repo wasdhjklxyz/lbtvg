@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gizmo_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x00670260
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -48,10 +49,6 @@ typedef struct MINICUT_s {
   f32 f28;  // 0x28
   f32 f2c;  // 0x2c
 } MINICUT;
-
-typedef struct GIZMO_s {
-  void *object;
-} GIZMO;
 
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 int sprintf(char *buf, const char *fmt, ...);
