@@ -4,6 +4,7 @@
 #include "../gameapi/ai/aisys_unk.h"
 #include "../nu2api/nucore/nulist.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numusic/numusic_unk.h"
 #include "worldinfo_unk.h"
 #include <string.h>
 
@@ -4543,12 +4544,6 @@ i32 Action_SetLoopingSfx(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   }
   return 1;
 }
-
-struct NuMusic {
-  i32 GetTrackHandle(u32 type, const char *name);
-  void SelectTrackByHandle(u32 type, i32 handle);
-  void PlayTrack(u32 type);
-};
 
 extern NuMusic music_man;
 
