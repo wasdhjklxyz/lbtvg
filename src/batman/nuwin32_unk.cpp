@@ -21,7 +21,7 @@ extern i32 g_nuWin32Unk009d10cc;
 extern void *g_nuWin32Unk009d109c[];
 
 // FUNCTION: LEGOBATMAN 0x005261a0
-extern "C" void _NuIsRenderingPossible() {}
+extern "C" void NuIsRenderingPossible() {}
 
 // FUNCTION: LEGOBATMAN 0x00526230
 extern "C" void NuWin32SetDFS(i32 index) {
