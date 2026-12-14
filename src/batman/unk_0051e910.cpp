@@ -65,11 +65,17 @@ extern InputRemapClass *g_inputRemap; // 0x009cfaf4, declared again further down
 struct Unk0051ee50MouseRuntime {
   u8 pad[0x632c];
   f32 position_x;
+  f32 position_y;
 };
 
 // FUNCTION: LEGOBATMAN 0x0051ee50
 extern "C" f32 PcInputMouseX(void) {
   return ((Unk0051ee50MouseRuntime *)g_inputRemap)->position_x;
+}
+
+// FUNCTION: LEGOBATMAN 0x0051ee60
+extern "C" f32 PcInputMouseY(void) {
+  return ((Unk0051ee50MouseRuntime *)g_inputRemap)->position_y;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -222,6 +228,13 @@ extern "C" void PcInputSeekFloat(f32 *value, f32 target, f32 rate) {
   *value += target;
 }
 
+// from saga-pc nu2api/PCInput.cpp; captured_port at runtime offset 0x6608
+// (PCInput.h)
+// FUNCTION: LEGOBATMAN 0x0051f8f0
+extern "C" i32 PcInputCapturedPort(void) {
+  return *(i32 *)((u8 *)g_inputRemap + 0x6608);
+}
+
 // from saga-pc nu2api/PCInput.cpp
 // FUNCTION: LEGOBATMAN 0x0051fb20
 extern "C" i32 NuKeyGet(u32 *modifiers) {
@@ -268,6 +281,13 @@ i32 NuKeyboard_db(i32 key) {
   }
   return 0;
 }
+
+// GLOBAL: LEGOBATMAN 0x009d01a8
+extern u8 PcPressedScanCodes[256];
+
+// from saga-pc nu2api/PCInput.cpp
+// FUNCTION: LEGOBATMAN 0x0051ff50
+extern "C" void PcKeyUp(i32 scan_code) { PcPressedScanCodes[scan_code] = 0; }
 
 // FUNCTION: LEGOBATMAN 0x00522550
 extern "C" i32 NuPadGetDeadzoneByPortPS(i32 port) {

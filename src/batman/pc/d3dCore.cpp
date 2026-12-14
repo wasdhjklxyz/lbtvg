@@ -269,6 +269,24 @@ u16 PC_EFFECT_SURFACE::GetWidth() { return width; }
 // FUNCTION: LEGOBATMAN 0x0052a310
 u16 PC_EFFECT_SURFACE::GetHeight() { return height; }
 
+// TCS layout, from saga-pc nu2api/nuwin32/d3dCore.h; only the field the
+// getter below reads is kept (full struct starts the CD3DCore globals).
+typedef struct PC_DEVICE_BACKEND { // size 0x700
+  u8 pad00[0x638];                 // 0x000
+  i32 multisample_index;           // 0x638
+
+  u32 GetMultisampleType();
+} PC_DEVICE_BACKEND;
+
+// GLOBAL: LEGOBATMAN 0x0094e040
+extern u32 PCGraphicsMultisampleTypes[5];
+
+// from saga-pc nu2api/nuwin32/d3dCore.cpp
+// FUNCTION: LEGOBATMAN 0x0052abd0
+u32 PC_DEVICE_BACKEND::GetMultisampleType() {
+  return PCGraphicsMultisampleTypes[multisample_index];
+}
+
 // FUNCTION: LEGOBATMAN 0x0052c0a0
 void CD3DCore::PreInitialize() {
   d3d = Direct3DCreate9(D3D_SDK_VERSION);
