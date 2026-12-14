@@ -35,14 +35,16 @@ typedef struct SOCK_s {
   f32 mid_force_inner_radius; // 0x074, saga-pc socksys.h
   f32 mid_force_outer_radius; // 0x078, saga-pc socksys.h
   u8 pad_7c[0x090 - 0x07c];
-  f32 camera_position_seek;  // 0x090
-  f32 camera_angle_seek;     // 0x094
-  u8 pad1[0x04];             // 0x098
-  f32 camera_local_x_ratio;  // 0x09c
-  f32 camera_vertical_ratio; // 0x0a0
-  f32 camera_lateral_ratio;  // 0x0a4
-  u8 pad2[0x0b8 - 0x0a8];
-  f32 camera_arena_blend[3]; // 0x0b8, saga-pc socksys.h NUVEC
+  f32 camera_position_seek;   // 0x090
+  f32 camera_angle_seek;      // 0x094
+  u8 pad1[0x04];              // 0x098
+  f32 camera_local_x_ratio;   // 0x09c
+  f32 camera_vertical_ratio;  // 0x0a0
+  f32 camera_lateral_ratio;   // 0x0a4
+  f32 camera_arena_offset[3]; // 0x0a8, saga-pc socksys.h NUVEC
+                              // camera_arena_offset
+  f32 camera_rail_offset;     // 0x0b4, saga-pc socksys.h
+  f32 camera_arena_blend[3];  // 0x0b8, saga-pc socksys.h NUVEC
   u8 pad3[0x184 - 0x0c4];
 } SOCK;
 
@@ -183,6 +185,14 @@ void SockParCamLateralRatio(NUFPAR *parser, void *) {
   const f32 ratio = NuFParGetFloat(parser);
   sockpar_sock->camera_local_x_ratio = ratio;
   sockpar_sock->camera_lateral_ratio = ratio;
+}
+
+// from saga-pc nu2api/socksysall.c (exact there, same size)
+// FUNCTION: LEGOBATMAN 0x00680410
+void SockParCamOffset(NUFPAR *parser, void *) {
+  sockpar_sock->camera_arena_offset[0] = NuFParGetFloat(parser);
+  sockpar_sock->camera_arena_offset[1] = NuFParGetFloat(parser);
+  sockpar_sock->camera_arena_offset[2] = NuFParGetFloat(parser);
 }
 
 // from saga-pc nu2api/socksysall.c (exact there, same size)
