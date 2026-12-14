@@ -4,6 +4,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameobject_unk.h"
+#include "gizmo_unk.h"
 #include <stdio.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -189,12 +190,6 @@ typedef struct GRAPPLEPROGRESS_s {
   u32 active[1];  // 0x00
   u32 visible[1]; // 0x04
 } GRAPPLEPROGRESS;
-
-typedef struct GIZMO_s {
-  void *object;
-  u8 pad4[2];
-  u8 type_id; // 0x06
-} GIZMO;
 
 typedef struct ADDGIZMOTYPE_s {
   char *name;        // 0x00

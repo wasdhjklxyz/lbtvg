@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gizmo_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x006763d0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -48,10 +49,6 @@ typedef struct PUZZLEPROGRESS_s {
   u32 active[1];  // 0x00
   u32 visible[1]; // 0x04
 } PUZZLEPROGRESS;
-
-typedef struct GIZMO_s {
-  void *object;
-} GIZMO;
 
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);

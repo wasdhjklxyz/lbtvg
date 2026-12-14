@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gizmo_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x005b6c50
 static f32 NuSinApprox(i32 angle);
@@ -127,10 +128,6 @@ typedef struct OBSTACLETRIGGER_s {
   i32 type;     // 0x00
   nuvec_s *pos; // 0x04
 } OBSTACLETRIGGER;
-
-typedef struct GIZMO_s {
-  void *object;
-} GIZMO;
 
 typedef struct ADDGIZMOTYPE_s {
   char *name;        // 0x00

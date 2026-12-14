@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gizmo_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x005caa40
 static f32 NuFabs(f32 f);
@@ -98,10 +99,6 @@ typedef struct GIZBUILDITPROGRESS_s {
   u32 b9[2];       // 0x18
   u8 built[0x40];  // 0x20
 } GIZBUILDITPROGRESS;
-
-typedef struct GIZMO_s {
-  void *object;
-} GIZMO;
 
 typedef struct ADDGIZMOTYPE_s {
   char *name;        // 0x00

@@ -4,6 +4,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gizmo_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x005b2df0
@@ -111,12 +112,6 @@ typedef struct SPINNER_s {
 typedef struct SPINNERPROGRESS_s {
   u8 data[0x100];
 } SPINNERPROGRESS;
-
-typedef struct GIZMO_s {
-  void *object; // 0x00
-  u8 pad4[2];
-  u8 type_id; // 0x06
-} GIZMO;
 
 typedef struct ADDGIZMOTYPE_s {
   char *name;        // 0x00

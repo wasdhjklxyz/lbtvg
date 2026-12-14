@@ -1,5 +1,6 @@
 // batman/, file unknown: gizmo flow actions (0x00483e20).
 
+#include "../gameapi/gizmo_unk.h"
 #include "../nu2api/nucore/nustring.h"
 
 struct GIZFLOW_s;
@@ -16,10 +17,6 @@ struct GIZOBSTACLE_s {
   u32 stay_open : 1; // 0xc8 bit 13
   u32 stay_shut : 1; // 0xc8 bit 14
   u32 flags_c8_hi : 17;
-};
-
-struct GIZMO_s {
-  void *object; // 0x00
 };
 
 // GLOBAL: LEGOBATMAN 0x0095ff24

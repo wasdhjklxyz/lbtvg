@@ -1,5 +1,6 @@
 // batman/radio_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "../gameapi/gizmo_unk.h"
 #include "../gameapi/sfx_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -37,10 +38,6 @@ typedef struct RADIOBLOWUP_s {
   u8 pada4[0xfe - 0xa4];
   char name[1]; // 0xfe
 } RADIOBLOWUP;
-
-typedef struct GIZMO_s {
-  void *object;
-} GIZMO;
 
 typedef struct RADIO_s {
   RADIOBLOWUP *blowup; // 0x00

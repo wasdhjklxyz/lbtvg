@@ -4,6 +4,7 @@
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
+#include "gizmo_unk.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -85,10 +86,6 @@ typedef struct GIZTURRETPROGRESS_s {
   u32 a28[2];     // 0x28
   u8 shots[0x40]; // 0x30
 } GIZTURRETPROGRESS;
-
-typedef struct GIZMO_s {
-  void *object;
-} GIZMO;
 
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);

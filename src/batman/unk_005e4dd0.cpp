@@ -2,6 +2,7 @@
 // The rest of this TU is the Mac's Tubes file (Tubes_Load ..
 // Tubes_RegisterGizmo 0x5e5d70); callbacks named by their RegisterGizmo slot.
 
+#include "../gameapi/gizmo_unk.h"
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
@@ -31,10 +32,6 @@ typedef struct TUBEPROGRESS_s {
   u32 visible[1]; // 0x00
   u32 active[1];  // 0x04
 } TUBEPROGRESS;
-
-typedef struct GIZMO_s {
-  void *object;
-} GIZMO;
 
 i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);

@@ -1,6 +1,7 @@
 // batman/unk_004916c0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/gizmo_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -36,10 +37,6 @@ typedef struct GIZTORPMACHINESYS_s {
   i32 count;                // 0x04
   f32 f8;                   // 0x08
 } GIZTORPMACHINESYS;
-
-typedef struct GIZMO_s {
-  void *object;
-} GIZMO;
 
 typedef struct GTLEVEL_s {
   u8 pad0[0x116];

@@ -2,6 +2,7 @@
 // (0x0044da30..0x00452120).
 
 #include "../gameapi/ai/aisys_unk.h"
+#include "../gameapi/gizmo_unk.h"
 #include "../nu2api/nucore/nulist.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -227,10 +228,6 @@ extern i32 g_unk0093b108;
 
 // AIProcessor gizmo callbacks (RegisterGizmo 0x449e50, prefix "ai_"): one
 // gizmo per level script processor.
-
-struct GIZMO_s {
-  void *object;
-};
 
 typedef struct AIPROCESSORGIZMO_s {
   u8 pad0[0x60];

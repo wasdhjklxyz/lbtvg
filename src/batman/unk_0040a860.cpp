@@ -1,6 +1,7 @@
 // batman/unk_0040a860.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/gizmo_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -59,10 +60,6 @@ typedef struct ATTRACTOPROGRESS_s {
   u32 active[1];  // 0x24
   u32 filled[1];  // 0x28
 } ATTRACTOPROGRESS;
-
-typedef struct GIZMO_s {
-  void *object;
-} GIZMO;
 
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 

@@ -2,6 +2,7 @@
 // The rest of this TU is the Mac's Techno file (.. Technos_RegisterGizmo
 // 0x5a82d0); callbacks named by their RegisterGizmo slot.
 
+#include "../gameapi/gizmo_unk.h"
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
@@ -36,10 +37,6 @@ typedef struct TECHNOPROGRESS_s {
   u32 visible[1]; // 0x04
   u32 done[1];    // 0x08
 } TECHNOPROGRESS;
-
-typedef struct GIZMO_s {
-  void *object;
-} GIZMO;
 
 i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);

@@ -1,6 +1,7 @@
 // batman/unk_00485150.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/gizmo_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
@@ -49,10 +50,6 @@ typedef struct GIZBOMBGENPROGRESS_s {
   u32 active_masks[3];  // 0x00
   u32 visible_masks[3]; // 0x0c
 } GIZBOMBGENPROGRESS;
-
-typedef struct GIZMO_s {
-  void *object;
-} GIZMO;
 
 typedef struct GIZMOSYS_s GIZMOSYS;
 
