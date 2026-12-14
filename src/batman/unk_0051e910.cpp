@@ -235,6 +235,21 @@ extern "C" i32 NuKeyboard(i32 key) {
   return (i8)g_nuKeyboardPages[g_nuKeyboardPageIndex * 0x100 + key];
 }
 
+// from saga-pc nu2api/PCInput.cpp
+class InputRemapClass;
+extern InputRemapClass
+    *g_inputRemap; // defined in pcsettingsmanager_unk.cpp, 0x009cfaf4
+
+// FUNCTION: LEGOBATMAN 0x00522550
+extern "C" i32 NuPadGetDeadzoneByPortPS(i32 port) {
+  if ((u32)(port - 10) <= 3) {
+    return 0;
+  }
+  // g_inputRemap points at the PC_INPUT_RUNTIME (saga-pc nu2api/PCInput.h):
+  // devices[14] at 0x4e34, stride 0x17c, deadzone (u8) at 0x1c => 0x4e50.
+  return ((u8 *)g_inputRemap)[(u32)port * 0x17c + 0x4e50];
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/PCInput.cpp
 // FUNCTION: LEGOBATMAN 0x00522670
