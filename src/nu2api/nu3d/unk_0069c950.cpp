@@ -15,6 +15,28 @@ extern const f64 TerrainScanMargin10;
 
 extern f32 PCShaderWaterThetaStep;
 
+struct nushaderobjectbase_s {
+  i32 field0;
+  i32 field1;
+  u32 key;
+  i32 field3;
+};
+typedef struct nushaderobjectbase_s NUSHADEROBJECTBASE;
+
+// from saga nu2api/nu3d/nushaderobjectbase.cpp
+// FUNCTION: LEGOBATMAN 0x0069c9c0
+void NuShaderObjectBaseDestroy(NUSHADEROBJECTBASE *shader) {
+  shader->field1 = 0;
+}
+
+// from saga-pc nu2api/nushaderobjectbase.cpp
+// FUNCTION: LEGOBATMAN 0x0069c9d0
+void NuShaderObjectBaseInit(NUSHADEROBJECTBASE *shader, const u32 *key,
+                            i32 index) {
+  shader->key = *key;
+  shader->field0 = index;
+}
+
 // from saga-pc nu2api/nushaderobjectbase.cpp
 // FUNCTION: LEGOBATMAN 0x0069ca10
 extern "C" void NuShaderObjectBaseSetWaterSpeed(f32 speed) {
