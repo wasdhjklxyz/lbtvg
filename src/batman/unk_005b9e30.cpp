@@ -602,7 +602,7 @@ i32 Levers_UpdateHint(void *hint) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009f7a44
-extern nuvec_s g_unk009f7a44;
+extern "C" nuvec_s ShadNorm; // C data in terrain.c (Mac: _ShadNorm)
 
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
@@ -631,7 +631,7 @@ static void Lever_NewPos(LEVER *lever, nuvec_s *pos) {
   lever->v4c.y = GameShadow(NULL, &p, 0.2f, -1);
   if (lever->v4c.y != 2000000.0) {
     lever->v4c.y += 0.005f;
-    FindAnglesZX(&g_unk009f7a44, &lever->s90, &lever->s92);
+    FindAnglesZX(&ShadNorm, &lever->s90, &lever->s92);
   }
   NuMtxSetRotationY((numtx_s *)lever, lever->rot_y);
   NuMtxTranslate((numtx_s *)lever, &lever->pos68);
@@ -710,7 +710,7 @@ void Levers_Update(void *world_ptr, void *unused, f32 dt) {
       lever->v4c.y = GameShadow(NULL, &p, 0.25f, -1);
       if (lever->v4c.y != 2000000.0) {
         lever->v4c.y += 0.005f;
-        FindAnglesZX(&g_unk009f7a44, &lever->s90, &lever->s92);
+        FindAnglesZX(&ShadNorm, &lever->s90, &lever->s92);
       }
     }
     if (lever->being_pulled || (lever->state & 0x1800)) {

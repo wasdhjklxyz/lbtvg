@@ -392,7 +392,7 @@ struct PICKUPLEVELLIST_s {
 // GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
 // GLOBAL: LEGOBATMAN 0x009f7a44
-extern nuvec_s g_unk009f7a44;
+extern "C" nuvec_s ShadNorm; // C data in terrain.c (Mac: _ShadNorm)
 // GLOBAL: LEGOBATMAN 0x00ab0898
 extern i32 SuperStory;
 // GLOBAL: LEGOBATMAN 0x00aca8fc
@@ -429,7 +429,7 @@ static void GizmoPickup_Init(WORLDINFO_s *world,
     if (pickup->position.y <= y)
       pickup->shadow_y = 2000000.0f;
     else
-      FindAnglesZX(&g_unk009f7a44, &pickup->rot_x, &pickup->rot_z);
+      FindAnglesZX(&ShadNorm, &pickup->rot_x, &pickup->rot_z);
   }
   pickup->state = (pickup->state & ~0x18) | 7;
   if (GizmoPickupSys->types[pickup->type_index].variants > 0)
