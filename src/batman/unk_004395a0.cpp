@@ -189,3 +189,21 @@ void Unk_InlineUser_004395a0(f32 *v, f32 a, i32 i) {
   v[1] = NuCosApprox(i);
   NuVec4Set(v, a, a, a, a);
 }
+
+// from saga-pc legogame/game_deb.cpp (defined in gameapi/utilities_unk.cpp:
+// temp_xrot 0xaa0560, temp_yrot 0xab0568)
+extern u16 temp_xrot;
+extern u16 temp_yrot;
+void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
+void NuMtxSetRotationX(numtx_s *m, i32 a);
+void NuMtxRotateY(numtx_s *m, i32 a);
+void NuMtxTranslate(numtx_s *m, nuvec_s *v);
+
+// FUNCTION: LEGOBATMAN 0x00439f80
+void BuildRippleMtx(numtx_s *matrix, nuvec_s *normal, nuvec_s *position, u16,
+                    u16) {
+  FindAnglesXY(normal, NULL, NULL);
+  NuMtxSetRotationX(matrix, temp_xrot);
+  NuMtxRotateY(matrix, temp_yrot);
+  NuMtxTranslate(matrix, position);
+}
