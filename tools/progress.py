@@ -26,7 +26,7 @@ Inputs (all tracked, so this works on a fresh clone, without the exe):
 
 Library functions (FID/EH-named by ghidra) are excluded from the denominator.
 """
-import bisect, csv, json, re, shutil, subprocess, sys
+import bisect, csv, json, os, re, shutil, subprocess, sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -34,7 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TEXT_LO, TEXT_HI = 0x00401000, 0x0073C8FB  # game region of .text (docs/recon.md)
 REPO = "wasdhjklxyz/lbtvg"  # claims live here, also for forks
 ANNOT = re.compile(r"//\s*(FUNCTION|STUB|SYNTHETIC):\s*LEGOBATMAN\s+0x([0-9a-fA-F]+)")
-EXE = ROOT / "orig/LEGOBatman.exe"
+EXE = Path(os.environ.get("EXE", ROOT / "orig/LEGOBatman.exe"))
 SIZES = ROOT / "tools/symbols/sizes.tsv"
 FUZZY = ROOT / "tools/symbols/fuzzy.tsv"
 
