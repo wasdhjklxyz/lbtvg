@@ -224,6 +224,17 @@ extern "C" i32 NuKeyGet(u32 *modifiers) {
 // FUNCTION: LEGOBATMAN 0x0051fb80
 extern "C" void NuKeyFlush(void) { PcKeyQueueHead = PcKeyQueueTail; }
 
+// GLOBAL: LEGOBATMAN 0x009cfb50
+extern u8 g_nuKeyboardPages[0x200];
+// GLOBAL: LEGOBATMAN 0x009cff51
+extern i8 g_nuKeyboardPageIndex;
+
+// from saga-pc nu2api/PCInput.cpp
+// FUNCTION: LEGOBATMAN 0x0051fe00
+extern "C" i32 NuKeyboard(i32 key) {
+  return (i8)g_nuKeyboardPages[g_nuKeyboardPageIndex * 0x100 + key];
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/PCInput.cpp
 // FUNCTION: LEGOBATMAN 0x00522670
