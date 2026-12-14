@@ -19,6 +19,30 @@ static i32 NuFadeMaxDataPC;
 
 extern i32 NuFadeObjDataIndex;
 
+// size 0x40, saga-pc nu2api/nuobject.h PC_NUFADEGROUP (only active matters
+// here)
+typedef struct PC_NUFADEGROUP_s {
+  i16 active;            // 0x00
+  u8 pad02[0x40 - 0x02]; // 0x02
+} PC_NUFADEGROUP;
+
+extern PC_NUFADEGROUP *NuFadeObjGroup;
+
+static i32 NuFadeMaxGroupsPC;
+
+// from saga-pc nu2api/nuobject.c
+// FUNCTION: LEGOBATMAN 0x0067b880
+PC_NUFADEGROUP *NuFadeObjAllocateGrp(void) {
+  i32 index;
+  for (index = 0; index < NuFadeMaxGroupsPC; ++index) {
+    if (!NuFadeObjGroup[index].active) {
+      NuFadeObjGroup[index].active = 1;
+      return &NuFadeObjGroup[index];
+    }
+  }
+  return NULL;
+}
+
 // from saga-pc nu2api/nuobject.c
 // FUNCTION: LEGOBATMAN 0x0067b8d0
 i16 *NuFadeObjAllocData(i32 count) {
