@@ -65,11 +65,17 @@ extern InputRemapClass *g_inputRemap; // 0x009cfaf4, declared again further down
 struct Unk0051ee50MouseRuntime {
   u8 pad[0x632c];
   f32 position_x;
+  f32 position_y;
 };
 
 // FUNCTION: LEGOBATMAN 0x0051ee50
 extern "C" f32 PcInputMouseX(void) {
   return ((Unk0051ee50MouseRuntime *)g_inputRemap)->position_x;
+}
+
+// FUNCTION: LEGOBATMAN 0x0051ee60
+extern "C" f32 PcInputMouseY(void) {
+  return ((Unk0051ee50MouseRuntime *)g_inputRemap)->position_y;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
