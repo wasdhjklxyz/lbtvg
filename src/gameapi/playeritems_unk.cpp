@@ -6,7 +6,13 @@
 #include "area_unk.h"
 #include <string.h>
 
-struct PLAYERITEMTYPESYS_s;
+struct PLAYERITEMTYPE_s;
+
+// Types are 0x118 bytes each.
+struct PLAYERITEMTYPESYS_s {
+  u8 *types; // 0x00
+  i32 count; // 0x04
+};
 
 // GLOBAL: LEGOBATMAN 0x00ac9ff0
 extern PLAYERITEMTYPESYS_s *PlayerItemTypeSys;
@@ -16,6 +22,35 @@ static void Unk005ed990(...) {}
 PLAYERITEMTYPESYS_s *PlayerItemTypeSys_Load(char *file, nugscn_s *scene,
                                             variptr_u *buffer,
                                             variptr_u *buffer_end);
+
+// GLOBAL: LEGOBATMAN 0x009629c4
+extern i32 g_unk009629c4;
+extern AREADATA *ADataList;
+
+// FUNCTION: LEGOBATMAN 0x005ee1a0
+PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix) {
+  if (ix < 0) {
+    return 0;
+  }
+  PLAYERITEMTYPESYS_s *global = PlayerItemTypeSys;
+  if (g_unk009629c4 != -1) {
+    PLAYERITEMTYPESYS_s *area =
+        *(PLAYERITEMTYPESYS_s **)((u8 *)&ADataList[g_unk009629c4] + 0xb0);
+    if (area != 0) {
+      i32 local = ix;
+      if (global != 0) {
+        local -= global->count;
+      }
+      if (local >= 0 && local < area->count) {
+        return (PLAYERITEMTYPE_s *)(area->types + local * 0x118);
+      }
+    }
+  }
+  if (global != 0 && ix < global->count) {
+    return (PLAYERITEMTYPE_s *)(global->types + ix * 0x118);
+  }
+  return 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x005f0250
 void PlayerItemTypeSys_LoadGlobal(char *file, nugscn_s *scene,
