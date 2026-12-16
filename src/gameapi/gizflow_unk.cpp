@@ -169,6 +169,23 @@ typedef struct GIZFLOW {     // size 0x10
 
 extern TIMER GameTimer;
 
+// FUNCTION: LEGOBATMAN 0x006536c0
+i32 LoopCountLoopingInputsEx(FLOWBOX *root, FLOWBOX *box, i32 count,
+                             u8 checksum) {
+  if (box == root) {
+    box->loop_checksum--;
+    return count + 1;
+  }
+  for (i32 i = 0; i < box->child_count; i++) {
+    FLOWBOX *child = box->children[i];
+    if (child->loop_checksum != checksum) {
+      child->loop_checksum = checksum;
+      count = LoopCountLoopingInputsEx(root, box->children[i], count, checksum);
+    }
+  }
+  return count;
+}
+
 // from saga-pc legoapi/gizflow.cpp
 // FUNCTION: LEGOBATMAN 0x00653ce0
 void PerformActionFlowBox(GIZFLOW *system, FLOWBOX *box) {
