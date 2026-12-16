@@ -73,6 +73,28 @@ void FUN_0051fd10(i32 unk);
 extern i32 g_shadowMethod;
 extern i32 g_menuShadowsLocked;
 
+// GLOBAL: LEGOBATMAN 0x009d0f08
+extern i32 g_menuMultisampleMode;
+// GLOBAL: LEGOBATMAN 0x009d0f0c
+extern u8 g_menuMultisampleAvailable;
+// GLOBAL: LEGOBATMAN 0x009d0f10
+extern i32 g_menuMultisampleLevels[5];
+
+// FUNCTION: LEGOBATMAN 0x006bf160
+i32 MenuCanChangeMultisample(void) {
+  i32 i;
+  for (i = 0; i != 5; i++) {
+    if (i != 0 && g_menuMultisampleAvailable != 0 &&
+        g_menuMultisampleLevels[i] != -1) {
+      if (g_menuMultisampleMode == 6) {
+        break;
+      }
+      return 1;
+    }
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x006bf1a0
 i32 MenuCanChangeShadows(void) {
   return g_menuShadowsLocked == 0 || g_shadowMethod == 1;
