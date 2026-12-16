@@ -285,6 +285,22 @@ void PC_CONTROL_SCREEN::ClearTextKeys(void) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x00405b10
+i32 PC_CONTROL_SCREEN::CountPlayerRows(PC_CONTROL_ROW *row) {
+  i32 count = 0;
+  PC_CONTROL_ITEM *item = row->items;
+  i32 n = row->count;
+  for (i32 i = 0; i < n; i++, item++) {
+    if (item->kind == 2 || item->kind == 0) {
+      u8 flags = item->flags;
+      if (!(flags & 0x20) || !(flags & 0x40)) {
+        count++;
+      }
+    }
+  }
+  return count;
+}
+
 // FUNCTION: LEGOBATMAN 0x00405c80
 i32 PC_CtrlConfigGetPlayerPort(i32 player) {
   if (player < 0)

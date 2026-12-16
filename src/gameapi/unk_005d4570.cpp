@@ -71,6 +71,23 @@ i32 Hint_CurrentId(void) {
   return hintsys.active_hint != NULL ? hintsys.active_hint->id : -1;
 }
 
+// FUNCTION: LEGOBATMAN 0x005d4770
+HINT *Hint_FindHint(i32 id) {
+  HINT *h;
+  if (id != -1) {
+    h = hintsys.hints;
+    if (h != NULL) {
+      while (h->id != -1) {
+        if (h->id == id) {
+          return h;
+        }
+        h++;
+      }
+    }
+  }
+  return NULL;
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/hint.cpp
 // FUNCTION: LEGOBATMAN 0x005d4d70

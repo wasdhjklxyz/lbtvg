@@ -334,3 +334,26 @@ void PCEnqueueHierarchyShadowGroup(NUMTX *matrix, void *ellipse,
   ++PCShadowPacketCount;
   ++PCShadowPacketSequence;
 }
+
+// GLOBAL: LEGOBATMAN 0x00b102d4
+extern i32 PCRndrGlobalId;
+// GLOBAL: LEGOBATMAN 0x00b102d8
+extern u16 PCRndrAmbientId;
+// GLOBAL: LEGOBATMAN 0x00b102ec
+extern i32 PCRndrAmbientFlag;
+// GLOBAL: LEGOBATMAN 0x00b102f0
+extern f32 PCRndrAmbientR;
+// GLOBAL: LEGOBATMAN 0x00b102f4
+extern f32 PCRndrAmbientG;
+// GLOBAL: LEGOBATMAN 0x00b102f8
+extern f32 PCRndrAmbientB;
+
+// FUNCTION: LEGOBATMAN 0x006eaf50
+void NuRndrSetAmbientLightPS(NUVEC *colour) {
+  PCRndrAmbientR = colour->x;
+  PCRndrAmbientG = colour->y;
+  PCRndrAmbientB = colour->z;
+  PCRndrGlobalId++;
+  PCRndrAmbientId++;
+  PCRndrAmbientFlag = 0;
+}

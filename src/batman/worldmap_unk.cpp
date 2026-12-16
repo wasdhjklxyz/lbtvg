@@ -222,6 +222,22 @@ public:
 // GLOBAL: LEGOBATMAN 0x009cf69c
 extern char g_unk009cf69c[]; // shared name buffer
 
+// Mac: class VuVec (16-byte aligned).
+struct __declspec(align(16)) VuVec {
+  f32 x, y, z, w;
+  VuVec DividedBy(f32 s) const;
+};
+
+// FUNCTION: LEGOBATMAN 0x00518470
+VuVec VuVec::DividedBy(f32 s) const {
+  VuVec r;
+  f32 inv = 1.0f / s;
+  r.x = x * inv;
+  r.y = y * inv;
+  r.z = z * inv;
+  return r;
+}
+
 // FUNCTION: LEGOBATMAN 0x0051b2b0
 void WorldMap::InitializeLevel(WORLDINFO_s *world) {
   ((WorldMapBase *)this)->InitializeLevel(world);

@@ -74,6 +74,43 @@ extern NUPLANE VisibilityDepthPlane;
 
 extern NUPLANE VisibilityAbsoluteDepthPlane;
 
+#include "nucore/nuapi_unk.h"
+
+typedef struct NUTIMEBAR { // partial layout
+  i32 *buffers[4];         // 0x00
+  NUTIME *times;           // 0x10
+  u8 unknown_14[0xc];      // 0x14
+  i32 *current;            // 0x20: which buffer each slot writes to
+  i32 *values;             // 0x24
+} NUTIMEBAR;
+
+// GLOBAL: LEGOBATMAN 0x029f3fcc
+extern i32 g_nuTimeBarEnabled;
+// GLOBAL: LEGOBATMAN 0x029f1a64
+extern NUTIMEBAR *g_nuTimeBars[];
+
+void NuTimeGet(NUTIME *t);
+
+// FUNCTION: LEGOBATMAN 0x00717840
+void NuTimeBarSlotBegin(i32 bar, i32 slot, i32 value) {
+  NUTIMEBAR *b;
+  if (g_nuTimeBarEnabled != 0) {
+    b = g_nuTimeBars[bar];
+    NuTimeGet(&b->times[slot]);
+    b->values[slot] = value;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00717990
+void _NuTimeBarSlotSetEx(i32 bar, i32 slot, i32 a, i32 value) {
+  NUTIMEBAR *b;
+  if (g_nuTimeBarEnabled != 0) {
+    b = g_nuTimeBars[bar];
+    b->buffers[3 - b->current[slot]][slot] = a;
+    b->values[slot] = value;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00717ae0
 extern "C" void NuTimeBarSetRender() {}
 
