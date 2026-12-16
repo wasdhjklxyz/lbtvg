@@ -297,3 +297,30 @@ void Unk_InlineUser_cheats_unk(f32 *v, f32 a, i32 i) {
   v[2] = NuFabs(a);
   NuVec4Set(v, a, a, a, a);
 }
+
+static inline i32 CheatHasFlag(i32 i, unsigned __int64 mask) {
+  return i >= 0 && i < CheatSystem->cheats_count &&
+         (CheatSystem->cheats[i].cheat->flags & mask) != 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x005cf000
+i32 Cheat_CountSlot(i32 slot, i32 flag) {
+  i32 count = 0;
+  for (i32 i = 0; i < CheatSystem->cheats_count; i++) {
+    i8 b = CheatSystem->cheats[i].b19;
+    if (b == -1)
+      continue;
+    if (b == slot)
+      return count;
+    if (CheatHasFlag(i, 0x4000000))
+      continue;
+    if (flag) {
+      if (CheatHasFlag(i, 0x2000000))
+        count++;
+    } else {
+      if (!CheatHasFlag(i, 0x2000000))
+        count++;
+    }
+  }
+  return slot;
+}

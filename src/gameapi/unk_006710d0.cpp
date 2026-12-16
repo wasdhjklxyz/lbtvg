@@ -460,6 +460,9 @@ void StillScreen::DrawFade() {
   }
 }
 
+// STUB: LEGOBATMAN 0x006716d0
+void DrawSpinScreen() {}
+
 // FUNCTION: LEGOBATMAN 0x00671a10
 void SpinWipe::Init(FADEINFO_s *info) { this->info = info; }
 

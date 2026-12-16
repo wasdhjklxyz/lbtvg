@@ -599,3 +599,183 @@ ADDGIZMOTYPE *Attractos_RegisterGizmo(i32 type_id) {
   addtype.fns.add_level_sfx_fn = NULL;
   return &addtype;
 }
+
+struct Unk0040c410Target {
+  char pad0[0x64];
+  f32 x;
+  char pad68[4];
+  f32 z;
+};
+struct Unk0040c410Obj {
+  char pad0[0x5c];
+  f32 x;
+  char pad60[4];
+  f32 z;
+  char pad68[0x9bc - 0x68];
+  Unk0040c410Target *target;
+  char pad9c0[0x1440 - 0x9c0];
+  f32 out_x;
+  char pad1444[4];
+  f32 out_z;
+};
+
+struct Unk0040c390Def {
+  char pad0[0x225];
+  i8 slot;
+};
+
+struct Unk0040c390Inner {
+  char pad0[0x24];
+  Unk0040c390Def *def;
+};
+
+struct Unk0040c390Owner {
+  char pad0[0x14];
+  i32 slots[1];
+};
+
+struct Unk0040c390Obj {
+  char pad0[0x50];
+  Unk0040c390Owner *owner;
+  Unk0040c390Inner *inner;
+  char pad58[0x80 - 0x58];
+  u32 pos[3];
+  char pad8c[0xbc8 - 0x8c];
+  u32 slotpos[1][16];
+  char padc08[0x1310 - 0xc08];
+  u8 flags;
+};
+
+// FUNCTION: LEGOBATMAN 0x0040c390
+void Unk0040c390(Unk0040c390Obj *obj, u32 *out) {
+  out[0] = obj->pos[0];
+  out[1] = obj->pos[1];
+  out[2] = obj->pos[2];
+  if (obj->flags & 0x20) {
+    i32 s = obj->inner->def->slot;
+    if (s != -1 && obj->owner->slots[s] != 0) {
+      u32 *p = obj->slotpos[s];
+      out[0] = p[0];
+      out[1] = p[1];
+      out[2] = p[2];
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0040c410
+i32 Unk_0040c410(Unk0040c410Obj *obj) {
+  Unk0040c410Target *t = obj->target;
+  obj->out_x = (t->x - obj->x) * 5.0;
+  obj->out_z = (t->z - obj->z) * 5.0;
+  return 0;
+}
+
+struct Unk0040c920Obj {
+  char pad0[0x94c];
+  f32 screen[3];
+  u32 v[3];
+};
+
+extern u32 v000[3];
+void NuCameraTransformScreenClip(f32 *screen, f32 *world, i32 count,
+                                 void *clip);
+
+struct WORLDINFO_s;
+WORLDINFO_s *WorldInfo_CurrentlyActive(void);
+struct Unk40c450Obj {
+  u16 id;
+};
+struct Unk40c450World {
+  char pad0[0x520c];
+  char *list;
+  i32 count;
+};
+struct Unk40c450Sub {
+  char pad0[0x14];
+  u8 f14;
+};
+struct Unk40c450Player {
+  char pad0[0x80];
+  nuvec_s pos;
+  char pad8c[0x1fc - 0x8c];
+  u8 f1fc;
+  char pad1fd[0x1144 - 0x1fd];
+  Unk40c450Sub *sub;
+  char pad1148[0x15ac - 0x1148];
+  u16 f15ac;
+};
+extern Unk40c450Player *Player[8];
+struct Unk40c450Ent {
+  char pad0[0x63];
+  u8 flags;
+  nuvec_s pos;
+  char pad70[0x7c - 0x70];
+};
+
+// STUB: LEGOBATMAN 0x0040c450
+i32 FUN_0040c450(Unk40c450Obj *o) {
+  Unk40c450World *w = (Unk40c450World *)WorldInfo_CurrentlyActive();
+  if (o->id == 0x1a3 && w->count != 0) {
+    char *list = w->list;
+    char *e;
+    i32 i;
+    for (i = 0, e = list + 0x63; i < w->count; i++, e += 0x7c) {
+      u8 fl = *e;
+      if ((fl & 1) && (fl & 2) && !(fl & 4)) {
+        for (i = 0; i < 8; i++) {
+          Unk40c450Player *p = Player[i];
+          if (p != 0 && (p->f1fc & 0x80) && p->f15ac != 0 && p->sub != 0 &&
+              (p->sub->f14 & 0x80)) {
+            if (NuVecDistSqr(&p->pos, (nuvec_s *)(e + 1), 0) < 0.16f) {
+              return 1;
+            }
+          }
+        }
+      }
+    }
+  }
+  return 0;
+}
+
+// STUB: LEGOBATMAN 0x0040c920
+static void FUN_0040c920(Unk0040c920Obj *obj) {
+  u32 tmp[3];
+  Unk0040c390((Unk0040c390Obj *)obj, tmp);
+  NuCameraTransformScreenClip(obj->screen, (f32 *)tmp, 1, 0);
+  obj->screen[2] = 1.0f;
+  obj->v[0] = v000[0];
+  obj->v[1] = v000[1];
+  obj->v[2] = v000[2];
+}
+
+extern f32 f_851364;
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+
+struct Unk0040c990Obj {
+  char pad0[0x80];
+  nuvec_s pos;
+  char pad8c[0x988 - 0x8c];
+  f32 f988;
+  f32 f98c;
+  char pad990[0x998 - 0x990];
+  f32 f998;
+  char pad99c[0x9d0 - 0x99c];
+  u16 w9d0;
+  char pad9d2[0x9db - 0x9d2];
+  u8 b9db;
+  char pad9dc[0x9e4 - 0x9dc];
+  u32 flags9e4;
+};
+
+// STUB: LEGOBATMAN 0x0040c990
+static void FUN_0040c990(Unk0040c990Obj *obj) {
+  obj->f98c = 0.0f;
+  f32 c = f_851364;
+  obj->flags9e4 &= ~0x200;
+  obj->f998 = c;
+  obj->b9db = 0x52;
+  obj->w9d0 = 0x9a;
+  obj->f988 = 0.0f;
+  FUN_0040c920((Unk0040c920Obj *)obj);
+  GameAudio_PlaySfx(0xac, &obj->pos, 0, 0);
+}

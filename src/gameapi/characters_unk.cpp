@@ -55,6 +55,27 @@ extern i32 CHARCOUNT;
 // GLOBAL: LEGOBATMAN 0x00acb81c
 extern CHARACTERDATA *CDataList;
 
+extern u32 *g_unk00acb840;
+
+// FUNCTION: LEGOBATMAN 0x0061f100
+void CharacterBitsClear() { memset(g_unk00acb840, 0, 0x2c); }
+
+// FUNCTION: LEGOBATMAN 0x0061f120
+void Unk_0061f120(i32 idx) {
+  if (idx >= 0 && idx < CHARCOUNT) {
+    g_unk00acb840[idx / 32] |= idx & 0x1f;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0061f150
+i32 Unk_0061f150(i32 idx) {
+  if (idx >= 0 && idx < CHARCOUNT) {
+    if ((g_unk00acb840[idx / 32] & idx) & 0x1f)
+      return 1;
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x0061f190
 i32 CharIDFromName(char *name) {
   for (i32 i = 0; i < CHARCOUNT; i++) {
@@ -181,6 +202,30 @@ void CharScenes_LevelLoad(CSWORLD *world) {
 i32 NuSpecialExistsFn(NUHSPECIAL *sp);
 i32 NuSpecialDrawAt(NUHSPECIAL *sp, struct numtx_s *mtx);
 extern "C" void NuGScnRemove(NUGSCN *scene);
+
+struct CharSysView {
+  char pad0[0x10];
+  i32 count;
+  char pad14[4];
+  char *chars;
+};
+extern CharSysView *apicharsys;
+i32 InModelList(u8 *list, i32 id, i32 *out_index);
+
+// FUNCTION: LEGOBATMAN 0x0061f430
+void CharScenes_AreaLoad(u8 *list, VARIPTR *buf, VARIPTR buf_end) {
+  if (CharScene_Area == NULL) {
+    return;
+  }
+  for (i32 i = 0; i < apicharsys->count; i++) {
+    i32 id = *(i16 *)(apicharsys->chars + i * 0x6c);
+    if (CharScene_Area[id].scene == NULL && (GCDataList[id].flags144 & 0x400)) {
+      if (InModelList(list, id, &i) != 0 && list[i * 4 + 2] != 0) {
+        CharScene_Load(id, &CharScene_Area[id], buf, buf_end);
+      }
+    }
+  }
+}
 
 // from saga legoapi/characters/core/characters.cpp
 // STUB: LEGOBATMAN 0x0061f4f0
@@ -592,3 +637,71 @@ void DrawHose(GameObject_s *object) {
 void Unk_InlineUser_characters_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
+
+struct CharPlayerView {
+  char pad0[0x84];
+  i16 a;
+  i16 b;
+};
+extern CharPlayerView *g_unk00acad34;
+
+// FUNCTION: LEGOBATMAN 0x00620410
+void CharacterBitsAlloc(u32 *cursor) {
+  *cursor = (*cursor + 3) & ~3;
+  g_unk00acb840 = (u32 *)*cursor;
+  *cursor += 0x2c;
+  memset(g_unk00acb840, 0, 0x2c);
+}
+
+// FUNCTION: LEGOBATMAN 0x00620440
+char *FUN_00620440(u32 mask) {
+  i32 i;
+  for (i = 0; i < apicharsys->count; i++) {
+    i32 id = *(i16 *)(apicharsys->chars + i * 0x6c);
+    if (Collection_Got(id) && (GCDataList[id].abilities & mask) == mask) {
+      CharPlayerView *p = g_unk00acad34;
+      if (p == NULL || (id != p->a && id != p->b))
+        return apicharsys->chars + i * 0x6c;
+    }
+  }
+  return NULL;
+}
+
+i32 qrand(void);
+
+// FUNCTION: LEGOBATMAN 0x006204d0
+i32 FUN_006204d0(u32 mask, u8 *list, i32 flag) {
+  i16 ids[500];
+  i32 n = 0;
+  CHARACTERDATA *c = CDataList;
+  GCDATA *g = GCDataList;
+  for (i32 i = 0; i < CHARCOUNT; i++, c++, g++) {
+    if (list != NULL && InModelList(list, i, NULL) != 0)
+      continue;
+    if (flag != 0 && FUN_00620440(mask) != NULL)
+      continue;
+    if (g_unk00acad34 != NULL &&
+        (i == g_unk00acad34->a || i == g_unk00acad34->b))
+      continue;
+    if ((u32)c->move_fn == 0x401433)
+      continue;
+    if ((g->abilities & mask) != mask)
+      continue;
+    if (Collection_Got(i) == 0)
+      continue;
+    if (n < 500)
+      ids[n++] = (i16)i;
+  }
+  if (n > 0) {
+    if (n > 1)
+      return ids[qrand() / (0xffff / n + 1)];
+    return ids[0];
+  }
+  return -1;
+}
+
+// FUNCTION: LEGOBATMAN 0x00620780
+void Unk_00620780(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00620790
+void Unk_00620790(void) {}

@@ -22,6 +22,18 @@ static void NuVecMinInline(f32 *out, f32 *a, f32 *b);
 // FUNCTION: LEGOBATMAN 0x006a14e0
 static void NuVecMaxInline(f32 *out, f32 *a, f32 *b);
 
+// FUNCTION: LEGOBATMAN 0x006a14f0
+static i32 NuVecInBoxInline(f32 *p, f32 *min, f32 *max) {
+  if (p[0] > min[0] && p[0] < max[0] && p[1] > min[1] && p[1] < max[1] &&
+      p[2] > min[2] && p[2] < max[2])
+    return 1;
+  return 0;
+}
+
+i32 Unk_InlineUser_InBox_006a14f0(f32 *p, f32 *min, f32 *max) {
+  return NuVecInBoxInline(p, min, max);
+}
+
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x006a1550
 static void NuMtxCopyInline(f32 *dst, f32 *src);
@@ -81,6 +93,78 @@ typedef struct AICONDITIONENTRY_s {
 extern AICONDITIONENTRY *ai_script_conditions;
 // GLOBAL: LEGOBATMAN 0x0099dd28
 extern AICONDITIONENTRY ai_builtin_conditions[];
+struct __declspec(align(16)) AiVecXZ {
+  f32 x, y, z;
+};
+
+// STUB: LEGOBATMAN 0x006a15c0
+f32 Unk_VecDist_006a15c0(f32 *a, f32 *b) {
+  AiVecXZ d;
+  d.x = a[0] - b[0];
+  d.y = a[1] - b[1];
+  d.z = a[2] - b[2];
+  f32 sq = d.y * d.y + d.z * d.z + d.x * d.x;
+  return NuFsqrt(sq);
+}
+
+// FUNCTION: LEGOBATMAN 0x006a1620
+f32 AiDistSqXZ(f32 *a, f32 *b) {
+  AiVecXZ d;
+  d.x = a[0] - b[0];
+  d.y = 0.0f;
+  d.z = a[2] - b[2];
+  return d.x * d.x + d.y * d.y + d.z * d.z;
+}
+
+struct ChainOwner100 {
+  void Unlink(char *arg, i32 unused);
+};
+struct ChainPool100 {
+  i32 count;
+  char pad4[0x10];
+  i32 count2;
+  char pad18[0x248];
+  void *head;
+};
+struct GMemPool;
+extern GMemPool *g_memPool;
+
+// STUB: LEGOBATMAN 0x006a1740
+void Unk_006a1740(void **p) {
+  ChainPool100 *pool = (ChainPool100 *)g_memPool;
+  if (p) {
+    ((ChainOwner100 *)g_memPool)->Unlink((char *)p, 0x60);
+    *p = pool->head;
+    pool->head = p;
+    pool->count++;
+    pool->count2++;
+  }
+}
+
+// STUB: LEGOBATMAN 0x006a17a0
+void Unk_006a17a0(void **p) {
+  ChainPool100 *pool = (ChainPool100 *)g_memPool;
+  if (p) {
+    ((ChainOwner100 *)g_memPool)->Unlink((char *)p, 0x60);
+    *p = pool->head;
+    pool->head = p;
+    pool->count++;
+    pool->count2++;
+  }
+}
+
+// STUB: LEGOBATMAN 0x006a17f0
+static void *FUN_006a17f0(unsigned int *end, unsigned int *cur,
+                          unsigned int size) {
+  if (cur && end && *cur + size < *end) {
+    unsigned int p = (*cur + 15) & ~15u;
+    *cur = p + size;
+    memset((void *)p, 0, size);
+    return (void *)p;
+  }
+  return 0;
+}
+// write it here
 
 // FUNCTION: LEGOBATMAN 0x006a1830
 static AICONDITIONENTRY *AIConditionFind(char *name) {
@@ -146,6 +230,11 @@ void RegisterAIScriptActions(AIACTIONENTRY *actions) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x006a1940
+void FUN_006a1940(AICONDITIONENTRY *conditions) {
+  ai_script_conditions = conditions;
+}
+
 // FUNCTION: LEGOBATMAN 0x006a1950
 AISTATE *AIStateFind(char *name, AISCRIPT *script) {
   AISTATE *state;
@@ -164,6 +253,94 @@ AISTATE *AIStateFind(char *name, AISCRIPT *script) {
 
   return NULL;
 }
+
+extern u8 (*g_unk00ad68ec)(char *name);
+static void *g_ad68f0;
+
+// FUNCTION: LEGOBATMAN 0x006a6130
+void FUN_006a6130(u8 (*v)(char *name)) {
+  g_unk00ad68ec = v;
+  g_ad68f0 = (void *)v;
+}
+
+// FUNCTION: LEGOBATMAN 0x006a6140
+void FUN_006a6140(void *v) { g_ad68f0 = v; }
+
+// FUNCTION: LEGOBATMAN 0x006a6150
+static void *g_ad68f4;
+static void *g_ad68f8;
+void FUN_006a6150(void *v) {
+  g_ad68f4 = v;
+  g_ad68f8 = v;
+}
+
+// FUNCTION: LEGOBATMAN 0x006a6160
+
+void FUN_006a6160(void *v) { g_ad68f8 = v; }
+
+// FUNCTION: LEGOBATMAN 0x006a6170
+static void *g_ad68fc;
+void FUN_006a6170(void *v) { g_ad68fc = v; }
+
+// FUNCTION: LEGOBATMAN 0x006a6180
+static void *g_ad6900;
+void FUN_006a6180(void *v) { g_ad6900 = v; }
+
+// FUNCTION: LEGOBATMAN 0x006a6190
+static void *g_ad6904;
+void FUN_006a6190(void *v) { g_ad6904 = v; }
+
+// FUNCTION: LEGOBATMAN 0x006a61b0
+static void *g_ad690c;
+void FUN_006a61b0(void *v) { g_ad690c = v; }
+
+// FUNCTION: LEGOBATMAN 0x006a61c0
+static void *g_ad6910;
+void FUN_006a61c0(void *v) { g_ad6910 = v; }
+
+// FUNCTION: LEGOBATMAN 0x006a61d0
+static void *g_ad692c;
+void FUN_006a61d0(void *v) { g_ad692c = v; }
+
+// FUNCTION: LEGOBATMAN 0x006a61e0
+static void *g_ad6940;
+void FUN_006a61e0(void *v) { g_ad6940 = v; }
+
+// FUNCTION: LEGOBATMAN 0x006a61f0
+static void *g_ad6944;
+void FUN_006a61f0(void *v) { g_ad6944 = v; }
+
+// FUNCTION: LEGOBATMAN 0x006a6200
+static void *g_ad6924;
+void FUN_006a6200(void *v) { g_ad6924 = v; }
+
+// FUNCTION: LEGOBATMAN 0x006a6230
+static void *g_ad6918;
+void FUN_006a6230(void *v) { g_ad6918 = v; }
+
+// FUNCTION: LEGOBATMAN 0x006a6240
+static void *g_ad691c;
+void FUN_006a6240(void *v) { g_ad691c = v; }
+
+// FUNCTION: LEGOBATMAN 0x006a6250
+static void *g_ad6920;
+void FUN_006a6250(void *v) { g_ad6920 = v; }
+
+// FUNCTION: LEGOBATMAN 0x006a6260
+static void *g_ad6930;
+void FUN_006a6260(void *v) { g_ad6930 = v; }
+
+// FUNCTION: LEGOBATMAN 0x006a6270
+static void *g_ad6934;
+void FUN_006a6270(void *v) { g_ad6934 = v; }
+
+// FUNCTION: LEGOBATMAN 0x006a6280
+static void *g_ad6938;
+void FUN_006a6280(void *v) { g_ad6938 = v; }
+
+// FUNCTION: LEGOBATMAN 0x006a6290
+static void *g_ad693c;
+void FUN_006a6290(void *v) { g_ad693c = v; }
 
 // FUNCTION: LEGOBATMAN 0x006a62b0
 i32 AIScriptSetInterrupt(AISCRIPTPROCESS *processor, u8 priority, u8 id,
@@ -186,9 +363,19 @@ i32 AIScriptSetInterrupt(AISCRIPTPROCESS *processor, u8 priority, u8 id,
   return 0;
 }
 
+struct AIPATHCNXIDX_s {
+  u8 pad0[0x10];
+  u8 idx0; // 0x10
+  u8 idx1; // 0x11
+};
+
 struct AIPATHNODE_s {
   char *name; // 0x00
-  u8 pad04[0x5c - 0x04];
+  u8 pad04[0x28 - 0x04];
+  u8 connection_count; // 0x28
+  u8 pad29[0x34 - 0x29];
+  AIPATHCNXIDX_s **connections; // 0x34
+  u8 pad38[0x5c - 0x38];
 };
 
 struct AIPATH_s {
@@ -325,6 +512,61 @@ void NuVecScale(nuvec_s *out, nuvec_s *v, float s);
 
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
+struct Unk6a63a0List {
+  u8 count;
+  char **names;
+  char *current;
+};
+
+struct Unk6a63a0Obj {
+  char pad0[0x21c];
+  Unk6a63a0List *list;
+};
+
+void *FUN_006a10a0(void);
+
+// STUB: LEGOBATMAN 0x006a6350
+void *AISysBufferAlloc(u32 *cursor, u32 *end, u32 size) {
+  void *result = NULL;
+
+  if (cursor != NULL && end != NULL) {
+    if (*cursor + size < *end) {
+      result = (void *)((*cursor + 15) & ~15u);
+      *cursor = ((*cursor + 15) & ~15u) + size;
+      memset(result, 0, size);
+    } else {
+      return FUN_006a10a0();
+    }
+  } else {
+    return FUN_006a10a0();
+  }
+  return result;
+}
+
+// FUNCTION: LEGOBATMAN 0x006a63a0
+i32 Unk_SelectListName(Unk6a63a0Obj *obj, const char *name) {
+  char *found;
+  i32 i;
+  if (obj != NULL && obj->list != NULL) {
+    if (name != NULL) {
+      for (i = 0; i < obj->list->count; i++) {
+        if (NuStrICmp(obj->list->names[i], name) == 0) {
+          found = obj->list->names[i];
+          goto check;
+        }
+      }
+      return 0;
+    }
+    found = obj->list->names[0];
+  check:
+    if (found != NULL && found != obj->list->current) {
+      obj->list->current = found;
+      return 1;
+    }
+  }
+  return 0;
+}
+
 // from saga-pc gameapi/aisysall.c
 // FUNCTION: LEGOBATMAN 0x006a6410
 void AIPathCalcExtents(AIPATH *path) {
@@ -419,6 +661,44 @@ extern f32 default_path_heighttol;
 
 extern AIANTINODE dynamic_antinodes[64];
 
+struct Slot006a7200 {
+  char pad0[8];
+  u8 type;
+  char pad1[0x50 - 9];
+  u32 flags;
+  char pad2[0x138 - 0x54];
+  f32 a;
+  f32 b;
+  f32 c;
+};
+
+// FUNCTION: LEGOBATMAN 0x006a7200
+Slot006a7200 *FUN_006a7200(char *obj, i32 type, f32 a, f32 b, f32 c) {
+  if (obj != 0 && type != 0) {
+    Slot006a7200 *s = (Slot006a7200 *)(obj + 0x248);
+    for (i32 i = 0; i < 16; i++) {
+      if ((s->flags & 1) == 0) {
+        *(u32 *)(obj + 0x298 + i * 0x144) |= 1;
+        s->flags &= ~8;
+        s->a = a;
+        s->type = (u8)type;
+        s->b = b;
+        s->c = c;
+        return s;
+      }
+      s = (Slot006a7200 *)((char *)s + 0x144);
+    }
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x006a7410
+void AiClear144(void *p) {
+  if (p) {
+    memset(p, 0, 0x144);
+  }
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/aisysall.c
 // FUNCTION: LEGOBATMAN 0x006a78a0
@@ -430,6 +710,27 @@ AIANTINODE *AIAntinodeCreate(NUVEC *position, f32 radius) {
       memset(antinode, 0, sizeof(*antinode));
       antinode->enabled = 1;
       antinode->game_flags |= 1;
+      antinode->position = *position;
+      antinode->radius = radius;
+      antinode->min_y = antinode->position.y - default_path_heighttol;
+      antinode->max_y = antinode->position.y + default_path_heighttol;
+      return antinode;
+    }
+  }
+  return NULL;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/aisysall.c
+// FUNCTION: LEGOBATMAN 0x006a7910
+AIANTINODE *AIAntinodeCreateSingleFrame(NUVEC *position, f32 radius) {
+  i32 index;
+  for (index = 0; index < 64; ++index) {
+    AIANTINODE *antinode = &dynamic_antinodes[index];
+    if (antinode->enabled == 0) {
+      memset(antinode, 0, sizeof(*antinode));
+      antinode->enabled = 1;
+      antinode->game_flags |= 5;
       antinode->position = *position;
       antinode->radius = radius;
       antinode->min_y = antinode->position.y - default_path_heighttol;
@@ -475,6 +776,24 @@ void AIAntinodeMove(AIANTINODE *antinode, NUVEC *position, f32 radius,
   }
 }
 
+struct UnkMtx6a8570 {
+  f32 m[16];
+};
+struct UnkPosRot6a8570 {
+  f32 x, y, z;
+  char pad[0x38 - 0xc];
+  i32 rot;
+};
+void NuMtxSetTranslation(UnkMtx6a8570 *m, UnkPosRot6a8570 *v);
+void NuMtxPreRotateY(UnkMtx6a8570 *m, i32 a);
+
+// FUNCTION: LEGOBATMAN 0x006a8570
+void UnkBuildPosRotMtx(UnkPosRot6a8570 *o) {
+  UnkMtx6a8570 mtx;
+  NuMtxSetTranslation(&mtx, o);
+  NuMtxPreRotateY(&mtx, o->rot);
+}
+
 // FUNCTION: LEGOBATMAN 0x006a9610
 static void AISysResetPathSearchConnectionChecks(AIPATH *path) {
   if (path == NULL || path->nodes == NULL || path->node_count == 0)
@@ -494,6 +813,68 @@ static void AISysResetPathSearchConnectionChecks(AIPATH *path) {
 // are matched.
 void Unk_InlineUser_006a9610(AIPATH *path) {
   AISysResetPathSearchConnectionChecks(path);
+}
+
+struct Unk6a9670Def {
+  char pad0[0x14];
+  u8 count;
+  char pad15[0x88 - 0x15];
+  char *entries;
+};
+
+struct Unk6a9670Obj {
+  char pad0[0x124];
+  u16 w124;
+  char pad126[0x130 - 0x126];
+  u64 mask;
+  u16 w138;
+  u16 w13a;
+  u8 b13c;
+  u8 b13d;
+  char pad13e[0x158 - 0x13e];
+  Unk6a9670Def *def;
+  i32 f15c;
+  union {
+    i32 f160;
+    struct {
+      u8 b160;
+      u8 b161;
+    };
+  };
+  i32 f164;
+  i32 f168;
+  i32 f16c;
+  i32 f170;
+  char pad174[0x180 - 0x174];
+  i32 f180;
+};
+
+// STUB: LEGOBATMAN 0x006a9670
+void FUN_006a9670(Unk6a9670Obj *o, Unk6a9670Def *def) {
+  i32 i;
+  if (o->def == def) {
+    return;
+  }
+  o->f160 = 0;
+  o->f15c = 0;
+  o->f164 = 0;
+  o->f168 = 0;
+  o->f16c = 0;
+  o->f170 = 0;
+  o->def = def;
+  o->b161 = 0xff;
+  o->w13a = 0;
+  o->w124 = 0xffff;
+  o->b13c = 0xff;
+  o->b13d = 0;
+  o->f180 = 0;
+  if (def != NULL) {
+    for (i = 0; i < def->count; i++) {
+      if ((*(u64 *)(def->entries + i * 0x28 + 0x18) & o->mask) != 0) {
+        o->w13a |= (u16)((u64)1 << i);
+      }
+    }
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x006a9ac0
@@ -668,4 +1049,184 @@ extern "C" void SetScriptErrorLevel(u32 level) {
   if (level <= 2u) {
     *(u32 *)0xad4524 = level;
   }
+}
+
+struct APIOBJECT_cbr {
+  char pad0[0xac];
+  f32 collision_radius;
+};
+#define APIOBJECT APIOBJECT_cbr
+extern f32 AIPathConnectionMargin;
+void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+i32 NuLineLineIntersect(NUVEC *pnt0, NUVEC *v0, NUVEC *pnt1, NUVEC *v1, f32 *s,
+                        f32 *t);
+i32 NuAngAdd(i32 a, i32 b);
+i32 NuAngSub(i32 a, i32 b);
+#define PCPathArcSine NuASin
+
+// FUNCTION: LEGOBATMAN 0x006a9cd0
+void *AIPAthFindPathCnx(AISYS_s *system, AIPATH_s *path, char *from_name,
+                        char *to_name, i32 *direction) {
+  AIPATHNODE_s *from;
+  AIPATHNODE_s *to;
+  i32 to_index;
+  i32 index;
+  if (path == NULL) {
+    if (system == NULL || system->path_sys == NULL ||
+        system->path_sys->path_count == 0)
+      return NULL;
+    path = system->path_sys->active_path;
+  }
+  if (path != NULL) {
+    from = AIPathFindNode(system, path, from_name);
+    to = AIPathFindNode(system, path, to_name);
+    if (from == NULL || to == NULL || from == to)
+      return NULL;
+    to_index = to - path->nodes;
+    for (index = 0; index < from->connection_count; ++index) {
+      if (from->connections[index]->idx0 == to_index) {
+        *direction = 1;
+        return from->connections[index];
+      }
+      if (from->connections[index]->idx1 == to_index) {
+        *direction = 0;
+        return from->connections[index];
+      }
+    }
+  }
+  return NULL;
+}
+
+struct AIRoutePathView {
+  char pad0[0x14];
+  u8 route_count;
+};
+struct AIRoutePacketView {
+  char pad0[0x13a];
+  u16 available_routes;
+  u8 current_route;
+  u8 next_route;
+  char pad13e[0x158 - 0x13e];
+  struct {
+    AIRoutePathView *path;
+    AIPATHCNX *connection;
+  } path_info;
+};
+
+// FUNCTION: LEGOBATMAN 0x006aa760
+void AISysFindRoute(AIRoutePacketView *packet) {
+  u8 route_count = packet->path_info.path->route_count;
+  i32 start_route;
+  i32 route;
+
+  if (route_count == 0 || packet->path_info.connection == NULL) {
+    return;
+  }
+  if ((u16)(packet->path_info.connection->route_mask &
+            packet->available_routes) == 0) {
+    return;
+  }
+
+  start_route = packet->next_route;
+  if (start_route < 0 || start_route >= route_count) {
+    start_route = 0;
+  }
+  route = start_route;
+  do {
+    if ((((u64)1 << route) & (u16)(packet->path_info.connection->route_mask &
+                                   packet->available_routes)) != 0) {
+      packet->current_route = (u8)route;
+      packet->next_route = (u8)(route + 1);
+      return;
+    }
+    ++route;
+    if (route >= route_count) {
+      route = 0;
+    }
+  } while (route != start_route);
+}
+
+// STUB: LEGOBATMAN 0x006ab0f0
+u32 CalculateRightIntersection(APIOBJECT *object, AIPATHCNX *first_connection,
+                               AIPATHCNX *second_connection, i32 first_angle,
+                               i32 second_angle, AIPATHNODE *before,
+                               AIPATHNODE *shared, AIPATHNODE *after,
+                               NUVEC *result) {
+  f32 before_radius;
+  f32 shared_radius;
+  f32 after_radius;
+  NUVEC first_start;
+  NUVEC first_end;
+  i32 angle;
+  NUVEC second_start;
+  NUVEC second_end;
+  NUVEC first_origin;
+  NUVEC first_direction;
+  NUVEC second_origin;
+  NUVEC second_direction;
+  f32 first_parameter;
+  f32 second_parameter;
+
+  before_radius =
+      before->radius - (object->collision_radius + AIPathConnectionMargin);
+  if (before_radius < 0.0f) {
+    before_radius = 0.0f;
+  }
+  shared_radius =
+      shared->radius - (object->collision_radius + AIPathConnectionMargin);
+  if (shared_radius < 0.0f) {
+    shared_radius = 0.0f;
+  }
+  after_radius =
+      after->radius - (object->collision_radius + AIPathConnectionMargin);
+  if (after_radius < 0.0f) {
+    after_radius = 0.0f;
+  }
+  first_start.x = before_radius;
+  first_start.y = 0.0f;
+  first_start.z = 0.0f;
+  first_end.x = before_radius;
+  first_end.y = 0.0f;
+  first_end.z = first_connection->horizontal_distance;
+  angle = PCPathArcSine((shared_radius - before_radius) /
+                        first_connection->horizontal_distance);
+  angle = NuAngAdd(first_angle, angle);
+  NuVecRotateY(&first_start, &first_start, angle);
+  NuVecRotateY(&first_end, &first_end, angle);
+  NuVecAdd(&first_start, &first_start, &before->position);
+  NuVecAdd(&first_end, &first_end, &before->position);
+
+  second_start.x = -after_radius;
+  second_start.y = 0.0f;
+  second_start.z = 0.0f;
+  second_end.x = -after_radius;
+  second_end.y = 0.0f;
+  second_end.z = second_connection->horizontal_distance;
+  angle = PCPathArcSine((shared_radius - after_radius) /
+                        second_connection->horizontal_distance);
+  angle = NuAngSub(second_angle, angle);
+  NuVecRotateY(&second_start, &second_start, angle);
+  NuVecRotateY(&second_end, &second_end, angle);
+  NuVecAdd(&second_start, &second_start, &after->position);
+  NuVecAdd(&second_end, &second_end, &after->position);
+
+  first_origin = first_start;
+
+  NuVecSub(&first_direction, &first_end, &first_origin);
+  second_origin = second_start;
+
+  NuVecSub(&second_direction, &second_end, &second_origin);
+
+  if (NuLineLineIntersect(&first_origin, &first_direction, &second_origin,
+                          &second_direction, &first_parameter,
+                          &second_parameter) != 0 &&
+      first_parameter >= 0.0f && second_parameter >= 0.0f &&
+      first_parameter <= 1.0f && second_parameter <= 1.0f) {
+    first_origin.y = shared->position.y * first_parameter +
+                     before->position.y * (1.0f - first_parameter);
+    NuVecScale(&first_direction, &first_direction, first_parameter);
+    NuVecAdd(result, &first_origin, &first_direction);
+    return 1;
+  }
+  return 0;
 }

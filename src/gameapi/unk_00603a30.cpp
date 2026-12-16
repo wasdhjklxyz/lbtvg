@@ -51,10 +51,10 @@ typedef struct GAMEANIMOBJ_s {
   void *animation;             // 0x14
   f32 start_frame;             // 0x18
   f32 end_frame;               // 0x1c
-  u32 f0 : 3;                  // 0x20
-  u32 check_visibility : 1;    // 0x20 bit 3
-  u32 f4 : 12;                 // 0x20
-  u32 no_visi_test : 1;        // 0x22 bit 0
+  u16 f0 : 3;                  // 0x20
+  u16 check_visibility : 1;    // 0x20 bit 3
+  u16 f4 : 12;                 // 0x20
+  u16 no_visi_test : 1;        // 0x22 bit 0
   void *object_data;           // 0x24
 } GAMEANIMOBJ;
 
@@ -336,6 +336,78 @@ void GameAnimSet_GetFrameRangeUnk00603ea0(GAMEANIMSET *set) {
   }
 }
 
+i32 NuSpecialExistsFn(nuhspecial_s *sp);
+nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
+i32 NuSpecialGetNoVisiTestFn(nuhspecial_s *sp);
+f32 NuSpecialGetAnimEndFrame(nuhspecial_s *sp);
+char *NuSpecialGetName(nuhspecial_s *sp);
+void FUN_00603a20(char *name);
+
+// STUB: LEGOBATMAN 0x00603f10
+GAMEANIMOBJ *GameAnimSet_AddObject(GAMEANIMSET *set, nuhspecial_s *sp,
+                                   f32 start, f32 end, i32 append,
+                                   i32 update_range) {
+  GAMEANIMOBJ *obj = NULL;
+
+  if (set != NULL && set->pool != NULL && set->pool->free != NULL) {
+    if (sp != NULL && NuSpecialExistsFn(sp)) {
+      f32 end_frame;
+      set->object_count++;
+      set->pool->active_count++;
+      obj = set->pool->free;
+      set->pool->free = obj->next;
+      if (append) {
+        obj->next = NULL;
+        if (set->objects != NULL) {
+          GAMEANIMOBJ *tail = set->objects;
+          while (tail->next != NULL)
+            tail = tail->next;
+          tail->next = obj;
+        } else {
+          set->objects = obj;
+        }
+      } else {
+        obj->next = set->objects;
+        set->objects = obj;
+      }
+      obj->object_data =
+          (char *)set->pool->object_data +
+          (obj - set->pool->objects) * set->pool->object_data_size;
+      obj->special = *sp;
+      obj->instance_anim = NuSpecialGetInstAnim(&obj->special);
+      obj->no_visi_test = NuSpecialGetNoVisiTestFn(&obj->special);
+      if (obj->instance_anim != NULL) {
+        obj->animation = ((void **)*(
+            char **)((char *)obj->special.scene +
+                     0x54))[*(u16 *)((char *)obj->instance_anim + 0x5c)];
+        end_frame = NuSpecialGetAnimEndFrame(&obj->special);
+        if (end_frame > 0.0f) {
+          if (end > end_frame)
+            obj->end_frame = end_frame;
+          else if (end < 1.0f)
+            obj->end_frame = 1.0f;
+          else
+            obj->end_frame = end;
+          if (start > end_frame)
+            obj->start_frame = end_frame;
+          else if (start < 1.0f)
+            obj->start_frame = 1.0f;
+          else
+            obj->start_frame = start;
+          set->animated_count++;
+        } else {
+          char *name = NuSpecialGetName(&obj->special);
+          if (name != NULL)
+            FUN_00603a20(name);
+        }
+      }
+      if (update_range)
+        GameAnimSet_GetFrameRangeUnk00603ea0(set);
+    }
+  }
+  return obj;
+}
+
 // FUNCTION: LEGOBATMAN 0x006040c0
 void GameAnimSet_RemoveObject(GAMEANIMSET *set, GAMEANIMOBJ *object) {
   GAMEANIMOBJ *p;
@@ -528,6 +600,14 @@ i32 GameAnimSet_Play(GAMEANIMSET *set, f32 speed, i32 evaluate_state) {
   }
   if (!(set->flags & 4))
     GameAnimSet_AddToSystemList(set);
+  return 1;
+}
+
+// STUB: LEGOBATMAN 0x006048f0
+i32 GameAnimSet_PlayUnk006048f0(GAMEANIMSET *set, f32 speed, f32 a, f32 b) {
+  if (set == NULL)
+    return 1;
+  set->fc = speed;
   return 1;
 }
 
@@ -812,4 +892,37 @@ void GameAnimSet_DrawReflection(GAMEANIMSET *set, i32 axis, f32 offset,
     }
   }
   NuRndrEndReflectionRender();
+}
+
+// FUNCTION: LEGOBATMAN 0x006054d0
+void FUN_006054d0(GAMEANIMSYS *system, i32 index) {
+  if (system == NULL || system->sets == NULL || index < 0 ||
+      index >= gameanimsysprogress.count)
+    return;
+  i8 *progress = (i8 *)gameanimsysprogress.entries[index];
+  for (i32 i = 0; i < gameanimsysprogress.entry_size; i++) {
+    if (system->sets[i] == NULL)
+      break;
+    system->sets[i]->state = progress[i];
+    if (system->sets[i]->state == 1 || system->sets[i]->state == 3) {
+      if (!(system->sets[i]->flags & 4))
+        GameAnimSet_AddToSystemList(system->sets[i]);
+    } else if (system->sets[i]->flags & 4) {
+      GameAnimSet_RemoveFromSystemListUnk00603db0(system->sets[i]);
+    }
+  }
+}
+
+i32 Gizmo_FindNuSpecial(void *scene, nuhspecial_s *special, char *name,
+                        i32 report, void *ptr, char *prefix, char *suffix);
+void *Unk00603f10(void *anim_set, nuhspecial_s *special, f32 a, f32 b, i32 c,
+                  i32 d);
+
+// FUNCTION: LEGOBATMAN 0x00605570
+void *FUN_00605570(void *set, void *scene, char *name, f32 a, f32 b, i32 c,
+                   void *ptr, char *prefix, char *suffix, i32 d) {
+  nuhspecial_s special;
+  if (set && Gizmo_FindNuSpecial(scene, &special, name, 1, ptr, prefix, suffix))
+    return Unk00603f10(set, &special, a, b, c, d);
+  return 0;
 }

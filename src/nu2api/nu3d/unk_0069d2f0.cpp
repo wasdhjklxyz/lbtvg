@@ -122,6 +122,7 @@ struct ShaderCompilerParser {
   char dirs[1];
 
   void SetIncludeDirectories(const char *src);
+  bool NextIncludeDirectory(const char *paths, i32 *cursor, char *directory);
 };
 
 // FUNCTION: LEGOBATMAN 0x0069d6e0
@@ -223,4 +224,22 @@ ShaderConditionNode::AppendOperand(ShaderConditionNode *operand) {
 void Unk_BadAllocUser_unk_0069d2f0() {
   std::bad_alloc *p = new std::bad_alloc();
   delete p;
+}
+
+// FUNCTION: LEGOBATMAN 0x0069db60
+bool ShaderCompilerParser::NextIncludeDirectory(const char *paths, i32 *cursor,
+                                                char *directory) {
+  if (*cursor >= (i32)strlen(paths)) {
+    return false;
+  }
+  paths += *cursor;
+  while (*paths != 0 && *paths != ';') {
+    *directory++ = *paths++;
+    ++*cursor;
+  }
+  *directory = 0;
+  if (*paths == ';') {
+    ++*cursor;
+  }
+  return true;
 }

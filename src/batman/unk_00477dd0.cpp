@@ -81,3 +81,66 @@ f32 CurrentHintAlpha(void) {
   }
   return alpha * hintsys.alpha;
 }
+
+extern u8 *g_unk009c59cc;
+extern char g_unk0093cde8[];
+extern void *g_unk00ac6f3c;
+extern i32 g_unk00960da8, g_unk00960dac, g_unk00960db0, g_unk00960db4,
+    g_unk00960dbc, g_unk00960e38, g_unk00960e3c, g_unk00960da4, g_unk00960dc8,
+    g_unk00960dcc, g_unk00960d9c, g_unk00960e0c, g_unk00960e08, g_unk00960e68,
+    g_unk00960e6c, g_unk00960e70, g_unk00960e74, g_unk00960e78, g_unk00960e7c,
+    g_unk00960e80, g_unk00960e84, g_unk00960e8c, g_unk00960e90, g_unk00960e94,
+    g_unk00960e98, g_unk00960e9c, g_unk00960ea0, g_unk00960ea4, g_unk00960ea8,
+    g_unk00960eac, g_unk00960eb0, g_unk00960eb4, g_unk00960eb8, g_unk00960ebc,
+    g_unk00960ec0, g_unk00960ec8, g_unk00960ec4, g_unk00960e88, g_unk00960db8,
+    g_unk00960ecc, g_unk00960ed0, g_unk00960ed4;
+void HintSys_Setup_005d4d90(void *fn, void *a, void *b, i32 c);
+void *Hint_FindHint(i32 id);
+
+// FUNCTION: LEGOBATMAN 0x00477ec0
+void FUN_00477ec0(void) {
+  g_unk00960da8 = 0x191;
+  g_unk00960dac = 0x192;
+  g_unk00960db0 = 0x194;
+  g_unk00960db4 = 0x195;
+  g_unk00960dbc = 0x197;
+  g_unk00960e38 = 0x198;
+  g_unk00960e3c = 0x19a;
+  g_unk00960da4 = 0x1a4;
+  g_unk00960dc8 = 0x1a5;
+  g_unk00960dcc = 0x1a6;
+  g_unk00960d9c = 0x1a8;
+  g_unk00960e0c = 0x1a9;
+  g_unk00960e08 = 0x1aa;
+  g_unk00960e68 = 0x196;
+  g_unk00960e6c = 0x199;
+  g_unk00960e70 = 0x1ab;
+  g_unk00960e74 = 0x1ac;
+  g_unk00960e78 = 0x1ad;
+  g_unk00960e7c = 0x1ae;
+  g_unk00960e80 = 0x1af;
+  g_unk00960e84 = 0x1b0;
+  g_unk00960e8c = 0x1b2;
+  g_unk00960e90 = 0x1b3;
+  g_unk00960e94 = 0x1b4;
+  g_unk00960e98 = 0x1b5;
+  g_unk00960e9c = 0x1b7;
+  g_unk00960ea0 = 0x1b6;
+  g_unk00960ea4 = 0x1b8;
+  g_unk00960ea8 = 0x19c;
+  g_unk00960eac = 0x1c0;
+  g_unk00960eb0 = 0x1c1;
+  g_unk00960eb4 = 0x1bf;
+  g_unk00960eb8 = 0x1f1;
+  g_unk00960ebc = 0x1e9;
+  g_unk00960ec0 = 0x1ea;
+  g_unk00960ec8 = 0x1ec;
+  g_unk00960ec4 = 0x1ef;
+  g_unk00960e88 = 0x1b1;
+  g_unk00960db8 = 0x190;
+  g_unk00960ecc = 0x1bb;
+  g_unk00960ed0 = 0x1bc;
+  g_unk00960ed4 = 0x1b9;
+  HintSys_Setup_005d4d90(0, g_unk0093cde8, g_unk009c59cc + 0x7bc4, 3);
+  g_unk00ac6f3c = Hint_FindHint(g_unk00960e88);
+}

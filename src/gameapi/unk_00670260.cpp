@@ -142,6 +142,43 @@ nuvec_s *GizMiniCut_GetPos(GIZMO *gizmo) {
   return minicut->parts[0].resolved_position;
 }
 
+struct Item006704c0 {
+  char pad0[0x10];
+  char *names;
+  i32 count;
+  char pad18[0x30 - 0x18];
+};
+struct World006704c0 {
+  char pad0[0x2b0c];
+  void *gizmo_sys;
+  char pad2b10[0x5260 - 0x2b10];
+  Item006704c0 *items;
+  char pad5264[4];
+  i32 item_count;
+};
+int NuStrICmp(const char *a, const char *b);
+GIZMO *GizmoFindByName(void *gizmo_sys, i32 type_id, void *name);
+
+// FUNCTION: LEGOBATMAN 0x006704c0
+i32 FUN_006704c0(GIZMO **out, World006704c0 *world, i32 max, char *name) {
+  i32 found = 0;
+  i32 i, j;
+  if (world == NULL)
+    return 0;
+  for (i = 0; i < world->item_count; i++) {
+    Item006704c0 *item = &world->items[i];
+    for (j = 0; j < item->count; j++) {
+      if (NuStrICmp(item->names + j * 0x44, name) == 0) {
+        out[found] = GizmoFindByName(world->gizmo_sys, -1, item);
+        found++;
+        if (found >= max)
+          return -1;
+      }
+    }
+  }
+  return found;
+}
+
 // FUNCTION: LEGOBATMAN 0x00670580
 char *GizMiniCut_GetOutputName(GIZMO *gizmo, i32 output_index) {
   switch (output_index) {
@@ -187,11 +224,95 @@ void *GizMiniCut_ReserveBufferSpace(void *world_ptr) {
   return world->minicuts;
 }
 
+extern i32 MiniCutCam;
+// GLOBAL: LEGOBATMAN 0x009cabf4
+extern i32 g_unk009cabf4;
+void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
+void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+void FUN_00617a60(i32 flags, f32 f30, i32 s34, i32 s36, i32 s38,
+                  nuvec_s *position, i32 zero, nuvec_s *offset, f32 f1c,
+                  f32 f24, f32 f20, f32 f28, f32 f3c, f32 f40, f32 f2c, i32 a,
+                  i32 b, i32 c, i32 d);
+
+// FUNCTION: LEGOBATMAN 0x00670760
+static void MiniCut_StartParts(MINICUT *cut) {
+  if (g_unk009cabf4 == 0 && MiniCutCam != 0) {
+    cut->state = 1;
+    return;
+  }
+  for (i32 i = 0; i < cut->part_count; i++) {
+    nuvec_s v;
+    MINICUTPART *p = &cut->parts[i];
+    i32 flags;
+    v.x = 0.0f;
+    v.y = 0.0f;
+    v.z = p->f30;
+    NuVecRotateX(&v, &v, (u16)p->s34);
+    NuVecRotateY(&v, &v, (u16)p->s36);
+    NuVecAdd(&v, &v, p->resolved_position);
+    flags = 0x8f;
+    if (i == 0) {
+      flags = 0x28f;
+    }
+    if (i == cut->part_count - 1) {
+      flags |= 0x400;
+    }
+    if (p->f3c >= 0.0f) {
+      flags |= 0x800;
+    }
+    if (p->f40 > 0.0f) {
+      flags |= 0x1000;
+    }
+    FUN_00617a60(flags, p->f30, (u16)p->s34, (u16)p->s36, (u16)p->s38,
+                 p->resolved_position, 0, &v, cut->f1c, cut->f24, cut->f20,
+                 cut->f28, p->f3c, p->f40, cut->f2c, 0, 0, -1, 2);
+    if (g_unk009cabf4 == 0) {
+      cut->state = 2;
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x006708b0
 i32 GizMiniCut_GetGuid(GIZMO *gizmo) {
   if (gizmo == NULL || gizmo->object == NULL)
     return -1;
   return ((MINICUT *)gizmo->object)->guid;
+}
+
+struct Special006708d0 {
+  int a, b, c;
+};
+void *GetNamedGameObject(AISYS_s *sys, char *name);
+int NuSpecialFind(nugscn_s *scene, Special006708d0 *out, char *name, i32 flags);
+int NuSpecialExistsFn(Special006708d0 *sp);
+nuvec_s *NuSpecialGetDrawPos(Special006708d0 *sp);
+
+// STUB: LEGOBATMAN 0x006708d0
+void GizMiniCut_Reset(MINICUT *minicut, WORLDINFO_s *world) {
+  Special006708d0 special = {0, 0, 0};
+  if (minicut == NULL)
+    return;
+  minicut->state = 0;
+  i32 off = 0;
+  for (i32 i = 0; i < minicut->part_count; i++, off += 0x44) {
+    MINICUTPART *part = (MINICUTPART *)((char *)minicut->parts + off);
+    char *object = (char *)GetNamedGameObject(world->aiSys2bf8, part->name);
+    if (object == NULL) {
+      NuSpecialFind(world->scn140, &special, part->name, 0);
+      if (NuSpecialExistsFn(&special) == 0) {
+        char *locator = (char *)AIPathFindLocator(world->aiSys2bf8, part->name);
+        if (locator != NULL)
+          part->resolved_position = (nuvec_s *)(locator + 0x10);
+      } else {
+        part->resolved_position = NuSpecialGetDrawPos(&special);
+      }
+    } else {
+      part->resolved_position = (nuvec_s *)(object + 0x80);
+    }
+    if (part->resolved_position == NULL)
+      part->resolved_position = (nuvec_s *)&part->f24;
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x006709b0
@@ -209,6 +330,49 @@ i32 GizMiniCut_UsingSpecial(void);
 
 // GLOBAL: LEGOBATMAN 0x009683e4
 i32 minicut_gizmotype_id = -1;
+
+extern i32 MiniCutCam;
+struct MiniCutEntry {
+  char pad0[0x18];
+  u8 state;
+  char pad19[0x17];
+};
+struct MiniCutWorld {
+  char pad0[0x5260];
+  MiniCutEntry *entries;
+  char pad5264[4];
+  i32 count;
+};
+
+// STUB: LEGOBATMAN 0x006709f0
+void MiniCut_UpdateStates(MiniCutWorld *world) {
+  MiniCutEntry *e = world->entries;
+  if (e == 0) {
+    return;
+  }
+  for (i32 i = 0; i < world->count; i++, e++) {
+    switch (e->state) {
+    case 0:
+    case 4:
+      break;
+    case 1:
+      if (MiniCutCam == 0) {
+        MiniCut_StartParts((MINICUT *)e);
+      }
+      break;
+    case 2:
+      if (MiniCutCam != 0) {
+        e->state = 3;
+      }
+      break;
+    case 3:
+      if (MiniCutCam == 0) {
+        e->state = 4;
+      }
+      break;
+    }
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x00670b20
 ADDGIZMOTYPE *GizMiniCut_RegisterGizmo(i32 type_id) {

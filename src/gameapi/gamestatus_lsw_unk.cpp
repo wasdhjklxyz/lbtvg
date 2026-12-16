@@ -24,6 +24,44 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // FUNCTION: LEGOBATMAN 0x0064c310
 static void NuMtxRotateXInline(f32 *m, i32 a);
 
+extern i32 g_unk00ad12b8;
+extern i32 g_unk00ad12bc;
+
+// STUB: LEGOBATMAN 0x0064c5a0
+void Unk_0064c5a0(char *o) {
+  i32 i = *(signed char *)(o + 0xc6);
+  if (*(char *)(o + i + 0xfe) != 0) {
+    i32 *p = *(i32 **)(o + 0x138);
+    g_unk00ad12b8 = i;
+    i32 v = p[8];
+    g_unk00ad12bc = v;
+  }
+}
+
+struct Unk0064cdd0Entry {
+  char pad0[0xc];
+  i32 id;
+  char pad1[0x2c - 0x10];
+};
+extern Unk0064cdd0Entry *g_unk00ad1880;
+
+// STUB: LEGOBATMAN 0x0064cdd0
+Unk0064cdd0Entry *Unk_0064cdd0(i32 id) {
+  Unk0064cdd0Entry *e = g_unk00ad1880;
+  i32 i = 0;
+  if (e->id != -1) {
+    i32 cur = e->id;
+    do {
+      if (cur == id) {
+        return &e[i];
+      }
+      i++;
+      cur = e[i].id;
+    } while (cur != -1);
+  }
+  return 0;
+}
+
 // STUB: LEGOBATMAN 0x0064ce30
 // heavy x87 (two rumble channels kept on the FPU stack); not attempted
 #if 0
@@ -213,3 +251,238 @@ void Unk_InlineUser_Hs_0064c310(f32 *v, i32 i) {
   NuMtxRotateXInline(v + 16, i);
   NuMtxRotateZInline(v + 16, i);
 }
+
+void AddToGoldBricks();
+extern i32 g_unk00ad12a8;
+
+struct RumbleSlot64cf80 {
+  f32 f0;
+  f32 f1;
+  f32 f2;
+  f32 f3;
+  u8 b;
+  u8 pad[3];
+};
+struct PadSlot64cf80 {
+  void *pad;
+  char pad4[0x5c];
+};
+struct RUMBLE_PACKET_RESOURCE;
+extern RumbleSlot64cf80 g_unk00ad18d8[];
+extern u8 g_unk00ad1958[];
+extern PadSlot64cf80 g_unk00a96388[];
+extern char *Game_OptionsSave;
+extern double g_unk00850fd8;
+void UpdateRumble(RUMBLE_PACKET_RESOURCE *packet);
+i32 FUN_0073c990(f32 v);
+void NuPadSetMotors(void *pad, i32 a, i32 b);
+
+// STUB: LEGOBATMAN 0x0064cf80
+void Unk_UpdateAllRumble() {
+  i32 i;
+  for (i = 0; i < 2; i++) {
+    RumbleSlot64cf80 *r = &g_unk00ad18d8[i];
+    UpdateRumble((RUMBLE_PACKET_RESOURCE *)r);
+    if (Game_OptionsSave[i] && g_unk00ad1958[i]) {
+      i32 v = 0;
+      if (r->f1 > 0.0f)
+        v = FUN_0073c990(r->f1 * r->f0 * 255.0 / r->f2);
+      if (0.0f != r->f3 && r->b <= 0)
+        NuPadSetMotors(g_unk00a96388[i].pad, 0, v);
+      else
+        NuPadSetMotors(g_unk00a96388[i].pad, 1, v);
+    } else {
+      NuPadSetMotors(g_unk00a96388[i].pad, 0, 0);
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0064d1c0
+i32 Unk_AddBrickEntry(char *obj, i16 val) {
+  i32 n = g_unk00ad12a8;
+  if (n < 16) {
+    *(i16 *)(obj + n * 2 + 0x140) = val;
+    g_unk00ad12a8 = n + 1;
+  }
+  AddToGoldBricks();
+  return 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x0064d1f0
+void Unk_PushPair(char *obj, u8 a, u8 b) {
+  *(u8 *)(obj + *(u8 *)(obj + 0xc5) + 0xd6) = a;
+  *(u8 *)(obj + *(u8 *)(obj + 0xc5) + 0xfe) = b;
+  *(u8 *)(obj + 0xc5) += 1;
+}
+
+extern const f32 g_unk008510a4;
+extern const f32 g_unk00966b48, g_unk00966b4c;
+extern int g_unk00ad1274;
+extern f32 g_unk00ad1278, g_unk00ad1280;
+
+struct Unk0064d220Obj {
+  int f0, f4, f8;
+  void (*cb)(Unk0064d220Obj *);
+  int f10, f14, f18, f1c;
+  char pad20[0x74 - 0x20];
+  f32 f74;
+  char pad78[0x160 - 0x78];
+};
+extern "C" void *memset(void *, int, unsigned int);
+
+// STUB: LEGOBATMAN 0x0064d220
+void Unk_ResetObj(Unk0064d220Obj *o) {
+  int f0 = o->f0, f4 = o->f4, f8 = o->f8;
+  f32 f74 = o->f74;
+  int f10 = o->f10, f14 = o->f14, f18 = o->f18, f1c = o->f1c;
+  void (*cb)(Unk0064d220Obj *) = o->cb;
+  if (cb != 0)
+    cb(o);
+  memset(o, 0, 0x160);
+  o->f74 = f74;
+  o->f8 = f8;
+  o->f10 = f10;
+  o->cb = cb;
+  o->f0 = f0;
+  o->f4 = f4;
+  o->f14 = f14;
+  o->f18 = f18;
+  o->f1c = f1c;
+}
+
+struct V4_64e720 {
+  f32 x, y, z, w;
+};
+struct Obj64e720 {
+  char pad0[0xac];
+  i16 anim[2];
+  u8 flags[2];
+};
+extern f32 g_unk00943810;
+extern f32 g_unk00943814;
+extern i32 g_unk00967724;
+extern i32 g_unk00967728;
+extern const f32 g_unk008510d4;
+void FUN_0061f8f0(i32 a, i32 b, V4_64e720 v, i32 c, f32 d, f32 e, i32 f, i32 g);
+
+// STUB: LEGOBATMAN 0x0064e720
+void FUN_0064e720(Obj64e720 *o, f32 a, f32 b) {
+  for (i32 i = 0; i < 2; i++) {
+    f32 x;
+    i32 c;
+    if (i == 0) {
+      x = -g_unk00943814;
+      c = g_unk00967724;
+    } else {
+      x = g_unk00943814;
+      c = g_unk00967728;
+    }
+    f32 k;
+    if (o->flags[i] != 0) {
+      k = 1.0f;
+    } else {
+      k = g_unk008510d4;
+    }
+    V4_64e720 v;
+    v.x = x;
+    v.y = a;
+    v.z = 0.0f;
+    v.w = g_unk00943810;
+    FUN_0061f8f0(o->anim[i], 0, v, c, k * b, k * b, 1, 0);
+  }
+}
+
+// STUB: LEGOBATMAN 0x0064e810
+int FUN_0064e810(int unused, f32 *p) {
+  if (p[9] > p[10]) {
+    p[9] = 0.0f;
+    g_unk00ad1274 += 1;
+    g_unk00ad1278 = g_unk008510a4;
+    g_unk00ad1280 = 1.0f;
+    return 1;
+  }
+  f32 l = p[10] - g_unk00966b48;
+  if (!(l - g_unk00966b4c > p[9]) && p[9] <= l) {
+    g_unk00ad1280 = (p[10] - p[9] - g_unk00966b48) / l;
+  }
+  return 0;
+}
+
+struct Unk0064f380Entry {
+  char pad0[8];
+  u8 flags;
+};
+extern i16 g_unk00aca274[];
+extern i16 g_unk00ad1260[];
+extern u8 *Game_CharacterSave;
+extern Unk0064f380Entry *g_unk00ad0bd8;
+extern u16 g_unk00ad0bde;
+extern u32 g_unk00ab08d0;
+i32 Unk_00401b68(void *a);
+i32 Collection_FindIndex(i32 id, void *list, i32 count);
+void AddToCompletionPoints(u32 points);
+
+// FUNCTION: LEGOBATMAN 0x0064f380
+int FUN_0064f380(u8 *p) {
+  int n = 0;
+  if (g_unk00aca274[0] != -1) {
+    i16 *src = g_unk00aca274;
+    for (; *src != -1; src++) {
+      if (n >= 7)
+        break;
+      i32 id = *src;
+      int k = 0;
+      if (n > 0) {
+        for (; k < n; k++) {
+          if (g_unk00ad1260[k] == id)
+            break;
+        }
+      }
+      if (k == n) {
+        if (Game_CharacterSave == 0 || (Game_CharacterSave[id] & 1) == 0 ||
+            Unk_00401b68(p) != 0) {
+          i32 idx = Collection_FindIndex(id, g_unk00ad0bd8, g_unk00ad0bde);
+          if (idx != -1) {
+            u8 *fl = (u8 *)g_unk00ad0bd8 + idx * 28 + 8;
+            if ((*fl & 2) == 0) {
+              g_unk00ad1260[n++] = (i16)id;
+              if (*fl & 4)
+                AddToCompletionPoints(g_unk00ab08d0);
+            }
+          }
+        }
+      }
+    }
+  }
+  g_unk00ad1260[n] = -1;
+  if (n != 0) {
+    p[p[0xc5] + 0xd6] = 0x23;
+    p[p[0xc5] + 0xfe] = 0;
+    p[0xc5] += 1;
+  }
+  return n;
+}
+
+// FUNCTION: LEGOBATMAN 0x006506b0
+void Unk_006506b0(void) {}
+
+extern u32 g_unk00ad18a8, g_unk00ad18ac, g_unk00ad18b0, g_unk00ad18b4;
+extern u32 g_unk00ad18b8, g_unk00ad18bc, g_unk00ad18c0, g_unk00ad18c4;
+extern f32 g_unk00ad191c;
+
+// FUNCTION: LEGOBATMAN 0x006506c0
+void FUN_006506c0(Unk0064cdd0Entry *entry, u32 *src) {
+  g_unk00ad1880 = entry;
+  g_unk00ad18a8 = src[0];
+  g_unk00ad18ac = src[1];
+  g_unk00ad18b0 = src[2];
+  g_unk00ad18b4 = src[3];
+  g_unk00ad18b8 = src[4];
+  g_unk00ad18bc = src[5];
+  g_unk00ad18c0 = src[6];
+  g_unk00ad18c4 = src[7];
+  g_unk00ad191c = ((f32 *)src)[8];
+}
+
+// FUNCTION: LEGOBATMAN 0x006511f0
+void Unk_006511f0(void) {}

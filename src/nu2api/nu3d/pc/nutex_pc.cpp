@@ -84,6 +84,65 @@ struct NuPostFilterGen {
   int program;  // 0x08
 };
 
+#include "../../numath/numtx.h"
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+// STUB: LEGOBATMAN 0x006e4320
+void PCSpecialTransposeMatrix(NUMTX *out, NUMTX *matrix) {
+  f32 saved;
+  out->m00 = matrix->m00;
+  saved = matrix->m01;
+  out->m01 = matrix->m10;
+  out->m10 = saved;
+  saved = matrix->m02;
+  out->m02 = matrix->m20;
+  out->m20 = saved;
+  saved = matrix->m03;
+  out->m03 = matrix->m30;
+  out->m30 = saved;
+  out->m11 = matrix->m11;
+  saved = matrix->m12;
+  out->m12 = matrix->m21;
+  out->m21 = saved;
+  saved = matrix->m13;
+  out->m13 = matrix->m31;
+  out->m31 = saved;
+  out->m22 = matrix->m22;
+  saved = matrix->m23;
+  out->m23 = matrix->m32;
+  out->m32 = saved;
+  out->m33 = matrix->m33;
+}
+
+extern i32 g_unk009d1014;
+extern i32 g_unk009d1018;
+extern i32 g_unk009d101c;
+
+// STUB: LEGOBATMAN 0x006e45b0
+static i32 PCGraphicsFormatToD3d(i32 format) {
+  switch (format) {
+  case 2:
+    return 21;
+  case 1:
+    return 22;
+  case 4:
+    return 75;
+  case 10:
+    return 114;
+  case 5:
+  case 13:
+    return g_unk009d1014;
+  case 6:
+    return g_unk009d1018;
+  case 7:
+  case 15:
+    return g_unk009d101c;
+  default:
+    return -1;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x006e46b0
 NuPostFilterGen::~NuPostFilterGen() {}
 
@@ -120,6 +179,60 @@ struct UnkGraphicsRenderTexture {
   u32 sampler_extra; // 0x24
 };
 
+// FUNCTION: LEGOBATMAN 0x006e4790
+void Unk_006e4790(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006e47a0
+i32 Unk_006e47a0(void) { return 0; }
+
+struct Unk6e47f0Tex {
+  IUnknown *a;
+  u16 w;
+  u16 h;
+  u16 pad8;
+  u16 fmt;
+  char padc[0x28 - 0xc];
+  IUnknown *b;
+  i32 f2c;
+  char pad30[0x38 - 0x30];
+};
+extern Unk6e47f0Tex g_unk00b10ad8_v[32];
+extern u8 g_unk0299656c[32];
+extern i32 g_unk029dcbb8;
+extern const f32 g_unk008510f4;
+
+// STUB: LEGOBATMAN 0x006e47f0
+void FUN_006e47f0(Unk6e47f0Tex *t) {
+  if (t == 0) {
+    return;
+  }
+  i32 i = 0;
+  for (; i < 32; i++) {
+    if (&g_unk00b10ad8_v[i] == t) {
+      break;
+    }
+  }
+  if (i == 32) {
+    return;
+  }
+  if (t->f2c == -1) {
+    Unk6e47f0Tex *e = &g_unk00b10ad8_v[i];
+    if (e->a != 0) {
+      e->a->Release();
+      e->a = 0;
+    }
+    if (e->b != 0) {
+      e->b->Release();
+      e->b = 0;
+    }
+  }
+  f32 m = t->fmt == 1 ? 1.0f : g_unk008510f4;
+  i32 sz = -(t->w * t->h) * 4;
+  g_unk029dcbb8 += (i32)(sz * m);
+  memset(&g_unk00b10ad8_v[i], 0, 0x38);
+  g_unk0299656c[i] = 0;
+}
+
 // from saga-pc nu3d_pc_includes.cpp
 // FUNCTION: LEGOBATMAN 0x006e4900
 i32 PCGraphicsEffectTextureWidth(UnkGraphicsRenderTexture *texture) {
@@ -150,9 +263,595 @@ void PCGraphicsEffectTextureSetSamplerExtra(UnkGraphicsRenderTexture *texture,
   texture->sampler_extra = (u32)value;
 }
 
+struct UnkRenderTexFilter {
+  u8 pad00[0x20];
+  u32 low : 17;
+  u32 min_filter : 3;
+  u32 mag_filter : 3;
+  u32 mip_filter : 3;
+};
+
+static i32 PCGraphicsFilterMode(i32 mode) {
+  switch (mode) {
+  case 0:
+    return 0;
+  case 1:
+    return 1;
+  case 2:
+    return 2;
+  case 3:
+    return 3;
+  default:
+    return -1;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006e49c0
+void PCGraphicsEffectTextureSetFilterFields(UnkRenderTexFilter *texture,
+                                            i32 first, i32 second, i32 third) {
+  texture->min_filter = PCGraphicsFilterMode(first);
+  texture->mag_filter = PCGraphicsFilterMode(second);
+  texture->mip_filter = PCGraphicsFilterMode(third);
+}
+
+struct UnkRenderTexWrap {
+  u8 pad00[0x20];
+  u32 low : 8;
+  u32 address_u : 3;
+  u32 address_v : 3;
+};
+
+static i32 PCGraphicsAddressMode(i32 mode) {
+  switch (mode) {
+  case 0:
+    return 1;
+  case 1:
+    return 2;
+  case 2:
+    return 3;
+  case 3:
+    return 4;
+  default:
+    return -1;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006e4b90
+void PCGraphicsEffectTextureSetWrapFields(UnkRenderTexWrap *texture, i32 first,
+                                          i32 second) {
+  texture->address_u = PCGraphicsAddressMode(first);
+  texture->address_v = PCGraphicsAddressMode(second);
+}
+
+struct Unk6e4dd0Tex {
+  IUnknown *a;
+  u16 w;
+  u16 h;
+  u16 f8;
+  u16 fmt;
+  u16 fc;
+  char pade[0x10 - 0xe];
+  i32 f10;
+  i32 f14;
+  i32 f18;
+  i32 f1c;
+  void *f20;
+  i32 f24;
+  IUnknown *b;
+  i32 f2c;
+  i32 f30;
+  i32 f34;
+};
+extern char g_unk012449d0[];
+extern i32 g_unk029dcbb8;
+extern const f32 g_unk008510f4;
+
+// STUB: LEGOBATMAN 0x006e4dd0
+void FUN_006e4dd0(Unk6e4dd0Tex *t) {
+  f32 m = t->fmt == 1 ? 1.0f : g_unk008510f4;
+  i32 sz = -(t->w * t->h) * 4;
+  g_unk029dcbb8 += (i32)(sz * m);
+  if (t->f2c == -1 && t->a != 0) {
+    t->a->Release();
+    t->a = 0;
+  }
+  t->w = 0;
+  t->h = 0;
+  t->f8 = 0;
+  t->fmt = 0;
+  t->fc = 0;
+  t->f10 = 1;
+  t->f14 = 0;
+  t->f18 = 0;
+  t->f1c = 0;
+  t->a = 0;
+  t->f2c = -1;
+  t->f30 = 0;
+  t->f34 = 0;
+  t->f24 = 0;
+  t->f20 = g_unk012449d0;
+  if (t->b != 0) {
+    t->b->Release();
+    t->b = 0;
+  }
+}
+
+struct Unk6e5060Out {
+  IDirect3DTexture9 *tex;
+  u16 w;
+  u16 h;
+  u16 f8;
+  u16 fa;
+  u16 fc;
+  char pade[0x10 - 0xe];
+  i32 f10;
+  i32 f14;
+  i32 f18;
+  i32 f1c;
+  void *f20;
+  i32 f24;
+  char pad28[4];
+  i32 f2c;
+  i32 f30;
+  i32 f34;
+};
+
+struct Unk6e5060Src {
+  char pad0[0x7c];
+  IDirect3DTexture9 *d3dtex;
+};
+struct NuTexUnk006e6880Tex;
+NuTexUnk006e6880Tex *NuTextureGetDimensions(i32 tex_id);
+
+struct Unk6e4eb0Backend {
+  u32 GetMultisampleType();
+};
+extern Unk6e4eb0Backend g_d3dCoreGrab;
+extern i32 g_menuMultisampleMode;
+extern i32 g_menuMultisampleLevels[5];
+extern "C" void PCDeviceCreateDepthSurface(u32 width, u32 height, i32 format,
+                                           i32 multisample, u32 quality,
+                                           BOOL discard, void **surface,
+                                           HANDLE *shared_handle);
+extern "C" void PCDeviceCreateTexture(u32 width, u32 height, u32 levels,
+                                      u32 usage, i32 format, i32 pool,
+                                      void **texture);
+
+// STUB: LEGOBATMAN 0x006e4eb0
+void FUN_006e4eb0(Unk6e4dd0Tex *t, i32 w, i32 h, i32 levels, i32 a, i32 b,
+                  i32 format) {
+  t->w = (u16)w;
+  t->h = (u16)h;
+  t->fmt = (u16)levels;
+  t->fc = (u16)levels;
+  t->f18 = a;
+  t->f1c = b;
+  t->f8 = 0;
+  t->f10 = 1;
+  t->f14 = format;
+  t->f2c = -1;
+  t->b = NULL;
+  t->f30 = 0;
+  t->f34 = 0;
+  t->f24 = 0;
+  t->f20 = g_unk012449d0;
+  i32 fmt = PCGraphicsFormatToD3d(format);
+  if (fmt == 0x4b) {
+    t->f1c = 0;
+    t->fmt = 1;
+    PCDeviceCreateDepthSurface(t->w, t->h, PCGraphicsFormatToD3d(format),
+                               g_d3dCoreGrab.GetMultisampleType(),
+                               g_menuMultisampleLevels[g_menuMultisampleMode],
+                               1, (void **)&t->b, 0);
+    g_unk029dcbb8 += t->h * t->w * 4;
+    return;
+  }
+  i32 usage = 0;
+  if (*(volatile i32 *)&t->f18 == 1) {
+    usage = 1;
+    if (format == 4 || format == 5 || format == 6 || format == 7 ||
+        format == 13 || format == 15) {
+      usage = 2;
+    }
+  }
+  PCDeviceCreateTexture(t->w, t->h, t->fmt, usage, fmt, t->f1c, (void **)t);
+  t->fmt = (u16)((IDirect3DTexture9 *)t->a)->GetLevelCount();
+  f32 m = t->fmt == 1 ? 1.0f : g_unk008510f4;
+  i32 sz = t->h * t->w * 4;
+  g_unk029dcbb8 += (u32)(sz * m);
+}
+
+// STUB: LEGOBATMAN 0x006e5060
+void FUN_006e5060(Unk6e5060Out *out, i32 tex_id) {
+  IDirect3DTexture9 *tex =
+      ((Unk6e5060Src *)NuTextureGetDimensions(tex_id))->d3dtex;
+  out->tex = tex;
+  if (tex == 0) {
+    memset(out, 0, 0x38);
+    return;
+  }
+  D3DSURFACE_DESC desc;
+  tex->GetLevelDesc(0, &desc);
+  out->w = (u16)desc.Width;
+  out->h = (u16)desc.Height;
+  out->f8 = 0;
+  out->fa = (u16)out->tex->GetLevelCount();
+  out->fc = out->fa;
+  out->f10 = 1;
+  i32 fmt = desc.Format;
+  i32 r;
+  if (fmt == g_unk009d1014) {
+    r = 13;
+  } else if (fmt == g_unk009d101c) {
+    r = 15;
+  } else if (fmt >= 0x15 &&
+             (fmt <= 0x16 ? (r = 2, 1) : (fmt == 0x4b ? (r = 4, 1) : 0))) {
+  } else {
+    r = 0;
+  }
+  out->f14 = r;
+  out->f2c = tex_id;
+  out->f30 = 0;
+  out->f34 = 0;
+  out->f18 = desc.Usage & 1;
+  out->f1c = desc.Pool;
+  out->f24 = 0;
+  out->f20 = g_unk012449d0;
+}
+
 // FUNCTION: LEGOBATMAN 0x006e5160
 u32 *PCGraphicsEffectTextureSampler(UnkGraphicsRenderTexture *texture) {
   return &texture->flags;
+}
+
+extern "C" void PCDeviceSetTexture(u32 stage, void *texture);
+struct PCEffectTexView {
+  void *resource;
+};
+
+struct Unk6e5270View {
+  char pad0[0x30];
+  i32 value;
+};
+extern i32 g_unk00adf68c;
+
+extern void FUN_006e4eb0(Unk6e4dd0Tex *t, i32 w, i32 h, i32 levels, i32 a,
+                         i32 b, i32 c);
+
+// FUNCTION: LEGOBATMAN 0x006e5190
+void PCGraphicsResizeEffectTexture(Unk6e4dd0Tex *texture, i32 width, i32 height,
+                                   i32 levels) {
+  if (texture == NULL) {
+    return;
+  }
+  f32 m = texture->fmt != 1 ? g_unk008510f4 : 1.0f;
+  i32 sz = (i32)((0u - (u32)texture->w * texture->h) * 4u);
+  g_unk029dcbb8 += (u32)(sz * m);
+  if (texture->f2c == -1 && texture->a != NULL) {
+    texture->a->Release();
+    texture->a = NULL;
+  }
+  if (texture->b != NULL) {
+    texture->b->Release();
+    texture->b = NULL;
+  }
+  FUN_006e4eb0(texture, width > 0 ? width : texture->w,
+               height > 0 ? height : texture->h,
+               levels > 0 ? levels : texture->fc, texture->f18, texture->f1c,
+               texture->f14);
+}
+
+// FUNCTION: LEGOBATMAN 0x006e5270
+void SetUnk6e5270Value(Unk6e5270View *p) {
+  if (p != NULL) {
+    p->value = g_unk00adf68c;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006e5290
+void SetUnk6e5290Value(Unk6e5270View *p) {
+  if (p != NULL) {
+    *(i32 *)((char *)p + 0x34) = g_unk00adf68c;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006e52b0
+void PCGraphicsBindEffectTexture(PCEffectTexView *texture, u32 stage) {
+  if (texture != NULL) {
+    PCDeviceSetTexture(stage, texture->resource);
+  } else {
+    PCDeviceSetTexture(stage, NULL);
+  }
+}
+
+extern i32 dat_00b10a48;
+extern i32 dat_00b10a4c;
+extern i32 dat_00b10a50;
+extern i32 dat_00b10a54;
+extern i32 dat_00b10a58;
+extern i32 dat_00b10a5c;
+extern i32 dat_00b10a60;
+extern i32 dat_00b10a64;
+extern i32 dat_00b10a68;
+extern i32 dat_00b10a6c;
+extern i32 dat_00b10a70;
+extern i32 dat_00b10a74;
+
+struct Unk6e5300Entry {
+  IUnknown *a;
+  u16 w;
+  u16 h;
+  u16 pad8;
+  u16 fmt;
+  char padc[0x28 - 0xc];
+  IUnknown *b;
+  i32 f2c;
+  char pad30[0x38 - 0x30];
+};
+extern Unk6e5300Entry g_unk00b10ad8[32];
+extern u8 g_unk0299656c[32];
+extern i32 g_unk029dcbb8;
+
+// STUB: LEGOBATMAN 0x006e5300
+void FUN_006e5300(void) {
+  for (i32 i = 0; i < 32; i++) {
+    Unk6e5300Entry *e = &g_unk00b10ad8[i];
+    if (g_unk0299656c[i] != 0 && e->f2c == -1) {
+      if (e->a != 0) {
+        e->a->Release();
+        e->a = 0;
+      }
+      if (e->b != 0) {
+        e->b->Release();
+        e->b = 0;
+      }
+      f32 m = e->fmt == 1 ? 1.0f : 1.5f;
+      i32 sz = -(e->w * e->h) * 4;
+      g_unk029dcbb8 += (i32)(sz * m);
+    }
+  }
+}
+
+extern Unk6e4dd0Tex g_unk00b10ad8_tex[32];
+
+// FUNCTION: LEGOBATMAN 0x006e53d0
+void FUN_006e53d0(void) {
+  for (i32 i = 0; i != 32; i++) {
+    Unk6e4dd0Tex *e = &g_unk00b10ad8_tex[i];
+    if (g_unk0299656c[i] != 0 && e->f10 - 1 == 0 && e->f2c == -1 && e->a == 0 &&
+        e->b == 0) {
+      FUN_006e4eb0(e, e->w, e->h, e->fmt, e->f18, e->f1c, e->f14);
+    }
+  }
+}
+
+// STUB: LEGOBATMAN 0x006e5520
+void FUN_006e5520(i32 *s) {
+  dat_00b10a48 = s[0];
+  dat_00b10a4c = s[1];
+  dat_00b10a50 = s[2];
+  dat_00b10a54 = s[3];
+  dat_00b10a58 = s[4];
+  dat_00b10a5c = s[5];
+  dat_00b10a60 = s[6];
+  dat_00b10a64 = s[7];
+  dat_00b10a68 = s[8];
+  dat_00b10a6c = s[9];
+  dat_00b10a70 = s[10];
+  dat_00b10a74 = s[11];
+}
+
+extern i32 dat_00b10a18;
+extern i32 dat_00b10a1c;
+extern i32 dat_00b10a20;
+extern i32 dat_00b10a24;
+extern i32 dat_00b10a28;
+extern i32 dat_00b10a2c;
+extern i32 dat_00b10a30;
+extern i32 dat_00b10a34;
+extern i32 dat_00b10a38;
+extern i32 dat_00b10a3c;
+extern i32 dat_00b10a40;
+extern i32 dat_00b10a44;
+
+// STUB: LEGOBATMAN 0x006e5590
+void FUN_006e5590(i32 *s) {
+  dat_00b10a18 = s[0];
+  dat_00b10a1c = s[1];
+  dat_00b10a20 = s[2];
+  dat_00b10a24 = s[3];
+  dat_00b10a28 = s[4];
+  dat_00b10a2c = s[5];
+  dat_00b10a30 = s[6];
+  dat_00b10a34 = s[7];
+  dat_00b10a38 = s[8];
+  dat_00b10a3c = s[9];
+  dat_00b10a40 = s[10];
+  dat_00b10a44 = s[11];
+}
+
+extern i32 dat_00b10aa8;
+extern i32 dat_00b10aac;
+extern i32 dat_00b10ab0;
+extern i32 dat_00b10ab4;
+extern i32 dat_00b10ab8;
+extern i32 dat_00b10abc;
+extern i32 dat_00b10ac0;
+extern i32 dat_00b10ac4;
+extern i32 dat_00b10ac8;
+extern i32 dat_00b10acc;
+extern i32 dat_00b10ad0;
+extern i32 dat_00b10ad4;
+
+// STUB: LEGOBATMAN 0x006e5600
+void FUN_006e5600(i32 *s) {
+  dat_00b10aa8 = s[0];
+  dat_00b10aac = s[1];
+  dat_00b10ab0 = s[2];
+  dat_00b10ab4 = s[3];
+  dat_00b10ab8 = s[4];
+  dat_00b10abc = s[5];
+  dat_00b10ac0 = s[6];
+  dat_00b10ac4 = s[7];
+  dat_00b10ac8 = s[8];
+  dat_00b10acc = s[9];
+  dat_00b10ad0 = s[10];
+  dat_00b10ad4 = s[11];
+}
+
+extern i32 dat_00b10a78;
+extern i32 dat_00b10a7c;
+extern i32 dat_00b10a80;
+extern i32 dat_00b10a84;
+extern i32 dat_00b10a88;
+extern i32 dat_00b10a8c;
+extern i32 dat_00b10a90;
+extern i32 dat_00b10a94;
+extern i32 dat_00b10a98;
+extern i32 dat_00b10a9c;
+extern i32 dat_00b10aa0;
+extern i32 dat_00b10aa4;
+
+// STUB: LEGOBATMAN 0x006e5670
+void FUN_006e5670(i32 *s) {
+  dat_00b10a78 = s[0];
+  dat_00b10a7c = s[1];
+  dat_00b10a80 = s[2];
+  dat_00b10a84 = s[3];
+  dat_00b10a88 = s[4];
+  dat_00b10a8c = s[5];
+  dat_00b10a90 = s[6];
+  dat_00b10a94 = s[7];
+  dat_00b10a98 = s[8];
+  dat_00b10a9c = s[9];
+  dat_00b10aa0 = s[10];
+  dat_00b10aa4 = s[11];
+}
+
+extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
+extern i32 g_rndr_9a1a7c;
+
+// STUB: LEGOBATMAN 0x006e5b20
+static void SetDepthMode(i32 mode) {
+  g_rndr_9a1a7c = mode;
+  switch (mode) {
+  case 0:
+    PCDeviceSetRenderState(7, 1);
+    PCDeviceSetRenderState(0xe, 1);
+    PCDeviceSetRenderState(0x17, 4);
+    break;
+  case 1:
+    PCDeviceSetRenderState(7, 1);
+    PCDeviceSetRenderState(0xe, 0);
+    PCDeviceSetRenderState(0x17, 4);
+    break;
+  case 2:
+    PCDeviceSetRenderState(7, 1);
+    PCDeviceSetRenderState(0xe, 1);
+    PCDeviceSetRenderState(0x17, 8);
+    break;
+  case 3:
+    PCDeviceSetRenderState(7, 0);
+    break;
+  }
+}
+
+struct Unk6e5cf0 {
+  i32 enabled;
+  i32 color;
+  f32 f8, fc, f10, f14;
+};
+extern "C" void FUN_00692d10(i32 a, i32 b);
+
+// STUB: LEGOBATMAN 0x006e5cf0
+static void FUN_006e5cf0(Unk6e5cf0 *t, i32 zero) {
+  f32 black[4];
+  f32 col[4];
+  f32 v[4];
+  if (t->enabled == 0) {
+    v[0] = 0.0f;
+    v[1] = 0.0f;
+    v[2] = 0.0f;
+    v[3] = 0.0f;
+    FUN_00692d10(0x44, (i32)v);
+    return;
+  }
+  col[0] = (t->color & 0xff) / 255.0;
+  col[1] = ((t->color >> 8) & 0xff) / 255.0;
+  col[2] = ((t->color >> 16) & 0xff) / 255.0;
+  col[3] = ((t->color >> 24) & 0xff) / 255.0;
+  v[0] = t->f8;
+  v[1] = t->fc;
+  v[2] = t->f14;
+  v[3] = t->f10;
+  black[0] = 0.0f;
+  black[1] = 0.0f;
+  black[2] = 0.0f;
+  black[3] = 1.0f;
+  FUN_00692d10(0x43, (i32)(zero != 0 ? black : col));
+  FUN_00692d10(0x44, (i32)v);
+}
+
+// FUNCTION: LEGOBATMAN 0x006e5eb0
+i32 Unk_006e5eb0(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x006e5ec0
+i32 Unk_006e5ec0(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x006e5ed0
+i32 Unk_006e5ed0(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x006e5ef0
+void Unk_006e5ef0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006e5f60
+void Unk_006e5f60(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006e5fc0
+void Unk_006e5fc0(void) {}
+
+extern "C" void *NuMemAllocFn(int size, const char *file, int line);
+extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
+extern "C" int NuStrFixExt(char *dst, char *src, char *ext, int dst_size);
+extern "C" int NuFileOpen(char *path, int mode);
+extern "C" __int64 NuFileOpenSize(int id);
+extern "C" int NuFileRead(int file, void *buf, int size);
+extern "C" void NuFileClose(int file);
+void Unk_006e40e0(void);
+int Unk_AddNativeTex(void *tex);
+struct Unk6e6060Tex {
+  u8 pad0[0x74];
+  void *data;
+  int size;
+  u8 pad7c[4];
+};
+
+// FUNCTION: LEGOBATMAN 0x006e6060
+int FUN_006e6060(char *path, Unk6e6060Tex **cursor) {
+  char buf[0x400];
+  if (*path == 0) {
+    return 0;
+  }
+  if (NuStrFixExt(buf, path, "dds", 0x400) == 0) {
+    Unk_006e40e0();
+    return 0;
+  }
+  int file = NuFileOpen(buf, 0);
+  if (file == 0) {
+    return 0;
+  }
+  int size = (int)NuFileOpenSize(file);
+  void *data = NuMemAllocFn(size, __FILE__, 0x45);
+  NuFileRead(file, data, size);
+  NuFileClose(file);
+  Unk6e6060Tex *tex = *cursor;
+  *cursor = tex + 1;
+  memset(tex, 0, 0x80);
+  tex->data = data;
+  tex->size = size;
+  int id = Unk_AddNativeTex(tex);
+  NuMemFreeFn(data, __FILE__, 0x5c);
+  return id;
 }
 
 // FUNCTION: LEGOBATMAN 0x006e6170
@@ -284,6 +983,39 @@ i32 NuTexImageSizeMips(i32 type, i32 width, i32 height, i32 mips) {
   return size;
 }
 
+struct NuTexUnk006e6880Tex {
+  char pad0[0x7c];
+  IDirect3DTexture9 *d3dtex;
+};
+NuTexUnk006e6880Tex *NuTextureGetDimensions(i32 tex_id);
+
+// STUB: LEGOBATMAN 0x006e6880
+u32 NuTexUnk006e6880(u32 *offset, i32 unused, i32 tex_id, i32 w, i32 h,
+                     i32 mode) {
+  u32 ret = 0;
+  IDirect3DTexture9 *tex = NuTextureGetDimensions(tex_id)->d3dtex;
+  D3DLOCKED_RECT lr;
+  tex->LockRect(0, &lr, 0, 0x10);
+  switch (mode) {
+  case 0: {
+    ret = *offset + 0x7f;
+    u32 size = w * h * 4;
+    *offset = (ret & 0xffffff80) + size;
+    memcpy((void *)(ret & 0xffffff80), lr.pBits, size);
+    break;
+  }
+  case 1: {
+    u32 size = w * h * 16;
+    ret = *offset + 0x7f;
+    *offset = size + (ret & 0xffffff80);
+    memcpy((void *)(ret & 0xffffff80), lr.pBits, size);
+    break;
+  }
+  }
+  tex->UnlockRect(0);
+  return ret;
+}
+
 // FUNCTION: LEGOBATMAN 0x006e6ba0
 void NuTexUnk006e6ba0() {
   g_nutex_029dcbd4 = 1;
@@ -302,7 +1034,7 @@ void NuTexUnk006e6d80() {
 void NuTexUnk006e6fa0(float f) { NuUnk0069ca10(f); }
 
 // STUB: LEGOBATMAN 0x006e7020
-void NuTexUnk006e7020(void **pair) {
+static void FUN_006e7020(void **pair) {
   if (pair) {
     if (g_nutex_029dcbec != pair[0]) {
       D3DUnk00531060(pair[0]);
@@ -318,6 +1050,53 @@ void NuTexUnk006e7020(void **pair) {
     g_nutex_029dcbec = 0;
     g_nutex_029dcbf0 = 0;
   }
+}
+
+struct NuTexMat16 {
+  u32 d[16];
+};
+extern NuTexMat16 g_unk00b109d0;
+extern NuTexMat16 g_unk029965b0;
+extern NuTexMat16 g_unk00b08080;
+extern NuTexMat16 g_unk029965f8;
+extern NuTexMat16 g_unk02996118;
+extern u32 g_unk00ad3b80;
+extern u32 g_unk00ad3b84;
+extern u32 g_unk00ad3b88;
+extern u32 g_unk00ad3b8c;
+extern u32 g_unk0299659c;
+extern u32 g_unk029965a0;
+extern u32 g_unk029965a4;
+extern u32 g_unk029965a8;
+extern struct {
+  void *p;
+  i32 v;
+} g_unk00b09808[16];
+extern char g_unk00b10a18[];
+extern u8 g_unk02993f74;
+extern char g_unk012449d0[];
+
+// FUNCTION: LEGOBATMAN 0x006e7120
+void NuTexResetState(void) {
+  u32 a = g_unk00ad3b80;
+  u32 c = g_unk00ad3b88;
+  g_unk00b109d0 = *(NuTexMat16 *)&numtx_identity;
+  g_unk029965b0 = *(NuTexMat16 *)&numtx_identity;
+  g_unk00b08080 = *(NuTexMat16 *)&numtx_identity;
+  g_unk029965f8 = *(NuTexMat16 *)&numtx_identity;
+  g_unk02996118 = *(NuTexMat16 *)&numtx_identity;
+  u32 b = g_unk00ad3b84;
+  g_unk0299659c = a;
+  g_unk029965a8 = g_unk00ad3b8c;
+  g_unk029965a0 = b;
+  g_unk029965a4 = c;
+  for (i32 i = 0; i != 16; i++) {
+    g_unk00b09808[i].v = 0;
+    g_unk00b09808[i].p = g_unk012449d0;
+  }
+  memset(g_unk00b09808, 0xff, 0x80);
+  memset(g_unk00b10a18, 0, 0xc0);
+  g_unk02993f74 = 0;
 }
 
 // The six dwords at 0x00b0ba90 are a D3DVIEWPORT9 (MinZ 0, MaxZ 1).
@@ -557,6 +1336,92 @@ void NuQFntAsciiToQCode(VUFNT *font, u16 *encoded, const char *text) {
   *encoded = 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x006e7690
+// does not compile yet: C2084: function 'i32 NuQFntFindGlyphStart8(NUTEXBMP
+// *,i32,i32 *,i32 *,i32)' already has a body
+#if 0
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+i32 NuQFntFindGlyphStart8(NUTEXBMP *bitmap, i32 count, i32 *x, i32 *y, i32 value) {
+        while (1) {
+            if (NuQFntColumnDiffers8(bitmap, *x, *y, count, value)) {
+                return 1;
+            }
+            (*x)++;
+            if (*x >= bitmap->width) {
+                *x = 0;
+                *y += count;
+                if (*y + count >= bitmap->height) {
+                    return 0;
+                }
+            }
+        }
+    }
+#endif
+
+// FUNCTION: LEGOBATMAN 0x006e7700
+// does not compile yet: C2084: function 'i32 NuQFntFindGlyphEnd8(NUTEXBMP
+// *,i32,i32 *,i32 *,i32)' already has a body
+#if 0
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+i32 NuQFntFindGlyphEnd8(NUTEXBMP *bitmap, i32 count, i32 *x, i32 *y, i32 value) {
+        while (1) {
+            if (!NuQFntColumnDiffers8(bitmap, *x, *y, count, value)) {
+                return 1;
+            }
+            (*x)++;
+            if (*x >= bitmap->width) {
+                *x = 0;
+                *y += count;
+                if (*y + count >= bitmap->height) {
+                    return 0;
+                }
+            }
+        }
+    }
+#endif
+
+// FUNCTION: LEGOBATMAN 0x006e7770
+// does not compile yet: C3861: 'NuQFntColumnOpaque32': identifier not found
+#if 0
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+i32 NuQFntFindGlyphStart32(NUTEXBMP *bitmap, i32 count, i32 *x, i32 *y) {
+        while (1) {
+            if (NuQFntColumnOpaque32(bitmap, *x, *y, count)) {
+                return 1;
+            }
+            (*x)++;
+            if (*x >= bitmap->width) {
+                *x = 0;
+                *y += count;
+                if (*y + count >= bitmap->height) {
+                    return 0;
+                }
+            }
+        }
+    }
+#endif
+
+// FUNCTION: LEGOBATMAN 0x006e77f0
+// does not compile yet: C3861: 'NuQFntColumnOpaque32': identifier not found
+#if 0
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+i32 NuQFntFindGlyphEnd32(NUTEXBMP *bitmap, i32 count, i32 *x, i32 *y) {
+        while (1) {
+            if (!NuQFntColumnOpaque32(bitmap, *x, *y, count)) {
+                return 1;
+            }
+            (*x)++;
+            if (*x >= bitmap->width) {
+                *x = 0;
+                *y += count;
+                if (*y + count >= bitmap->height) {
+                    return 0;
+                }
+            }
+        }
+    }
+#endif
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 // FUNCTION: LEGOBATMAN 0x006e7890
@@ -651,6 +1516,20 @@ i32 NuQFntNextGlyph32(NUTEXBMP *bitmap, i32 count, f32 *x, f32 *y, f32 *width) {
   }
   *width = (f32)(NuQFntScanX - start);
   return exhausted;
+}
+
+void PCGraphicsError(...);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+// STUB: LEGOBATMAN 0x006e7a30
+i32 NuQFntMapAdd(VUCHARIDX *map, i32 slot, u16 unicode, u16 index) {
+  if (slot > 808 || slot < 0) {
+    PCGraphicsError();
+  }
+  map[slot].unicode = unicode;
+  map[slot].index = index;
+  return slot + 1;
 }
 
 // name is a pairing hint (saga-pc-guess): verify

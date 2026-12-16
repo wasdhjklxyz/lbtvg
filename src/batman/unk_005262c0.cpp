@@ -1,8 +1,11 @@
 // batman/unk_005262c0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include <stddef.h>
+#include <windows.h>
 
 // FUNCTION: LEGOBATMAN 0x005262c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -158,6 +161,56 @@ void PC_WINDOW_OPTIONS::SetWindowX(i32 value) { window_x = value; }
 // FUNCTION: LEGOBATMAN 0x00526360
 void PC_WINDOW_OPTIONS::SetWindowY(i32 value) { window_y = value; }
 
+struct PC_STICKYKEYS { // size 0x8
+  u32 cbSize;
+  u32 dwFlags;
+};
+
+struct PC_FILTERKEYS { // size 0x18
+  u32 cbSize;
+  u32 dwFlags;
+  u32 iWaitMSec;
+  u32 iDelayMSec;
+  u32 iRepeatMSec;
+  u32 iBounceMSec;
+};
+
+__declspec(dllimport) i32 __stdcall
+SystemParametersInfoA(u32 action, u32 param, void *data, u32 flags);
+
+// GLOBAL: LEGOBATMAN 0x0094d3cc
+PC_STICKYKEYS PcStickyKeys;
+// GLOBAL: LEGOBATMAN 0x0094d3d4
+PC_STICKYKEYS PcToggleKeys;
+// GLOBAL: LEGOBATMAN 0x0094d3dc
+PC_FILTERKEYS PcFilterKeys;
+
+// from saga-pc nu2api/pc_window.cpp
+// FUNCTION: LEGOBATMAN 0x005263d0
+extern "C" void SetAccessibility(u8 restore) {
+  if (restore) {
+    SystemParametersInfoA(0x3b, sizeof(PcStickyKeys), &PcStickyKeys, 0);
+    SystemParametersInfoA(0x35, sizeof(PcToggleKeys), &PcToggleKeys, 0);
+    SystemParametersInfoA(0x33, sizeof(PcFilterKeys), &PcFilterKeys, 0);
+  } else {
+    PC_STICKYKEYS sticky = PcStickyKeys;
+    if (!(sticky.dwFlags & 1)) {
+      sticky.dwFlags &= ~12;
+      SystemParametersInfoA(0x3b, sizeof(sticky), &sticky, 0);
+    }
+    PC_STICKYKEYS toggle = PcToggleKeys;
+    if (!(toggle.dwFlags & 1)) {
+      toggle.dwFlags &= ~12;
+      SystemParametersInfoA(0x35, sizeof(toggle), &toggle, 0);
+    }
+    PC_FILTERKEYS filter = PcFilterKeys;
+    if (!(filter.dwFlags & 1)) {
+      filter.dwFlags &= ~12;
+      SystemParametersInfoA(0x33, sizeof(filter), &filter, 0);
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00526ad0
 const char *SkipArgumentSpaces(const char *p) {
   while (*p == ' ')
@@ -185,4 +238,61 @@ char *ParseArgumentToken(char *p, char delim, char **out) {
   if (!n)
     *out = 0;
   return p;
+}
+
+extern const GUID PcPlatformPolicyClassId;
+extern const GUID PcPlatformPolicyInterfaceId;
+extern char PcExecutableFilename[];
+extern HWND g_hwnd_0ad31c4;
+int NuLanguageGet(void);
+
+struct PC_PLATFORM_POLICY;
+struct PC_PLATFORM_POLICY_METHODS {
+  void *query_interface;
+  void *add_ref;
+  ULONG(__stdcall *release)(PC_PLATFORM_POLICY *self);
+  void *pad0c;
+  void *pad10;
+  void *pad14;
+  HRESULT(__stdcall *check)(PC_PLATFORM_POLICY *self, BSTR name, BOOL *out);
+};
+struct PC_PLATFORM_POLICY {
+  PC_PLATFORM_POLICY_METHODS *methods;
+};
+
+// FUNCTION: LEGOBATMAN 0x00526ec0
+extern "C" i32 PcPlatformPolicy(u8 report_error) {
+  BOOL allowed = TRUE;
+  PC_PLATFORM_POLICY *policy = NULL;
+  u8 initialized_com = CoInitialize(NULL) >= 0;
+  HRESULT result =
+      CoCreateInstance(PcPlatformPolicyClassId, NULL, 1,
+                       PcPlatformPolicyInterfaceId, (void **)&policy);
+  if (result >= 0 && policy != NULL) {
+    WCHAR executable[260] = {0};
+    MultiByteToWideChar(0, 0, PcExecutableFilename, 260, executable, 260);
+    BSTR name = SysAllocString(executable);
+    HRESULT check_result = policy->methods->check(policy, name, &allowed);
+    if (name != NULL) {
+      SysFreeString(name);
+    }
+    if (check_result < 0) {
+      allowed = FALSE;
+    }
+  } else {
+    allowed = TRUE;
+  }
+  if (policy != NULL) {
+    policy->methods->release(policy);
+  }
+  if (initialized_com) {
+    CoUninitialize();
+  }
+  if (!allowed && report_error) {
+    NuLanguageGet();
+    MessageBoxA(g_hwnd_0ad31c4,
+                "You do not have sufficient permissions to play this game.",
+                "Insufficient Permissions", MB_ICONERROR);
+  }
+  return allowed == TRUE;
 }

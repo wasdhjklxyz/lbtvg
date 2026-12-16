@@ -94,6 +94,19 @@ public:
   NUMTL *mtl; // 0x350
 };
 
+struct Vec3Scale00512030 {
+  f32 x, y, z;
+  Vec3Scale00512030 *Scale(f32 s);
+};
+
+// FUNCTION: LEGOBATMAN 0x00512030
+Vec3Scale00512030 *Vec3Scale00512030::Scale(f32 s) {
+  x *= s;
+  y *= s;
+  z *= s;
+  return this;
+}
+
 // FUNCTION: LEGOBATMAN 0x00512060
 void LightFlickerOverlay::Unk00512060(f32 value) { f22c = value; }
 

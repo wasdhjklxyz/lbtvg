@@ -134,10 +134,160 @@ i32 Technos_Load(void *world_ptr, void *unused) {
   return 0;
 }
 
+i32 NewPlatPickupInst(void *object, i32 type);
+void PlatInstRotate(i32 index, i32 rotate);
+
+struct PickupTypeView {
+  char pad0[0x15];
+  char b15;
+};
+struct PickupTechno {
+  char pad0[0x78];
+  PickupTypeView *type;
+  char pad7c[0xc8 - 0x7c];
+  short inst;
+  char padca[0xcc - 0xca];
+};
+struct PickupWorld {
+  char pad0[0x51ec];
+  PickupTechno *technos;
+  i32 count;
+};
+
+// FUNCTION: LEGOBATMAN 0x005a6d70
+void Techno_InitPickups(PickupWorld *world) {
+  if (world->technos != NULL) {
+    for (i32 i = 0; i < world->count; i++) {
+      if (world->technos[i].type->b15 != -1) {
+        world->technos[i].inst =
+            NewPlatPickupInst(&world->technos[i], world->technos[i].type->b15);
+        PlatInstRotate(world->technos[i].inst, 1);
+      }
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x005a6fe0
 void Techno_Activate(GIZMO *gizmo, i32 active) {
   if (gizmo != NULL)
     ((TECHNO *)gizmo->object)->active = active != 0;
+}
+
+struct TechnoViewFlags {
+  char pad0[0x12];
+  u16 flags;
+};
+struct TechnoViewTech {
+  char pad0[0x78];
+  TechnoViewFlags *type;
+};
+struct TechnoViewInfo {
+  char pad0[0x13c];
+  u8 f13c;
+  char pad13d[0x148 - 0x13d];
+  u32 f148;
+};
+struct TechnoViewOwner {
+  char pad0[0x24];
+  TechnoViewInfo *info;
+};
+struct TechnoViewExtra {
+  char pad0[0x14];
+  u8 f14;
+};
+struct TechnoViewWorld {
+  char pad0[0x54];
+  TechnoViewOwner *owner;
+  char pad58[0x1144 - 0x58];
+  TechnoViewExtra *extra;
+};
+
+struct Unk5a7010World {
+  char pad0[0x51ec];
+  TECHNO *ents;
+  i32 count;
+};
+void FUN_005a6e40(void);
+// STUB: LEGOBATMAN 0x005a7010
+void FUN_005a7010(Unk5a7010World *world, i32 unused, u32 *mask) {
+  if (world) {
+    TECHNO *t = world->ents;
+    if (t) {
+      for (i32 i = 0; i < world->count; i++, t++) {
+        FUN_005a6e40();
+        if (mask && i < 0x20) {
+          u32 bit = 1 << (i & 0x1f);
+          i32 w = i / 32;
+          t->visible = (mask[w + 1] & bit) != 0;
+          t->active = (mask[w] & bit) != 0;
+          i32 d = ((t->i84 & 2) && !(mask[w + 2] & bit)) ? 0 : 1;
+          t->done = d;
+        }
+      }
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x005a70e0
+i32 Techno_CheckFlag(TechnoViewWorld *world, TechnoViewTech *techno) {
+  if (world && techno) {
+    u16 flags = techno->type->flags;
+    if (flags & 2) {
+      if (world->extra && (world->extra->f14 & 0x20))
+        return 1;
+      return world->owner->info->f13c & 1;
+    }
+    if (!(flags & 0x80))
+      return 1;
+    return (world->owner->info->f148 >> 26) & 1;
+  }
+  return 0;
+}
+
+extern f32 g_unk00851344;
+f32 NuVecDistSqr(void *a, void *b, void *d);
+
+struct Unk5a7140Ent {
+  char pad0[0x50];
+  f32 p50[3];
+  f32 p5c[3];
+  f32 f68;
+  char pad6c[0x8b - 0x6c];
+  u8 flags8b;
+  char pad8c[0xcc - 0x8c];
+};
+struct Unk5a7140World {
+  char pad0[0x51ec];
+  Unk5a7140Ent *ents;
+  i32 count;
+};
+
+// FUNCTION: LEGOBATMAN 0x005a7140
+Unk5a7140Ent *FindNearestTechno(Unk5a7140World *world, f32 *pos,
+                                TechnoViewWorld *tw, f32 *out) {
+  Unk5a7140Ent *res = 0;
+  Unk5a7140Ent *e = world->ents;
+  f32 d;
+  f32 best = g_unk00851344;
+  for (i32 i = 0; i < world->count; i++, e++) {
+    if (tw != 0) {
+      if ((e->flags8b & 2) && (e->flags8b & 1) &&
+          *(f32 *)((char *)e + 0x60) != 2000000.0 &&
+          Techno_CheckFlag(tw, (TechnoViewTech *)e))
+        d = NuVecDistSqr(pos, e->p5c, 0);
+      else
+        continue;
+    } else {
+      d = NuVecDistSqr(pos, e->p50, 0);
+    }
+    if (d < best) {
+      best = d;
+      res = e;
+    }
+  }
+  if (out != 0)
+    *out = best;
+  return res;
 }
 
 // FUNCTION: LEGOBATMAN 0x005a7710
@@ -230,6 +380,189 @@ i32 Technos_Load(void *world, void *unused);
 
 // GLOBAL: LEGOBATMAN 0x0095fb5c
 i32 techno_gizmotype_id = -1;
+
+struct TechnoFlagView {
+  char pad0[0x1418];
+  u32 flags;
+};
+
+struct GameObject_s;
+struct nuvec_s;
+i32 StartBigJump(GameObject_s *obj, nuvec_s *dest, i32 mode, f32 height_scale,
+                 f32 b, i32 c, i32 d);
+void FUN_005a6750(void *a, i32 b);
+extern i32 LEGOCONTEXT_TECHNO;
+struct Unk5a78f0Inner {
+  char pad0[0x12];
+  u8 flags;
+};
+struct Unk5a78f0Target {
+  char pad0[0x5c];
+  char pos[12];
+  char pad68[0x78 - 0x68];
+  Unk5a78f0Inner *inner;
+};
+struct Unk5a78f0Obj {
+  char pad0[0x5a];
+  u16 f5a;
+  char pad5c[0x9bc - 0x5c];
+  Unk5a78f0Target *target;
+  char pad9c0[0x9db - 0x9c0];
+  i8 b9db;
+  char pad9dc[0x9ed - 0x9dc];
+  u8 b9ed;
+};
+
+// STUB: LEGOBATMAN 0x005a78f0
+void Unk5a78f0(Unk5a78f0Obj *obj) {
+  if (obj && obj->b9db == LEGOCONTEXT_TECHNO) {
+    Unk5a78f0Target *t = obj->target;
+    if (t->inner->flags & 0x80) {
+      StartBigJump((GameObject_s *)obj, (nuvec_s *)t->pos, 0, 0.5f, 1.0f, 0, 0);
+      return;
+    }
+    obj->b9ed |= 1;
+    obj->b9db = -1;
+    if (t->inner->flags & 1) {
+      obj->f5a += 0x8000;
+    }
+    FUN_005a6750(t, 0);
+  }
+}
+
+struct Unk5a7b30Obj {
+  char pad0[0x83];
+  u8 kind;
+  char pad84[0xb8 - 0x84];
+  void *target;
+};
+struct Unk5a7b30Target {
+  char pad0[0x1fc];
+  u32 flags;
+};
+
+void FUN_005a65a0(char *obj);
+i32 NuSpecialGetVisibilityFn(void *sp);
+
+struct Unk5a7970Vt {
+  char pad0[0x34];
+  char *f34;
+};
+struct Unk5a7970Gz {
+  Unk5a7970Vt *vt;
+  char pad4[2];
+  u8 type;
+};
+struct Unk5a7970Anim {
+  char pad0[0x12];
+  u8 flags12;
+  char pad13[0x9e - 0x13];
+  i16 sfx;
+};
+struct Unk5a7970Ent {
+  char pad0[0x50];
+  nuvec_s pos;
+  char pad5c[0x74 - 0x5c];
+  f32 f74;
+  Unk5a7970Anim *anim;
+  char pad7c[0x83 - 0x7c];
+  u8 f83;
+  u8 f84;
+  char pad85[0x8b - 0x85];
+  u8 f8b;
+  char pad8c[0xb8 - 0x8c];
+  Unk5a7970Gz *gz;
+};
+struct Unk5a7970Obj {
+  char pad0[8];
+  char packet[0x9bc - 8];
+  Unk5a7970Ent *ent;
+  char pad9c0[0x9d0 - 0x9c0];
+  i16 f9d0;
+  char pad9d2[0x9db - 0x9d2];
+  i8 f9db;
+  char pad9dc[0x112c - 0x9dc];
+  void **pad;
+};
+extern i32 obstacle_gizmotype_id;
+extern f32 FRAMETIME;
+extern "C" f32 *AnimPlaying(void *packet, i32 animation, i32 target,
+                            i32 source);
+void PlaySfxById(i32 sfx_id, nuvec_s *position);
+i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
+void NewBuzzFrames(void *pad, i32 frames, i32);
+
+// STUB: LEGOBATMAN 0x005a7970
+i32 FUN_005a7970(Unk5a7970Obj *obj, i32 anim, f32 *out) {
+  if (LEGOCONTEXT_TECHNO != -1 && obj->f9db == LEGOCONTEXT_TECHNO &&
+      obj->ent != 0 && anim != -1 && obj->f9d0 == anim &&
+      AnimPlaying(obj->packet, anim, 0, 0) != 0) {
+    i32 kind = -1;
+    Unk5a7970Gz *gz = obj->ent->gz;
+    if (gz != 0 && obj->ent->f83 == 3 && gz->type == obstacle_gizmotype_id) {
+      kind = *(i32 *)(gz->vt->f34 + 0x18);
+    }
+    f32 val = obj->ent->f74;
+    *out = val;
+    if (!(obj->ent->f8b & 0x20)) {
+      if ((val < 0.0f && (kind == 0 || (obj->ent->f84 & 1))) ||
+          (val > 0.0f && kind == 2)) {
+        PlaySfxById(obj->ent->anim->sfx, &obj->ent->pos);
+        f32 a = *out;
+        u32 bits = *(u32 *)&a;
+        bits &= 0x7fffffff;
+        a = *(f32 *)&bits;
+        if (ParticlesPerSecond(a * 2.5, FRAMETIME) > 0) {
+          NewBuzzFrames(*obj->pad, 1, 0);
+        } else {
+          *out = 0.0f;
+        }
+      }
+    }
+    if (obj->ent->anim->flags12 & 4) {
+      *out = -*out;
+    }
+    if (*out < -1.0f) {
+      *out = -1.0f;
+    } else if (*out > 1.0f) {
+      *out = 1.0f;
+    }
+    return 1;
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x005a7b30
+i32 Unk5a7b30(Unk5a7b30Obj *obj) {
+  if (obj) {
+    if (obj->target == 0) {
+      FUN_005a65a0((char *)obj);
+    }
+    switch (obj->kind) {
+    case 1: {
+      Unk5a7b30Target *t = (Unk5a7b30Target *)obj->target;
+      if (t && (t->flags & 1) && (t->flags & 0x1000)) {
+        return 1;
+      }
+      break;
+    }
+    case 2:
+      if (NuSpecialGetVisibilityFn(obj->target)) {
+        return 1;
+      }
+      break;
+    case 3:
+      if (obj->target != 0) {
+        return 1;
+      }
+      break;
+    }
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x005a7bb0
+u32 Techno_GetFlag25(TechnoFlagView *t) { return (t->flags >> 25) & 1; }
 
 // FUNCTION: LEGOBATMAN 0x005a82d0
 ADDGIZMOTYPE *Technos_RegisterGizmo(i32 type_id) {

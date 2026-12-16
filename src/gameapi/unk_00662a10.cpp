@@ -43,7 +43,7 @@ typedef struct GIZSPECIALPROGRESS_s {
 
 i32 NuStrLen(const char *s);
 i32 NuStrICmp(const char *a, const char *b);
-void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO_s *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 void GameAnimSet_JumpToStart(void *anim_set);
 void GameAnimSet_Play(void *anim_set, f32 speed, i32 a);
@@ -72,6 +72,45 @@ void GizSpecial_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
                  &world->giz_special_sys->specials[i]);
     }
   }
+}
+
+WORLDINFO_s *WorldInfo_CurrentlyLoading(void);
+i32 NuStrNCat(char *dst, const char *src, i32 n);
+i32 NuStrCpy(char *dst, const char *src);
+int NuSpecialExistsFn(nuhspecial_s *sp);
+extern f32 g_unk00851344;
+void Unk00603f10(void *anim_set, nuhspecial_s *special, f32 a, f32 b, i32 c,
+                 i32 d);
+
+// FUNCTION: LEGOBATMAN 0x00662ac0
+GIZMO_s *GizSpecial_AddByName(void *unused, char *name) {
+  WORLDINFO_s *world = WorldInfo_CurrentlyLoading();
+  nuhspecial_s special;
+  char gizmo_name[0x20];
+  if (world != NULL && name != NULL) {
+    NuSpecialFind(world->scn140, &special, name, 0);
+    NuStrCpy(gizmo_name, gizSpec_prefix);
+    NuStrNCat(gizmo_name, name, 0x20 - NuStrLen(gizSpec_prefix));
+    if (NuSpecialExistsFn(&special)) {
+      GIZMO_s *gizmo = GizmoFindByName(world->gizmoSys2b0c,
+                                       gizspecial_gizmotype_id, gizmo_name);
+      if (gizmo != NULL) {
+        return gizmo;
+      }
+      if (world->giz_special_sys->count <
+          world->current_level->max_gizspecials) {
+        GIZSPECIAL *entry =
+            &world->giz_special_sys->specials[world->giz_special_sys->count];
+        Unk00603f10(entry->anim_set, &special, 1.0f, g_unk00851344, 0, 1);
+        world->giz_special_sys->count++;
+        NuStrCpy(entry->name, gizSpec_prefix);
+        NuStrNCat(entry->name, name, 0x20 - NuStrLen(gizSpec_prefix));
+        return AddGizmo(world->gizmoSys2b0c, gizspecial_gizmotype_id, NULL,
+                        entry);
+      }
+    }
+  }
+  return NULL;
 }
 
 // FUNCTION: LEGOBATMAN 0x00662c20

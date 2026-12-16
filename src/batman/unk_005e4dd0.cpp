@@ -245,6 +245,92 @@ nuvec_s *Tube_GetPos(GIZMO *gizmo) {
 i32 Tubes_Load(void *world, void *unused);
 void Tubes_Update(void *world, void *unused, f32 dt);
 
+struct BitsObj005e57f0 {
+  u8 pad0[0x48];
+  u32 bits[1];
+};
+
+struct Unk005e54c0A {
+  char pad0[0x30];
+  f32 f30;
+  char pad34[4];
+  f32 f38;
+  char pad3c[0x90 - 0x3c];
+  f32 f90;
+  char pad94[0x9c - 0x94];
+  f32 f9c;
+  char pada0[0xe0 - 0xa0];
+  f32 fe0;
+};
+struct Unk005e54c0B {
+  char pad0[0x1c];
+  f32 f1c;
+  f32 f20;
+  f32 f24;
+  char pad28[0x30 - 0x28];
+  f32 f30;
+  char pad34[4];
+  f32 f38;
+  char pad3c[0x44 - 0x3c];
+  u32 flags;
+};
+
+// FUNCTION: LEGOBATMAN 0x005e54c0
+i32 FUN_005e54c0(Unk005e54c0A *a, Unk005e54c0B *b, f32 *out, i32 force) {
+  if (a == 0 || b == 0 || (b->flags & 0x20))
+    return 0;
+  if (force == 0) {
+    if (a->f9c < b->f20)
+      return 0;
+    if (a->f90 > b->f38)
+      return 0;
+  }
+  f32 dx = a->f30 - b->f1c;
+  f32 dz = a->f38 - b->f24;
+  f32 d2 = dx * dx + dz * dz;
+  f32 r = a->fe0 + b->f30;
+  if (d2 > r * r)
+    return 0;
+  if (out != 0)
+    *out = d2;
+  return 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x005e57f0
+void BitsObj005e57f0Set(BitsObj005e57f0 *o, i32 idx) {
+  o->bits[idx / 32] |= 1 << (idx & 0x1f);
+}
+
+// FUNCTION: LEGOBATMAN 0x005e5820
+i32 BitsObj005e57f0Test(BitsObj005e57f0 *o, i32 idx) {
+  return (o->bits[idx / 32] & (1 << (idx & 0x1f))) != 0;
+}
+
+struct Unk5e5a20Link {
+  char pad0[0x44];
+  u32 flags;
+};
+struct Unk5e5a20Obj {
+  char pad0[0x9bc];
+  Unk5e5a20Link *link;
+  char pad9c0[0x9db - 0x9c0];
+  signed char slot;
+};
+extern i32 g_unk00960474;
+extern i32 g_unk00960478;
+
+// FUNCTION: LEGOBATMAN 0x005e5a20
+int FUN_005e5a20(Unk5e5a20Obj *o) {
+  if (g_unk00960474 != -1 && o->slot == g_unk00960474 && o->link != 0 &&
+      (o->link->flags & 0x10) == 0) {
+    return 1;
+  }
+  if (g_unk00960478 != -1 && o->slot == g_unk00960478 && o->link != 0) {
+    return 1;
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x005e5d70
 ADDGIZMOTYPE *Tubes_RegisterGizmo(i32 type_id) {
   // GLOBAL: LEGOBATMAN 0x00961890
@@ -285,4 +371,279 @@ ADDGIZMOTYPE *Tubes_RegisterGizmo(i32 type_id) {
   addtype.fns.post_load_fn = NULL;
   addtype.fns.add_level_sfx_fn = NULL;
   return &addtype;
+}
+
+i32 qrand(void);
+
+struct Unk5e7600Obj {
+  char pad0[0xc];
+  i32 *flags;
+};
+
+struct Unk5e7600Ent {
+  i32 a;
+  u32 mask;
+};
+
+struct Unk5e6150Obj {
+  char pad0[0x150c];
+  nuvec_s *target;
+  nuvec_s pos;
+  f32 f151c;
+  f32 f1520;
+  char pad1524[0x1591 - 0x1524];
+  i8 prio;
+};
+
+// FUNCTION: LEGOBATMAN 0x005e6150
+extern double g_unk008514b0;
+void FUN_005e6150(Unk5e6150Obj *o, nuvec_s *target, i8 prio, f32 a4, f32 a5,
+                  f32 a6) {
+  if (target != 0) {
+    if (o->target == 0 || (target != o->target && prio >= o->prio)) {
+      i32 q = qrand();
+      o->target = target;
+      o->prio = prio;
+      f32 r = (f32)((f64)q * g_unk008514b0);
+      f32 v = (1.0f - r) * a5 + r * a6;
+      o->f151c = v + a4;
+      o->f1520 = v;
+    }
+    o->pos = *o->target;
+  } else {
+    o->f151c = 0.0f;
+    o->target = 0;
+    o->f1520 = 0.0f;
+    o->prio = 0;
+  }
+}
+
+struct Unk5e6220Inner {
+  char pad0[0x24];
+  char *p24;
+};
+
+struct Unk5e6220B {
+  char pad0[0x54];
+  Unk5e6220Inner *p54;
+};
+
+// FUNCTION: LEGOBATMAN 0x005e6220
+void FUN_005e6220(Unk5e6150Obj *a, Unk5e6220B *b) {
+  if (a != 0 && b != 0 && b->p54 != 0) {
+    i32 idx = (i8)b->p54->p24[0x214];
+    if (idx != -1)
+      FUN_005e6150(a, (nuvec_s *)((char *)b + idx * 64 + 0xbc8), 3, 1.0f, 0.0f,
+                   0.0f);
+    else
+      FUN_005e6150(a, (nuvec_s *)((char *)b + 0x80), 3, 1.0f, 0.0f, 0.0f);
+  }
+}
+
+struct Unk5e71b0Info {
+  char pad0[8];
+  u64 flags;
+};
+extern Unk5e71b0Info *CInfo;
+struct Unk5e71b0Inner {
+  char pad0[4];
+  u32 f4;
+  char pad8[0x1c];
+  char *f24;
+};
+struct Unk5e71b0Obj {
+  char pad0[0x54];
+  Unk5e71b0Inner *f54;
+  char pad58[0x983];
+  i8 b9db;
+};
+void FUN_005e6750(Unk5e71b0Obj *);
+void FUN_005e6280(Unk5e71b0Obj *);
+void FUN_005e6c80(Unk5e71b0Obj *);
+
+// STUB: LEGOBATMAN 0x005e71b0
+void FUN_005e71b0(Unk5e71b0Obj *o) {
+  if ((CInfo[o->b9db].flags & 0x200000) == 0) {
+    Unk5e71b0Inner *p = o->f54;
+    if (*(u32 *)(p->f24 + 0x148) & 0x400)
+      FUN_005e6750(o);
+    else if (p->f4 & 0x20000)
+      FUN_005e6280(o);
+    else
+      FUN_005e6c80(o);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x005e7600
+i32 CollectMatching(Unk5e7600Obj *obj, Unk5e7600Ent *ents, i32 n, u32 mask,
+                    i16 *out, i32 max) {
+  i32 found = 0;
+  for (i32 i = 0; i < n; i++) {
+    if (mask == 0 || (ents[i].mask & mask) == mask) {
+      if (obj->flags[i] != 0 && found < max) {
+        out[found] = (i16)i;
+        found++;
+      }
+    }
+  }
+  return found;
+}
+
+// FUNCTION: LEGOBATMAN 0x005e7660
+i32 PickRandomExcluding_005e7660(i16 *list, i32 count, i32 exclude) {
+  i32 v;
+  if (list == 0 || count < 1) {
+    return -1;
+  }
+  if (count == 1) {
+    return list[0];
+  }
+  do {
+    v = list[qrand() / (0xffff / count + 1)];
+  } while (exclude != -1 && v == exclude);
+  return v;
+}
+
+struct Unk005e7ab0Entry {
+  short a;
+  unsigned short b;
+};
+extern Unk005e7ab0Entry *g_unk00ac7580;
+extern int g_unk00ac7584;
+
+struct Unk5e7900Obj {
+  char pad0[8];
+  char packet[0x50 - 8];
+  void *model;
+  char pad54[0x9d0 - 0x54];
+  i16 anim;
+};
+f32 AnimListFrame(void *model, i32 animation, i32 frame);
+f32 *AnimPlaying(void *packet, i32 animation, i32 target, i32 source);
+
+struct Unk5e76b0Ent {
+  i16 f0;
+  char pad2[2];
+  i16 anim;
+  char pad6[2];
+  f32 lo;
+  f32 hi;
+  char pad10[4];
+  u32 flags;
+  char pad18[0x2c - 0x18];
+};
+struct Unk5e76b0Sub {
+  char pad0[0x28];
+  Unk5e76b0Ent *list;
+};
+struct Unk5e76b0Obj {
+  char pad0[8];
+  char packet[0x4c];
+  Unk5e76b0Sub *sub;
+};
+extern "C" i32 CurrentAnim(void *packet);
+
+// STUB: LEGOBATMAN 0x005e76b0
+i32 FUN_005e76b0(Unk5e76b0Obj *o) {
+  if (o->sub->list == 0)
+    return 0;
+  i32 cur = CurrentAnim(o->packet);
+  if (cur == -1)
+    return 0;
+  f32 *pt = AnimPlaying(o->packet, cur, 1, 0);
+  if (pt == 0)
+    return 0;
+  f32 t = *pt;
+  Unk5e76b0Ent *e = o->sub->list;
+  if (e->f0 == -1)
+    return 0;
+  for (; e->f0 != -1; e++) {
+    if (e->anim != cur)
+      continue;
+    if (e->flags & 0x10000000) {
+      if ((t < e->hi && e->lo <= e->hi && e->lo <= t) ||
+          (e->lo <= t && t >= e->hi) || (e->lo < e->hi && e->hi >= t))
+        return 1;
+    } else if (e->flags & 0x20000000) {
+      if ((t < e->hi && e->lo <= e->hi && e->lo <= t) ||
+          (e->lo <= t && t >= e->hi) || (e->lo < e->hi && e->hi >= t))
+        return -1;
+    }
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x005e7900
+i32 Unk_AnimState(Unk5e7900Obj *c, f32 *out) {
+  f32 frame = AnimListFrame(c->model, c->anim, 2);
+  f32 *p;
+  if (out != NULL) {
+    *out = frame;
+  }
+  if (frame > 0.0f) {
+    p = AnimPlaying(c->packet, c->anim, 1, 0);
+    if (p != NULL && *p >= frame) {
+      return 2;
+    }
+    return 0;
+  }
+  return 1;
+}
+
+struct Unk5e7980Fpar {
+  char pad0[0x910];
+  char *word;
+};
+extern "C" Unk5e7980Fpar *NuFParCreate(char *filename);
+extern "C" int NuFParGetLine(Unk5e7980Fpar *parser);
+extern "C" int NuFParGetWord(Unk5e7980Fpar *parser);
+extern "C" void NuFParDestroy(Unk5e7980Fpar *parser);
+extern "C" int NuAToI(const char *s);
+extern "C" int NuStrICmp(const char *a, const char *b);
+extern "C" short ActionFromName(char *name);
+
+// STUB: LEGOBATMAN 0x005e7980
+void Unk_LoadActionIndex(char *filename, char **arena) {
+  *arena = (char *)(((u32)*arena + 3) & ~3);
+  g_unk00ac7580 = (Unk005e7ab0Entry *)*arena;
+  g_unk00ac7584 = 0;
+  if (filename) {
+    Unk5e7980Fpar *parser = NuFParCreate(filename);
+    if (parser) {
+      while (NuFParGetLine(parser)) {
+        if (NuFParGetWord(parser) && NuStrICmp(parser->word, "index") == 0 &&
+            NuFParGetWord(parser)) {
+          int index = NuAToI(parser->word);
+          if (index > 0) {
+            g_unk00ac7580[g_unk00ac7584].b = (u16)index;
+            if (NuFParGetWord(parser)) {
+              short action = ActionFromName(parser->word);
+              g_unk00ac7580[g_unk00ac7584].a = action;
+              if (action != -1) {
+                g_unk00ac7584++;
+              }
+            }
+          }
+        }
+      }
+      NuFParDestroy(parser);
+      if (g_unk00ac7584 > 0) {
+        *arena = (char *)(g_unk00ac7580 + g_unk00ac7584);
+        return;
+      }
+      g_unk00ac7580 = 0;
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x005e7ab0
+int FUN_005e7ab0(int key) {
+  int i;
+  if (g_unk00ac7580) {
+    for (i = 0; i < g_unk00ac7584; i++) {
+      if (g_unk00ac7580[i].b == key)
+        return g_unk00ac7580[i].a;
+    }
+  }
+  return -1;
 }

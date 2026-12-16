@@ -118,6 +118,98 @@ void *Unk00603bc0(variptr_u *buf, variptr_u *buf_end, void *pool,
                   struct GAMEANIMSYS_s *anim_sys);
 i16 Unk005de820(void *world, i32 id);
 
+struct Byte71View {
+  char pad0[0x71];
+  char v;
+};
+
+struct Unk005cabd0Player {
+  char pad0[0x1fc];
+  u8 flags1fc;
+  char pad1fd[0x9bc - 0x1fd];
+  i32 f9bc;
+  char pad9c0[0x9db - 0x9c0];
+  i8 b9db;
+};
+extern Unk005cabd0Player *Player[8];
+
+struct Unk005cab70Table {
+  char *entries;
+  u16 count;
+};
+struct Unk005cab70Obj {
+  char pad0[0x47b8];
+  Unk005cab70Table *table;
+};
+int NuStrICmp(const char *a, const char *b);
+
+// FUNCTION: LEGOBATMAN 0x005cab70
+char *FUN_005cab70(Unk005cab70Obj *obj, const char *name) {
+  Unk005cab70Table *t = obj->table;
+  if (t != NULL) {
+    char *p = t->entries;
+    i32 i;
+    for (i = 0; i < t->count; i++) {
+      if (!NuStrICmp(p, name)) {
+        return p;
+      }
+      t = obj->table;
+      p += 0x80;
+    }
+  }
+  return NULL;
+}
+
+// STUB: LEGOBATMAN 0x005cabd0
+Unk005cabd0Player *FindBuildItPlayer(i32 key) {
+  if (g_unk009604c8 == -1) {
+    return 0;
+  }
+  for (Unk005cabd0Player **pp = Player; pp < Player + 8; pp++) {
+    Unk005cabd0Player *p = *pp;
+    if (p && (p->flags1fc & 0x80) && p->b9db == g_unk009604c8 &&
+        p->f9bc == key) {
+      return p;
+    }
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x005caef0
+int IsByte71Two(Byte71View *p) {
+  if (p && p->v == 2)
+    return 1;
+  return 0;
+}
+
+struct Unk5caf40Entry {
+  char pad0[0x24];
+  char *p24;
+};
+
+struct Unk5caf40Obj {
+  char pad0[0x14];
+  Unk5caf40Entry **entries;
+  char pad18[0x70 - 0x18];
+  u8 count;
+  char pad71[2];
+  u8 index;
+};
+
+extern void FUN_005e6150(void *o, nuvec_s *target, i8 prio, f32 a4, f32 a5,
+                         f32 a6);
+
+// FUNCTION: LEGOBATMAN 0x005caf40
+void FUN_005caf40(Unk5caf40Obj *self, void *o) {
+  if (self->count != 0) {
+    i32 i = self->index;
+    if (i >= (i32)self->count)
+      i = self->count - 1;
+    FUN_005e6150(o, (nuvec_s *)(self->entries[i]->p24 + 0x30), 0, 2.0f, 1.0f,
+                 2.0f);
+  }
+}
+
 // STUB: LEGOBATMAN 0x005cc110
 // Register swap: the original keeps player in edi and build_amount in esi.
 f32 GizBuildItMul(GameObject_s *player) {
@@ -232,6 +324,100 @@ void GizBuildIts_EarlyUpdate(void *world, void *sys_ptr, f32 dt) {
 }
 
 void GizBuildIts_Draw(void *world, void *sys, f32 dt);
+
+struct KPMtx {
+  f32 m[16];
+};
+struct KPAnimData {
+  char pad0[0x40];
+  KPMtx end_mtx;
+};
+struct KPObj {
+  KPObj *next;
+  u32 special;
+  char pad8[0x24 - 8];
+  KPAnimData *data;
+};
+struct KPAnimSet {
+  char pad0[0x24];
+  KPObj *objects;
+};
+struct KPAddPart {
+  KPMtx *matrix;
+  u32 pad4;
+  nuvec_s *velocity;
+  u32 padc[2];
+  f32 start_radius;
+  f32 end_radius;
+  f32 gravity;
+  u32 pad20;
+  void *special;
+  u32 pad28;
+  u32 flags;
+  u32 pad30[3];
+  void *impact_fn;
+  u32 pad40[(0x50 - 0x40) / 4];
+  void *stop_fn;
+  u32 pad54;
+  void *draw_fn;
+  u32 pad5c[(0x9c - 0x5c) / 4];
+  f32 time_step;
+  u32 pada0[(0xd4 - 0xa0) / 4];
+  u8 flicker_flags;
+  u8 padd5a;
+  u8 padd5b;
+  u8 padd5c;
+};
+struct KPPart {
+  char pad0[0x100];
+  f32 time_remaining;
+};
+extern KPAddPart Default_ADDPART;
+extern nuvec_s v000;
+extern f32 FRAMETIME;
+KPPart *AddPart(KPAddPart *part);
+i32 qrand(void);
+extern "C" void PartStop_Flickerer(void);
+extern "C" void PartDraw_Flickerer(void);
+extern "C" void PartImpact_Brick(void);
+
+// FUNCTION: LEGOBATMAN 0x005cc940
+void GizBuildIt_KillParts(GIZBUILDIT *buildit) {
+  nuvec_s velocity;
+  KPObj *object;
+  if (buildit == NULL) {
+    return;
+  }
+  velocity = v000;
+  if (buildit->parts == NULL) {
+    return;
+  }
+  object = ((KPAnimSet *)buildit->parts)->objects;
+  while (object != NULL) {
+    KPPart *part;
+    KPMtx matrix;
+    KPAddPart params = Default_ADDPART;
+    KPAnimData *data = object->data;
+    matrix = data->end_mtx;
+    params.matrix = &matrix;
+    params.velocity = &velocity;
+    params.special = &object->special;
+    params.start_radius = 0.2f;
+    params.end_radius = 0.2f;
+    params.gravity = -4.0f;
+    params.flags = 0x90;
+    params.flicker_flags = 1;
+    params.stop_fn = (void *)PartStop_Flickerer;
+    params.draw_fn = (void *)PartDraw_Flickerer;
+    params.impact_fn = (void *)PartImpact_Brick;
+    params.time_step = FRAMETIME;
+    part = AddPart(&params);
+    if (part != NULL) {
+      part->time_remaining = qrand() * 1.5259021893143654e-05 * 2.0 + 7.0;
+    }
+    object = object->next;
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x005ccc30
 i32 GizBuildIts_GetMaxGizmos(void *world_ptr) {
@@ -374,6 +560,125 @@ typedef struct BUILDITANIMSET_s {
   u8 pad0[0x24];
   BUILDITANIMOBJ *objects; // 0x24
 } BUILDITANIMSET;
+
+struct Unk5cd0b0Mat {
+  u8 b[0x40];
+};
+struct Unk5cd0b0Obj {
+  u8 pad0[0x24];
+  Unk5cd0b0Mat *mat;
+};
+i32 GameAnimSet_JumpToEnd(void *set);
+void GameAnimSet_SetVisibility(void *set, i32 visibility);
+
+struct Unk5ccee0Part {
+  u8 pad0[0x24];
+  u8 *p24;
+};
+struct Unk5ccee0Obj {
+  u8 pad0[0x10];
+  void *set;
+  Unk5ccee0Part **parts;
+  u32 p18;
+  u8 pad1c[0x44 - 0x1c];
+  f32 f44;
+  f32 f48;
+  u8 pad4c[0x70 - 0x4c];
+  u8 count;
+  u8 b71;
+  u8 b72;
+  u8 cur;
+  u8 pad74[0x7e - 0x74];
+  u16 flags;
+};
+struct Unk5ccee0World {
+  u8 pad0[0x138];
+  void *p138;
+};
+extern Unk5ccee0World *WORLD;
+extern i32 g_unk00960a28;
+extern i16 g_unk00960a2c[];
+extern f32 g_unk008510d4;
+i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
+
+// STUB: LEGOBATMAN 0x005ccee0
+void Unk_005ccee0(Unk5ccee0Obj *obj, i32 a, i32 b) {
+  i32 start;
+  i32 i;
+  if (obj == NULL || obj->set == NULL) {
+    return;
+  }
+  f32 r;
+  if (b != 0 && obj->count != 0 &&
+      (r = (f32)(i32)obj->cur / (i32)obj->count) > 0.25f) {
+    i32 count = obj->count;
+    if (r < 0.5f) {
+      start = (u32)count >> 2;
+    } else if (r > 0.75f) {
+      start = count * 3 / 4;
+    } else {
+      start = count * 2 / 4;
+    }
+  } else {
+    start = 0;
+  }
+  obj->flags |= 2;
+  for (i = 0; i < obj->count; i++) {
+    if (a != 0 && i < obj->cur) {
+      u8 *pos = obj->parts[i]->p24 + 0x70;
+      AddGameDebris(WORLD->p138,
+                    g_unk00960a2c[qrand() % (0xffff / g_unk00960a28 + 1)],
+                    (nuvec_s *)pos);
+    }
+  }
+  if (obj->p18 != 0) {
+    for (i = start; i < obj->count; i++) {
+      memcpy(obj->parts[i]->p24 + 0x80, obj->parts[i]->p24, 0x40);
+    }
+  } else {
+    GameAnimSet_SetVisibility(obj->set, 1);
+    for (i = start; i < obj->count; i++) {
+      u8 *q = (u8 *)obj->parts[i];
+      *(u32 *)(*(u8 **)(q + 0x10) + 0x50) &= 0xfffffffe;
+      *(f32 *)(*(u8 **)(q + 0x10) + 0x4c) = *(f32 *)(q + 0x18);
+    }
+    obj->f44 = obj->f48 = 0.3f;
+  }
+  obj->flags &= 0xfffb;
+  obj->cur = start;
+  obj->b72 = 0;
+  obj->b71 = 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x005cd0b0
+void FUN_005cd0b0(GIZBUILDIT *buildit) {
+  if (buildit == NULL)
+    return;
+  buildit->visible = 1;
+  if (buildit->p18 != NULL) {
+    for (i32 i = 0; i < buildit->anim_object_count; i++) {
+      Unk5cd0b0Mat *m = ((Unk5cd0b0Obj **)buildit->p14)[i]->mat;
+      *(Unk5cd0b0Mat *)((u8 *)m + 0x80) = *m;
+    }
+  } else {
+    GameAnimSet_SetVisibility(buildit->parts, 1);
+    GameAnimSet_JumpToEnd(buildit->parts);
+    buildit->step_timer = buildit->step_duration = 0.3f;
+  }
+  buildit->built_object_count = 0;
+  if (buildit->parts != NULL)
+    buildit->built_object_count = buildit->anim_object_count;
+  buildit->b2 = 0;
+  buildit->b72 = 0;
+  buildit->build_state = 2;
+  if (buildit->turn_off_when_complete) {
+    if (buildit->p18 == NULL)
+      GameAnimSet_SetVisibility(buildit->parts, 0);
+    buildit->visible = 0;
+  }
+  if (GizBuildIt_FinishFn != NULL)
+    GizBuildIt_FinishFn(buildit);
+}
 
 // FUNCTION: LEGOBATMAN 0x005cd170
 i32 GizBuildIts_Load(void *world_ptr, void *sys_ptr) {

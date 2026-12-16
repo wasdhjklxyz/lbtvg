@@ -100,6 +100,47 @@ NuTexAnm *NuTexAnimEnvCreate(int *heap, int p2, int p3, int p4) {
   return anm;
 }
 
+// STUB: LEGOBATMAN 0x00711660
+// does not compile yet: C2065: 'TEXANIM_CMP_EQ' : undeclared identifier
+#if 0
+// from saga-pc nu2api/nu3d_includes.cpp
+i32 TextureAnimationConditionPrivate(i32 condition, i32 texture, i32 value) {
+    switch (condition) {
+        case TEXANIM_CMP_EQ:
+            if (texture == value) {
+                return 1;
+            }
+            break;
+        case TEXANIM_CMP_LT:
+            if (texture < value) {
+                return 1;
+            }
+            break;
+        case TEXANIM_CMP_GT:
+            if (texture > value) {
+                return 1;
+            }
+            break;
+        case TEXANIM_CMP_LE:
+            if (texture <= value) {
+                return 1;
+            }
+            break;
+        case TEXANIM_CMP_GE:
+            if (texture >= value) {
+                return 1;
+            }
+            break;
+        case TEXANIM_CMP_NE:
+            if (texture != value) {
+                return 1;
+            }
+            break;
+    }
+    return 0;
+}
+#endif
+
 // 0 '=', 1 '<', 2 '>', 3 '<=', 4 '>=', 5 '!=' or '<>'. Bytes match except the
 // placement of the shared `return 5` block; not matched yet.
 // STUB: LEGOBATMAN 0x007116d0
@@ -108,18 +149,18 @@ static int NuTexAnmParseCompareOp(NuParse *p) {
   NuParseUnk006da8d0(p);
   t = p->token;
   switch (t[0]) {
-  case '!':
-    return 5;
   case '<':
     switch (t[1]) {
-    case '>':
-      return 5;
     case '=':
       return 3;
+    case '>':
+      return 5;
     }
     return 1;
   case '>':
     return t[1] == '=' ? 4 : 2;
+  case '!':
+    return 5;
   case '=':
     return 0;
   default:
@@ -463,6 +504,75 @@ static u32 nta_sig_on = 0;
 
 static u32 nta_sig_old = 0;
 
+extern int NuFileOpen(char *path, int mode);
+extern void NuFileClose(int file);
+
+// FUNCTION: LEGOBATMAN 0x007121a0
+NuTexAnmProg *NuTexAnimProgReadScript(char *path, VARIPTR *buffer, VARIPTR end,
+                                      i32 fps) {
+  NuTexAnmProg *program = 0;
+  int file = NuFileOpen(path, 0);
+  if (file != 0) {
+    program = NuTexAnimProgParseFile(file, buffer, end, fps);
+    NuFileClose(file);
+  }
+  return program;
+}
+
+struct TexAnmDataB712620 {
+  char pad0[0x130];
+  i16 ids[0x20];
+  i16 vals[0x20];
+  i32 count;
+};
+
+struct TexAnmObj712620 {
+  TexAnmDataB712620 *data;
+  i32 f4;
+  char pad8[0x80];
+  i32 f88;
+  char pad8c[0x40];
+  i32 fcc;
+  char padd0[8];
+  i32 fd8;
+};
+
+struct TexAnmNode712620 {
+  TexAnmNode712620 *next;
+  char pad4[0x10];
+  TexAnmObj712620 *obj;
+};
+
+struct TexAnmList712620 {
+  TexAnmNode712620 *head;
+  TexAnmList712620 *next;
+};
+
+extern TexAnmList712620 *g_texanm_list_029f3f4c;
+
+// FUNCTION: LEGOBATMAN 0x00712620
+void TexAnmResetByID_712620(i32 id, TexAnmObj712620 *skip) {
+  for (TexAnmList712620 *l = g_texanm_list_029f3f4c; l; l = l->next) {
+    for (TexAnmNode712620 *n = l->head; n; n = n->next) {
+      TexAnmObj712620 *o = n->obj;
+      if (o && o != skip) {
+        TexAnmDataB712620 *d = o->data;
+        if (d && d->count > 0) {
+          for (i32 i = 0; i < d->count; i++) {
+            if (d->ids[i] == id) {
+              o->f4 = d->vals[i];
+              o->fd8 = 0;
+              o->fcc = 0;
+              o->f88 = 0;
+              break;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00712c70
@@ -527,6 +637,42 @@ static i32 nta_iframetime = 0;
 void NuThreadCriticalSectionBegin(i32 cs);
 
 static i32 nutexanm_critical_section = -1;
+
+extern u16 g_unk009a6dd8;
+
+struct NuTexAnmNode {
+  i32 key;
+  NuTexAnmNode *next;
+  NuTexAnmNode *prev;
+};
+extern NuTexAnmNode *g_nta_list;
+extern NuTexAnmNode *g_nta_free;
+// FUNCTION: LEGOBATMAN 0x00712d80
+void FUN_00712d80(i32 key) {
+  NuThreadCriticalSectionBegin(nutexanm_critical_section);
+  NuTexAnmNode *n = g_nta_list;
+  while (n != 0) {
+    if (n->key == key) {
+      if (n->next != 0) {
+        n->next->prev = n->prev;
+      }
+      if (n->prev != 0) {
+        n->prev->next = n->next;
+      } else {
+        g_nta_list = n->next;
+      }
+      n->next = g_nta_free;
+      g_nta_free = n;
+      NuThreadCriticalSectionEnd(nutexanm_critical_section);
+      return;
+    }
+    n = n->next;
+  }
+  NuThreadCriticalSectionEnd(nutexanm_critical_section);
+}
+
+// FUNCTION: LEGOBATMAN 0x00712e00
+void SetUnk009a6dd8(u16 v) { g_unk009a6dd8 = v; }
 
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00712e10
@@ -722,6 +868,164 @@ TEXTURE_ANIMATION *NuTexAnimFind(TEXTURE_ANIMATION *animation,
   return NULL;
 }
 
+struct DwaTime {
+  i32 a, b, c, d, e, f;
+};
+struct DwaAnim {
+  char pad0[6];
+  i16 curve_count;
+  char pad1[4];
+  char *curves;
+  char *types;
+};
+extern void FUN_0070b060(DwaAnim *anim, f32 frame, DwaTime *t);
+extern f32 FUN_0070a8b0(void *cell, DwaTime *t, i32 type);
+extern void *NuRndrAllocDWABlock(i32 count);
+extern void **NuRndrCreateBlendShapeDWAPointers(i32 count);
+extern int NuAnimNumNodes(void *animation);
+
+// STUB: LEGOBATMAN 0x007133c0
+void **NuHGobjEvalDwaBlend(i32 count, i16 *indices, DwaAnim *animation,
+                           f32 frame) {
+  DwaTime time;
+  f32 *cells = NULL;
+  char *types = NULL;
+  i32 render;
+  void **result = NULL;
+  if (animation != NULL && count != 0) {
+    FUN_0070b060(animation, frame, &time);
+    if (indices == NULL) {
+      count = 1;
+    }
+    result = NuRndrCreateBlendShapeDWAPointers(count);
+    if (result != NULL) {
+      memset(result, 0, ((u32)count * 4 + 15u) >> 4);
+      for (render = 0; render < count; ++render) {
+        i32 node;
+        i32 curves;
+        i32 curve;
+        f32 *weights;
+        if (indices != NULL) {
+          node = indices[render];
+          if (node < 0) {
+            continue;
+          }
+          if (node >= NuAnimNumNodes(animation)) {
+            result[render] = NuRndrAllocDWABlock(0);
+            continue;
+          }
+        } else {
+          node = 0;
+        }
+        curves = animation->curve_count;
+        weights = (f32 *)NuRndrAllocDWABlock(curves);
+        result[render] = weights;
+        cells = (f32 *)animation->curves + curves * node;
+        types = &animation->types[curves * node];
+        if (weights != NULL) {
+          for (curve = 0; curve < curves; ++curve) {
+            f32 value;
+            if (types[curve] == 0) {
+              value = cells[curve];
+            } else {
+              value = FUN_0070a8b0(&cells[curve], &time, types[curve]);
+            }
+            weights[2 + curve] = value;
+          }
+        }
+      }
+    }
+  }
+  return result;
+}
+
+// STUB: LEGOBATMAN 0x00713520
+void **NuHGobjEvalDwaBlend2(i32 count, i16 *indices, DwaAnim *animation_a,
+                            f32 frame_a, DwaAnim *animation_b, f32 frame_b,
+                            f32 blend) {
+  DwaTime time_a;
+  DwaTime time_b;
+  void **result = NULL;
+  f32 *cells_a = NULL;
+  f32 *cells_b = NULL;
+  char *types_a = NULL;
+  char *types_b = NULL;
+  i32 render;
+  if ((animation_a != NULL || animation_b != NULL) && count != 0) {
+    if (animation_a != NULL) {
+      FUN_0070b060(animation_a, frame_a, &time_a);
+    }
+    if (animation_b != NULL) {
+      FUN_0070b060(animation_b, frame_b, &time_b);
+    }
+    if (indices == NULL) {
+      count = 1;
+    }
+    result = NuRndrCreateBlendShapeDWAPointers(count);
+    memset(result, 0, ((u32)count * 4 + 15u) >> 4);
+    if (result != NULL) {
+      for (render = 0; render < count; ++render) {
+        i32 node;
+        i32 count_a;
+        i32 count_b;
+        i32 curves;
+        i32 curve;
+        f32 *weights;
+        if (indices != NULL) {
+          node = indices[render];
+          if (node < 0) {
+            continue;
+          }
+        } else {
+          node = 0;
+        }
+        if (animation_a != NULL && node < NuAnimNumNodes(animation_a)) {
+          count_a = animation_a->curve_count;
+          cells_a = (f32 *)animation_a->curves + count_a * node;
+          types_a = &animation_a->types[count_a * node];
+        } else {
+          count_a = 0;
+        }
+        if (animation_b != NULL && node < NuAnimNumNodes(animation_b)) {
+          count_b = animation_b->curve_count;
+          cells_b = (f32 *)animation_b->curves + count_b * node;
+          types_b = &animation_b->types[count_b * node];
+        } else {
+          count_b = 0;
+        }
+        curves = count_a > count_b ? count_a : count_b;
+        weights = (f32 *)NuRndrAllocDWABlock(curves);
+        result[render] = weights;
+        if (weights == NULL) {
+          continue;
+        }
+        for (curve = 0; curve < curves; ++curve) {
+          f32 value_a;
+          f32 value_b;
+          if (curve < count_a) {
+            value_a =
+                types_a[curve] == 0
+                    ? cells_a[curve]
+                    : FUN_0070a8b0(&cells_a[curve], &time_a, types_a[curve]);
+          } else {
+            value_a = 0.0f;
+          }
+          if (curve < count_b) {
+            value_b =
+                types_b[curve] == 0
+                    ? cells_b[curve]
+                    : FUN_0070a8b0(&cells_b[curve], &time_b, types_b[curve]);
+          } else {
+            value_b = 0.0f;
+          }
+          weights[2 + curve] = value_b * blend + value_a * (1.0f - blend);
+        }
+      }
+    }
+  }
+  return result;
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x007137c0
@@ -815,6 +1119,14 @@ extern NUCAMERA global_camera;
 extern NUMTX debris_box_camera_cache;
 
 extern i32 NuRndrStopUpdate;
+
+extern i32 g_nuTexAnmUnk009a6ea4;
+
+// FUNCTION: LEGOBATMAN 0x007139f0
+void SetUnk009a6ea4(i32 v) { g_nuTexAnmUnk009a6ea4 = v; }
+
+// FUNCTION: LEGOBATMAN 0x00713a00
+i32 NuTexAnm_GetUnk009a6ea4(void) { return g_nuTexAnmUnk009a6ea4; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -983,6 +1295,25 @@ static void WindShearComponentsPC(f32 *shear_x, f32 *shear_z, i32 wind_scale,
             amplitude);
 }
 
+struct Blk8 {
+  i32 v[8];
+};
+extern Blk8 g_unk029f1920;
+extern i32 g_unk029f2b18;
+extern i32 g_rndr_state_global_id;
+extern i16 g_unk00b102e8;
+extern i32 g_unk00b10560;
+
+// FUNCTION: LEGOBATMAN 0x00713ed0
+i32 SetRndrBlock(Blk8 *src, i32 value) {
+  g_unk029f1920 = *src;
+  g_unk029f2b18 = value;
+  g_rndr_state_global_id += 1;
+  g_unk00b102e8 += 1;
+  g_unk00b10560 = 0;
+  return 1;
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00714110
@@ -1000,6 +1331,59 @@ void WindShear(NUMTX *output, NUMTX *input, i32 wind_scale, i32 wind_speed) {
 void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
 
 i32 NuAtan2D(f32 dx, f32 dy);
+
+extern i32 g_unk029f3f84;
+
+// FUNCTION: LEGOBATMAN 0x007141b0
+void SetUnk029f3f84(i32 v) { g_unk029f3f84 = v; }
+
+i32 qrand(void);
+extern "C" f32 NuFsqrt(f32 f);
+extern "C" void NuVec4MtxTransformVU0(void *out, void *in, void *m);
+
+struct Unk7142e0Mtx {
+  f32 t[3];
+  f32 r[3][3];
+};
+
+// FUNCTION: LEGOBATMAN 0x007141c0
+void FUN_007141c0(f32 *out, void *vu0m, Unk7142e0Mtx *m) {
+  f32 v[3];
+  f32 len;
+  f32 inv;
+  v[0] = (f32)(qrand() - 32768.0);
+  v[1] = (f32)(qrand() - 32768.0);
+  v[2] = (f32)(qrand() - 32768.0);
+  len = v[1] * v[1] + v[0] * v[0] + v[2] * v[2];
+  inv = 1.0f / NuFsqrt(len);
+  v[0] *= inv;
+  v[1] *= inv;
+  v[2] *= inv;
+  out[0] = m->r[0][0] * v[0] + m->r[1][0] * v[1] + m->r[2][0] * v[2] + m->t[0];
+  out[1] = m->r[0][1] * v[0] + m->r[1][1] * v[1] + m->r[2][1] * v[2] + m->t[1];
+  out[2] = m->r[0][2] * v[0] + m->r[1][2] * v[1] + m->r[2][2] * v[2] + m->t[2];
+  out[3] = 1.0f;
+  NuVec4MtxTransformVU0(out, out, vu0m);
+}
+
+// FUNCTION: LEGOBATMAN 0x007142e0
+void FUN_007142e0(f32 *out, void *vu0m, Unk7142e0Mtx *m) {
+  f32 v[3];
+  f32 len;
+  f32 inv;
+  v[0] = (f32)((qrand() - 0x8000) * 3.0517578125e-05);
+  v[1] = (f32)(qrand() - 32768.0);
+  v[2] = (f32)(qrand() - 32768.0);
+  len = v[1] * v[1] + v[2] * v[2];
+  inv = 1.0f / NuFsqrt(len);
+  v[1] *= inv;
+  v[2] *= inv;
+  out[0] = m->r[0][0] * v[0] + m->r[1][0] * v[1] + m->r[2][0] * v[2] + m->t[0];
+  out[1] = m->r[0][1] * v[0] + m->r[1][1] * v[1] + m->r[2][1] * v[2] + m->t[1];
+  out[2] = m->r[0][2] * v[0] + m->r[1][2] * v[1] + m->r[2][2] * v[2] + m->t[2];
+  out[3] = 1.0f;
+  NuVec4MtxTransformVU0(out, out, vu0m);
+}
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -1124,6 +1508,73 @@ void AnimationDiagnosticNoOp(...);
 
 extern NURNDRLIBSCENE currentScene;
 
+struct Unk714980Block {
+  u32 enabled; // 0x00
+  u8 pad4[0x10 - 4];
+  f32 f10;
+  f32 f14;
+  u8 pad18[0x24 - 0x18];
+  f32 f24;
+  u8 pad28[0x54 - 0x28];
+};
+
+// GLOBAL: LEGOBATMAN 0x029f2b88
+extern Unk714980Block g_unk029f2b88;
+// GLOBAL: LEGOBATMAN 0x029f2b98
+extern f32 g_unk029f2b98;
+// GLOBAL: LEGOBATMAN 0x029f2b9c
+extern f32 g_unk029f2b9c;
+// GLOBAL: LEGOBATMAN 0x029f2bac
+extern f32 g_unk029f2bac;
+
+// FUNCTION: LEGOBATMAN 0x00714980
+void Unk_SetPostBlock(void *unused, Unk714980Block *src) {
+  g_unk029f2b88 = *src;
+  if (g_unk029f2b88.f14 == 0.0f || g_unk029f2b88.f10 == 0.0f ||
+      g_unk029f2b88.f24 == 1.0f) {
+    g_unk029f2b88.enabled = 0;
+  }
+}
+
+struct Unk714a70Block {
+  i32 enabled;
+  f32 f4;
+  f32 f8;
+  f32 fc;
+  i32 f10;
+  i32 f14;
+};
+extern Unk714a70Block g_unk029f2bdc;
+extern i32 g_unk029f3f9c;
+
+// FUNCTION: LEGOBATMAN 0x007149e0
+void Unk_007149e0(Unk714a70Block *src) {
+  g_unk029f2bdc = *src;
+  if ((f32)g_unk029f2bdc.f10 == 0.0f || g_unk029f2bdc.f4 == 0.0f ||
+      g_unk029f2bdc.f8 == 0.0f) {
+    g_unk029f2bdc.enabled = 0;
+  }
+  if (g_unk029f3f9c != 0) {
+    g_unk029f2bdc.enabled = 0;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00714a70
+void Unk_SetFogParams(f32 a, f32 b, f32 c) {
+  g_unk029f2bdc.f4 = a;
+  g_unk029f2bdc.enabled = 1;
+  g_unk029f2bdc.f14 = 0;
+  g_unk029f2bdc.f8 = b;
+  g_unk029f2bdc.f10 = 3;
+  g_unk029f2bdc.fc = c;
+  if (a == 0.0f || b == 0.0f) {
+    g_unk029f2bdc.enabled = 0;
+  }
+  if (g_unk029f3f9c != 0) {
+    g_unk029f2bdc.enabled = 0;
+  }
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00714ba0
@@ -1165,6 +1616,20 @@ extern "C" void NuAccumulationMotionBlurParams(i32 frames, f32 blend,
   currentScene.accumulation_params_set = 1;
   currentScene.accumulation_frames = frames;
   currentScene.accumulation_mode = mode;
+}
+
+extern int g_shadowMethod;
+extern char g_shadowsEnabled;
+extern int g_unk0094c0a8;
+extern int g_unk029f2b6c;
+
+// FUNCTION: LEGOBATMAN 0x00714cd0
+void UpdateShadowFlag(void) {
+  if ((g_shadowMethod == 2 && g_shadowsEnabled) || g_unk0094c0a8 == 2) {
+    g_unk029f2b6c = 1;
+  } else {
+    g_unk029f2b6c = 0;
+  }
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -1215,6 +1680,71 @@ void NuLightSpeedBlurOldCameraPos(NUMTX *camera) {
   NU_POST_SPEED_PARAMETERS *parameters = &currentScene.speed_blur;
   parameters->current = *camera;
   NuMtxInv(&parameters->current, &parameters->current);
+}
+
+extern i32 g_unk029f2d88;
+
+struct Unk714e50Params {
+  i32 v[7];
+};
+extern Unk714e50Params g_unk029f2d6c;
+extern i32 g_unk029f2d84;
+
+// FUNCTION: LEGOBATMAN 0x00714e50
+void SetUnk029f2d6c(Unk714e50Params *p) {
+  g_unk029f2d6c = *p;
+  g_unk029f2d84 = 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x00714e70
+void SetUnk029f2d88(i32 v) { g_unk029f2d88 = v; }
+
+extern i32 g_unk029f2b38;
+extern f32 g_unk029f2b70;
+extern i32 g_unk029f2b34;
+extern i32 g_unk029f2b54;
+extern i32 g_unk029f2b58;
+extern i32 g_unk029f2b68;
+extern i32 g_unk029f2b6c;
+extern i32 g_unk029f2b7c;
+extern i32 g_unk029f2b80;
+extern i32 g_unk029f2b84;
+extern i32 g_unk029f2bf4;
+extern i32 g_unk029f2c14;
+extern i32 g_unk029f2c10;
+extern i32 g_unk029f2ca8;
+extern i32 g_unk029f2ca4;
+extern i32 g_unk029f2cbc;
+extern i32 g_unk029f2d68;
+extern i32 g_unk029f2d84;
+extern i32 g_unk029f2d88;
+extern i32 g_unk029f2b30;
+
+// FUNCTION: LEGOBATMAN 0x00713a10
+i32 FUN_00713a10(void) {
+  g_unk029f2b38 = 0;
+  g_unk029f2b70 = 0.0f;
+  g_unk029f2b34 = 0;
+  g_unk029f2b54 = 0;
+  g_unk029f2b58 = 0;
+  *(i32 *)&g_unk029f2b88 = 0;
+  g_unk029f2b68 = 0;
+  g_unk029f2b6c = 0;
+  g_unk029f2b7c = 0;
+  g_unk029f2b80 = 0;
+  g_unk029f2b84 = 0;
+  *(i32 *)&g_unk029f2bdc = 0;
+  g_unk029f2bf4 = 0;
+  g_unk029f2c14 = 0;
+  g_unk029f2c10 = 0;
+  g_unk029f2ca8 = 0;
+  g_unk029f2ca4 = 0;
+  g_unk029f2cbc = 0;
+  g_unk029f2d68 = 0;
+  g_unk029f2d84 = 0;
+  g_unk029f2d88 = 0;
+  g_unk029f2b30 = -1;
+  return 1;
 }
 
 // name is a pairing hint (saga-pc-guess): verify

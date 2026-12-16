@@ -185,6 +185,71 @@ void TightRopes_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   }
 }
 
+struct Unk649b90World {
+  char pad0[0x51cc];
+  char *ropes;
+  i32 rope_count;
+};
+extern f32 g_unk00851344;
+extern "C" f32 NuVecDistSqr(void *a, void *b, void *d);
+
+// FUNCTION: LEGOBATMAN 0x00649b90
+char *FUN_00649b90(void *pos, Unk649b90World *world, i32 *out_j, f32 *out_d) {
+  f32 best_d = g_unk00851344;
+  char *rope = world->ropes;
+  char *best = 0;
+  i32 best_j = -1;
+  for (i32 i = 0; i < world->rope_count; i++, rope += 0x64) {
+    for (i32 j = 0; j < 2; j++) {
+      f32 d = NuVecDistSqr(pos, rope + j * 0xc, 0);
+      if (d < best_d) {
+        best_d = d;
+        best = rope;
+        best_j = j;
+      }
+    }
+  }
+  if (out_j != 0) {
+    *out_j = best_j;
+  }
+  if (out_d != 0) {
+    *out_d = best_d;
+  }
+  return best;
+}
+
+struct Unk649e40Mtl {
+  char pad0[0x40];
+  u32 attrib;
+  char pad44[0x70 - 0x44];
+  f32 f70;
+  u16 tex_id;
+};
+extern "C" Unk649e40Mtl *NuMtlCreate3D(i32 count);
+void NuMtlUpdate(Unk649e40Mtl *mtl);
+i32 FUN_006e6060(void *a, u32 *cursor, i32 c);
+extern Unk649e40Mtl *g_unk00ad11d4;
+
+// STUB: LEGOBATMAN 0x00649e40
+void FUN_00649e40(void *a, u32 *cursor, i32 *c) {
+  g_unk00ad11d4 = 0;
+  if (a != 0) {
+    *cursor = (*cursor + 15) & ~15;
+    i32 tex = FUN_006e6060(a, cursor, *c);
+    if (tex == 0) {
+      g_unk00ad11d4 = 0;
+      return;
+    }
+    Unk649e40Mtl *m = NuMtlCreate3D(1);
+    m->f70 = 1.0f;
+    u32 v = m->attrib;
+    v = (v & 0xfffe20d0) | 0x22010;
+    m->attrib = v;
+    m->tex_id = (u16)tex;
+    NuMtlUpdate(g_unk00ad11d4 = m);
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0064a000
 void TightRopes_EarlyUpdate(void *world_ptr, void *unused, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -202,6 +267,47 @@ void TightRopes_EarlyUpdate(void *world_ptr, void *unused, f32 dt) {
 
 void TightRopes_LateUpdate(void *world, void *unused, f32 dt);
 void TightRopes_Draw(void *world, void *unused, f32 dt);
+
+struct Unk64a070Obj {
+  char pad0[0x1fc];
+  u32 f1fc;
+  char pad1[0x257 - 0x200];
+  u8 b257;
+  char pad2[0x9bc - 0x258];
+  void *techno;
+  char pad3[0x9db - 0x9c0];
+  char b9db;
+  char pad4[0x1648 - 0x9dc];
+};
+struct Unk64a070World {
+  char pad0[0x51cc];
+  TIGHTROPE *ropes;
+  i32 count;
+};
+extern i32 HIGHGAMEOBJECT;
+extern Unk64a070Obj *g_unk00ab364c;
+
+// FUNCTION: LEGOBATMAN 0x0064a070
+void FUN_0064a070(Unk64a070World *w) {
+  TIGHTROPE *rope = w->ropes;
+  if (rope == NULL)
+    return;
+  for (i32 i = 0; i < w->count; i++, rope++) {
+    rope->users = 0;
+    if (rope->active) {
+      Unk64a070Obj *o = g_unk00ab364c;
+      for (i32 j = 0; j < HIGHGAMEOBJECT; j++, o++) {
+        if ((o->f1fc & 1) && (o->f1fc & 0x1000) && o->b257 == 0 &&
+            o->b9db != -1 &&
+            (o->b9db == g_unk009604ec || o->b9db == g_unk009604f0 ||
+             o->b9db == g_unk009604f4) &&
+            o->techno == rope) {
+          rope->users += 1;
+        }
+      }
+    }
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x0064a9d0
 void TightRope_Activate(GIZMO *gizmo, i32 active) {
@@ -343,4 +449,68 @@ ADDGIZMOTYPE *TightRopes_RegisterGizmo(i32 type_id) {
   addtype.fns.post_load_fn = NULL;
   addtype.fns.add_level_sfx_fn = TightRopes_AddLevelSfx;
   return &addtype;
+}
+
+struct SfxObj_s {
+  u8 pad0[0x80];
+  f32 pos[3]; // 0x80
+  u8 pad8c[0x19c - 0x8c];
+  f32 pos19c[3]; // 0x19c
+  u8 pad1a8[0x1fc - 0x1a8];
+  u32 flags1fc; // 0x1fc
+  u8 pad200[0x254 - 0x200];
+  u8 b254; // 0x254
+};
+
+void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
+void GameAudio_PlaySfxAndSetVolume(i32 sfx, void *position, f32 volume);
+
+// STUB: LEGOBATMAN 0x0064ae80
+static void TightRope_PlaySfx(SfxObj_s *obj) {
+  if (obj->flags1fc & 0x80) {
+    GameAudio_PlaySfx(0x1d, obj->pos, 0, 0);
+    return;
+  }
+  if (obj->b254 != 0)
+    GameAudio_PlaySfxAndSetVolume(0x1d, obj->pos19c, 0.5f);
+}
+
+struct Unk64b500World {
+  i32 FUN_0064b1f0(i32 a);
+};
+extern Unk64b500World *WORLD;
+void GameObjectOrigin(void *);
+
+struct Unk64b500V3 {
+  f32 x, y, z;
+};
+// STUB: LEGOBATMAN 0x0064b500
+i32 FUN_0064b500(char *o, Unk64b500V3 *v) {
+  f32 off = *(f32 *)(o + 0x1e0);
+  *(Unk64b500V3 *)(o + 0x19c) = *v;
+  *(Unk64b500V3 *)(o + 0x190) = *v;
+  *(f32 *)(o + 0x194) = off + *(f32 *)(o + 0x194);
+  *(Unk64b500V3 *)(o + 0x80) = *v;
+  *(f32 *)(o + 0x1a0) = *(f32 *)(o + 0x1a0) - *(f32 *)(o + 0x1e0);
+  if (WORLD->FUN_0064b1f0(0) == 0) {
+    return 0;
+  }
+  *(f32 *)(o + 0x5c) = *(f32 *)(o + 0x80);
+  *(f32 *)(o + 0x64) = *(f32 *)(o + 0x88);
+  f32 a, b;
+  if ((*(u32 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x13c) & 0x80000) ==
+          0 &&
+      (*(u8 *)(*(char **)(o + 0x9bc) + 0x5e) & 4) == 0) {
+    a = *(f32 *)(o + 0x95c);
+    b = *(f32 *)(o + 0x1528);
+  } else {
+    a = *(f32 *)(o + 0x95c);
+    b = *(f32 *)(o + 0x1524);
+  }
+  *(f32 *)(o + 0x60) = a - b * *(f32 *)(o + 0xa8);
+  u32 bit = (*(u32 *)(o + 0x1310) >> 5) & 1;
+  *(u32 *)(o + 0x1310) &= ~0x20u;
+  GameObjectOrigin(o);
+  *(u32 *)(o + 0x1310) ^= ((bit << 5) ^ *(u32 *)(o + 0x1310)) & 0x20;
+  return 1;
 }

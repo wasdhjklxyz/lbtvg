@@ -298,3 +298,29 @@ void LC_BL_max_gizmoblowups(NUFPAR *parser) {
   if (levelconfig_ldata->max_gizmoblowups > 0x200)
     levelconfig_ldata->max_gizmoblowups = 0x200;
 }
+
+extern i32 Text_Language;
+extern i32 g_a96070;
+char *NuStrCpy(char *dst, const char *src);
+char *NuStrCat(char *dst, const char *src);
+char *Text_GetLanguagePath(i32 language);
+
+// STUB: LEGOBATMAN 0x004aac20
+static void DemoLevelPath(char *dst) {
+  i32 flag = 0;
+  if (g_a96070 == flag) {
+    flag = 1;
+  }
+  NuStrCpy(dst, "demo_");
+  if (flag) {
+    if (Text_Language == 5) {
+      NuStrCat(dst, "usfrench");
+    } else if (Text_Language == 6) {
+      NuStrCat(dst, "usspanish");
+    } else {
+      NuStrCat(dst, "us");
+    }
+  } else {
+    NuStrCat(dst, Text_GetLanguagePath(Text_Language));
+  }
+}

@@ -158,14 +158,16 @@ struct NuMotionAccumFilterGen : NuPostFilterGen {
   virtual void destroyTextureResources();
 
   nueffecttex_s *accumulation_texture; // 0x0c
-  i32 f10;                             // 0x10
-  f32 blend;                           // 0x14
-  f32 f18;                             // 0x18
-  i32 frames;                          // 0x1c
-  i32 mode;                            // 0x20
-  i32 current_frame;                   // 0x24
-  bool b28;                            // 0x28
-  bool b29;                            // 0x29
+  f32 FUN_007017a0(i32 *out);
+  i32 FUN_00701810();
+  i32 f10;           // 0x10
+  f32 blend;         // 0x14
+  f32 f18;           // 0x18
+  i32 frames;        // 0x1c
+  i32 mode;          // 0x20
+  i32 current_frame; // 0x24
+  bool b28;          // 0x28
+  bool b29;          // 0x29
 };
 
 struct NuMotionAccumFilter : NuMotionAccumFilterGen {
@@ -275,12 +277,84 @@ struct NuDeferredFilter : NuDeferredFilterGen {
   virtual void template_blurLuminanceMap();
 };
 
+struct PC_EFFECT_SURFACE {
+  char pad[0x1c];
+  PC_EFFECT_SURFACE();
+  ~PC_EFFECT_SURFACE();
+};
+
+struct Unk7293f0Base {
+  virtual ~Unk7293f0Base() {}
+  char pad04[8];
+};
+
+struct Unk7293f0 : Unk7293f0Base {
+  virtual ~Unk7293f0();
+  PC_EFFECT_SURFACE surface;
+};
+
+// STUB: LEGOBATMAN 0x007293f0
+Unk7293f0::~Unk7293f0() {}
+
+struct Unk729390Base {
+  Unk729390Base() : enabled(false) {}
+  virtual ~Unk729390Base() {}
+  bool enabled;
+  char pad05[7];
+};
+
+struct Unk729390 : Unk729390Base {
+  Unk729390();
+  virtual ~Unk729390();
+  PC_EFFECT_SURFACE surface;
+};
+
+// FUNCTION: LEGOBATMAN 0x00729390
+Unk729390::Unk729390() {}
+
 // FUNCTION: LEGOBATMAN 0x00729440
 NuDeferredFilter::NuDeferredFilter() {}
 
 // FUNCTION: LEGOBATMAN 0x00729460
 NuDeferredFilter::~NuDeferredFilter() {}
 
+class Unk7294b0Gen {
+public:
+  ~Unk7294b0Gen();
+  Unk7294b0Gen *ScalarDelete(u32 flags);
+};
+
 // SYNTHETIC: LEGOBATMAN 0x00729470 NuMotionAccumFilter::`scalar deleting destructor'
 // SYNTHETIC: LEGOBATMAN 0x00729490 NuSpeedBlurFilter::`scalar deleting destructor'
+// FUNCTION: LEGOBATMAN 0x007294b0
+Unk7294b0Gen *Unk7294b0Gen::ScalarDelete(u32 flags) {
+  this->~Unk7294b0Gen();
+  if (flags & 1) {
+    operator delete(this);
+  }
+  return this;
+}
+
 // SYNTHETIC: LEGOBATMAN 0x007294d0 NuDeferredFilter::`scalar deleting destructor'
+
+extern NuMotionAccumFilterGen *motionAccumFilter;
+extern i32 motionBlurAccumActiveThisFrame;
+// FUNCTION: LEGOBATMAN 0x00729660
+i32 NuMotionAccum_Process() {
+  if (motionAccumFilter != 0 && motionBlurAccumActiveThisFrame != 0) {
+    return motionAccumFilter->FUN_00701810();
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x00729680
+extern NuMotionAccumFilterGen *motionAccumFilter;
+extern i32 motionBlurAccumActiveThisFrame;
+f32 _NuPostEffectTiming(i32 *last_frame) {
+  if (motionAccumFilter != 0 && motionBlurAccumActiveThisFrame != 0) {
+    motionBlurAccumActiveThisFrame = 0;
+    return motionAccumFilter->FUN_007017a0(last_frame);
+  }
+  *last_frame = 1;
+  return 0.0f;
+}

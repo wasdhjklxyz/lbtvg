@@ -144,6 +144,23 @@ i32 Signals_Load(void *world_ptr, void *unused) {
   return 0;
 }
 
+i32 NuStrICmp(const char *a, const char *b);
+struct PickupHolder_s {
+  char pad0[0x51d4];
+  char *items;
+  i32 count;
+};
+extern "C" i16 NewPlatPickupInst(void *object, i32 type);
+
+// FUNCTION: LEGOBATMAN 0x004f0440
+void InitPlatPickups(PickupHolder_s *w) {
+  i32 i;
+  for (i = 0; i < w->count; i++) {
+    *(i16 *)(w->items + i * 0x3d8 + 0xa8) =
+        NewPlatPickupInst(w->items + i * 0x3d8, 2);
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x004f04a0
 void *Signals_ReserveBufferSpace(void *world_info) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_info;
@@ -202,11 +219,165 @@ nuvec_s *Signal_GetPos(GIZMO *gizmo) {
   return NULL;
 }
 
+struct Unk4f0c80Cam {
+  char pad0[0x11c];
+  f32 x, y, z;
+};
+struct Unk4f0c80Sig {
+  char pad0[0x50];
+  f32 x, y, z;
+  char pad1[0x76 - 0x5c];
+  u8 b76;
+};
+extern Unk4f0c80Cam *GameCam;
+extern u32 PickupFlickerFrame;
+extern "C" f32 NuFsqrt(f32 f);
+extern const f32 g_unk0085d324;
+extern const f32 g_unk0085d328;
+
+extern char *Unk_FindItemByByte19(char key);
+extern void FUN_004f0700(void);
+
+struct Unk4f0970Sig {
+  char pad0[0x77];
+  u8 b0 : 1;
+  u8 b1 : 1;
+};
+
+// FUNCTION: LEGOBATMAN 0x004f0970
+void FUN_004f0970(PickupHolder_s *w, i32 unused, char *data) {
+  char *s;
+  i32 i;
+  if (w == NULL) {
+    return;
+  }
+  s = w->items;
+  if (s == NULL) {
+    return;
+  }
+  for (i = 0; i < w->count; i++, s += 0x3d8) {
+    FUN_004f0700();
+    if (data != NULL && i < 32) {
+      i32 idx = i / 32;
+      u32 mask = 1 << (i & 0x1f);
+      if (*(u8 *)(data + i) != 0) {
+        *(char **)(s + 0x8c) = Unk_FindItemByByte19(*(u8 *)(data + i));
+      }
+      Signal_SetVisibility((SIGNAL *)s,
+                           (*(u32 *)(data + idx * 4 + 0x24) & mask) != 0);
+      ((Unk4f0970Sig *)s)->b1 = (*(u32 *)(data + idx * 4 + 0x20) & mask) != 0;
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x004f0c80
+void FUN_004f0c80(Unk4f0c80Sig *s) {
+  f32 dx = GameCam->x - s->x;
+  f32 dy = GameCam->y - s->y;
+  f32 dz = GameCam->z - s->z;
+  f32 d = NuFsqrt(dx * dx + dy * dy + dz * dz);
+  if (PickupFlickerFrame > 0) {
+    if (d > 5.5f) {
+      s->b76 = 3;
+    } else if (d > 2.75f) {
+      s->b76 = 2;
+    } else {
+      s->b76 = 1;
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x004f0d60
 void Signals_EarlyUpdate(void *world_info, void *unused, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_info;
   for (i32 i = 0; i < world->signal_count; i++)
     world->signals[i].f3d0 = 1.0f;
+}
+
+struct MINIANIMPACKET_s;
+struct CHARACTERMODEL_s;
+void ResetMiniAnimPacket(MINIANIMPACKET_s *packet, i32 animation);
+void SetMiniAnimTimeRandom(CHARACTERMODEL_s *model, MINIANIMPACKET_s *packet);
+struct SignalCharModelInner {
+  char pad0[0x550];
+  i32 f550;
+};
+struct SignalCharModel {
+  char pad0[0xc];
+  SignalCharModelInner *inner;
+  char pad10[0x6c - 0x10];
+};
+struct SignalCharSys {
+  char pad0[0x18];
+  SignalCharModel *models;
+  i16 *model_ids;
+};
+extern SignalCharSys *apicharsys;
+struct SignalAnimView {
+  char pad0[0xae];
+  i16 char_index;
+};
+
+// STUB: LEGOBATMAN 0x004f0690
+static void Signal_ResetAnim(SignalAnimView *signal) {
+  SignalCharSys *sys = apicharsys;
+  i16 *ids = sys->model_ids;
+  SignalCharModel *model = NULL;
+  i32 anim = 0x154;
+  i32 id = ids[signal->char_index];
+  if (id != -1) {
+    model = &sys->models[id];
+    if (model->inner->f550 == 0)
+      anim = 1;
+  }
+  ResetMiniAnimPacket((MINIANIMPACKET_s *)((char *)signal + 0x3ac), anim);
+  SetMiniAnimTimeRandom((CHARACTERMODEL_s *)model,
+                        (MINIANIMPACKET_s *)((char *)signal + 0x3ac));
+}
+
+extern f32 g_unk00851344;
+f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+
+// STUB: LEGOBATMAN 0x004f11a0
+char *FUN_004f11a0(char *w, nuvec_s *pos, char *p, f32 *out, i32 flag) {
+  char *best = NULL;
+  f32 best_dist = g_unk00851344;
+  char *e = *(char **)(w + 0x51d4);
+  for (i32 i = 0; i < *(i32 *)(w + 0x51d8); i++, e += 0x3d8) {
+    f32 d;
+    if (p != NULL) {
+      u8 f = *(u8 *)(e + 0x77);
+      if (!(f & 1) || !(f & 2) || (f & 4))
+        continue;
+      if (flag != 0) {
+        char *q = *(char **)(e + 0x8c);
+        u16 v = *(u16 *)(p + 0x15b0);
+        if (*(u16 *)(q + 0x48) != v || *(u16 *)(q + 0x4a) != v)
+          continue;
+      }
+      d = NuVecDistSqr(pos, (nuvec_s *)(e + 0x90), NULL);
+    } else {
+      d = NuVecDistSqr(pos, (nuvec_s *)(e + 0x50), NULL);
+    }
+    if (d < best_dist) {
+      best_dist = d;
+      best = e;
+    }
+  }
+  if (out != NULL)
+    *out = best_dist;
+  return best;
+}
+
+// FUNCTION: LEGOBATMAN 0x004f12c0
+char *FindPickupByName(PickupHolder_s *w, char *name) {
+  char *item = w->items;
+  for (i32 i = 0; i < w->count; i++) {
+    if (NuStrICmp(item + 0x40, name) == 0)
+      return item;
+    item += 0x3d8;
+  }
+  return NULL;
 }
 
 // FUNCTION: LEGOBATMAN 0x004f1f10
@@ -267,6 +438,40 @@ void Signals_StoreProgress(void *world, void *unused, void *progress);
 void Signals_Reset(void *world, void *unused, void *progress);
 i32 Signals_Load(void *world, void *unused);
 
+struct SignalWorldView {
+  char pad0[0x51d4];
+  char *signals;
+  i32 signal_count;
+};
+
+// STUB: LEGOBATMAN 0x004f2070
+void Signals_StoreProgress(void *world, void *unused, void *progress) {
+  SignalWorldView *w = (SignalWorldView *)world;
+  char *p = (char *)progress;
+  if (p == NULL)
+    return;
+  memset(p, 0, 0x20);
+  *(i32 *)(p + 0x20) = -1;
+  *(i32 *)(p + 0x24) = -1;
+  if (w == NULL || w->signals == NULL)
+    return;
+  char *flags = w->signals + 0x77;
+  i32 off = 0;
+  for (i32 i = 0; i < w->signal_count; i++) {
+    if (off >= 0x7b00)
+      break;
+    i32 bit = 1 << (i & 0x1f);
+    i32 word = i / 32;
+    p[i] = *(*(char **)(w->signals + off + 0x8c) + 0x19);
+    if ((*flags & 1) == 0)
+      *(i32 *)(p + 0x24 + word * 4) &= ~bit;
+    if ((*flags & 2) == 0)
+      *(i32 *)(p + 0x20 + word * 4) &= ~bit;
+    off += 0x3d8;
+    flags += 0x3d8;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x004f2170
 ADDGIZMOTYPE *Signals_RegisterGizmo(i32 type_id) {
   // GLOBAL: LEGOBATMAN 0x00943f64
@@ -312,4 +517,75 @@ ADDGIZMOTYPE *Signals_RegisterGizmo(i32 type_id) {
 // Keeps the header-static copies above alive.
 void Unk_InlineUser_Hs_004f0000(f32 *v, i32 i) {
   NuMtxRotateZInline(v + 16, i);
+}
+
+struct PlayerCheckInfo {
+  char pad0[0x48];
+  u16 id_a;
+  u16 id_b;
+};
+
+struct PlayerCheckA {
+  char pad0[0x1fc];
+  u32 flags;
+  char pad1[0x1144 - 0x200];
+  void *target;
+  char pad2[0x15b0 - 0x1148];
+  u16 id;
+};
+
+struct PlayerCheckB {
+  char pad0[0x7c];
+  f32 value;
+  char pad1[0x8c - 0x80];
+  PlayerCheckInfo *info;
+};
+
+// STUB: LEGOBATMAN 0x004f22e0
+i32 PlayerTargetCheck(PlayerCheckA *a, PlayerCheckB *b) {
+  void *target;
+  PlayerCheckInfo *info;
+  if ((a->flags & 0x80) == 0) {
+    return 0;
+  }
+  target = a->target;
+  if (target == NULL) {
+    return 0;
+  }
+  info = b->info;
+  if (a->id != info->id_a && a->id != info->id_b) {
+    return 0;
+  }
+  if (target == info) {
+    return 0;
+  }
+  return b->value < 0.25f;
+}
+
+struct Unk004f2810Target {
+  char pad0[0x90];
+  f32 x;
+  f32 y;
+  f32 z;
+};
+struct Unk004f2810 {
+  char pad0[0x80];
+  f32 px;
+  f32 py;
+  f32 pz;
+  char pad1[0x9bc - 0x8c];
+  Unk004f2810Target *target;
+  char pad2[0x1440 - 0x9c0];
+  f32 vx;
+  f32 vy;
+  f32 vz;
+};
+
+// FUNCTION: LEGOBATMAN 0x004f2810
+i32 FUN_004f2810(Unk004f2810 *p) {
+  Unk004f2810Target *t = p->target;
+  p->vx = (t->x - p->px) * 5.0;
+  p->vy = (t->y - p->py) * 5.0;
+  p->vz = (t->z - p->pz) * 5.0;
+  return 1;
 }

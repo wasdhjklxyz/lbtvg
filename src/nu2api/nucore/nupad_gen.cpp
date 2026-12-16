@@ -127,6 +127,9 @@ typedef struct nupad_s {
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 void NuPadOpenPS(NUPAD *pad);
 
+// FUNCTION: LEGOBATMAN 0x006d24d0
+void Unk_006d24d0(void) {}
+
 // FUNCTION: LEGOBATMAN 0x006d5700
 NUPAD *NuPadOpen(int port, int slot) {
   NUPAD *pad;
@@ -1151,6 +1154,41 @@ int NuFileEOF(int file) {
   __int64 position = NuFilePos(file);
   __int64 size = NuFileOpenSize(file);
   return position >= size;
+}
+extern "C" int NuPSFileWrite(int fh, void *buf, int size);
+extern "C" void *memcpy(void *, const void *, unsigned int);
+
+// STUB: LEGOBATMAN 0x006d9e20
+int NuFileAlignPad(int file, int unused, int mask) {
+  char pad = (char)0xfe;
+  int n = 0;
+  int count = 0;
+  __int64 pos = NuFilePos(file);
+  __int64 m = mask;
+  if ((pos & m) != 0) {
+    do {
+      n = 1;
+      pos++;
+      count++;
+      if (file < 0x1000) {
+        if (file >= 0x400) {
+          NuFileUnk0afa0a8 *e = &g_nuFileUnk0afa0a8[file - 0x400];
+          int avail = e->end - e->i8 + n;
+          if (avail < n) {
+            n = avail;
+            if (n == 0)
+              continue;
+          }
+          memcpy((void *)e->i8, &pad, n);
+          e->i8 += n;
+        } else {
+          NuPSFileWrite(file - 1, &pad, n);
+        }
+      }
+    } while ((pos & m) != 0);
+    return count;
+  }
+  return n;
 }
 
 // FUNCTION: LEGOBATMAN 0x006d8f90

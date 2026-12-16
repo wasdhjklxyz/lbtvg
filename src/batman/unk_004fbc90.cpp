@@ -155,3 +155,137 @@ void DropTorpedoPickups(TORPEDOPACKET *packet, i32 count) {
   }
   packet->count = (u8)(packet->count - count);
 }
+
+struct Unk004fc450Obj {
+  char pad[0x15b0];
+  u16 f15b0;
+};
+extern u16 g_unk00936474;
+
+// FUNCTION: LEGOBATMAN 0x004fc450
+i32 Unk_004fc450(Unk004fc450Obj *obj) {
+  if (obj != 0 && obj->f15b0 == g_unk00936474) {
+    return 1;
+  }
+  return 3;
+}
+
+struct nuvec_s;
+struct nuhspecial_s;
+extern "C" nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
+extern "C" f32 NuSpecialGetOriginRadius(nuhspecial_s *sp);
+
+// STUB: LEGOBATMAN 0x004fc480
+static nuvec_s *Unk_004fc480(u8 type, f32 *radius, char *obj) {
+  if (obj == 0) {
+    return 0;
+  }
+  switch (type) {
+  case 1:
+    if (radius) {
+      *radius = *(f32 *)(obj + 0xb4);
+    }
+    return (nuvec_s *)(obj + 0x58);
+  case 2:
+    if (radius) {
+      *radius = NuSpecialGetOriginRadius(
+          (nuhspecial_s *)(*(char **)(obj + 0x1c) + 4));
+    }
+    return NuSpecialGetDrawPos((nuhspecial_s *)(*(char **)(obj + 0x1c) + 4));
+  case 3:
+    if (radius) {
+      *radius = *(f32 *)(obj + 0x6c);
+    }
+    return (nuvec_s *)(obj + 0x28);
+  case 4:
+    if (radius) {
+      *radius = *(f32 *)(obj + 0x1dc);
+    }
+    return (nuvec_s *)(obj + 0x80);
+  }
+  return 0;
+}
+
+struct Unk004fdf00World {
+  char pad0[0x2b04];
+  char *p;
+};
+extern Unk004fdf00World *WORLD;
+struct Unk004fdf00Mtx {
+  f32 m[16];
+};
+extern "C" int FUN_005f7d00(void *);
+extern void NuMtxPreScaleU(void *m, f32 s);
+extern int NuSpecialDrawAt(void *sp, void *mtx);
+
+extern "C" int GizObstacles_Hit(void *world, void *obstacle, void *position,
+                                void *dir, int a);
+extern int GizTurrets_Hit(void *world, void *turret, void *position, void *dir,
+                          int a);
+extern int GizmoBlowupBlowup(void *blowup, int effects, int hit_type, int a,
+                             int b, int c);
+
+// STUB: LEGOBATMAN 0x004fc520
+int FUN_004fc520(void *obj, void *dir, void *pos, u8 type) {
+  if (obj != NULL) {
+    switch (type) {
+    case 1:
+      return GizmoBlowupBlowup(obj, 1, 0x0b, 1, 0, 1);
+    case 2:
+      return GizTurrets_Hit(WORLD, obj, pos, dir, -1);
+    case 3:
+      return GizObstacles_Hit(WORLD, obj, pos, dir, -1);
+    }
+  }
+  return 0;
+}
+
+struct Unk004fd8e0Obj {
+  char pad0[1];
+  u8 f1;
+  char pad2[2];
+  u8 type;
+  char pad5[0x84 - 5];
+  char *target;
+};
+struct Unk004fd8e0Owner {
+  char pad0[4];
+  char *f4;
+  char pad8[0x88 - 8];
+  f32 pos[3];
+};
+extern "C" void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+extern "C" f32 NuVecMagSqr(nuvec_s *v);
+
+// STUB: LEGOBATMAN 0x004fd8e0
+void Unk_004fd8e0(Unk004fd8e0Owner *owner, Unk004fd8e0Obj *o) {
+  f32 radius;
+  f32 diff[3];
+  if (o != NULL) {
+    if (o->target != NULL) {
+      nuvec_s *p = Unk_004fc480(o->type, &radius, o->target);
+      if (p != NULL) {
+        NuVecSub((nuvec_s *)diff, p, (nuvec_s *)owner->pos);
+        if ((f64)radius * (f64)radius > (f64)NuVecMagSqr((nuvec_s *)diff)) {
+          char *t = owner->f4;
+          i32 id = t ? *(i8 *)(t + 0x24c) : -1;
+          FUN_004fc520(o->target, (void *)id, 0, o->type);
+        }
+      }
+      o->f1 = 1;
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x004fdf00
+int Unk_004fdf00(Unk004fdf00Mtx *mtx) {
+  int r = FUN_005f7d00(mtx);
+  if (r != 0) {
+    if (WORLD->p[0x6ee] != 0) {
+      Unk004fdf00Mtx tmp = *mtx;
+      NuMtxPreScaleU(&tmp, 4.0f);
+      NuSpecialDrawAt(WORLD->p + 0x6e0, &tmp);
+    }
+  }
+  return r;
+}

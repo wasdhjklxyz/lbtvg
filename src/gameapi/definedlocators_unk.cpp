@@ -24,6 +24,86 @@ extern char **DefinedLocatorNames;
 // GLOBAL: LEGOBATMAN 0x00acd76c
 extern i32 DefinedLocatorCount;
 
+i32 NuStrLen(const char *s);
+i32 NuStrCmp(const char *a, const char *b);
+
+struct GCDataView {
+  u8 pad0[0xc];
+  char *names;
+  i32 name_count;
+  u8 pad1[0x240 - 0x14];
+};
+
+extern i32 CHARCOUNT;
+extern GCDataView *GCDataList;
+
+// FUNCTION: LEGOBATMAN 0x006208d0
+char *GCData_FindName(char *name) {
+  for (i32 i = 0; i < CHARCOUNT; i++) {
+    char *s = GCDataList[i].names;
+    if (s) {
+      for (i32 j = 0; j < GCDataList[i].name_count; j++) {
+        if (NuStrCmp(s, name) == 0)
+          return s;
+        s += NuStrLen(s) + 1;
+      }
+    }
+  }
+  return 0;
+}
+
+struct DLFPar {
+  char pad0[0x910];
+  char *word_buf;
+};
+int NuFileOpen(char *path, int mode);
+void NuFileClose(int file);
+DLFPar *NuFParOpen(int file_handle);
+i32 NuFParGetLine(DLFPar *parser);
+i32 NuFParGetWord(DLFPar *parser);
+void NuFParClose(DLFPar *parser);
+void *GameBufferAlloc(void *buf, void *buf_end, i32 size);
+
+// FUNCTION: LEGOBATMAN 0x00620950
+void FUN_00620950(char *path, void *buf, void *buf_end) {
+  i32 count = 0;
+  if (path == 0) {
+    return;
+  }
+  int file = NuFileOpen(path, 0);
+  if (file == 0) {
+    return;
+  }
+  DLFPar *parser = NuFParOpen(file);
+  if (parser != 0) {
+    while (NuFParGetLine(parser) != 0) {
+      if (NuFParGetWord(parser) != 0) {
+        count++;
+      }
+    }
+    NuFParClose(parser);
+    if (count != 0) {
+      DefinedLocatorNames = (char **)GameBufferAlloc(buf, buf_end, count * 4);
+      if (DefinedLocatorNames != 0) {
+        parser = NuFParOpen(file);
+        if (parser != 0) {
+          DefinedLocatorCount = 0;
+          while (NuFParGetLine(parser) != 0) {
+            if (NuFParGetWord(parser) != 0 && DefinedLocatorCount < count) {
+              char *s = (char *)GameBufferAlloc(buf, buf_end,
+                                                NuStrLen(parser->word_buf) + 1);
+              DefinedLocatorNames[DefinedLocatorCount] = s;
+              NuStrCpy(s, parser->word_buf);
+              DefinedLocatorCount++;
+            }
+          }
+        }
+      }
+    }
+  }
+  NuFileClose(file);
+}
+
 // FUNCTION: LEGOBATMAN 0x00620aa0
 i16 DefinedLocators_FindIX(char *name) {
   if (DefinedLocatorNames != 0) {

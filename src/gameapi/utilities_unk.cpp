@@ -9,7 +9,9 @@
 #include <string.h>
 
 #include "../nu2api/nu3d/nuspecial.h"
+#define NuFsign NuFsignStaticCopy
 #include "../nu2api/numath/nuinline_unk.h"
+#undef NuFsign
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -826,6 +828,121 @@ i32 LineIntersectXY(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d, NUVEC *first,
   return t >= 0.0f && t <= 1.0f && u >= 0.0f && u <= 1.0f;
 }
 
+static __inline f32 UtilitiesFabs(f32 value) {
+  u32 bits = *(u32 *)&value & 0x7fffffff;
+  return *(f32 *)&bits;
+}
+
+extern "C" f32 NuFsign(f32 value);
+
+// from saga-pc legoapi/utilities.cpp
+// FUNCTION: LEGOBATMAN 0x005afa40
+i32 XZLinesIntersect(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d, float *first,
+                     float *second) {
+  i32 angle;
+  NUVEC ac;
+  NUVEC bc;
+  NUVEC ca;
+  NUVEC da;
+  NUVEC direction;
+  NuVecSub(&direction, b, a);
+  angle = NuAtan2D(direction.x, direction.z);
+  NuVecSub(&ca, c, a);
+  NuVecRotateY(&ca, &ca, -angle);
+  NuVecSub(&da, d, a);
+  NuVecRotateY(&da, &da, -angle);
+  if (NuFsign(ca.x) != NuFsign(da.x)) {
+    NuVecSub(&direction, d, c);
+    angle = NuAtan2D(direction.x, direction.z);
+    NuVecSub(&ac, a, c);
+    NuVecRotateY(&ac, &ac, -angle);
+    NuVecSub(&bc, b, c);
+    NuVecRotateY(&bc, &bc, -angle);
+    if (NuFsign(ac.x) != NuFsign(bc.x)) {
+      if (first != NULL) {
+        *first =
+            UtilitiesFabs(ac.x) / (UtilitiesFabs(ac.x) + UtilitiesFabs(bc.x));
+      }
+      if (second != NULL) {
+        *second =
+            UtilitiesFabs(ca.x) / (UtilitiesFabs(ca.x) + UtilitiesFabs(da.x));
+      }
+      return 1;
+    }
+  }
+  return 0;
+}
+
+f32 NuVecXZDist(NUVEC *, NUVEC *, NUVEC *);
+
+f32 __fastcall XZPointToSegment(NUVEC *point, f32 *fraction, NUVEC *start,
+                                NUVEC *end, f32 length);
+
+// from saga-pc legoapi/utilities.cpp
+// STUB: LEGOBATMAN 0x005afcb0
+f32 XZLinesClosest(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d, f32 *first,
+                   f32 *second) {
+  i32 angle;
+  f32 ab_length;
+  f32 cd_length;
+  f32 closest;
+  f32 distance;
+  f32 fraction;
+  NUVEC direction;
+  NUVEC ca;
+  NUVEC da;
+  NUVEC ac;
+  NUVEC bc;
+  closest = 1000000000.0f;
+  NuVecSub(&direction, b, a);
+  angle = NuAtan2D(direction.x, direction.z);
+  NuVecSub(&ca, c, a);
+  NuVecRotateY(&ca, &ca, -angle);
+  NuVecSub(&da, d, a);
+  NuVecRotateY(&da, &da, -angle);
+  NuVecSub(&direction, d, c);
+  angle = NuAtan2D(direction.x, direction.z);
+  NuVecSub(&ac, a, c);
+  NuVecRotateY(&ac, &ac, -angle);
+  NuVecSub(&bc, b, c);
+  NuVecRotateY(&bc, &bc, -angle);
+
+  if (NuFsign(ca.x) != NuFsign(da.x) && NuFsign(ac.x) != NuFsign(bc.x)) {
+    *first = UtilitiesFabs(ac.x) / (UtilitiesFabs(ac.x) + UtilitiesFabs(bc.x));
+    *second = UtilitiesFabs(ca.x) / (UtilitiesFabs(ca.x) + UtilitiesFabs(da.x));
+    return 0.0f;
+  }
+
+  ab_length = NuVecXZDist(b, a, NULL);
+  cd_length = NuVecXZDist(d, c, NULL);
+
+  distance = XZPointToSegment(&ca, &fraction, a, b, ab_length);
+  if (distance < closest) {
+    closest = distance;
+    *first = fraction;
+    *second = 0.0f;
+  }
+  distance = XZPointToSegment(&da, &fraction, a, b, ab_length);
+  if (distance < closest) {
+    closest = distance;
+    *first = fraction;
+    *second = 1.0f;
+  }
+  distance = XZPointToSegment(&ac, &fraction, c, d, cd_length);
+  if (distance < closest) {
+    closest = distance;
+    *second = fraction;
+    *first = 0.0f;
+  }
+  distance = XZPointToSegment(&bc, &fraction, c, d, cd_length);
+  if (distance < closest) {
+    closest = distance;
+    *second = fraction;
+    *first = 1.0f;
+  }
+  return closest;
+}
+
 // from saga legoapi/misc/utilities.cpp
 // FUNCTION: LEGOBATMAN 0x005b0000
 i32 LineIntersectSphere(NUVEC *origin, NUVEC *direction, NUVEC *center,
@@ -1431,6 +1548,192 @@ USEFULMTL_s *SolidMtl;
 // GLOBAL: LEGOBATMAN 0x00ab05a8
 USEFULMTL_s *SolidMtl3D;
 
+struct DcoModel {
+  u8 pad0[0x14];
+  void *points_of_interest[1]; // 0x14
+};
+struct DcoLevel {
+  u8 pad0[0xd0];
+  f32 reflection_y; // 0xd0
+};
+struct DcoObject {
+  u8 pad0[0x50];
+  DcoModel *model; // 0x50
+  u8 pad54[0x12c - 0x54];
+  DcoLevel *level; // 0x12c
+  u8 pad130[0x1548 - 0x130];
+  f32 reflection_height; // 0x1548
+  u8 pad154c[0x15c3 - 0x154c];
+  u8 reflection_enabled; // 0x15c3
+};
+struct DcoObjTab {
+  u8 pad0;
+  u8 use_alpha;
+  u8 pad2[6];
+};
+struct DcoCutScene {
+  u8 pad0[8];
+  i16 object_id;
+};
+extern nuvec_s v000;
+// GLOBAL: LEGOBATMAN 0x0095fd60
+extern i32 dco_id;
+// GLOBAL: LEGOBATMAN 0x0095fd64
+extern f32 dco_reflectcoord;
+// GLOBAL: LEGOBATMAN 0x00ab0588
+extern void *dco_gcdata;
+// GLOBAL: LEGOBATMAN 0x00ab058c
+extern DcoModel *dco_cmodel;
+// GLOBAL: LEGOBATMAN 0x00ab0590
+extern i32 dco_reflectaxis;
+// GLOBAL: LEGOBATMAN 0x00ab0594
+extern u16 dco_prerotatez;
+// GLOBAL: LEGOBATMAN 0x00ab0598
+extern i32 dco_locatorposonly;
+// GLOBAL: LEGOBATMAN 0x00ab059c
+extern i32 dco_normalize;
+// GLOBAL: LEGOBATMAN 0x00ab05a0
+extern i32 DisguiseAdjustFn;
+// GLOBAL: LEGOBATMAN 0x00aca8dc
+extern DcoObjTab *ObjTabList;
+// GLOBAL: LEGOBATMAN 0x00963964
+extern DcoCutScene *CutSceneSys;
+void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
+void NuMtxPreScale(numtx_s *m, nuvec_s *s);
+void NuMtxPreTranslate(numtx_s *m, nuvec_s *t);
+void NuMtxMulR(numtx_s *m, numtx_s *m0, numtx_s *m1);
+void FUN_00686340(numtx_s *m, u32 angle);
+void NuMtxPreScaleU(numtx_s *m, f32 s);
+extern "C" void NuRndrStartReflectionRender(i32 value);
+extern "C" void NuRndrEndReflectionRender(void);
+
+// STUB: LEGOBATMAN 0x005b1940
+void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj,
+                           i32 object_id, nuhspecial_s *special, i32 locator,
+                           i32 second_locator, numtx_s *joints, i32 reflect,
+                           u32 layers, numtx_s *rotation, nuvec_s *translation,
+                           f32 alpha, f32 scale, i32 extra, numtx_s *out) {
+  DcoObject *object = (DcoObject *)gobj;
+  DcoModel *model;
+  f32 plane;
+  i32 axis;
+  i32 use_alpha;
+  numtx_s local;
+  numtx_s reflected;
+  nuvec_s adjustment = v000;
+  nuvec_s offset = v000;
+  numtx_s *mp = out;
+  if (mp == NULL) {
+    mp = &local;
+  }
+  i32 normalize = dco_normalize;
+  u32 rotate_z = dco_prerotatez;
+  i32 position_only = dco_locatorposonly;
+  dco_locatorposonly = 0;
+  dco_normalize = 0;
+  dco_prerotatez = 0;
+  if (object != NULL) {
+    axis = object->reflection_enabled;
+    plane = object->reflection_height;
+    model = object->model;
+  } else {
+    if (dco_id == -1 || dco_gcdata == NULL || (model = dco_cmodel) == NULL) {
+      return;
+    }
+    axis = dco_reflectaxis;
+    plane = dco_reflectcoord;
+  }
+  dco_id = -1;
+  dco_reflectcoord = 2000000.0f;
+  dco_gcdata = NULL;
+  dco_cmodel = NULL;
+  if (world == NULL) {
+    world = WorldInfo_CurrentlyActive();
+  }
+  if (object_id != -1) {
+    if (!((LevelObjectWorldUnk *)world)->objects[object_id].active) {
+      return;
+    }
+  } else if (special == NULL || !NuSpecialExistsFn(special)) {
+    return;
+  }
+  if (locator == -1 || model->points_of_interest[locator] == NULL) {
+    return;
+  }
+  if (position_only) {
+    NuMtxSetTranslation(mp, (nuvec_s *)&joints[locator].m30);
+  } else {
+    *mp = joints[locator];
+    if (normalize) {
+      NuVecNorm((nuvec_s *)&mp->m00, (nuvec_s *)&mp->m00);
+      NuVecNorm((nuvec_s *)&mp->m10, (nuvec_s *)&mp->m10);
+      NuVecNorm((nuvec_s *)&mp->m20, (nuvec_s *)&mp->m20);
+    }
+  }
+  if (second_locator != -1 &&
+      model->points_of_interest[second_locator] != NULL) {
+    nuvec_s position = *(nuvec_s *)&mp->m30;
+    if (!position_only) {
+      numtx_s first = *mp;
+      numtx_s second = joints[second_locator];
+      first.m30 = first.m31 = first.m32 = 0.0f;
+      second.m30 = second.m31 = second.m32 = 0.0f;
+      QuatInterpolateRotationMatrix(mp, &first, &second, 0.5f);
+    }
+    mp->m30 = (f64)(position.x + joints[second_locator].m30) * 0.5;
+    mp->m31 = (f64)(position.y + joints[second_locator].m31) * 0.5;
+    mp->m32 = (f64)(position.z + joints[second_locator].m32) * 0.5;
+  }
+  if ((u16)rotate_z != 0) {
+    FUN_00686340(mp, (u16)rotate_z);
+  }
+  if (object_id != -1 && object_id == CutSceneSys->object_id &&
+      DisguiseAdjustFn != 0) {
+    if (adjustment.x != 1.0f || adjustment.y != 1.0f || adjustment.z != 1.0f) {
+      NuMtxPreScale(mp, &adjustment);
+    }
+    if (offset.x != 0.0f || offset.y != 0.0f || offset.z != 0.0f) {
+      NuMtxPreTranslate(mp, &offset);
+    }
+  }
+  if (translation != NULL && extra != 0) {
+    NuMtxPreTranslate(mp, translation);
+  }
+  if (rotation != NULL) {
+    nuvec_s position = *(nuvec_s *)&mp->m30;
+    NuMtxMulR(mp, rotation, mp);
+    *(nuvec_s *)&mp->m30 = position;
+  }
+  if (translation != NULL && extra == 0) {
+    NuMtxTranslate(mp, translation);
+  }
+  use_alpha = 0;
+  if (object_id != -1) {
+    special = &((LevelObjectWorldUnk *)world)->objects[object_id].special;
+    if (ObjTabList != NULL) {
+      use_alpha = ObjTabList[object_id].use_alpha;
+    }
+  }
+  if (scale != 1.0f) {
+    NuMtxPreScaleU(mp, scale);
+  }
+  if (use_alpha) {
+    NuSpecialDrawAtAlpha(special, mp, alpha);
+  } else {
+    NuSpecialDrawAt(special, mp);
+  }
+  if (reflect && MatrixReflection(mp, axis, plane, object->level->reflection_y,
+                                  &reflected)) {
+    NuRndrStartReflectionRender(0);
+    if (use_alpha) {
+      NuSpecialDrawAtAlpha(special, &reflected, alpha);
+    } else {
+      NuSpecialDrawAt(special, &reflected);
+    }
+    NuRndrEndReflectionRender();
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x005b1e50
 void CreateUsefulMaterials(void) {
   SolidMtl = NuMtlCreate(1);
@@ -1582,6 +1885,7 @@ extern "C" void NuRndrLine3d(nuvtx_tc1_s *verts, numtl_s *material, i32 a);
 // GLOBAL: LEGOBATMAN 0x0095fe40
 extern i32 g_unk0095fe40;
 
+extern double g_unk00851018;
 // STUB: LEGOBATMAN 0x005b2600
 // differs: register/slot allocation (orig keeps verts in ebx only for the
 // first segment, p0/p1 in ebx/ebp, u and c share a slot); bezier maths and
@@ -1594,9 +1898,9 @@ void DrawRopeCurved(nuvec_s *start, nuvtx_tc1_s *verts, i32 count, i32 unused,
   line[0].colour = -1;
   line[1].colour = -1;
   nuvec_s mid;
-  mid.x = (verts[0].pnt.x - start->x) * 0.5f + start->x;
-  mid.y = (verts[0].pnt.y - start->y) * 0.5f + start->y;
-  mid.z = (verts[0].pnt.z - start->z) * 0.5f + start->z;
+  mid.x = (verts[0].pnt.x - start->x) * g_unk00851018 + start->x;
+  mid.y = (verts[0].pnt.y - start->y) * g_unk00851018 + start->y;
+  mid.z = (verts[0].pnt.z - start->z) * g_unk00851018 + start->z;
   line[0].pnt = *start;
   line[1].pnt = mid;
   NuRndrLine3d(line, (numtl_s *)SolidMtl3D, 0);
@@ -1606,9 +1910,9 @@ void DrawRopeCurved(nuvec_s *start, nuvtx_tc1_s *verts, i32 count, i32 unused,
   for (i = 0; i < count - 1; i++) {
     nuvtx_tc1_s *p1 = p0 + 1;
     nuvec_s next;
-    next.x = (p1->pnt.x - p0->pnt.x) * 0.5f + p0->pnt.x;
-    next.y = (p1->pnt.y - p0->pnt.y) * 0.5f + p0->pnt.y;
-    next.z = (p1->pnt.z - p0->pnt.z) * 0.5f + p0->pnt.z;
+    next.x = (p1->pnt.x - p0->pnt.x) * g_unk00851018 + p0->pnt.x;
+    next.y = (p1->pnt.y - p0->pnt.y) * g_unk00851018 + p0->pnt.y;
+    next.z = (p1->pnt.z - p0->pnt.z) * g_unk00851018 + p0->pnt.z;
     line[0].pnt = mid;
     f32 t = 1.0f - step;
     for (i32 j = 0; j < g_unk0095fe40; j++) {
@@ -1749,3 +2053,6 @@ void InitSplinePosition(SPLINEPOS_s *position, nugspline_s *spline,
     position->along = 0.0f;
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x005b2cd0
+void Unk_005b2cd0(void) {}

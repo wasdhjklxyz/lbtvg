@@ -126,9 +126,11 @@ public:
   i32 GetLocationId(char *name) const;
   WorldMapLocation *GetLocation(WMAREA_s const *area);
   i32 GetLastCompletedLocationId() const;
+  void GetBounds(VuVec *mn, VuVec *mx);
   void SetAreaOpenComplete(i32 area_id, i32 open, i32 complete);
   void FadeIn(f32 duration, f32 target);
   void FadeOut(f32 duration);
+  void UpdateFade(f32 dt);
   void UpdateLocationNodesScale(f32 dt, i32 reset);
   f32 GetTotalDistance(int from, int to);
   VuVec GetDefaultCameraPosition() const;
@@ -184,11 +186,11 @@ public:
   WMCOLOUR_s colour_mainline;     // 0x890
   WMCOLOUR_s colour_nextlocation; // 0x89c
   u8 pad8a8[0x8b0 - 0x8a8];
-  i32 fade_mode; // 0x8b0, 1 = in, 2 = out
-  f32 f8b4;      // 0x8b4
-  f32 fade_from; // 0x8b8
-  f32 alpha;     // 0x8bc
-  u8 pad8c0[0x8c4 - 0x8c0];
+  i32 fade_mode;     // 0x8b0, 1 = in, 2 = out
+  f32 f8b4;          // 0x8b4
+  f32 fade_from;     // 0x8b8
+  f32 alpha;         // 0x8bc
+  f32 fade_end;      // 0x8c0
   f32 zoom_rate;     // 0x8c4
   f32 zoom_scale;    // 0x8c8
   VuVec zoom_from;   // 0x8d0
@@ -221,6 +223,24 @@ public:
 };
 
 void NuGScnRemove(nugscn_s *scene);
+
+struct VecMinView {
+  float x, y, z;
+  void Min(VecMinView *o);
+  void Max(VecMinView *o);
+};
+
+// FUNCTION: LEGOBATMAN 0x00678ce0
+void VecMinView::Min(VecMinView *o) {
+  NuVecMin((struct nuvec_s *)this, (struct nuvec_s *)this, (struct nuvec_s *)o);
+}
+
+void NuVecMax(struct nuvec_s *v, struct nuvec_s *v0, struct nuvec_s *v1);
+
+// FUNCTION: LEGOBATMAN 0x00678d00
+void VecMinView::Max(VecMinView *o) {
+  NuVecMax((struct nuvec_s *)this, (struct nuvec_s *)this, (struct nuvec_s *)o);
+}
 
 // FUNCTION: LEGOBATMAN 0x00678e00
 void WorldMapBase::SetAreaOpenComplete(i32 area_id, i32 open, i32 complete) {
@@ -286,6 +306,40 @@ void WorldMapBase::FadeOut(f32 duration) {
   }
 }
 
+static inline f32 WMMin(f32 a, f32 b) { return a > b ? b : a; }
+static inline f32 WMLerp(f32 a, f32 b, f32 t) { return a + (b - a) * t; }
+
+// STUB: LEGOBATMAN 0x006792c0
+void WorldMapBase::UpdateFade(f32 dt) {
+  i32 s = fade_mode;
+  if (s == 1 || s == 2) {
+    f32 a = (s == 2) ? fade_from : fade_end;
+    f32 z = 0.0f;
+    f32 b = z;
+    if (s == 1)
+      b = fade_from;
+    dt = fade_target + dt;
+    fade_target = dt;
+    if (!(fade_duration > dt))
+      dt = fade_duration;
+    fade_target = dt;
+    if (dt > z) {
+      f32 r = dt / fade_duration;
+      alpha = r;
+      if (s == 2)
+        r = 1.0f - r;
+      r = WMLerp(b, a, r);
+      alpha = r;
+      if (r == z && s == 2) {
+        mode = 0;
+        fade_mode = 0;
+      } else if (r == fade_end && s == 1) {
+        fade_mode = 0;
+      }
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00679510
 i32 IsBonusArea(WMAREA_s *area) {
   if (area->flags & 4)
@@ -295,7 +349,6 @@ i32 IsBonusArea(WMAREA_s *area) {
   return area->b8e < 0;
 }
 
-static inline f32 WMMin(f32 a, f32 b) { return a > b ? b : a; }
 static inline f32 WMMax(f32 a, f32 b) { return a < b ? b : a; }
 
 // STUB: LEGOBATMAN 0x006793f0
@@ -340,6 +393,28 @@ i32 WorldMapBase::GetLocationId(char *name) const {
       return i;
   }
   return -1;
+}
+
+void NuVecMin(struct nuvec_s *v, struct nuvec_s *v0, struct nuvec_s *v1);
+void NuVecMax(struct nuvec_s *v, struct nuvec_s *v0, struct nuvec_s *v1);
+
+// FUNCTION: LEGOBATMAN 0x006796e0
+void WorldMapBase::GetBounds(VuVec *mn, VuVec *mx) {
+  i32 n = 0;
+  for (i32 i = 0; i < location_count; i++) {
+    if (locations[i].area != 0) {
+      VuVec p = locations[i].pos;
+      if (n == 0) {
+        *mn = *mx = p;
+      } else {
+        NuVecMin((struct nuvec_s *)mn, (struct nuvec_s *)mn,
+                 (struct nuvec_s *)&p);
+        NuVecMax((struct nuvec_s *)mx, (struct nuvec_s *)mx,
+                 (struct nuvec_s *)&p);
+      }
+      n++;
+    }
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x006797c0

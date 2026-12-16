@@ -138,7 +138,6 @@ static int MLOOP_2[64]={
 
 static int MLOOP_3[8]={0,1,2,2,3,3,3,3};
 
-
 /* side effect: changes *lsp to cosines of lsp */
 void vorbis_lsp_to_curve(float *curve,int *map,int n,int ln,float *lsp,int m,
 			    float amp,float ampoffset){
@@ -367,7 +366,6 @@ static int Laguerre_With_Deflation(float *a,int ord,float *r){
   return(0);
 }
 
-
 /* for spit-and-polish only */
 // FUNCTION: LEGOBATMAN 0x00557710
 static int Newton_Raphson(float *a,int ord,float *r){
@@ -406,7 +404,6 @@ static int Newton_Raphson(float *a,int ord,float *r){
   for(i=0; i<ord;i++) r[i] = root[i];
   return(0);
 }
-
 
 /* Convert lpc coefficients to lsp coefficients */
 // FUNCTION: LEGOBATMAN 0x005578d0
@@ -462,3 +459,9 @@ int vorbis_lpc_to_lsp(float *lpc,float *lsp,int m){
     lsp[i*2+1] = acos(g2r[i]);
   return(0);
 }
+
+// FUNCTION: LEGOBATMAN 0x00557d00
+void Unk_00557d00(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00557d10
+void Unk_00557d10(void) {}

@@ -55,6 +55,68 @@ typedef struct partdebrissys_s { // size 0xc
 
 int NuStrICmp(const char *a, const char *b);
 
+#include "../nu2api/nucore/common.h"
+
+struct Unk005f78a0PartType_s {
+  char name[0xb0];
+  i8 flag;
+  u8 pad[0x198 - 0xb1];
+};
+extern Unk005f78a0PartType_s part_types[128];
+extern "C" void *memset(void *dst, int c, unsigned int n);
+i32 NuStrCpy(char *dst, const char *src);
+i32 PARTLookupTypePageOnly(char *name, i32 page);
+
+// STUB: LEGOBATMAN 0x005f78a0
+PARTDEBRISSYS *InitPartDebris(variptr_u *buf, variptr_u *end, i32 capacity,
+                              i32 named_count, char **names, i32 page) {
+  PARTDEBRISSYS *sys;
+  i32 i;
+  sys = (PARTDEBRISSYS *)((buf->addr + 15) & ~15);
+  buf->addr = ((buf->addr + 15) & ~15) + sizeof(PARTDEBRISSYS);
+  if (sys) {
+    sys->entries = 0;
+    sys->named_count = named_count;
+    sys->capacity = capacity;
+    sys->entries = (PARTDEBRISENTRY *)((buf->addr + 15) & ~15);
+    buf->addr = ((buf->addr + 15) & ~15) + capacity * sizeof(PARTDEBRISENTRY);
+    if (sys->entries) {
+      memset(sys->entries, -1, capacity * sizeof(PARTDEBRISENTRY));
+      i = 0;
+      if (names && sys->named_count > 0) {
+        for (; i < sys->named_count; ++i) {
+          NuStrCpy(sys->entries[i].name, names[i]);
+          sys->entries[i].id = -1;
+          sys->entries[i].id =
+              PARTLookupTypePageOnly(sys->entries[i].name, page);
+        }
+      }
+      if (i < sys->capacity) {
+        Unk005f78a0PartType_s *type = part_types;
+        do {
+          if ((i32)type >= (i32)(part_types + 128)) {
+            break;
+          }
+          sys->entries[i].id = -1;
+          if (type->flag > 0) {
+            NuStrCpy(sys->entries[i].name, type->name);
+            sys->entries[i].id =
+                PARTLookupTypePageOnly(sys->entries[i].name, page);
+            ++i;
+          }
+          ++type;
+        } while (i < sys->capacity);
+      }
+      while (i < sys->capacity) {
+        sys->entries[i].id = -1;
+        ++i;
+      }
+      return sys;
+    }
+  }
+  return 0;
+}
+
 // from saga-pc legoapi/parts.c
 // FUNCTION: LEGOBATMAN 0x005f7a00
 i32 FindPartDebris(PARTDEBRISSYS *system, char *name) {

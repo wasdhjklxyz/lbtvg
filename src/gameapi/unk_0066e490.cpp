@@ -238,6 +238,67 @@ void NuMtxRotateZ(numtx_s *m, i32 a);
 
 void NuMtxSetRotationY(numtx_s *m, i32 a);
 
+struct Unk66e8b0Ent {
+  char pad0[0x10];
+  nuvec_s pos;
+  char pad1c[0x22 - 0x1c];
+  u16 mask;
+  char pad24[2];
+  u8 flags;
+  char pad27[5];
+  u16 f2c;
+  char pad2e[0x44 - 0x2e];
+};
+struct Unk66e8b0List {
+  Unk66e8b0Ent *items;
+  i32 count;
+};
+extern "C++" f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+// GLOBAL: LEGOBATMAN 0x00851344
+extern f32 g_unk00851344;
+
+// STUB: LEGOBATMAN 0x0066e8b0
+Unk66e8b0Ent *Unk_0066e8b0(Unk66e8b0List *list, nuvec_s *pos, f32 *out_dist,
+                           i32 filter, u32 mask, Unk66e8b0Ent *only) {
+  f32 best = g_unk00851344;
+  Unk66e8b0Ent *result = 0;
+  if (list != 0) {
+    Unk66e8b0Ent *p = list->items;
+    i32 i = 0;
+    if (list->count > 0) {
+      if (only != 0) {
+        p = only;
+        i = list->count;
+      }
+      do {
+        if (filter) {
+          if (p->f2c != 0)
+            goto next;
+          if (!(p->flags & 1))
+            goto next;
+          if (!(p->flags & 2))
+            goto next;
+          if (p->mask != 0xffff && (u16)(p->mask & mask) == 0)
+            goto next;
+        }
+        {
+          f32 d = NuVecDistSqr(pos, &p->pos, 0);
+          if (d < best) {
+            best = d;
+            result = p;
+          }
+        }
+      next:
+        i++;
+        p++;
+      } while (i < list->count);
+    }
+  }
+  if (out_dist)
+    *out_dist = best;
+  return result;
+}
+
 // from saga-pc legoapi/plugs.cpp
 // FUNCTION: LEGOBATMAN 0x0066e980
 void Plug_MakeDrawMtx(CARRY_PLUG *plug, NUMTX *matrix) {
@@ -245,6 +306,26 @@ void Plug_MakeDrawMtx(CARRY_PLUG *plug, NUMTX *matrix) {
   NuMtxRotateZ(matrix, plug->rotation_z);
   NuMtxRotateX(matrix, plug->rotation_x);
   NuMtxTranslate(matrix, &plug->position);
+}
+
+struct Unk66ebf0 {
+  char pad0[0x22];
+  u16 f22;
+  char pad1[8];
+  u16 f2c;
+};
+extern void (*lbl_00ad2698)(Unk66ebf0 *, i32, i32);
+
+// FUNCTION: LEGOBATMAN 0x0066ebf0
+i32 FUN_0066ebf0(Unk66ebf0 *p, i32 a, i32 b) {
+  if (p != 0) {
+    p->f2c |= p->f22 & b;
+    if (lbl_00ad2698 != 0) {
+      lbl_00ad2698(p, a, b);
+    }
+    return 1;
+  }
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x0066ec30

@@ -69,6 +69,118 @@ void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 extern "C" void PlatOnOff(i32 index, i32 enabled);
 
+typedef struct SECURITYDOORTYPE_s {
+  char *name;
+  u8 pad4[0x8c - 4];
+} SECURITYDOORTYPE;
+
+i32 NuStrICmp(const char *a, const char *b);
+
+// GLOBAL: LEGOBATMAN 0x00acd774
+extern SECURITYDOORTYPE *SecurityDoorTypes;
+
+extern i32 g_unk00964b04;
+
+// FUNCTION: LEGOBATMAN 0x00629810
+void SecurityDoorType_SetTable(SECURITYDOORTYPE *types) {
+  SecurityDoorTypes = types;
+  g_unk00964b04 = -1;
+  if (types != 0) {
+    i32 i = 0;
+    if (types->name != 0) {
+      do {
+        if (types[i].pad4[0x44 - 4] & 2) {
+          g_unk00964b04 = i;
+          return;
+        }
+        i++;
+      } while (types[i].name != 0);
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00629850
+i32 SecurityDoorType_Find(char *name) {
+  SECURITYDOORTYPE *t = SecurityDoorTypes;
+  if (t != 0) {
+    i32 i = 0;
+    if (t->name != 0) {
+      do {
+        if (NuStrICmp(name, t->name) == 0)
+          return i;
+        t++;
+        i++;
+      } while (t->name != 0);
+    }
+  }
+  return -1;
+}
+
+extern "C" i16 NewPlatPickupInst(void *object, i32 type);
+
+struct PosRotView {
+  char pad0[0x150];
+  f32 pos[3];
+  char pad15c[0x16a - 0x15c];
+  i16 rot;
+  char pad16c[0x1c4 - 0x16c];
+  u32 special[3];
+};
+struct DrawMtxView {
+  char pad0[0x20];
+  f32 f20;
+  char pad24[4];
+  f32 f28;
+  char pad2c[4];
+  f32 pos[3];
+};
+int NuSpecialExistsFn(void *sp);
+DrawMtxView *NuSpecialGetDrawMtx(void *sp);
+i32 NuAtan2D(f32 dx, f32 dy);
+
+// STUB: LEGOBATMAN 0x006298d0
+static void GetObjPosRot(PosRotView *o, f32 *pos, i16 *rot) {
+  pos[0] = o->pos[0];
+  pos[1] = o->pos[1];
+  pos[2] = o->pos[2];
+  *rot = o->rot;
+  if (NuSpecialExistsFn(o->special)) {
+    DrawMtxView *m = NuSpecialGetDrawMtx(o->special);
+    *rot = (i16)NuAtan2D(m->f20, m->f28);
+    pos[0] = m->pos[0];
+    pos[1] = m->pos[1];
+    pos[2] = m->pos[2];
+  }
+}
+
+// STUB: LEGOBATMAN 0x00629e10
+void SecurityDoor_CreatePlats(SECURITYDOOR *door) {
+  i32 i = 0;
+  char *obj = (char *)door;
+  i16 *plat = door->plats;
+  do {
+    struct E {
+      u16 v;
+      u16 p;
+    };
+    struct T {
+      char pad[8];
+      E e[1];
+      char pad2[0x8c - 12];
+    };
+    u16 t;
+    T *types;
+    *plat = -1;
+    types = (T *)SecurityDoorTypes;
+    t = types[door->type].e[i].v;
+    if (t != 0xffff)
+      *plat = NewPlatPickupInst(obj, (i16)t);
+    i++;
+    plat++;
+    obj += 0x40;
+  } while (i < 5);
+}
+
 // FUNCTION: LEGOBATMAN 0x00629e70
 static void SecurityDoor_PlatsOnOff(SECURITYDOOR *door, i32 on) {
   i16 *plat = door->plats;
@@ -117,6 +229,27 @@ i32 SecurityDoors_Load(void *world_ptr, void *sys_ptr) {
   return 0;
 }
 
+struct Unk629eb0List {
+  char *data;
+  i32 count;
+};
+struct Unk629eb0Obj {
+  char pad0[0x521c];
+  Unk629eb0List *list;
+};
+
+// FUNCTION: LEGOBATMAN 0x00629eb0
+void Unk_00629eb0(Unk629eb0Obj *obj) {
+  if (obj) {
+    Unk629eb0List *l = obj->list;
+    if (l) {
+      for (i32 i = 0; i < l->count; i++) {
+        SecurityDoor_CreatePlats((SECURITYDOOR *)(l->data + i * 0x1d0));
+      }
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00629ef0
 void *SecurityDoors_ReserveBufferSpace(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -161,6 +294,68 @@ void SecurityDoors_EarlyUpdate(void *world, void *sys_ptr, f32 dt) {
 
 void SecurityDoors_LateUpdate(void *world, void *sys, f32 dt);
 void SecurityDoors_Draw(void *world, void *sys, f32 dt);
+
+struct Unk62acf0Entry {
+  char pad0[0x150];
+  nuvec_s pos150;
+  nuvec_s pos15c_pad;
+  char pad168[4];
+  u16 flags16c;
+  char pad16e[6];
+  nuvec_s pos174;
+  char pad180[0x1ba - 0x180];
+  i8 f1ba;
+  char pad1bb[0x1d0 - 0x1bb];
+};
+struct Unk62acf0List {
+  Unk62acf0Entry *entries;
+  i32 count;
+};
+struct Unk62acf0World {
+  char pad0[0x521c];
+  Unk62acf0List *list;
+};
+extern const f32 g_unk00851344;
+f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+
+// STUB: LEGOBATMAN 0x0062acf0
+Unk62acf0Entry *FUN_0062acf0(Unk62acf0World *world, nuvec_s *pos, i32 mode,
+                             f32 *out, i32 id1, i32 id2) {
+  f32 best = g_unk00851344;
+  Unk62acf0Entry *result;
+  Unk62acf0Entry *e;
+  Unk62acf0List *list;
+  i32 i;
+  i = 0;
+  result = 0;
+  if (world == 0)
+    return 0;
+  list = world->list;
+  if (list == 0)
+    return 0;
+  e = list->entries;
+  for (; i < list->count; i++, e++) {
+    f32 d;
+    if (id1 != -1 && e->f1ba != id1)
+      continue;
+    if (id2 != -1 && e->f1ba == id2)
+      continue;
+    if (mode != 0) {
+      if (!(e->flags16c & 2) || !(e->flags16c & 1) || (e->flags16c & 4))
+        continue;
+      d = NuVecDistSqr(pos, &e->pos174, 0);
+    } else {
+      d = NuVecDistSqr(pos, &e->pos150, 0);
+    }
+    if (d < best) {
+      best = d;
+      result = e;
+    }
+  }
+  if (out != 0)
+    *out = best;
+  return result;
+}
 
 // FUNCTION: LEGOBATMAN 0x0062b240
 i32 SecurityDoors_GetMaxGizmos(void *world_ptr) {
@@ -250,6 +445,158 @@ nuvec_s *SecurityDoor_GetPos(GIZMO *gizmo) {
 
 void SecurityDoors_AddLevelSfx(void *world, void *sys);
 void SecurityDoor_Activate(GIZMO *gizmo, i32 active);
+
+struct SteerTarget {
+  char pad0[0x174];
+  f32 x;
+  char pad1[4];
+  f32 z;
+};
+
+struct SteerObj {
+  char pad0[0x5c];
+  f32 px;
+  char pad1[4];
+  f32 pz;
+  char pad2[0x9bc - 0x68];
+  SteerTarget *target;
+  char pad3[0x1440 - 0x9c0];
+  f32 outx;
+  char pad4[4];
+  f32 outz;
+};
+
+struct SecDoorView_0062b680 {
+  char pad0[0x1ba];
+  signed char type;
+};
+struct SecChar_0062b680 {
+  char pad0[0x13c];
+  u32 flags;
+  char pad1[0x235 - 0x140];
+  signed char c235;
+};
+struct SecLink_0062b680 {
+  char pad0[0x24];
+  SecChar_0062b680 *ch;
+};
+struct SecPlayer_0062b680 {
+  char pad0[0x54];
+  SecLink_0062b680 *l54;
+  char pad1[0x1574 - 0x58];
+  SecLink_0062b680 *l1574;
+};
+
+struct SecCharEnt_0062b540 {
+  char pad0[0xc];
+  i32 *tab;
+  char pad1[0x6c - 0x10];
+};
+struct SecCharSys_0062b540 {
+  char pad0[0x18];
+  SecCharEnt_0062b540 *ents;
+  i16 *map;
+};
+struct SecDoorView_0062b540 {
+  char pad0[0x1b8];
+  i16 c1b8;
+  signed char type;
+};
+struct SecObj_0062b540 {
+  char pad0[0x50];
+  SecCharEnt_0062b540 *ent;
+};
+extern SecCharSys_0062b540 *apicharsys;
+extern i16 DAT_00961ae0;
+extern i16 DAT_00961ae4;
+extern i16 DAT_00961af8;
+extern i16 DAT_00961b00;
+extern char DAT_00853230[];
+extern char DAT_00853264[];
+
+// STUB: LEGOBATMAN 0x0062b540
+static i32 FUN_0062b540(SecDoorView_0062b540 *door, i32 a, SecObj_0062b540 *b,
+                        i16 *out2, i16 *out1) {
+  if (a == 0 || door == 0 || b == 0 || out1 == 0) {
+    return 0;
+  }
+  *out1 = -1;
+  *(u16 *)b = 0xffff;
+  i16 v;
+  if (door->type == SecurityDoorType_Find(DAT_00853230)) {
+    v = DAT_00961b00;
+  } else if (door->type == SecurityDoorType_Find(DAT_00853264)) {
+    v = DAT_00961af8;
+  } else {
+    goto next;
+  }
+  if (v != -1 && door->c1b8 >= 0 &&
+      apicharsys->ents[apicharsys->map[door->c1b8]].tab[v] != 0) {
+    *out1 = v;
+  }
+next:
+  if (*out1 == -1 && DAT_00961ae4 != -1 && door->c1b8 >= 0 &&
+      apicharsys->ents[apicharsys->map[door->c1b8]].tab[DAT_00961ae4] != 0) {
+    *out1 = DAT_00961ae4;
+  }
+  if (DAT_00961ae0 != -1 && b->ent->tab[DAT_00961ae0] != 0) {
+    *out2 = DAT_00961ae0;
+  }
+  if (*out1 == -1 || *out2 == -1) {
+    return 0;
+  }
+  return 1;
+}
+
+// STUB: LEGOBATMAN 0x0062b680
+static i32 FUN_0062b680(SecDoorView_0062b680 *door, SecPlayer_0062b680 *pl) {
+  signed char t = door->type;
+  if (SecurityDoorTypes[t].pad4[0] != 0) {
+    SecChar_0062b680 *c = pl->l54->ch;
+    if ((c->flags & 0x2000000) == 0 && c->c235 != t) {
+      SecLink_0062b680 *l = pl->l1574;
+      if (l == 0 || l->ch->c235 != t) {
+        return 0;
+      }
+    }
+  }
+  return 1;
+}
+
+struct Unk62b910Obj {
+  char pad0[0x19c];
+  nuvec_s pos19c;
+  char pad1a8[0x1dc - 0x1a8];
+  f32 f1dc;
+};
+extern void *g_unk00ac739c;
+void *SuperCarry_CarryingType(void *object, void *type);
+
+// STUB: LEGOBATMAN 0x0062b910
+i32 FUN_0062b910(Unk62acf0World *world, Unk62b910Obj *obj) {
+  f32 y;
+  f32 d;
+  if (SuperCarry_CarryingType(obj, g_unk00ac739c) != 0) {
+    y = obj->f1dc + 0.25;
+    if (FUN_0062acf0(world, &obj->pos19c, (i32)obj, &d, g_unk00964b04, -1) !=
+        0) {
+      f32 o = d;
+      d = y * y;
+      if (d > o) {
+        return 1;
+      }
+    }
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x0062bbc0
+i32 SteerTowardsTarget(SteerObj *o) {
+  SteerTarget *t = o->target;
+  o->outx = (t->x - o->px) * 5.0;
+  o->outz = (t->z - o->pz) * 5.0;
+  return 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x0062bd30
 ADDGIZMOTYPE *SecurityDoors_RegisterGizmo(i32 type_id) {

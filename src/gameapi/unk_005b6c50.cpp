@@ -898,6 +898,84 @@ void GizObstacles_BoltHit(void);
 // GLOBAL: LEGOBATMAN 0x0095ff24
 i32 obstacle_gizmotype_id = -1;
 
+struct Unk5b9aaItem {
+  char pad[0xbe];
+  u16 v;
+  char pad1[0xcc - 0xc0];
+};
+struct Unk5b9aaList {
+  Unk5b9aaItem *items;
+  char pad[4];
+  u16 count;
+};
+struct Unk5b9aaObj {
+  char pad[0x47b4];
+  Unk5b9aaList *list;
+};
+
+extern char *WORLD;
+extern i16 g_unk0096193c;
+extern i32 g_unk00aca58c;
+extern u8 g_unk00ab0648;
+extern f32 g_unk0086a0ac;
+extern f32 g_unk008513fc;
+
+// STUB: LEGOBATMAN 0x005b98a0
+i32 Unk5b98a0(void) {
+  f32 limit = 0.0f;
+  char *p = (char *)Obj;
+  f32 d;
+  limit = g_unk0086a0ac;
+  if (g_unk0096193c != -1 && g_unk00aca58c == 0) {
+    i32 i;
+    i32 bit;
+    for (i = 0; i < HIGHGAMEOBJECT; i = bit, p += 0x1648) {
+      bit = i + 1;
+      if (p != NULL && (*(u8 *)(p + 0x1fc) & bit) && *(u8 *)(p + 0x257) == 0 &&
+          *(u8 *)(p + 0x24c) != 0xff &&
+          (*(u32 *)(*(char **)(*(char **)(p + 0x54) + 0x24) + 0x13c) &
+           0x800000)) {
+        GIZOBSTACLE *o = GizObstacle_FindNearest(
+            *(GIZOBSTACLESYS **)((char *)WORLD + 0x47b4), (nuvec_s *)(p + 0x80),
+            NULL, &d, 7);
+        if (!(d <= limit)) {
+          d = limit;
+        }
+        if (o != NULL && (*(u8 *)((char *)o + 0xc8) & bit) &&
+            g_unk008513fc > d) {
+          g_unk00ab0648 = 0;
+          return bit;
+        }
+        if (g_unk00ab0648 != 0) {
+          g_unk00ab0648 = 0;
+          return bit;
+        }
+      }
+    }
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x005b9aa0
+i32 FUN_005b9aa0(Unk5b9aaObj *obj) {
+  i32 total = 0;
+  Unk5b9aaList *list = obj->list;
+  if (list != 0) {
+    Unk5b9aaItem *it = list->items;
+    if (it != 0) {
+      i32 n = list->count;
+      if (n > 0) {
+        do {
+          total += it->v;
+          it++;
+          n--;
+        } while (n != 0);
+      }
+    }
+  }
+  return total;
+}
+
 // FUNCTION: LEGOBATMAN 0x005b9cd0
 ADDGIZMOTYPE *GizObstacles_RegisterGizmo(i32 type_id) {
   // GLOBAL: LEGOBATMAN 0x00960030

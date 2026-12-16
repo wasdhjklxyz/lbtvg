@@ -264,6 +264,28 @@ void GizTurrets_PostLoad(void *world, void *sys_ptr) {
   }
 }
 
+void AddLevelSfxFromId(i32 sfx_id, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx);
+
+// FUNCTION: LEGOBATMAN 0x0065ff80
+void GizTurrets_AddLevelSfx(void *, void *system_ptr, i32 *sfx_ids,
+                            i32 *sfx_count, i32 max_sfx) {
+  GIZTURRETSYS_s *system = static_cast<GIZTURRETSYS_s *>(system_ptr);
+  if (system != NULL) {
+    GIZTURRET_s *turret = system->turrets;
+    for (i32 index = 0; index < system->count; ++index, ++turret) {
+      if (turret->sfx12a != -1) {
+        AddLevelSfxFromId(turret->sfx12a, sfx_ids, sfx_count, max_sfx);
+      }
+      if (turret->sfx126 != -1) {
+        AddLevelSfxFromId(turret->sfx126, sfx_ids, sfx_count, max_sfx);
+      }
+      if (turret->sfx138 != -1) {
+        AddLevelSfxFromId(turret->sfx138, sfx_ids, sfx_count, max_sfx);
+      }
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x006600f0
 void GizTurret_Activate(GIZMO *gizmo, i32 active) {
   if (gizmo != NULL) {
@@ -313,6 +335,320 @@ nuvec_s *GizTurret_GetPos(GIZMO *gizmo) {
   if (gizmo != NULL && gizmo->object != NULL)
     return &((GIZTURRET_s *)gizmo->object)->position;
   return NULL;
+}
+
+void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+
+struct numtx_s;
+extern i32 g_unk00967a1c;
+extern "C" f32 NuFsqrt(f32 f);
+f32 NuVecDot(nuvec_s *a, nuvec_s *b);
+f32 NuVecDistSqr(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
+void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
+void CalculateInterceptVector(nuvec_s *origin, nuvec_s *target,
+                              nuvec_s *velocity, f32 speed, nuvec_s *direction,
+                              nuvec_s *intercept);
+static f32 NuSinApprox(i32 angle);
+
+extern f32 g_unk00851344;
+extern i32 HIGHGAMEOBJECT;
+extern char *g_unk00ab364c;
+
+struct nugscn_s;
+struct nuhspecial_s;
+struct TurretResetWorld {
+  u8 pad0[0x140];
+  nugscn_s *scn140; // 0x140
+  u8 pad144[0x2964 - 0x144];
+  i32 f2964; // 0x2964
+};
+struct TurretResetObjData {
+  u8 pad0[1];
+  u8 kind;  // 0x01
+  i16 plat; // 0x02
+};
+struct TurretResetObj {
+  TurretResetObj *next; // 0x00
+  int special[3];       // 0x04
+  u8 pad10[0x24 - 0x10];
+  TurretResetObjData *data; // 0x24
+};
+struct TurretResetSet {
+  u8 pad0[0x24];
+  TurretResetObj *objects; // 0x24
+};
+struct TurretResetView {
+  u8 pad0[0x18];
+  TurretResetSet *set;   // 0x18
+  TurretResetObj *obj1c; // 0x1c
+  TurretResetObj *obj20; // 0x20
+  nuvec_s position;      // 0x24
+  nuvec_s v30;           // 0x30
+  nuvec_s v3c;           // 0x3c
+  u8 pad48[0xa4 - 0x48];
+  u8 mtx[0x40]; // 0xa4
+  u8 padE4[0xec - 0xe4];
+  f32 fec; // 0xec
+  f32 ff0; // 0xf0
+  u8 padf4[0x108 - 0xf4];
+  u32 flags108; // 0x108
+  u8 pad10c[2];
+  i16 s10e; // 0x10e
+  u8 pad110[0x12e - 0x110];
+  u8 b12e; // 0x12e
+  u8 b12f; // 0x12f
+  u8 pad130[2];
+  u8 fired; // 0x132
+  u8 pad133[0x13a - 0x133];
+  u16 flags13a; // 0x13a
+};
+
+i32 NuSpecialExistsFn(nuhspecial_s *sp);
+i32 NuSpecialGetInstanceix(nuhspecial_s *sp);
+i32 FindPlatInst(i32 instance);
+i16 NuPortalWhichRoom(nugscn_s *scene, nuvec_s *pos);
+i32 GameAnimSet_GetAveragePos(void *set, nuvec_s *position, i32 a, i32 b,
+                              i32 c);
+void GameAnimSet_EvaluateState(void *set);
+numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
+void NuMtxInv(numtx_s *m, numtx_s *m0);
+void NuMtxMul(numtx_s *m, numtx_s *m0, numtx_s *m1);
+
+// STUB: LEGOBATMAN 0x00660250
+static void GizTurret_ResetState(TurretResetView *t, TurretResetWorld *world) {
+  TurretResetObj *o;
+
+  t->b12e = t->b12f;
+  t->flags13a |= 6;
+  t->fired = 0;
+  t->obj1c = NULL;
+  t->obj20 = NULL;
+  if (t->set == NULL)
+    return;
+  for (o = t->set->objects; o != NULL; o = o->next) {
+    TurretResetObjData *d = o->data;
+    if (d->kind == 1)
+      t->obj1c = o;
+    else if (d->kind == 2)
+      t->obj20 = o;
+    d->plat = -1;
+    if (world->f2964 != 0 && NuSpecialExistsFn((nuhspecial_s *)o->special)) {
+      d->plat =
+          FindPlatInst(NuSpecialGetInstanceix((nuhspecial_s *)o->special));
+      if (d->plat != -1)
+        t->flags13a |= 0x200;
+    }
+  }
+  t->s10e = world->scn140 != NULL
+                ? NuPortalWhichRoom(world->scn140, &t->position)
+                : -1;
+  if (t->flags108 & 2) {
+    nuvec_s *p = &t->v30;
+    *p = t->position;
+    GameAnimSet_GetAveragePos(t->set, p, 0, 1, 1);
+    t->v3c = *p;
+  }
+  if (t->flags108 & 0x800) {
+    t->ff0 = t->fec;
+    t->v3c = t->v30;
+  }
+  GameAnimSet_EvaluateState(t->set);
+  if (t->obj1c != NULL &&
+      NuSpecialExistsFn((nuhspecial_s *)t->obj1c->special) &&
+      t->obj20 != NULL &&
+      NuSpecialExistsFn((nuhspecial_s *)t->obj20->special)) {
+    numtx_s *m = NuSpecialGetMtx((nuhspecial_s *)t->obj1c->special);
+    NuMtxInv((numtx_s *)t->mtx,
+             NuSpecialGetMtx((nuhspecial_s *)t->obj20->special));
+    NuMtxMul((numtx_s *)t->mtx, m, (numtx_s *)t->mtx);
+  }
+}
+
+// STUB: LEGOBATMAN 0x00660580
+char *GizTurret_FindTargetObject(void *unused, char *turret) {
+  f32 best = g_unk00851344;
+  nuvec_s v;
+  nuvec_s d;
+  char *result = 0;
+  char *o;
+  i32 i;
+  v.x = 0.0f;
+  v.y = 0.0f;
+  v.z = -1.0f;
+  NuVecMtxRotate(&v, &v, (numtx_s *)turret);
+  o = g_unk00ab364c;
+  for (i = 0; i < HIGHGAMEOBJECT; i++, o += 0x1648) {
+    u32 flags = *(u32 *)(o + 0x1fc);
+    if ((flags & 1) && (flags & 0x1000) && *(u8 *)(o + 0x257) == 0 &&
+        (*(u8 *)(o + 0x1f8) & 1) && *(u8 *)(o + 0x254) != 0) {
+      f32 dist2 =
+          NuVecDistSqr((nuvec_s *)(o + 0x80), (nuvec_s *)(turret + 0x30), &d);
+      if (dist2 < best) {
+        f32 inv = NuFsqrt(dist2);
+        if (inv > 0.0f) {
+          inv = 1.0f / inv;
+        } else {
+          inv = 0.0f;
+        }
+        d.x = d.x * inv;
+        d.y = d.y * inv;
+        d.z = d.z * inv;
+        f32 dot = NuVecDot(&d, &v);
+        f64 dotd = dot;
+        if (NuSinApprox(g_unk00967a1c + 0x4000) < dotd) {
+          best = dist2;
+          result = o;
+        }
+      }
+    }
+  }
+  return result;
+}
+
+// FUNCTION: LEGOBATMAN 0x00660710
+void GizTurret_CalculateInterceptVector(nuvec_s *origin, numtx_s *matrix,
+                                        nuvec_s *target, nuvec_s *velocity,
+                                        f32 speed, nuvec_s *intercept_out,
+                                        nuvec_s *velocity_out, u32 fallback) {
+  nuvec_s forward = {0.0f, 0.0f, -1.0f};
+  NuVecMtxRotate(&forward, &forward, matrix);
+
+  nuvec_s intercept;
+  nuvec_s intercept_velocity;
+  CalculateInterceptVector(origin, target, velocity, speed, &intercept,
+                           &intercept_velocity);
+
+  nuvec_s direction;
+  f32 distance = NuVecDistSqr(&intercept, origin, &direction);
+  f32 length = NuFsqrt(distance);
+  f32 scale;
+  if (length > 0.0f) {
+    scale = 1.0f / length;
+  } else {
+    scale = 0.0f;
+  }
+  direction.x *= scale;
+  direction.y *= scale;
+  direction.z *= scale;
+
+  f32 dot = NuVecDot(&direction, &forward);
+  if (dot > NuSinApprox(g_unk00967a1c + 0x4000) || fallback == 0) {
+    if (intercept_out != NULL) {
+      *intercept_out = intercept;
+    }
+    if (velocity_out != NULL) {
+      *velocity_out = intercept_velocity;
+    }
+  } else {
+    if (intercept_out != NULL) {
+      *intercept_out = forward;
+    }
+    if (velocity_out != NULL) {
+      *velocity_out = *origin;
+    }
+  }
+}
+
+// STUB: LEGOBATMAN 0x006616b0
+static i32 GizTurretPointWithinBounds(GIZTURRET_s *turret, nuvec_s *position) {
+  nuvec_s local;
+  if (turret->flags108 & 1) {
+    NuVecSub(&local, position, &turret->v30);
+    NuVecRotateY(&local, &local, -(u16)turret->s134);
+    if (local.x > turret->v48.x) {
+      return 0;
+    }
+    if (local.x < -turret->v48.x) {
+      return 0;
+    }
+    if (local.y > turret->v48.y) {
+      return 0;
+    }
+    if (local.y < 0.0f) {
+      return 0;
+    }
+    if (local.z > turret->v48.z) {
+      return 0;
+    }
+    if (local.z < -turret->v48.z) {
+      return 0;
+    }
+  }
+  return 1;
+}
+
+f32 NuVecDistSqr(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
+extern f32 g_unk00851344;
+
+// FUNCTION: LEGOBATMAN 0x00661940
+GIZTURRET_s *GizTurret_FindNearest(GIZTURRETSYS_s *system, nuvec_s *position,
+                                   GameObject_s *, f32 *distance, i32) {
+  if (system != NULL) {
+    GIZTURRET_s *nearest = NULL;
+    f32 nearest_distance = g_unk00851344;
+    GIZTURRET_s *turret = system->turrets;
+    for (i32 i = 0; i < system->count; ++i, ++turret) {
+      if (!turret->visible)
+        continue;
+      if (!turret->active)
+        continue;
+      const f32 current_distance =
+          NuVecDistSqr(position, &turret->position, NULL);
+      if (current_distance < nearest_distance) {
+        nearest = turret;
+        nearest_distance = current_distance;
+      }
+    }
+    if (distance != NULL) {
+      *distance = nearest_distance;
+    }
+    return nearest;
+  }
+  return NULL;
+}
+
+struct Unk006619f0Turret {
+  char pad0[0x18];
+  void *set18;
+  char pad1c[0xf4 - 0x1c];
+  f32 fF4;
+  char padf8[0x108 - 0xf8];
+  u32 flags108;
+  char pad10c[2];
+  u16 s10e;
+  char pad110[0x13a - 0x110];
+  u8 b13a;
+  char pad13b;
+};
+
+struct Unk006619f0Sys {
+  Unk006619f0Turret *turrets;
+  char pad4[4];
+  u16 count;
+};
+
+struct Unk006619f0World {
+  char pad0[0x2ad8];
+  char *flags;
+};
+
+void GameAnimSet_DrawReflection(void *set, i32 axis, f32 offset, i32 flag);
+
+// FUNCTION: LEGOBATMAN 0x006619f0
+void FUN_006619f0(Unk006619f0World *world, Unk006619f0Sys *sys) {
+  if (sys != NULL) {
+    Unk006619f0Turret *t = sys->turrets;
+    for (i32 i = 0; i < sys->count; i++, t++) {
+      if (t->b13a & 4) {
+        if ((short)t->s10e < 0 || world->flags[(short)t->s10e] != 0) {
+          if (t->flags108 & 0x1000) {
+            GameAnimSet_DrawReflection(t->set18, 2, t->fF4, 0);
+          }
+        }
+      }
+    }
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x00661a70
@@ -451,6 +787,216 @@ extern "C" void NuLinkedListAppend(NULISTHDR *list, NULISTLNK *node);
 i32 NuStrNICmp(const char *a, const char *b, i32 n);
 i32 NuStrNCpy(char *dst, const char *src, i32 n);
 int sprintf(char *buf, const char *fmt, ...);
+
+struct TurretEntryView {
+  char pad0[0x10c];
+  u16 count;
+  char pad1[0x13c - 0x10e];
+};
+struct TurretListView {
+  TurretEntryView *entries;
+  char pad0[4];
+  u16 num;
+};
+struct TurretOwnerView {
+  char pad0[0x47cc];
+  TurretListView *list;
+};
+
+struct TurretRecView {
+  char pad0[0x12e];
+  u8 state;
+  char pad12f[0x13a - 0x12f];
+  u16 flags;
+};
+struct TurretSysView {
+  TurretRecView *turrets;
+  char pad4[4];
+  u16 count;
+};
+struct TurretProgressView {
+  u32 enabled[2];
+  u32 visible[2];
+  u32 reward[2];
+  u32 fired[2];
+  u32 stopped[2];
+  u32 completed[2];
+  u8 timers[64];
+};
+
+// FUNCTION: LEGOBATMAN 0x00661c80
+void GizTurrets_StoreProgress(void *world_ptr, void *data, void *progress_ptr) {
+  TurretProgressView *progress = (TurretProgressView *)progress_ptr;
+  TurretSysView *system = (TurretSysView *)data;
+  TurretRecView *record;
+  i32 index;
+  i32 word;
+  u32 bit;
+  if (progress == NULL) {
+    return;
+  }
+  memset(progress->enabled, -1, sizeof(progress->enabled));
+  memset(progress->visible, -1, sizeof(progress->visible));
+  memset(progress->reward, 0, sizeof(progress->reward));
+  memset(progress->fired, 0, sizeof(progress->fired));
+  memset(progress->stopped, 0, sizeof(progress->stopped));
+  memset(progress->completed, 0, sizeof(progress->completed));
+  memset(progress->timers, 255, sizeof(progress->timers));
+
+  record = system->turrets;
+  for (index = 0; index < system->count; ++index, ++record) {
+    if (index >= 64) {
+      break;
+    }
+    word = index / 32;
+    bit = 1u << (index & 31);
+    if (!(record->flags & 4)) {
+      progress->visible[word] &= ~bit;
+    }
+    if (!(record->flags & 2)) {
+      progress->enabled[word] &= ~bit;
+    }
+    if (record->flags & 8) {
+      progress->reward[word] |= bit;
+    }
+    if (record->flags & 0x10) {
+      progress->fired[word] |= bit;
+    }
+    if (record->flags & 0x20) {
+      progress->stopped[word] |= bit;
+    }
+    if (record->flags & 0x400) {
+      progress->completed[word] |= bit;
+    }
+    progress->timers[index] = record->state;
+  }
+}
+
+struct Unk661d60Obj {
+  Unk661d60Obj *next;
+  char pad4[0x20];
+  char *data;
+};
+struct Unk661d60Set {
+  char pad0[0x24];
+  Unk661d60Obj *objects;
+};
+struct Unk661d60Pad {
+  void *bound_pad;
+};
+struct Unk661d60Player {
+  char pad0[0x1fc];
+  u32 flags;
+  char pad200[0x112c - 0x200];
+  Unk661d60Pad *pad;
+};
+extern "C" i32 FUN_005ae160(void);
+void GameCam_Judder(void *camera, f32 amount, i32 axis, nuvec_s *source);
+void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 a);
+void GameAnimSet_SetVisibility(void *set, i32 visibility);
+void NuSpecialSetVisibility(void *sp, i32 v);
+nuvec_s *NuSpecialGetDrawPos(void *sp);
+void GizmoBlowUpTypeBlowUp(void *world, i32 type_index, nuvec_s *pos);
+void FUN_00604320(void *set, nuvec_s *a, void *b, i32 c, i32 d, i32 e, i32 f);
+void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32 a);
+void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+void NuVecRotateX(nuvec_s *out, nuvec_s *v, i32 a);
+void AddPickups(i32 a, i32 b, i32 c, i32 d, nuvec_s *pos, nuvec_s *dir, f32 e,
+                i32 f, f32 g, f32 h, void *i, i32 j, i32 k);
+void Unk_005d52f0(i32 id);
+void NewBuzz(void *pad, f32 duration, i32 a);
+extern void *GameCam;
+extern nuvec_s g_unk0095fd20;
+extern i32 g_unk00960d98;
+extern Unk661d60Player *Player[];
+
+// FUNCTION: LEGOBATMAN 0x00661d60
+i32 GizTurrets_Hit(void *world, GIZTURRET_s *turret, nuvec_s *hit_position,
+                   i32 player, i32 damage) {
+  f32 judder;
+  Unk661d60Obj *object;
+  nuvec_s centre;
+  nuvec_s position;
+  nuvec_s direction;
+  char *t = (char *)turret;
+  if ((*(u16 *)(t + 0x13a) & 2) == 0) {
+    return 1;
+  }
+  if (damage != 0 && (i8)t[0x12e] > 0) {
+    if (damage == -1) {
+      t[0x12e] = 0;
+    } else {
+      t[0x12e] = (u8)(t[0x12e] - (u8)damage);
+    }
+  } else {
+    return 0;
+  }
+  if ((i8)t[0x12e] <= 0) {
+    t[0x12e] = 0;
+    judder = FUN_005ae160() < 0x8000 ? 0.4f : -0.4f;
+    GameCam_Judder(GameCam, judder, 2, NULL);
+    NewRumbleAllPlayers(1.0f, 0.0f, 0, 0);
+    if (*(u32 *)(t + 0x108) & 0x2000) {
+      *(u16 *)(t + 0x13a) |= 0x10;
+    } else {
+      *(u16 *)(t + 0x13a) |= 0x20;
+      GameAnimSet_SetVisibility(*(void **)(t + 0x18), 0);
+      Unk661d60Set *set = *(Unk661d60Set **)(t + 0x18);
+      if (set != NULL) {
+        for (object = set->objects; object != NULL; object = object->next) {
+          if (object->data[1] == 3) {
+            NuSpecialSetVisibility((char *)object + 4, 1);
+          }
+        }
+      }
+    }
+    if (*(i16 *)(t + 0x124) != -1) {
+      GizmoBlowUpTypeBlowUp(world, *(i16 *)(t + 0x124),
+                            NuSpecialGetDrawPos(*(char **)(t + 0x1c) + 4));
+    }
+    centre = *(nuvec_s *)(t + 0x24);
+    FUN_00604320(*(void **)(t + 0x18), &centre, NULL, 0, 2, 1, 1);
+    if (*(u16 *)(t + 0x138) != 0xffff) {
+      GameAudio_PlaySfxById(*(i16 *)(t + 0x138), &centre, 0, 0);
+    }
+    if (*(u16 *)(t + 0x10c) != 0 && ((*(u16 *)(t + 0x13a) & 0x400) == 0 ||
+                                     (*(u32 *)(t + 0x108) & 0x40000) != 0)) {
+      NuVecAdd(&position, &centre, (nuvec_s *)(t + 0x114));
+      NuVecRotateX(&direction, &g_unk0095fd20, *(u16 *)(t + 0x110));
+      NuVecRotateY(&direction, &direction, *(u16 *)(t + 0x112));
+      AddPickups(*(u16 *)(t + 0x10c), 0, 0, 0, &position, &direction, 2.0f, -1,
+                 *(f32 *)(t + 0x120), 2000000.0f, NULL, 1, 0);
+      *(u16 *)(t + 0x13a) |= 0x400;
+    }
+    if ((*(u32 *)(t + 0x108) & 0x4000) && !(*(u32 *)(t + 0x108) & 0x10) &&
+        g_unk00960d98 != -1) {
+      Unk_005d52f0(g_unk00960d98);
+    }
+  } else if (player != -1 && (Player[player]->flags & 0x80) != 0) {
+    NewBuzz(Player[player]->pad->bound_pad, 0.1f, 0);
+  }
+  return 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x00662870
+i32 TurretSumCounts(TurretOwnerView *owner) {
+  i32 sum = 0;
+  TurretListView *l = owner->list;
+  if (l != NULL) {
+    TurretEntryView *e = l->entries;
+    if (e != NULL) {
+      i32 n = l->num;
+      if (n > 0) {
+        do {
+          sum += e->count;
+          e++;
+          n--;
+        } while (n != 0);
+      }
+    }
+  }
+  return sum;
+}
 
 // from saga legoapi/gizmo/base/gizmessage.cpp
 // STUB: LEGOBATMAN 0x006633c0
@@ -704,4 +1250,13 @@ GIZAIMESSAGESYS *CreateGizAIMessageSys(VARIPTR *buffer, VARIPTR *buffer_end,
     }
   }
   return sys;
+}
+
+// FUNCTION: LEGOBATMAN 0x00663810
+void SetGizAIMessageValue(GIZAIMESSAGESYS_s *sys, char const *name, f32 value,
+                          GIZAIMESSAGE_s *out) {
+  GIZAIMESSAGE_s *msg = CheckGizAIMessage(sys, name, out);
+  if (msg != 0) {
+    msg->value = value;
+  }
 }

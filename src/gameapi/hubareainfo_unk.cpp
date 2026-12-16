@@ -80,6 +80,11 @@ extern i32 g_unk00ad11c4;
 // GLOBAL: LEGOBATMAN 0x00ad11c0
 extern HILEVELDATA_s *g_unk00ad11c0; // level data list, 0x20 bytes each
 
+extern i32 g_unk00aca8b4;
+
+// FUNCTION: LEGOBATMAN 0x00618090
+i32 GetUnk00aca8b4() { return g_unk00aca8b4; }
+
 // FUNCTION: LEGOBATMAN 0x006180a0
 void HubAreaInfo_Set(HUBAREAINFO *info) { g_unk00acb6e4 = info; }
 
@@ -370,3 +375,6 @@ i32 Hub_GetSelectAreaCamPos(nuvec_s *start, nuvec_s *next) {
 void Unk_InlineUser_hubareainfo_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
+
+// FUNCTION: LEGOBATMAN 0x00618700
+void Unk_00618700(void) {}

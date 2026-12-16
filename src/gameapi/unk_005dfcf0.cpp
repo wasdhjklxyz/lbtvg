@@ -493,3 +493,105 @@ ADDGIZMOTYPE *Ledges_RegisterGizmo(i32 type_id) {
   ledge_gizmotype_id = type_id;
   return &addtype;
 }
+
+struct Unk5e1ed0 {
+  char pad0[0x17c];
+  f32 f17c;
+  char pad1[0x8];
+  f32 f188;
+  char pad2[0x7cc];
+  f32 f958;
+  f32 f95c;
+  f32 f960;
+};
+
+struct Unk5e1e80 {
+  char pad0[0x190];
+  f32 f190, f194, f198;
+  char pad1[0x958 - 0x19c];
+  f32 f958, f95c, f960;
+  char pad2[0x1440 - 0x964];
+  f32 o1440, o1444, o1448;
+};
+
+struct Unk5e0970Obj {
+  char pad0[0x5c];
+  f32 f5c;
+  char pad60[4];
+  f32 f64;
+  char pad68[0x1dc - 0x68];
+  f32 f1dc;
+};
+struct Unk5e0970Cam {
+  char pad0[0x1fc];
+  i32 angle;
+};
+extern Unk5e0970Cam *GameCam;
+extern f32 g_unk009615a0;
+
+#include <math.h>
+
+struct Unk5e0870Cam {
+  char pad0[8];
+  nuvec_s pos;
+  char pad14[0x44 - 0x14];
+  u16 angle;
+};
+struct Unk5e0870Obj {
+  char pad0[0x5a];
+  u16 angle;
+  char pad5c[0x1dc - 0x5c];
+  f32 f1dc;
+  char pad1e0[0x94c - 0x1e0];
+  nuvec_s p94c;
+  nuvec_s p958;
+  nuvec_s p964;
+  nuvec_s p970;
+  char pad97c[0x9bc - 0x97c];
+  Unk5e0870Cam *cam;
+};
+void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+
+// FUNCTION: LEGOBATMAN 0x005e0870
+void FUN_005e0870(Unk5e0870Obj *o, nuvec_s *pos, u16 angle) {
+  o->angle = angle;
+  o->p94c = *pos;
+  nuvec_s d;
+  d.x = -NuSinApprox(angle) * o->f1dc;
+  d.z = -NuCosApprox(angle) * o->f1dc;
+  o->p958.x = d.x + o->p94c.x;
+  o->p958.y = o->p94c.y;
+  o->p958.z = o->p94c.z + d.z;
+  o->p964.x = o->p958.x - o->cam->pos.x;
+  o->p964.y = 0.0f;
+  o->p964.z = o->p958.z - o->cam->pos.z;
+  NuVecRotateY(&o->p964, &o->p964, -o->cam->angle);
+  NuVecSub(&o->p970, &o->p94c, &o->cam->pos);
+  NuVecRotateY(&o->p970, &o->p970, -o->cam->angle);
+}
+
+// STUB: LEGOBATMAN 0x005e0970
+static i32 FUN_005e0970(nuvec_s *pos, Unk5e0970Obj *obj) {
+  nuvec_s v;
+  v.x = pos->x - obj->f5c;
+  v.z = pos->z - obj->f64;
+  NuVecRotateY(&v, &v, -GameCam->angle);
+  if ((f32)fabs(v.x) > obj->f1dc * g_unk009615a0)
+    return 1;
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x005e1e80
+i32 Unk5e1e80_Calc(Unk5e1e80 *p) {
+  p->o1440 = (f32)((p->f958 - p->f190) * 20.0);
+  p->o1444 = (f32)((p->f95c - p->f194) * 20.0);
+  p->o1448 = (f32)((p->f960 - p->f198) * 20.0);
+  return 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x005e1ed0
+void FUN_005e1ed0(Unk5e1ed0 *p, f32 *out) {
+  out[0] = p->f958;
+  out[1] = p->f95c - (p->f188 - p->f17c);
+  out[2] = p->f960;
+}

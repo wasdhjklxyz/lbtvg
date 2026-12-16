@@ -75,6 +75,527 @@ public:
 };
 #pragma pack(pop)
 
+extern void(__stdcall *g_unk02a17bfc)(void *);
+
+struct Ptr64Holder {
+  char pad0[0x64];
+  void *p;
+  void Release();
+};
+
+extern void(__stdcall *g_unk02a17934)(void *);
+extern void(__stdcall *g_unk02a17938)(void *);
+
+struct Unk539a10Sub {
+  virtual void v0();
+  virtual void v1();
+  virtual void v2();
+  virtual void v3();
+  virtual void v4();
+  virtual void v5();
+  virtual void v6();
+  virtual void v7();
+  virtual void v8();
+  virtual void v9();
+  virtual void v10();
+  virtual void v11();
+  virtual void v12();
+  virtual void v13();
+  virtual void v14();
+  virtual void v15();
+  virtual void v16();
+  virtual void v17();
+  virtual void __stdcall v18();
+};
+
+struct Unk539a10Obj {
+  void(__stdcall **vtbl)(void *);
+};
+
+struct Unk539a10 {
+  char pad0[8];
+  i32 mode;
+  char pad0c[0x54 - 0xc];
+  Unk539a10Sub *sub;
+  char pad58[0x88 - 0x58];
+  char lock88[0x18];
+  char locka0[0x3f4 - 0xa0];
+  i32 flag3f4;
+  void Unlock();
+};
+
+struct Unk539990 {
+  char pad0[8];
+  i32 mode;
+  char pad0c[0x1b8 - 0xc];
+  i32 f1b8;
+  __declspec(noinline) int Check();
+};
+
+struct Unk539930Sub;
+struct Unk539930SubVtbl {
+  char pad[0x3c];
+  void(__stdcall *slot3c)(Unk539930Sub *, i32);
+};
+struct Unk539930Sub {
+  Unk539930SubVtbl *vtbl;
+};
+struct Unk539930 {
+  char pad0[0x10];
+  volatile i32 f10;
+  volatile i32 f14;
+  char pad18[0x54 - 0x18];
+  Unk539930Sub *sub;
+  char pad58[0xa0 - 0x58];
+  char cs[1];
+  int SetValue(i32 v);
+};
+
+struct Unk539480 {
+  char pad0[0x70];
+  char cs[0x48];
+  i32 items[0x40];
+  i32 count;
+  bool Contains(i32 v);
+};
+
+struct Unk539420 {
+  char pad0[0x70];
+  char cs[0x48];
+  i32 items[0x20];
+  i32 extra[0x20];
+  i32 count;
+  i32 head;
+  i32 Pop(i32 *out);
+};
+
+extern void(__stdcall *g_unk02a17950)(void *);
+
+struct Unk5393a0 {
+  char pad0[0x60];
+  void *event;
+  char pad64[0x70 - 0x64];
+  char cs[0x48];
+  i32 items[0x20];
+  i32 extra[0x20];
+  i32 count;
+  i32 head;
+  i32 tail;
+  i32 Push(i32 a, i32 b);
+};
+
+struct Unk539290Src {
+  u16 tag;
+  u16 channels;
+  u32 samples_per_sec;
+  u32 avg_bytes_per_sec;
+  u16 block_align;
+  u16 bits_per_sample;
+};
+
+struct Unk539290 {
+  char pad0[0x10];
+  i32 f10;
+  i32 f14;
+  char pad18[4];
+  u16 tag1c;
+  u16 channels;
+  u32 samples_per_sec;
+  u32 avg_bytes_per_sec;
+  u16 block_align;
+  u16 bits_per_sample;
+  char pad2c[4];
+  u32 desc_size;
+  u32 desc_flags;
+  u32 desc_bytes;
+  u32 desc_reserved;
+  void *desc_wfx;
+  u32 desc_rest[4];
+  void **buffer;
+  i32 f58;
+  char pad5c[0xa0 - 0x5c];
+  char cs[1];
+  char padA1[0x3fc - 0xa1];
+  void **dsound;
+  int Create(Unk539290Src *src);
+};
+
+extern char g_unk008a6ad4[];
+
+// STUB: LEGOBATMAN 0x00539290
+int Unk539290::Create(Unk539290Src *src) {
+  if (buffer != NULL) {
+    void **tmp;
+    u32 *d;
+    g_unk02a17938(cs);
+    ((void(__stdcall *)(void *))(*(void ***)buffer)[2])(buffer);
+    buffer = NULL;
+    samples_per_sec = src->samples_per_sec;
+    channels = src->channels;
+    block_align = src->block_align;
+    bits_per_sample = src->bits_per_sample;
+    avg_bytes_per_sec = src->avg_bytes_per_sec;
+    d = &desc_size;
+    f58 = 4;
+    d[1] = 0;
+    d[2] = 0;
+    d[3] = 0;
+    d[4] = 0;
+    d[5] = 0;
+    d[6] = 0;
+    d[7] = 0;
+    d[8] = 0;
+    desc_bytes = avg_bytes_per_sec * f58;
+    d[0] = 0x24;
+    desc_flags = 0x10080;
+    desc_wfx = &tag1c;
+    tmp = NULL;
+    buffer = NULL;
+    if (((int(__stdcall *)(void *, void *, void *, void *))(
+            *(void ***)dsound)[3])(dsound, d, &tmp, NULL) >= 0) {
+      if (((int(__stdcall *)(void *, void *, void *))(*(void ***)tmp)[0])(
+              tmp, g_unk008a6ad4, &buffer) >= 0) {
+        ((void(__stdcall *)(void *, void *))(*(void ***)buffer)[0xf])(
+            buffer, (void *)f10);
+        f14 = f10;
+      }
+      ((void(__stdcall *)(void *))(*(void ***)tmp)[2])(tmp);
+    }
+    g_unk02a17934(cs);
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x005393a0
+i32 Unk5393a0::Push(i32 a, i32 b) {
+  i32 r = 0;
+  g_unk02a17938(cs);
+  if (count < 0x20) {
+    items[tail] = a;
+    extra[tail] = b;
+    r = 1;
+    tail = (tail + 1) & 0x1f;
+    count++;
+  }
+  g_unk02a17934(cs);
+  if (r) {
+    g_unk02a17950(event);
+  }
+  return r;
+}
+
+// FUNCTION: LEGOBATMAN 0x00539420
+i32 Unk539420::Pop(i32 *out) {
+  i32 r = 0;
+  g_unk02a17938(cs);
+  if (count > 0) {
+    r = items[head];
+    if (out != NULL) {
+      *out = extra[head];
+    }
+    head = (head + 1) & 0x1f;
+    count += -1;
+  }
+  g_unk02a17934(cs);
+  return r;
+}
+
+// FUNCTION: LEGOBATMAN 0x00539480
+bool Unk539480::Contains(i32 v) {
+  bool found = false;
+  g_unk02a17938(cs);
+  for (i32 i = 0; i != count; i++) {
+    if (items[i] == v) {
+      found = true;
+      break;
+    }
+  }
+  g_unk02a17934(cs);
+  return found;
+}
+
+struct Unk5398d0 : Unk5393a0 {
+  i32 Fn();
+};
+
+i32 NuStrNCpy(char *dst, const char *src, i32 n);
+
+struct Unk539860 : Unk5393a0 {
+  char pad1c4[0x1e0 - 0x1c4];
+  char name[0x104];
+  char pad2e4[0x3ec - 0x2e4];
+  f32 value;
+  i32 Fn(const char *s, f32 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00539860
+i32 Unk539860::Fn(const char *s, f32 v) {
+  if (this == 0)
+    return 0;
+  if (*(i32 *)this == 0)
+    return 0;
+  NuStrNCpy(name, s, 0x104);
+  value = v;
+  return Push(1, 0);
+}
+
+// FUNCTION: LEGOBATMAN 0x005398d0
+i32 Unk5398d0::Fn() {
+  if (this == 0)
+    return 0;
+  if (*(i32 *)this == 0)
+    return 0;
+  return Push(3, 0);
+}
+
+struct Unk5398f0 : Unk5393a0 {
+  i32 Fn();
+};
+
+// FUNCTION: LEGOBATMAN 0x005398f0
+i32 Unk5398f0::Fn() {
+  if (this == 0)
+    return 0;
+  if (*(i32 *)this == 0)
+    return 0;
+  return Push(4, 0);
+}
+
+struct Unk539910 : Unk5393a0 {
+  i32 Fn();
+};
+
+// FUNCTION: LEGOBATMAN 0x00539910
+i32 Unk539910::Fn() {
+  if (this == 0)
+    return 0;
+  if (*(i32 *)this == 0)
+    return 0;
+  return Push(5, 0);
+}
+
+struct Unk5398b0 : Unk5393a0 {
+  i32 Fn(i32 b);
+};
+
+// FUNCTION: LEGOBATMAN 0x005398b0
+i32 Unk5398b0::Fn(i32 b) {
+  if (this == 0)
+    return 0;
+  if (*(i32 *)this == 0)
+    return 0;
+  return Push(2, b);
+}
+
+// FUNCTION: LEGOBATMAN 0x00539930
+int Unk539930::SetValue(i32 v) {
+  if (this == NULL) {
+    return 0;
+  }
+  f14;
+  g_unk02a17938(cs);
+  Unk539930Sub *s = sub;
+  f10 = v;
+  if (s != NULL) {
+    s->vtbl->slot3c(sub, f10);
+    f14 = f10;
+  }
+  g_unk02a17934(cs);
+  return 1;
+}
+
+// STUB: LEGOBATMAN 0x00539990
+int Unk539990::Check() {
+  if (this == NULL)
+    return 1;
+  if (f1b8 == 0) {
+    i32 m = mode;
+    if (m == 0)
+      return 1;
+    if (mode == 3)
+      return 1;
+  }
+  return 0;
+}
+
+struct Unk5399c0 {
+  char pad0[8];
+  i32 mode;
+  i32 f0c;
+  int Calc();
+};
+
+// FUNCTION: LEGOBATMAN 0x005399c0
+int Unk5399c0::Calc() {
+  if (this == NULL)
+    return 0;
+  if (((Unk539480 *)this)->Contains(3))
+    return 2;
+  volatile i32 *pm = &mode;
+  if (*pm == 2 || (*pm == 3 && f0c != 0))
+    return 1;
+  return ((Unk539990 *)this)->Check() ? 0 : 2;
+}
+
+// STUB: LEGOBATMAN 0x00539a10
+void Unk539a10::Unlock() {
+  if (this != NULL) {
+    void(__stdcall * enter)(void *) = g_unk02a17938;
+    enter(lock88);
+    char *l = locka0;
+    enter(l);
+    i32 m = mode;
+    if (m == 2 && sub != NULL) {
+      ((Unk539a10Obj *)sub)->vtbl[0x12](sub);
+    }
+    g_unk02a17934(l);
+    flag3f4 = 1;
+  }
+}
+
+extern void *(__stdcall *g_unk02a17c00)(i32, i32, void *, i32, i32);
+
+struct Unk539ac0 {
+  char pad0[0x5c];
+  void *f5c;
+  char pad60[4];
+  void *p;
+  void Create();
+};
+
+struct Unk539a60Obj;
+struct Unk539a60Vtbl {
+  char pad[0x30];
+  void(__stdcall *slot30)(Unk539a60Obj *, i32, i32, i32);
+};
+struct Unk539a60Obj {
+  Unk539a60Vtbl *vtbl;
+};
+struct Unk539a60 {
+  char pad0[8];
+  i32 mode;
+  char pad0c[0x54 - 0xc];
+  Unk539a60Obj *sub;
+  char pad58[0x88 - 0x58];
+  char lock88[0x18];
+  char locka0[0x3f4 - 0xa0];
+  i32 flag3f4;
+  void Release();
+};
+
+// STUB: LEGOBATMAN 0x00539a60
+void Unk539a60::Release() {
+  if (this != NULL && flag3f4 != 0) {
+    g_unk02a17938(locka0);
+    i32 m = mode;
+    if (m == 2 && sub != NULL) {
+      sub->vtbl->slot30(sub, 0, 0, 1);
+    }
+    void(__stdcall * leave)(void *) = g_unk02a17934;
+    leave(locka0);
+    flag3f4 = 0;
+    leave(lock88);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00539ac0
+void Unk539ac0::Create() {
+  if (p) {
+    g_unk02a17bfc(p);
+  }
+  p = g_unk02a17c00(0x1f4, 0x64, f5c, 0, 0x21);
+}
+
+// FUNCTION: LEGOBATMAN 0x00539af0
+void Ptr64Holder::Release() {
+  if (p)
+    g_unk02a17bfc(p);
+  p = 0;
+}
+
+extern void(__stdcall *g_unk02a1790c)(i32);
+extern void(__stdcall *g_unk02a17958)(void *);
+extern void(__stdcall *g_unk02a17954)(i32);
+struct Unk539b10Obj;
+struct Unk539b10Vtbl {
+  void *pad0;
+  void *pad4;
+  void(__stdcall *slot8)(Unk539b10Obj *);
+};
+struct Unk539b10Obj {
+  Unk539b10Vtbl *vtbl;
+};
+struct Unk539b10Del {
+  virtual ~Unk539b10Del();
+};
+struct Unk539b10 {
+  i32 state;
+  char pad4[0x54 - 4];
+  Unk539b10Obj *obj54;
+  i32 f58;
+  i32 h5c;
+  i32 h60;
+  void *p64;
+  i32 f68;
+  char pad6c[4];
+  char lock70[0x18];
+  char lock88[0x18];
+  char locka0[0x1dc - 0xa0];
+  Unk539b10Del *p1dc;
+  char pad1e0[0x3f4 - 0x1e0];
+  i32 flag3f4;
+  void Shutdown();
+};
+
+// FUNCTION: LEGOBATMAN 0x00539b10
+void Unk539b10::Shutdown() {
+  if (this != NULL) {
+    if (state != 0) {
+      if (flag3f4 != 0) {
+        ((Unk539a60 *)this)->Release();
+      }
+      if (state != 0) {
+        ((Unk5393a0 *)this)->Push(3, 0);
+      }
+      ((Unk5393a0 *)this)->Push(6, 0);
+      if (f68 != 0) {
+        void(__stdcall * sleep)(i32) = g_unk02a1790c;
+        do {
+          sleep(10);
+        } while (f68 != 0);
+      }
+    }
+    if (p1dc != NULL) {
+      delete p1dc;
+    }
+    void(__stdcall * del)(void *) = g_unk02a17958;
+    p1dc = NULL;
+    del(locka0);
+    del(lock88);
+    del(lock70);
+    void(__stdcall * close)(i32) = g_unk02a17954;
+    if (h60 != -1) {
+      close(h60);
+    }
+    if (h5c != -1) {
+      close(h5c);
+    }
+    void *t = p64;
+    h60 = -1;
+    h5c = -1;
+    if (t != NULL) {
+      g_unk02a17bfc(t);
+    }
+    Unk539b10Obj *o = obj54;
+    p64 = NULL;
+    if (o != NULL) {
+      o->vtbl->slot8(o);
+    }
+    obj54 = NULL;
+    state = 0;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0053a480
 // Debug report, compiled out.
 static void WavDebugUnk0053a480(...) {}
