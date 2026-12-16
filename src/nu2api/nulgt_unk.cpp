@@ -66,10 +66,16 @@ typedef struct nudisplaylist_s {       // size 0x44
 
 extern i32 g_unk029f45f4;
 void NuThreadCriticalSectionBegin(i32 cs);
+void NuThreadCriticalSectionEnd(i32 cs);
 
 // FUNCTION: LEGOBATMAN 0x0071fe20
 extern "C" void NuDisplayListBeginCriticalSection() {
   NuThreadCriticalSectionBegin(g_unk029f45f4);
+}
+
+// FUNCTION: LEGOBATMAN 0x0071fe30
+extern "C" void NuDisplayListEndCriticalSection() {
+  NuThreadCriticalSectionEnd(g_unk029f45f4);
 }
 
 // name is a pairing hint (saga-pc-guess): verify
