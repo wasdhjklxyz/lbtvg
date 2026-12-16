@@ -327,6 +327,26 @@ public:
   i32 i400;       // 0x400
 };
 
+struct VuVector {
+  f32 x, y, z, w;
+};
+
+struct VuMtx {
+  f32 m[12];
+  f32 t[4]; // 0x30
+
+  void SetTranslation(const VuVector &v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00512bd0
+void VuMtx::SetTranslation(const VuVector &v) {
+  const f32 *src = &v.x;
+  for (int i = 0; i < 4; i++) {
+    t[i] = src[i];
+  }
+  t[3] = 1.0f;
+}
+
 // FUNCTION: LEGOBATMAN 0x00513430
 void SecurityCamera::InitializePerm(SecurityCameraType type, variptr_u *buffer,
                                     variptr_u *buffer_end) {
