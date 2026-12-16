@@ -261,6 +261,21 @@ void PC_CONTROL_SCREEN::ResetReleaseFrames(void) {
   PcInputResetMouseMotion();
 }
 
+// FUNCTION: LEGOBATMAN 0x00404bb0
+i32 PC_CONTROL_SCREEN::ItemAllowsBinding(PC_CONTROL_ROW *row, i32 index,
+                                         i32 device) {
+  PC_CONTROL_ITEM *item = &row->items[index];
+  i32 kind = item->kind;
+  u8 flags = item->flags;
+  if (!(flags & 0x10) && (kind == 0 || kind == 2)) {
+    if ((device == 0 && (flags & 0x20)) || (device == 1 && (flags & 0x40))) {
+      return 0;
+    }
+    return 1;
+  }
+  return 0;
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/control_setup.cpp
 // FUNCTION: LEGOBATMAN 0x004057c0
