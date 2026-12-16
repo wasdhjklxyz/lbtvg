@@ -340,6 +340,27 @@ void NuDisplayListAddMaterialState(void *state, u32 value) {
   ptr[1] = 3;
 }
 
+struct NuDisplaySceneEntry {
+  u8 cmd;
+  u8 pad[15];
+};
+
+struct NuDisplayScene {
+  u32 pad0;
+  i32 count;                // 0x04
+  NuDisplaySceneEntry *ent; // 0x08
+};
+
+// FUNCTION: LEGOBATMAN 0x006f1b20
+void NuDisplaySceneAddPS(NuDisplayScene *scene) {
+  for (i32 i = 0; i < scene->count; i++) {
+    NuDisplaySceneEntry *e = &scene->ent[i];
+    if (e->cmd == 0x82) {
+      e->cmd = 0x82;
+    }
+  }
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 // FUNCTION: LEGOBATMAN 0x006f1db0

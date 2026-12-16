@@ -21,6 +21,32 @@ extern "C" bool ShaderConditionHigherPrecedence(const char *left,
   return ShaderConditionPrecedence(left) > ShaderConditionPrecedence(right);
 }
 
+// MSVC8 std::string layout (SSO buffer of 16).
+struct StdString {
+  u32 proxy;
+  union {
+    char buf[16];
+    char *ptr;
+  } u;
+  u32 size;
+  u32 cap;
+
+  ~StdString();
+};
+
+void operator delete(void *p);
+
+// name is a pairing hint (saga-pc-guess): verify
+// FUNCTION: LEGOBATMAN 0x0069fe30
+StdString::~StdString() {
+  if (cap >= 16) {
+    operator delete(u.ptr);
+  }
+  cap = 15;
+  size = 0;
+  u.buf[0] = 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x006a00c0
 extern "C" const char *__fastcall logic_error_what(void *this_,
                                                    int /*unused*/) {

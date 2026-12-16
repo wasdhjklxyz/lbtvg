@@ -916,6 +916,16 @@ void NuRndrSetDebBox(NUVEC *range) {
   NuRndrDebRangeInv.z = 1.0f / size.z;
 }
 
+// GLOBAL: LEGOBATMAN 0x029f3f90
+extern i32 g_nuRndrUnk029f3f90;
+
+// FUNCTION: LEGOBATMAN 0x00713e40
+extern "C" void NuRndrStartReflectionRender(i32 value) {
+  g_nuRndrUnk029f3f90 = value;
+  g_nuRndrUnk029f3f20 = 1;
+  RndrStateSetReflection(1);
+}
+
 // name is a Mac pairing hint (gapfill): verify
 // from saga nu2api/nu3d/nurndr_plain.cpp
 // FUNCTION: LEGOBATMAN 0x00713e60

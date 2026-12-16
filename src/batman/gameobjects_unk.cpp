@@ -3,6 +3,7 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec.h"
 #include <stddef.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -18,6 +19,21 @@ static f32 NuCosApprox(i32 angle);
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // FUNCTION: LEGOBATMAN 0x004a3500
 static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
+
+struct __declspec(align(16)) NUVEC4 {
+  f32 x, y, z, w;
+
+  nuvec_s operator-(const NUVEC4 &o) const;
+};
+
+// STUB: LEGOBATMAN 0x004a35f0
+nuvec_s NUVEC4::operator-(const NUVEC4 &o) const {
+  nuvec_s out;
+  out.x = x - o.x;
+  out.y = y - o.y;
+  out.z = z - o.z;
+  return out;
+}
 
 #if 0
 #include "../gameapi/gameobject_unk.h"
@@ -332,6 +348,7 @@ i16 id_BUGGY, id_GYROCOPTER, id_BANTHA, id_BOMARRMONK, id_DEWBACK;
 i16 id_ATAT, id_SPEEDERBIKE;
 
 i16 id_HEAVYREPEATINGCANNON, id_BIGGUN, id_TROOPERCANNON, id_STAP2, id_CLONEWALKER;
+
 
 // from saga legoapi/items/objects/gameobjects.cpp
 // STUB: LEGOBATMAN 0x004a3630

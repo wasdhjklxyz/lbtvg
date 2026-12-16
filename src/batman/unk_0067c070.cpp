@@ -18,3 +18,19 @@ void Unk_InlineUser_0067c070(f32 *v, f32 a, i32 i) {
   v[1] = NuCosApprox(i);
   NuVec4Set(v, a, a, a, a);
 }
+
+// GLOBAL: LEGOBATMAN 0x00ad3988
+extern i32 g_nuWindArg;
+// GLOBAL: LEGOBATMAN 0x00ad398c
+extern i32 g_nuWindCount;
+// GLOBAL: LEGOBATMAN 0x00ad3990
+extern u8 *g_nuWindBuf;
+
+// FUNCTION: LEGOBATMAN 0x0067d2a0
+void NuWindSetup(u8 **mem, i32 unused, i32 arg, i32 count) {
+  g_nuWindCount = count;
+  g_nuWindArg = arg;
+  *mem = (u8 *)(((u32)*mem + 0xf) & ~0xf);
+  g_nuWindBuf = *mem;
+  *mem += count * 0x4c;
+}

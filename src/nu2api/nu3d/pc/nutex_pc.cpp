@@ -136,6 +136,13 @@ i32 PCGraphicsEffectTextureMipCount(UnkGraphicsRenderTexture *texture) {
   return texture->mip_count;
 }
 
+// FUNCTION: LEGOBATMAN 0x006e4980
+void PCGraphicsEffectTextureSetLowNibbles(UnkGraphicsRenderTexture *texture,
+                                          u32 low, u32 high) {
+  texture->flags =
+      (texture->flags & 0xffffff00) | ((high & 0xf) << 4) | (low & 0xf);
+}
+
 // from saga-pc nu3d_pc_includes.cpp
 // FUNCTION: LEGOBATMAN 0x006e49b0
 void PCGraphicsEffectTextureSetSamplerExtra(UnkGraphicsRenderTexture *texture,
