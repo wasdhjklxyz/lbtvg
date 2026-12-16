@@ -252,6 +252,52 @@ void SetUnk029f400c(unsigned char a, unsigned char b) {
   g_unk_029f400d = b;
 }
 
+struct Unk006ce780Trigger {
+  const char *name;
+  unsigned char pad[0x34 - 4];
+};
+
+struct Unk006ce780Defs {
+  unsigned char pad[8];
+  int count;
+  Unk006ce780Trigger *triggers;
+};
+
+struct Unk006ce780State {
+  unsigned char b0, b1, b2, b3;
+};
+
+struct Unk006ce780 {
+  unsigned char pad[8];
+  Unk006ce780Defs *defs;
+  Unk006ce780State *states;
+};
+
+int NuStrICmp(const char *a, const char *b);
+
+// FUNCTION: LEGOBATMAN 0x006ce780
+void CutTriggerEnable(Unk006ce780 *cs, const char *name) {
+  Unk006ce780Defs *d = cs->defs;
+  int i;
+  for (i = 0; i < d->count; i++) {
+    if (NuStrICmp(d->triggers[i].name, name) == 0) {
+      cs->states[i].b2 = 0xff;
+      return;
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006ce7d0
+int CutTriggerIsPulled(Unk006ce780 *cs, const char *name) {
+  Unk006ce780Defs *d = cs->defs;
+  int i;
+  for (i = 0; i < d->count; i++) {
+    if (NuStrICmp(d->triggers[i].name, name) == 0)
+      return cs->states[i].b3 & 1;
+  }
+  return 0;
+}
+
 // Tail-calls the callback (jmp) with the argument written back to the slot.
 // FUNCTION: LEGOBATMAN 0x006cecf0
 void GCutsceneNotify_ad75a0(GCutscene *cs) {
