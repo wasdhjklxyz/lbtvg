@@ -123,6 +123,50 @@ static inline f32 NuFabs(f32 f) {
   return f;
 }
 
+// GLOBAL: LEGOBATMAN 0x00a95d98
+extern f32 g_unk00a95d98;
+// GLOBAL: LEGOBATMAN 0x00a958f4
+extern f32 g_unk00a958f4;
+// GLOBAL: LEGOBATMAN 0x00a958e8
+extern i32 g_unk00a958e8;
+// GLOBAL: LEGOBATMAN 0x00a95ab4
+extern i32 g_unk00a95ab4;
+// GLOBAL: LEGOBATMAN 0x0095edac
+extern i32 g_unk0095edac;
+// GLOBAL: LEGOBATMAN 0x00a95ab0
+extern i32 g_unk00a95ab0;
+// GLOBAL: LEGOBATMAN 0x00a958ec
+extern i32 g_unk00a958ec;
+// GLOBAL: LEGOBATMAN 0x00a95dbc
+extern i32 g_unk00a95dbc;
+// GLOBAL: LEGOBATMAN 0x00a95aa8
+extern i32 g_unk00a95aa8;
+// GLOBAL: LEGOBATMAN 0x00a95904
+extern i32 g_unk00a95904;
+// GLOBAL: LEGOBATMAN 0x0095edb0
+extern i32 g_unk0095edb0;
+// GLOBAL: LEGOBATMAN 0x00a958f8
+extern i32 g_unk00a958f8;
+// GLOBAL: LEGOBATMAN 0x0095edb4
+extern i32 g_unk0095edb4;
+
+// FUNCTION: LEGOBATMAN 0x005a0dc0
+void MusicClearAll(void) {
+  g_unk00a95d98 = 0.0f;
+  g_unk00a958f4 = 0.0f;
+  g_unk00a958e8 = 0;
+  g_unk00a95ab4 = 0;
+  g_unk0095edac = -1;
+  g_unk00a95ab0 = 0;
+  g_unk00a958ec = 0;
+  g_unk00a95dbc = 0;
+  g_unk00a95aa8 = 0;
+  g_unk00a95904 = 0;
+  g_unk0095edb0 = 1;
+  g_unk00a958f8 = 0;
+  g_unk0095edb4 = -1;
+}
+
 // FUNCTION: LEGOBATMAN 0x005a21e0
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, NUVEC *source) {
   if (camera == 0)
