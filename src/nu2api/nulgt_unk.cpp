@@ -68,6 +68,45 @@ extern i32 g_unk029f45f4;
 void NuThreadCriticalSectionBegin(i32 cs);
 void NuThreadCriticalSectionEnd(i32 cs);
 
+typedef struct nudisplaysortnode_s {
+  i32 key;
+  i32 unknown_04;
+  struct nudisplaysortnode_s *next;
+} NUDISPLAYSORTNODE;
+
+extern i32 g_unk029f4528;
+extern NUDISPLAYSORTNODE *g_unk029f452c;
+
+// FUNCTION: LEGOBATMAN 0x0071fce0
+void __fastcall DisplayInsertSortPC(NUDISPLAYSORTNODE *node) {
+  NUDISPLAYSORTNODE *head = g_unk029f452c;
+  NUDISPLAYSORTNODE *prev = NULL;
+  NUDISPLAYSORTNODE *cur = head;
+
+  if (head == NULL) {
+    g_unk029f452c = node;
+    node->next = NULL;
+    g_unk029f4528++;
+    return;
+  }
+  do {
+    if (cur->key >= node->key) {
+      break;
+    }
+    prev = cur;
+    cur = cur->next;
+  } while (cur != NULL);
+  if (prev == NULL) {
+    node->next = head;
+    g_unk029f4528++;
+    g_unk029f452c = node;
+    return;
+  }
+  node->next = cur;
+  prev->next = node;
+  g_unk029f4528++;
+}
+
 // FUNCTION: LEGOBATMAN 0x0071fe20
 extern "C" void NuDisplayListBeginCriticalSection() {
   NuThreadCriticalSectionBegin(g_unk029f45f4);
