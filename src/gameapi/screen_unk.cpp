@@ -294,6 +294,40 @@ void BackDrop_ClearColourTargets(void) {
   g_backdropColourBlend = 0.0f;
 }
 
+// GLOBAL: LEGOBATMAN 0x00a97d10
+extern f32 g_unk00a97d10;
+// GLOBAL: LEGOBATMAN 0x00a97d14
+extern f32 g_unk00a97d14;
+// GLOBAL: LEGOBATMAN 0x00a97d18
+extern f32 g_unk00a97d18;
+// GLOBAL: LEGOBATMAN 0x00a97d1c
+extern f32 g_unk00a97d1c;
+// GLOBAL: LEGOBATMAN 0x00a97d20
+extern f32 g_unk00a97d20;
+// GLOBAL: LEGOBATMAN 0x0095f83c
+extern f32 g_unk0095f83c;
+// GLOBAL: LEGOBATMAN 0x00a97d24
+extern f32 g_unk00a97d24;
+// GLOBAL: LEGOBATMAN 0x00867c08
+extern const f32 g_unk00867c08; // 0.0001f
+
+// FUNCTION: LEGOBATMAN 0x005a4170
+void BackDrop_ResetColours(void) {
+  g_unk00a97d10 = 0.0f;
+  g_unk00a97d14 = 0.0f;
+  g_unk00a97d18 = 0.0f;
+  g_unk00a97d1c = 0.0f;
+  g_unk00a97d20 = 0.0f;
+  g_unk0095f83c = 0.0f;
+  g_unk00a97d24 = g_unk00867c08;
+  g_backdropColourTarget0 = 0.0f;
+  g_backdropColourTarget1 = 0.0f;
+  g_backdropColourTarget2 = 0.0f;
+  g_backdropColourTarget3 = 0.0f;
+  g_backdropColourTarget4 = 0.0f;
+  g_backdropColourBlend = 0.0f;
+}
+
 // from saga-pc legoapi/screen.cpp
 // FUNCTION: LEGOBATMAN 0x005a44b0
 void BackDrop_Update(f32 dt) {
