@@ -129,6 +129,14 @@ void GameAntiNodeData_Read(void *opaque_data) {
   data->mode = (u8)EdFileReadChar();
 }
 
+typedef struct antinodesys_s {
+  u8 unknown_00[4];        // 0x00
+  struct antinode_s *used; // 0x04
+  struct antinode_s *free; // 0x08
+  u8 unknown_0c[8];        // 0x0c
+  i32 count;               // 0x14
+} ANTINODESYS;
+
 // TCS layout, from saga-pc legoapi/gameantinode.cpp
 typedef struct antinode_s { // size 0x40
   NUVEC position;           // 0x00
@@ -162,6 +170,36 @@ typedef struct antinode_data_s { // size 0x24
   u8 shape;                      // 0x22
   u8 mode;                       // 0x23
 } ANTINODE_DATA;
+
+// STUB: LEGOBATMAN 0x0065d9b0
+void GameAntinode_UnregisterAntiNode(ANTINODESYS *system, ANTINODE *node) {
+  ANTINODE *cur;
+  ANTINODE *next;
+  if (system == NULL || system->used == NULL || node == NULL) {
+    return;
+  }
+  cur = system->used;
+  if (cur == node) {
+    system->used = cur->next;
+    node->next = system->free;
+    system->count--;
+    system->free = node;
+    return;
+  }
+  if (cur->next != NULL) {
+    do {
+      next = cur->next;
+      if (next == node) {
+        cur->next = node->next;
+        node->next = system->free;
+        system->free = node;
+        break;
+      }
+      cur = next;
+    } while (cur->next != NULL);
+  }
+  system->count--;
+}
 
 void *GameAntinode_RegisterAntiNode(void *, NUVEC *, f32, f32, f32, u16, i32,
                                     f32);

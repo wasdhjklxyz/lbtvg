@@ -912,6 +912,42 @@ extern i32 readpads_always;
 
 i32 ReadPad(i32 port);
 
+i32 GetMenuID();
+
+struct InputAllowedPadFlags_s {
+  u8 pad00[0x80];
+  u32 flags; // 0x80
+};
+
+struct InputAllowedPlayer_s {
+  InputAllowedPadFlags_s *pad; // 0x00
+  u8 pad04[0x24 - 4];
+  u8 active; // 0x24
+  u8 pad25[0x60 - 0x25];
+};
+
+// GLOBAL: LEGOBATMAN 0x00a96388
+extern InputAllowedPlayer_s g_unk00a96388[];
+// GLOBAL: LEGOBATMAN 0x00963088
+extern i32 g_unk00963088;
+// GLOBAL: LEGOBATMAN 0x00963094
+extern i32 g_unk00963094;
+
+// FUNCTION: LEGOBATMAN 0x005a3100
+i32 GamePad_InputAllowed(i32 player, i32 check_active) {
+  i32 menu = GetMenuID();
+  if (!check_active || g_unk00a96388[player].active) {
+    if (!(g_unk00a96388[player].pad->flags & 4)) {
+      if (g_unk00963088 == -1 || menu != g_unk00963088) {
+        if (g_unk00963094 == -1 || menu != g_unk00963094) {
+          return 1;
+        }
+      }
+    }
+  }
+  return 0;
+}
+
 // from saga-pc legoapi/gamepads.cpp
 // FUNCTION: LEGOBATMAN 0x005a34f0
 void ReadPads(void) {

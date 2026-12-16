@@ -97,3 +97,17 @@ void Unk_InlineUser_credits_unk(f32 *v, f32 a, i32 i) {
   v[1] = NuCosApprox(i);
   NuVec4Set(v, a, a, a, a);
 }
+
+void Credits_GetInfo(f32 *duration, i32 *flag, f32 *alpha);
+f32 SeekLinearF(f32 current, f32 target, f32 step);
+extern f32 FRAMETIME;
+
+// FUNCTION: LEGOBATMAN 0x004aaf20
+void Credits_Update_Game(void) {
+  i32 flag;
+
+  Credits_GetInfo(0, &flag, 0);
+  g_unk_00aca844 = (flag == 0) ? 1.0f : 0.0f;
+  g_unk_00aca840 =
+      SeekLinearF(g_unk_00aca840, g_unk_00aca844, FRAMETIME * 2.0f);
+}

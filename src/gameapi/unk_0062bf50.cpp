@@ -182,6 +182,41 @@ i32 Missions_PartyAvailable(MISSIONSYS *ms) {
   return 1;
 }
 
+#include "gameobject_unk.h"
+
+struct MISSIONDATA_s { // saga-pc legoapi/world/mission.h
+  i16 find_character;
+};
+
+GameObject_s *FindGameObject(i32 character_id, u32 required_flags,
+                             i32 alive_only, i32 vehicle_only,
+                             i32 non_level_only);
+
+// FUNCTION: LEGOBATMAN 0x0062dce0
+GameObject_s *Mission_FindTarget(MISSIONSYS *ms, u64 *mask) {
+  if (ms == 0) {
+    ms = MissionSys;
+  }
+  if (ms != 0) {
+    GameObject_s *target =
+        FindGameObject(ms->mission->find_character, 0, 0, 1, 0);
+    if (mask != 0) {
+      u64 value;
+      if (target != 0) {
+        value = target->collide_mask;
+      } else {
+        value = 0;
+      }
+      *mask = value;
+    }
+    return target;
+  }
+  if (mask != 0) {
+    *mask = 0;
+  }
+  return 0;
+}
+
 // from saga-pc legoapi/missions.cpp
 // FUNCTION: LEGOBATMAN 0x0062dd50
 i32 Missions_PickupsOff(MISSIONSYS *ms) {

@@ -171,6 +171,32 @@ ShaderSourceNode::ShaderSourceNode(u32 input_flags, i32 input_type,
   expansion_state = 0;
 }
 
+struct ShaderConditionNode {
+  ShaderConditionNode *first; // 0x00
+  ShaderConditionNode *next;  // 0x04
+  const char *text;           // 0x08
+};
+
+struct ShaderCompilerDictionary {
+  void AppendConditionText(ShaderConditionNode *node, char *buffer);
+};
+
+// from saga-pc nu2api/shader_dictionary.cpp
+// FUNCTION: LEGOBATMAN 0x00698030
+void ShaderCompilerDictionary::AppendConditionText(ShaderConditionNode *node,
+                                                   char *buffer) {
+  while (true) {
+    if (node->first != NULL) {
+      AppendConditionText(node->first, buffer);
+    }
+    strcat(buffer, node->text);
+    if (node->next == NULL) {
+      break;
+    }
+    node = node->next;
+  }
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shader_dictionary.cpp
 // FUNCTION: LEGOBATMAN 0x006980f0

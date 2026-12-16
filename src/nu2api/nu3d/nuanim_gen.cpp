@@ -789,3 +789,31 @@ void NuQFntMove(VUFNT *font, f32 x, f32 y, f32 z) {
   }
   NuQFntMoveRS(stream, font, x, y, z);
 }
+
+void NuVpGetPosition2(f32 *x, f32 *y);
+
+extern u32 g_unk029f2b38;
+extern i32 g_unk029f2b3c;
+extern f32 g_unk029f2b40;
+extern f32 g_unk029f2b44;
+extern f32 g_unk029f2b48;
+extern f32 g_unk029f2b4c;
+extern f32 g_unk029f2b50;
+extern i32 g_unk029e3ae8;
+extern i32 g_unk029e3aec;
+extern i32 g_unk029f3f74;
+extern i32 g_unk029f3f78;
+extern i32 g_unk009a1e40;
+extern i32 g_unk009a1e44;
+
+// FUNCTION: LEGOBATMAN 0x0072f040
+void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha) {
+  g_unk029f2b40 = alpha;
+  g_unk029f2b38 |= clear_flags;
+  g_unk029f2b3c = background_colour;
+  NuVpGetPosition2(&g_unk029f2b44, &g_unk029f2b48);
+  g_unk029f2b4c =
+      (f32)(g_unk029e3ae8 * 0.0625 / ((f64)g_unk029f3f74 / g_unk009a1e40));
+  g_unk029f2b50 =
+      (f32)(g_unk029e3aec * 0.0625 / ((f64)g_unk029f3f78 / g_unk009a1e44));
+}
