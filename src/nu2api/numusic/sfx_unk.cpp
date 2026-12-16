@@ -1442,6 +1442,23 @@ void AddDebrisEffectToStack(DEBRISKEY *key) {
   debris_keystack = key;
 }
 
+// FUNCTION: LEGOBATMAN 0x0055e3a0
+void RemoveDebrisEffectFromStack(DEBRISKEY *key) {
+  if (key->next == NULL) {
+    debris_keystack = key->previous;
+    if (debris_keystack != NULL) {
+      debris_keystack->next = NULL;
+    }
+  } else {
+    key->next->previous = key->previous;
+    if (key->previous != NULL) {
+      key->previous->next = key->next;
+    }
+  }
+  key->next = NULL;
+  key->previous = NULL;
+}
+
 extern f32 debris_render_panel_time;
 
 void DebrisTimeSlip(i32);
