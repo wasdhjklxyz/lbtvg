@@ -50,6 +50,7 @@ extern "C" f32 NuCosApprox2(i32 angle) { return NuSinApprox3(angle + 0x4000); }
 
 extern u16 ang[513];
 
+// FUNCTION: LEGOBATMAN 0x0068f590
 static u16 NuAngAtanQuadrantI(u32 dx, u32 dy) {
   if (dx > dy) {
     return 0x4000 - ang[(dy << 9) / dx];
