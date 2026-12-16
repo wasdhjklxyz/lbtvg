@@ -28,3 +28,13 @@ void Unk_InlineUser_Hs_006c9000(f32 *v, i32 i) {
   NuPrimPushCoordSystemInline(i);
   NuPrimPopCoordSystemInline();
 }
+
+// TODO LEGOBATMAN 0x006c9210  mac: instNuGCutSceneIsFinished
+
+// FUNCTION: LEGOBATMAN 0x006c9210
+i32 instNuGCutSceneIsFinished(void *cutscene) {
+  i32 flags = *(i32 *)((char *)cutscene + 0x88);
+  i32 bit = (flags << 19) >> 31;
+  return bit;
+}
+// write it here, then put // FUNCTION: LEGOBATMAN 0x006c9210 above it

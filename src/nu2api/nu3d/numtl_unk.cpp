@@ -344,6 +344,18 @@ typedef struct nunativetex_s {
 // GLOBAL: LEGOBATMAN 0x029f1884
 extern NUNATIVETEX **g_unk029f1884;
 
+// FUNCTION: LEGOBATMAN 0x00728280
+i32 NuTexGetWidth(i32 tex_id) {
+  NUNATIVETEX *tex = g_unk029f1884[tex_id - 1];
+  return tex->width;
+}
+
+// FUNCTION: LEGOBATMAN 0x007282a0
+i32 NuTexGetHeight(i32 tex_id) {
+  NUNATIVETEX *tex = g_unk029f1884[tex_id - 1];
+  return tex->height;
+}
+
 // FUNCTION: LEGOBATMAN 0x007282e0
 void NuTexAddReference(i32 tex_id, NUGSCN *scene) {
   if (tex_id <= 0)

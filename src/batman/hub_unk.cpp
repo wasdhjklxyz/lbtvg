@@ -95,6 +95,7 @@ i32 GetMenuID();
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legogame/hub.cpp
+
 // FUNCTION: LEGOBATMAN 0x004942b0
 void fun_00476210() {
   if (GetMenuID() == -1 && Arcade_BothPlayersActive() == 0) {

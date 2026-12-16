@@ -247,6 +247,12 @@ void PC_CONTROL_SCREEN::BeginFadeOut(i32) { phase = PC_CONTROL_FADE_OUT; }
 
 extern "C" void PcInputResetMouseMotion();
 
+// FUNCTION: LEGOBATMAN 0x00404910
+void PC_CONTROL_SCREEN::PlaySoundCallback(i32 sound_id) {
+  if (play_sound != 0)
+    play_sound(sound_id);
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/control_setup.cpp
 // FUNCTION: LEGOBATMAN 0x00404930
@@ -262,4 +268,12 @@ void PC_CONTROL_SCREEN::ClearTextKeys(void) {
   for (i32 i = 0; i < 12; ++i) {
     text[i].key = 0;
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x00405c80
+i32 PC_CtrlConfigGetPlayerPort(i32 player) {
+  if (player < 0)
+    return -1;
+  extern i32 pc_ctrl_port[];
+  return pc_ctrl_port[player];
 }

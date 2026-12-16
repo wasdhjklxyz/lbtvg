@@ -264,6 +264,13 @@ void Unk_InlineUser_cnuconsole_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
+// FUNCTION: LEGOBATMAN 0x00530380
+extern "C" void PCDeviceEvictManagedResources() {
+  IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
+  extern i32 g_unk009d6970;
+  g_unk009d6970 = device->EvictManagedResources();
+}
+
 // FUNCTION: LEGOBATMAN 0x005311b0
 extern "C" i32 PCDeviceTestCooperativeLevel() {
   IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
