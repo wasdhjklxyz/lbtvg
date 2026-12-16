@@ -188,6 +188,47 @@ void GamePads_Init(void) {
 
 i32 RotDiff(u16 current, u16 target);
 
+struct PlayerData005a2b30 {
+  char pad0[0x25];
+  u8 b25;
+  u16 s26;
+  f32 f28;
+};
+struct PlayerObj005a2b30 {
+  char pad0[0x112c];
+  PlayerData005a2b30 *data;
+};
+extern PlayerObj005a2b30 *Player[2];
+extern f32 FRAMETIME;
+extern f32 g_unk00a97b9c[2];
+extern f32 g_unk00a97b90[2];
+extern u16 g_unk00a96380[2];
+extern u16 g_unk00a97b98[2];
+
+// STUB: LEGOBATMAN 0x005a2b30
+f32 FUN_005a2b30(PlayerObj005a2b30 *player) {
+  i32 idx, d1, d2;
+  if (player == Player[0]) {
+    idx = 0;
+  } else if (player == Player[1]) {
+    idx = 1;
+  } else {
+    return 0.0f;
+  }
+  PlayerData005a2b30 *p = player->data;
+  if (p->f28 == 0.0f || g_unk00a97b9c[idx] == 0.0f ||
+      g_unk00a97b90[idx] == 0.0f)
+    return 0.0f;
+  d1 = RotDiff(g_unk00a96380[idx], p->s26);
+  d2 = RotDiff(g_unk00a97b98[idx], g_unk00a96380[idx]);
+  i32 thr = p->b25 == 1 ? 0x6aaa : 0x2000;
+  if ((d1 < 0 && d2 < 0 && d1 > -thr && d2 > -thr) ||
+      (d1 > 0 && d2 > 0 && d1 < thr && d2 < thr)) {
+    return (f32)((f64)d1 * 1.52587890625e-05 / FRAMETIME);
+  }
+  return 0.0f;
+}
+
 // from saga-pc legoapi/gamepads.cpp
 // FUNCTION: LEGOBATMAN 0x005a2c30
 i32 GamePad_Waggle(GAMEPAD *pad) {

@@ -231,10 +231,42 @@ i32 SfxBitEx(i32 sfx_id) {
   return -1;
 }
 
+typedef struct SOUNDINFO_00558580 {
+  char pad0[4];
+  i32 sfx_id : 15;
+  char pad1[0x38];
+} SOUNDINFO_00558580;
+
+extern SOUNDINFO_00558580 *g_soundInfo;
+
+// FUNCTION: LEGOBATMAN 0x00558580
+void SetSfxBitOnByIndex(i32 index) {
+  i32 sfx_id;
+  i32 word;
+  if (index >= 0 && g_soundInfo != 0) {
+    sfx_id = g_soundInfo[index].sfx_id;
+    if ((u32)sfx_id <= 0x63f) {
+      word = sfx_id / 16;
+      if (word < 100) {
+        SfxBits[word] |= (u16)(1u << (sfx_id & 0xf));
+      }
+    }
+  }
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x00558800
 void SfxBitsSetAll(u16 *bits) { memset(bits, -1, 200); }
+
+extern u16 g_unk009e9468[100];
+void NuMemCpy(void *destination, const void *source, u32 count);
+
+// FUNCTION: LEGOBATMAN 0x00558820
+void SfxBitsCopyFromGlobal(u16 *bits) { NuMemCpy(bits, g_unk009e9468, 200); }
+
+// FUNCTION: LEGOBATMAN 0x00558840
+void SfxBitsCopyToGlobal(u16 *bits) { NuMemCpy(g_unk009e9468, bits, 200); }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
@@ -244,6 +276,13 @@ void SfxBitMaskTable(u16 *bits, const u16 *mask) {
   for (index = 0; index < 100; index++) {
     bits[index] &= mask[index];
   }
+}
+
+extern u16 g_unk00a0f8f0[100];
+
+// FUNCTION: LEGOBATMAN 0x005588c0
+void SfxBitsCopyGlobalToGlobal(void) {
+  NuMemCpy(g_unk009e9468, g_unk00a0f8f0, 200);
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -274,6 +313,32 @@ void MaskSounds(const u16 *mask) {
   for (index = 0; index < 100; index++) {
     SfxBits[index] &= mask[index];
   }
+}
+
+extern i32 g_numGroups;
+extern i32 g_lenGroupBuffer;
+
+typedef struct SOUNDINFO_00558c20 {
+  char pad0[0x14];
+  i16 group;
+  char pad1[0x2a];
+} SOUNDINFO_00558c20;
+
+extern SOUNDINFO_00558c20 *g_soundInfoGroups;
+
+// STUB: LEGOBATMAN 0x00558c20
+i32 AddSoundGroup(i32 sound_index) {
+  i32 n = g_numGroups;
+  if (n != 0xf0 && g_soundInfoGroups != 0 && g_lenGroupBuffer != 0x4b0) {
+    NuSound3Groups[n].first_sample = (i16)g_lenGroupBuffer;
+    NuSound3Groups[n].sample_count = 1;
+    NuSound3Groups[n].cursor = 0;
+    g_soundInfoGroups[sound_index].group = (i16)n;
+    NuSound3GroupSampleIds[g_lenGroupBuffer] = (i16)sound_index;
+    g_lenGroupBuffer++;
+    return g_numGroups++;
+  }
+  return -1;
 }
 
 // from saga-pc gameapi/gameliball.cpp

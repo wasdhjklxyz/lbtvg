@@ -14,7 +14,10 @@ static i32 NuASin(f32 sin);
 // STUB: LEGOBATMAN 0x005c37d0
 // `sub ecx, eax` lands before `add esp, 4` in ours (return types, casts,
 // locals and definition order tried).
-static i16 NuACosUnk005c37d0(f32 cos) { return 0x4000 - NuASin(cos); }
+static i16 NuACosUnk005c37d0(f32 cos) {
+  i32 r = NuASin(cos);
+  return 0x4000 - r;
+}
 
 // FUNCTION: LEGOBATMAN 0x005c37f0
 static f32 NuSinApprox(i32 angle);
@@ -77,4 +80,19 @@ void Unk_InlineUser_005c3640(f32 *v, f32 a, i32 i) {
 // Keeps the header-static copies above alive.
 void Unk_InlineUser_Hs_005c3a60(f32 *v, i32 i) {
   NuMtxSetTransInline(v + 16, v);
+}
+
+struct Blk64 {
+  int d[16];
+};
+
+struct Blk64Holder {
+  Blk64 b;
+  Blk64Holder &operator=(const Blk64Holder &o);
+};
+
+// FUNCTION: LEGOBATMAN 0x005c3dd0
+Blk64Holder &Blk64Holder::operator=(const Blk64Holder &o) {
+  b = o.b;
+  return *this;
 }

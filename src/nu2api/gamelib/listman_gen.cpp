@@ -386,3 +386,9 @@ nulstnode_s *NuLstAlloc(nulst_s *list) { return NuLstAllocHead(list); }
 void Unk_InlineUser_listman_gen(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
+
+// FUNCTION: LEGOBATMAN 0x0067e250
+void Unk_0067e250(void) {}
+
+// FUNCTION: LEGOBATMAN 0x0067e260
+void Unk_0067e260(void) {}

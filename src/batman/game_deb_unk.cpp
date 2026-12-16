@@ -1,7 +1,121 @@
 // batman/game_deb_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/numath/nuvec.h"
 #include <stddef.h>
+#include <string.h>
+
+// TCS layout, from saga-pc legoapi/items/objects/objectsall.h
+typedef struct debris_float_key_s { // size 0x8
+  f32 time;                         // 0x0
+  f32 value;                        // 0x4
+} DEBRIS_FLOAT_KEY;
+
+// TCS layout, from saga-pc legoapi/items/objects/objectsall.h
+typedef struct debris_colour_key_s { // size 0x8
+  f32 time;                          // 0x0
+  u8 red;                            // 0x4
+  u8 green;                          // 0x5
+  u8 blue;                           // 0x6
+  u8 alpha_unused;                   // 0x7
+} DEBRIS_COLOUR_KEY;
+
+// TCS layout, from saga-pc legoapi/render/core/gameliball.h
+typedef struct debris_particle_s DEBRISPARTICLE;
+
+// TCS layout, from saga-pc legoapi/items/objects/objectsall.h
+typedef struct debris_info_s { // size 0x428
+  char name[16];               // 0x000
+  u8 category;                 // 0x010
+  u8 page;                     // 0x011
+  u8 cutscene_only;            // 0x012
+  u8 disabled;                 // 0x013
+  i16 max_particles;           // 0x014
+  i16 frequency;               // 0x016
+  f32 emission_start_offset;   // 0x018
+  f32 emission_period;         // 0x01c
+  f32 emission_period_random;  // 0x020
+  f32 emission_pause;          // 0x024
+  f32 emission_pause_random;   // 0x028
+  i8 generator_type;           // 0x02c
+  i8 momentum_adjustment_type; // 0x02d
+  i8 particle_type;            // 0x02e
+  u8 status;                   // 0x02f
+  f32 fade_delay;              // 0x030
+  f32 cut_on;                  // 0x034
+  f32 clip_extent;             // 0x038
+  f32 sound_range;             // 0x03c
+  f32 sound_range_override;    // 0x040
+  f32 camera_cutoff_radius;    // 0x044
+  f32 momentum_base;           // 0x048
+  f32 momentum_random_x;       // 0x04c
+  f32 rotor_speed_x;           // 0x050
+  f32 rotor_speed_y;           // 0x054
+  NUVEC emitter_random_extent; // 0x058
+  NUVEC emitter_velocity;      // 0x064
+
+  f32 file_parameters[12]; // 0x070
+
+  f32 gravity;           // 0x0a0
+  f32 particle_lifetime; // 0x0a4
+  i16 texture_frames;    // 0x0a8
+  i8 texture_rows;       // 0x0aa
+  i8 frame_divisor;      // 0x0ab
+
+  union { // size 0x4
+    f32 rate;
+    u32 packed_rate;
+  } animation_rate; // 0x0ac
+
+  f32 jib_x_frequency;                      // 0x0b0
+  f32 jib_x_amplitude;                      // 0x0b4
+  f32 jib_y_frequency;                      // 0x0b8
+  f32 jib_y_amplitude;                      // 0x0bc
+  DEBRIS_COLOUR_KEY colour_keys[8];         // 0x0c0
+  DEBRIS_FLOAT_KEY alpha_keys[8];           // 0x100
+  f32 particle_parameter_a;                 // 0x140
+  f32 particle_parameter_b;                 // 0x144
+  f32 min_size;                             // 0x148
+  f32 max_size;                             // 0x14c
+  DEBRIS_FLOAT_KEY width_keys[8];           // 0x150
+  DEBRIS_FLOAT_KEY height_keys[8];          // 0x190
+  f32 min_rotation;                         // 0x1d0
+  f32 max_rotation;                         // 0x1d4
+  DEBRIS_FLOAT_KEY rotation_keys[8];        // 0x1d8
+  DEBRIS_FLOAT_KEY scale_keys[8];           // 0x218
+  DEBRIS_FLOAT_KEY extra_keys[8];           // 0x258
+  f32 texture_u0;                           // 0x298
+  f32 texture_v0;                           // 0x29c
+  f32 texture_u1;                           // 0x2a0
+  f32 texture_v1;                           // 0x2a4
+  struct debris_part_header_s *native_data; // 0x2a8
+  f32 last_render_time;                     // 0x2ac
+  DEBRIS_FLOAT_KEY collision_keys[8];       // 0x2b0
+  i8 process_spheres;                       // 0x2f0
+  i8 time_group;                            // 0x2f1
+  u8 collision_flags;                       // 0x2f2
+  u8 use_explicit_clip_box;                 // 0x2f3
+  f32 thinning;                             // 0x2f4
+  NUVEC particle_box;                       // 0x2f8
+  f32 torus_radius1;                        // 0x304
+  f32 torus_radius2;                        // 0x308
+  f32 torus_lifetime;                       // 0x30c
+  DEBRIS_FLOAT_KEY torus_keys1[8];          // 0x310
+  DEBRIS_FLOAT_KEY torus_keys2[8];          // 0x350
+  DEBRIS_FLOAT_KEY torus_keys3[8];          // 0x390
+  i16 particle_keys[8];                     // 0x3d0
+  i32 sound_data[12];                       // 0x3e0
+  i8 trail_count;                           // 0x410
+  i8 radial_segments;                       // 0x411
+  i8 camera_facing;                         // 0x412
+  u8 unknown_413;                           // 0x413
+  f32 trail_time;                           // 0x414
+  f32 scale_in_time;                        // 0x418
+  f32 radial_floor;                         // 0x41c
+  f32 scale;                                // 0x420
+  i32 base_effect_index;                    // 0x424
+} DEBRIS_INFO;
+typedef struct debris_info_s debinftype;
 
 i32 LookupDebrisEffectPageIgnore(char *name, i32 page, i32 ignore);
 
@@ -10,11 +124,6 @@ i32 LookupDebrisEffectPageIgnore(char *name, i32 page, i32 ignore);
 i32 LookupDebrisEffectPage(char *name, i32 page) {
   return LookupDebrisEffectPageIgnore(name, page, 0);
 }
-
-struct debinftype {
-  char name[0x11]; // 0x00
-  u8 page;         // 0x11
-};
 
 // GLOBAL: LEGOBATMAN 0x00a28cb4
 extern i32 EDPP_MAX_TYPES;
@@ -280,6 +389,16 @@ extern i32 maxdebkeys;
 extern nuvec_s *g_cameraEmitterPos;
 f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0055fe40
+i32 LookupDebrisEffect(char *name) { return LookupDebrisEffectPage(name, 0); }
+
+// GLOBAL: LEGOBATMAN 0x00a28c9c
+extern i32 g_unk_00a28c9c;
+// FUNCTION: LEGOBATMAN 0x0055fe60
+void Unk_SetGlobal_0055fe60(i32 v) { g_unk_00a28c9c = v; }
+
 // FUNCTION: LEGOBATMAN 0x0055fe70
 f32 CameraEmitterDistance(nuvec_s *pos) {
   if (g_cameraEmitterPos == NULL)
@@ -317,6 +436,250 @@ i32 DebrisTorusCollisionCheckScaleYFlag(NUVEC *, f32, f32, u8);
 
 i32 DebrisCollisionCheckScaleYFlag(NUVEC *, f32, f32, u8);
 
+extern f32 globaltime;
+extern NUVEC debris_collide_pt;
+
+f32 NuVecNorm(NUVEC *v, NUVEC *v0);
+void NuVecScale(NUVEC *v, NUVEC *v0, f32 k);
+
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x005601b0
+i32 DebrisSingleTorusCollisionCheckScaleYFlag(i32 key_index, NUVEC *position,
+                                              f32 radius, f32 y_scale,
+                                              u8 flags) {
+  debinftype *effect;
+  debinftype *collision;
+  f32 age;
+  f32 time;
+  f32 ring_radius;
+  f32 horizontal_radius;
+  f32 vertical_radius;
+  f32 dx;
+  f32 dy;
+  f32 dz;
+  if (debkeydata[key_index].effect_index == 0 ||
+      debkeydata[key_index].effect_index == -1) {
+    return 0;
+  }
+  effect = debtab[debkeydata[key_index].effect_index];
+  if (effect == NULL || (effect->collision_flags & flags) == 0) {
+    return 0;
+  }
+  collision = effect;
+  if (collision->torus_lifetime == 0.0f) {
+    return 0;
+  }
+  ring_radius = 0.0f;
+  horizontal_radius = 0.0f;
+  vertical_radius = 0.0f;
+  age = globaltime > debkeydata[key_index].emission_time
+            ? globaltime - debkeydata[key_index].emission_time
+            : globaltime - debkeydata[key_index].previous_emission_time;
+  if (!(age > 0.0f && age < collision->torus_lifetime)) {
+    return 0;
+  }
+  time = age / collision->torus_lifetime;
+  {
+    i32 segment;
+    f32 numerator;
+    f32 denominator;
+    for (segment = 0; segment < 7; ++segment) {
+      if (time >= collision->torus_keys1[segment].time &&
+          time <= collision->torus_keys1[segment + 1].time) {
+        numerator = time - collision->torus_keys1[segment].time;
+        denominator = collision->torus_keys1[segment + 1].time -
+                      collision->torus_keys1[segment].time;
+        ring_radius = collision->torus_keys1[segment].value +
+                      (numerator / denominator) *
+                          (collision->torus_keys1[segment + 1].value -
+                           collision->torus_keys1[segment].value);
+        break;
+      }
+    }
+  }
+  {
+    i32 segment;
+    f32 numerator;
+    f32 denominator;
+    for (segment = 0; segment < 7; ++segment) {
+      if (time >= collision->torus_keys2[segment].time &&
+          time <= collision->torus_keys2[segment + 1].time) {
+        numerator = time - collision->torus_keys2[segment].time;
+        denominator = collision->torus_keys2[segment + 1].time -
+                      collision->torus_keys2[segment].time;
+        horizontal_radius = collision->torus_keys2[segment].value +
+                            (numerator / denominator) *
+                                (collision->torus_keys2[segment + 1].value -
+                                 collision->torus_keys2[segment].value);
+        break;
+      }
+    }
+  }
+  {
+    i32 segment;
+    f32 numerator;
+    f32 denominator;
+    for (segment = 0; segment < 7; ++segment) {
+      if (time >= collision->torus_keys3[segment].time &&
+          time <= collision->torus_keys3[segment + 1].time) {
+        numerator = time - collision->torus_keys3[segment].time;
+        denominator = collision->torus_keys3[segment + 1].time -
+                      collision->torus_keys3[segment].time;
+        vertical_radius = collision->torus_keys3[segment].value +
+                          (numerator / denominator) *
+                              (collision->torus_keys3[segment + 1].value -
+                               collision->torus_keys3[segment].value);
+        break;
+      }
+    }
+  }
+  ring_radius *= collision->torus_radius1;
+  horizontal_radius *= collision->torus_radius2;
+  vertical_radius *= collision->torus_radius2;
+  debris_collide_pt.x = position->x - debkeydata[key_index].position.x;
+  debris_collide_pt.y = 0.0f;
+  debris_collide_pt.z = position->z - debkeydata[key_index].position.z;
+  NuVecNorm(&debris_collide_pt, &debris_collide_pt);
+  NuVecScale(&debris_collide_pt, &debris_collide_pt, ring_radius);
+  debris_collide_pt.x += debkeydata[key_index].position.x;
+  debris_collide_pt.y += debkeydata[key_index].position.y;
+  debris_collide_pt.z += debkeydata[key_index].position.z;
+  dx = position->x - debris_collide_pt.x;
+  dy = position->y - debris_collide_pt.y;
+  dz = position->z - debris_collide_pt.z;
+  if (y_scale != 1.0f || horizontal_radius != vertical_radius) {
+    dy *= (radius + horizontal_radius) / (radius * y_scale + vertical_radius);
+  }
+  return (dy * dy) + (dx * dx) + dz * dz <
+         (radius + horizontal_radius) * (radius + horizontal_radius);
+}
+
+struct TorusCollData {
+  i32 key_index;
+  u32 flags;
+};
+extern i32 numtoruscolldata;
+extern TorusCollData *toruscolldata;
+// FUNCTION: LEGOBATMAN 0x00560530
+// from saga-pc gameapi/gameliball.cpp
+i32 DebrisTorusCollisionCheckScaleYFlag(NUVEC *position, f32 radius,
+                                        f32 y_scale, u8 flags) {
+  i32 i;
+  for (i = 0; i < numtoruscolldata; ++i) {
+    if ((toruscolldata[i].flags & flags) != 0 &&
+        DebrisSingleTorusCollisionCheckScaleYFlag(toruscolldata[i].key_index,
+                                                  position, radius, y_scale,
+                                                  flags) != 0) {
+      return toruscolldata[i].key_index;
+    }
+  }
+  return -1;
+}
+
+// FUNCTION: LEGOBATMAN 0x005605a0
+i32 DebrisTorusCollisionCheck3(NUVEC *position, f32 radius, f32 y_scale) {
+  return DebrisTorusCollisionCheckScaleYFlag(position, radius, y_scale, 3);
+}
+
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00560620
+i32 DebrisSingleCollisionCheckScaleYFlag(i32 key_index, NUVEC *position,
+                                         f32 radius, f32 y_scale, u8 flags) {
+  debinftype *effect;
+  debinftype *collision;
+  i32 i;
+  if (debkeydata[key_index].effect_index != 0 &&
+      debkeydata[key_index].effect_index != -1) {
+    effect = debtab[debkeydata[key_index].effect_index];
+    if (effect != NULL && (effect->collision_flags & flags) != 0 &&
+        effect->process_spheres != 0) {
+      collision = effect;
+      for (i = 0; i < effect->process_spheres; ++i) {
+        DEBRIS_PROCESS_SPHERE *sphere =
+            &debkeydata[key_index].process_spheres[i];
+        f32 age = globaltime - sphere->time;
+        f32 time;
+        f32 effect_radius;
+        f32 dx;
+        f32 dy;
+        f32 dz;
+        if (!(age >= 0.0f && age <= effect->particle_lifetime)) {
+          continue;
+        }
+        debris_collide_pt.x = sphere->momentum.x * age;
+        debris_collide_pt.y = sphere->momentum.y * age;
+        debris_collide_pt.z = sphere->momentum.z * age;
+        debris_collide_pt.y = age * age * effect->gravity + debris_collide_pt.y;
+        debris_collide_pt.x += sphere->position.x;
+        debris_collide_pt.y += sphere->position.y;
+        debris_collide_pt.z += sphere->position.z;
+        time = age / effect->particle_lifetime;
+        {
+          i32 segment;
+          f32 numerator;
+          f32 denominator;
+          effect_radius = 0.0f;
+          for (segment = 0; segment < 7; ++segment) {
+            if (time >= collision->collision_keys[segment].time &&
+                time <= collision->collision_keys[segment + 1].time) {
+              numerator = time - collision->collision_keys[segment].time;
+              denominator = collision->collision_keys[segment + 1].time -
+                            collision->collision_keys[segment].time;
+              effect_radius =
+                  collision->collision_keys[segment].value +
+                  (numerator / denominator) *
+                      (collision->collision_keys[segment + 1].value -
+                       collision->collision_keys[segment].value);
+              break;
+            }
+          }
+        }
+        if (effect_radius <= 0.0f) {
+          continue;
+        }
+        dx = position->x - debris_collide_pt.x;
+        dy = position->y - debris_collide_pt.y;
+        dz = position->z - debris_collide_pt.z;
+        if (y_scale != 1.0f) {
+          dy *= (radius + effect_radius) / (radius * y_scale + effect_radius);
+        }
+        if (dx * dx + dy * dy + dz * dz <
+            (radius + effect_radius) * (radius + effect_radius)) {
+          return 1;
+        }
+      }
+    }
+  }
+  return 0;
+}
+
+struct SphereCollEntry {
+  i32 key_index;
+  u32 flags;
+};
+extern i32 numspherecolldata;
+extern SphereCollEntry *spherecolldata;
+
+// FUNCTION: LEGOBATMAN 0x00560870
+i32 DebrisCollisionCheckScaleYFlag(NUVEC *position, f32 radius, f32 y_scale,
+                                   u8 flags) {
+  i32 i;
+  for (i = 0; i < numspherecolldata; ++i) {
+    if ((spherecolldata[i].flags & flags) != 0 &&
+        DebrisSingleCollisionCheckScaleYFlag(spherecolldata[i].key_index,
+                                             position, radius, y_scale,
+                                             flags) != 0) {
+      return spherecolldata[i].key_index;
+    }
+  }
+  return -1;
+}
+
+// FUNCTION: LEGOBATMAN 0x005608e0
+i32 DebrisCollisionCheck3(NUVEC *position, f32 radius, f32 y_scale) {
+  return DebrisCollisionCheckScaleYFlag(position, radius, y_scale, 3);
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x00560960
@@ -329,6 +692,65 @@ i32 DebrisAllCollisionCheckScaleYFlag(NUVEC *p, f32 r, f32 y, u8 f) {
   return result;
 }
 
+// FUNCTION: LEGOBATMAN 0x00560a10
+void Unk_00560a10(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00560a20
+void Unk_00560a20(void) {}
+
+// GLOBAL: LEGOBATMAN 0x0095dedc
+extern i32 g_unk_0095dedc;
+
+struct DebrisGlassMtl {
+  char pad0[0x40];
+  u32 attribs;
+  char pad44[0x10];
+  f32 r, g, b;
+  char pad60[0x10];
+  f32 opacity;
+  u16 texture_id;
+};
+extern i32 PS2_REZ_W;
+extern i32 PS2_REZ_H;
+extern f32 DebrisGlassU1;
+extern f32 DebrisGlassV1;
+extern DebrisGlassMtl *DebrisGlassCopyMaterial;
+extern i32 DebrisGlassInitialized;
+i32 NuPower2(i32 value);
+DebrisGlassMtl *NuMtlCreateEx(i32 count, u32 plane);
+void NuMtlUpdate(DebrisGlassMtl *mtl);
+
+// STUB: LEGOBATMAN 0x00560a30
+void DebrisGlassInit(void) {
+  DebrisGlassMtl *material;
+  f32 size;
+
+  if (DebrisGlassInitialized != 0) {
+    return;
+  }
+  size = (f32)NuPower2(PS2_REZ_W);
+  DebrisGlassU1 = (f32)((PS2_REZ_W - 1.0) / size);
+  size = (f32)NuPower2(PS2_REZ_H);
+  DebrisGlassV1 = (f32)((PS2_REZ_H - 1.0) / size);
+  if (DebrisGlassCopyMaterial == 0) {
+    material = NuMtlCreateEx(1, 14);
+    register u32 a = material->attribs;
+    material->r = 1.0f;
+    material->g = 1.0f;
+    material->b = 1.0f;
+    a = (a & 0xfffee5c0) | 0x6e500;
+    material->opacity = 0.999f;
+    DebrisGlassCopyMaterial = material;
+    material->attribs = a;
+    material->texture_id = 1;
+    NuMtlUpdate(material);
+  }
+  DebrisGlassInitialized = 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x00560b00
+void Unk_SetGlobal_00560b00(i32 v) { g_unk_0095dedc = v; }
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x00560b20
@@ -340,11 +762,42 @@ void DebrisSetUserData(i32 handle, void *user_data) {
 
 extern f32 debris_thinning_level;
 
+// GLOBAL: LEGOBATMAN 0x00a28c68
+extern i32 g_unk_00a28c68;
+// FUNCTION: LEGOBATMAN 0x00560b50
+void Unk_SetGlobal_00560b50(i32 v) { g_unk_00a28c68 = v; }
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x00560b60
 void DebrisSetThinningLevel(f32 level) {
   debris_thinning_level = level > 1.0f ? level : 1.0f;
+}
+
+// GLOBAL: LEGOBATMAN 0x00a28cd4
+extern i32 g_unk_00a28cd4;
+// FUNCTION: LEGOBATMAN 0x00560ba0
+void Unk_SetGlobal_00560ba0(i32 v) { g_unk_00a28cd4 = v; }
+
+// FUNCTION: LEGOBATMAN 0x00560bb0
+void Unk_00560bb0(void) {}
+
+char *NuSpecialGetName(nuhspecial_s *sp);
+int NuStrNICmp(const char *a, const char *b, int n);
+i32 NuGScnNumSpecials(NUGSCN *);
+
+// FUNCTION: LEGOBATMAN 0x00560bc0
+i32 NuGScnFindSpecialByName(char *name, NUGSCN *scene) {
+  if (scene != NULL) {
+    for (i32 i = 0; i < NuGScnNumSpecials(scene); i++) {
+      nuhspecial_s special;
+      NuGScnGetSpecial(&special, scene, i);
+      if (NuStrNICmp(NuSpecialGetName(&special), name, 0x13) == 0) {
+        return i;
+      }
+    }
+  }
+  return -1;
 }
 
 // from saga-pc gameapi/gameliball.cpp
@@ -437,6 +890,23 @@ extern i32 edanim_emitroty;
 extern i32 edanim_emitrotz;
 
 // from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x005611c0
+void edanimSoundDestroy(i32 parameter_index, i32 sound_index) {
+  i32 i;
+  for (i = sound_index; i < AnimParams[parameter_index].sound_count - 1; ++i) {
+    AnimParams[parameter_index].sound_ids[i] =
+        AnimParams[parameter_index].sound_ids[i + 1];
+    AnimParams[parameter_index].sound_values[i] =
+        AnimParams[parameter_index].sound_values[i + 1];
+    memcpy(&AnimParams[parameter_index].sound_positions[i],
+           &AnimParams[parameter_index].sound_positions[i + 1], sizeof(NUVEC));
+    strcpy(AnimParams[parameter_index].sound_names[i],
+           AnimParams[parameter_index].sound_names[i + 1]);
+  }
+  --AnimParams[parameter_index].sound_count;
+}
+
+// from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x00561270
 void edanimParticlePlace(i32 particle_index, NUVEC *position) {
   nuhspecial_s special;
@@ -479,6 +949,74 @@ extern i32 g_unk00a28ab8[8];
 extern i32 g_unk00a0f8cc[8];
 // GLOBAL: LEGOBATMAN 0x009f7a10
 extern i32 g_unk009f7a10[8];
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga legoapi/render/core/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00561390
+void edanimParticleDestroy(i32 parameter_index, i32 particle_index) {
+  for (i32 index = particle_index;
+       index < AnimParams[parameter_index].effect_count - 1; ++index) {
+    AnimParams[parameter_index].effect_ids[index] =
+        AnimParams[parameter_index].effect_ids[index + 1];
+    AnimParams[parameter_index].effect_intervals[index] =
+        AnimParams[parameter_index].effect_intervals[index + 1];
+    AnimParams[parameter_index].effect_flags[index] =
+        AnimParams[parameter_index].effect_flags[index + 1];
+    memcpy(AnimParams[parameter_index].effect_positions[index],
+           AnimParams[parameter_index].effect_positions[index + 1],
+           sizeof(NUVEC));
+    strcpy(AnimParams[parameter_index].effect_names[index],
+           AnimParams[parameter_index].effect_names[index + 1]);
+  }
+  --AnimParams[parameter_index].effect_count;
+}
+
+struct EdSlotAt561450 {
+  i32 id;
+  char pad4[0x2d4 - 4];
+};
+extern EdSlotAt561450 g_slots9f7aa0[];
+extern i32 g_unk009f78a0[8];
+// GLOBAL: LEGOBATMAN 0x00a0f878
+extern i32 g_unk00a0f878;
+// GLOBAL: LEGOBATMAN 0x00a28cec
+extern i32 g_unk00a28cec;
+
+// FUNCTION: LEGOBATMAN 0x00561450
+void EdResetPages(void) {
+  EdSlotAt561450 *s;
+  s = g_slots9f7aa0;
+  do {
+    s->id = -1;
+    s++;
+  } while ((int)s < 0xa02fa0);
+  g_unk00a0f878 = 0;
+  g_unk00a28cec = 0;
+  g_unk00a28ab8[0] = 0;
+  g_unk009f78a0[0] = -1;
+  g_unk009f7a10[0] = 0;
+  g_unk00a28ab8[1] = 0;
+  g_unk009f78a0[1] = -1;
+  g_unk009f7a10[1] = 0;
+  g_unk00a28ab8[2] = 0;
+  g_unk009f78a0[2] = -1;
+  g_unk009f7a10[2] = 0;
+  g_unk00a28ab8[3] = 0;
+  g_unk009f78a0[3] = -1;
+  g_unk009f7a10[3] = 0;
+  g_unk00a28ab8[4] = 0;
+  g_unk009f78a0[4] = -1;
+  g_unk009f7a10[4] = 0;
+  g_unk00a28ab8[5] = 0;
+  g_unk009f78a0[5] = -1;
+  g_unk009f7a10[5] = 0;
+  g_unk00a28ab8[6] = 0;
+  g_unk009f78a0[6] = -1;
+  g_unk009f7a10[6] = 0;
+  g_unk00a28ab8[7] = 0;
+  g_unk009f78a0[7] = -1;
+  g_unk009f7a10[7] = 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x00561500
 extern "C" void edanimStartPage(i32 page) {

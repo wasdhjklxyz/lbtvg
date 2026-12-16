@@ -20,6 +20,34 @@ static f32 NuCosApprox(i32 angle);
 static void NuVec4Copy(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x005fcec0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+// GLOBAL: LEGOBATMAN 0x00969650
+extern f32 g_unk00969650[8];
+
+// FUNCTION: LEGOBATMAN 0x005fcee0
+static void NuMtxSetRotationZInline(f32 *m, i32 a) {
+  f32 cosx = NuSinApprox(a + 0x4000);
+  f32 sinx = NuSinApprox(a);
+  m[0] = cosx;
+  m[1] = sinx;
+  m[2] = 0.0f;
+  m[3] = 0.0f;
+  m[4] = -sinx;
+  m[5] = cosx;
+  m[6] = 0.0f;
+  m[7] = 0.0f;
+  m[8] = g_unk00969650[0];
+  m[9] = g_unk00969650[1];
+  m[10] = g_unk00969650[2];
+  m[11] = g_unk00969650[3];
+  m[12] = g_unk00969650[4];
+  m[13] = g_unk00969650[5];
+  m[14] = g_unk00969650[6];
+  m[15] = g_unk00969650[7];
+}
+
+void Unk_InlineUser_005fcee0(f32 *m, i32 a) { NuMtxSetRotationZInline(m, a); }
+
 // FUNCTION: LEGOBATMAN 0x005fcf70
 static void NuMtxRotateXInline(f32 *m, i32 a);
 
@@ -301,6 +329,167 @@ void ZipUps_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   }
 }
 
+struct Unk5fead0Inner {
+  char pad0[0x1ec];
+  i8 idx1ec;
+  char pad1ed[0x1f0 - 0x1ed];
+  i8 idx1f0;
+  char pad1f1[0x20a - 0x1f1];
+  i8 idx20a;
+};
+struct Unk5fead0Mid {
+  char pad0[0x24];
+  Unk5fead0Inner *inner;
+};
+struct Unk5fead0Tbl {
+  char pad0[0x14];
+  i32 flag[1];
+};
+struct Unk5fead0Obj {
+  char pad0[0x50];
+  Unk5fead0Tbl *tbl;
+  Unk5fead0Mid *mid;
+  char pad58[0x80 - 0x58];
+  f32 x80, y84, z88;
+  char pad8c[0xb0 - 0x8c];
+  f32 yb0;
+  char padb4[0x258 - 0xb4];
+  u8 flag258;
+};
+
+struct Unk5fd7a0Ent {
+  char pad0[0x24 * 4];
+  f32 pos[9];
+  char pad_b4[0xe8 - 0xb4];
+  u16 flags;
+  f32 lim[2];
+  char pad_f4[0x104 - 0xf4];
+};
+struct Unk5fd7a0Mid {
+  char pad0[0x24];
+  struct {
+    char pad0[0x148];
+    u32 flags;
+  } *inner;
+};
+struct Unk5fd7a0Obj {
+  char pad0[0x54];
+  Unk5fd7a0Mid *mid;
+};
+struct Unk5fd7a0World {
+  char pad0[0x4798];
+  Unk5fd7a0Ent *ents;
+  i32 count;
+};
+struct Unk5fd7a0Vec {
+  f32 x, y, z;
+};
+extern "C" f32 NuVecDistSqr(void *a, void *b, void *d);
+extern f64 g_unk00851338;
+
+// STUB: LEGOBATMAN 0x005fd7a0
+Unk5fd7a0Ent *FUN_005fd7a0(Unk5fd7a0World *world, void *pos, f32 radius,
+                           f32 *out_dist, i32 *out_slot, u8 *obj) {
+  Unk5fd7a0Ent *e = world->ents;
+  f32 best;
+  i32 i;
+  Unk5fd7a0Ent *result;
+  if (e == NULL) {
+    return NULL;
+  }
+  best = radius + 0.25;
+  result = NULL;
+  i = 0;
+  best = best * best;
+  if (world->count > 0) {
+    do {
+      if (obj != NULL) {
+        u32 fl = e->flags;
+        if (!(fl & 0x40) || !(fl & 0x80)) {
+          goto next;
+        }
+        if (fl & 0x20) {
+          if (!(((Unk5fd7a0Obj *)obj)->mid->inner->flags & 0x200)) {
+            goto next;
+          }
+          if (!(*(u32 *)(obj + 0x1418) & 0x400000)) {
+            goto run;
+          }
+          goto next;
+        } else {
+          if (((Unk5fd7a0Obj *)obj)->mid->inner->flags & 0x200) {
+            if (!(*(u32 *)(obj + 0x1418) & 0x400000)) {
+              goto next;
+            }
+          }
+          if (!(fl & 2) && obj[0x24c] != 0xff) {
+            goto next;
+          }
+        }
+      }
+    run: {
+      i32 k;
+      for (k = 0; k < 3; k++) {
+        Unk5fd7a0Vec v;
+        f32 d;
+        if (obj != NULL) {
+          if (k == 1) {
+            continue;
+          }
+          if (k == 2 && !(e->flags & 8)) {
+            continue;
+          }
+          if (e->lim[k != 0] == g_unk00851338) {
+            v.y = e->pos[k * 3 + 1];
+          } else {
+            v.y = *(f32 *)((u8 *)e + 0xec + (k != 0) * 4);
+          }
+        } else {
+          v.y = e->pos[k * 3 + 1];
+        }
+        v.x = e->pos[k * 3];
+        v.z = e->pos[k * 3 + 2];
+        d = NuVecDistSqr(pos, &v, 0);
+        if (d < best) {
+          best = d;
+          result = e;
+          if (out_slot != NULL) {
+            *out_slot = k;
+          }
+        }
+      }
+    }
+    next:
+      i++;
+      e++;
+    } while (i < world->count);
+  }
+  if (out_dist != NULL) {
+    *out_dist = best;
+  }
+  return result;
+}
+
+// STUB: LEGOBATMAN 0x005fead0
+static void FUN_005fead0(Unk5fead0Obj *obj, f32 *out) {
+  Unk5fead0Inner *in = obj->mid->inner;
+  i32 idx = in->idx20a;
+  if ((idx == -1 || obj->tbl->flag[idx] == 0 || obj->flag258 == 0) &&
+      ((idx = in->idx1f0) == -1 || obj->tbl->flag[idx] == 0 ||
+       obj->flag258 == 0) &&
+      ((idx = in->idx1ec) == -1 || obj->tbl->flag[idx] == 0 ||
+       obj->flag258 == 0)) {
+    out[0] = obj->x80;
+    out[1] = obj->yb0 + obj->y84;
+    out[2] = obj->z88;
+    return;
+  }
+  f32 *p = (f32 *)((char *)obj + idx * 64 + 0xbc8);
+  out[0] = p[0];
+  out[1] = p[1];
+  out[2] = p[2];
+}
+
 // FUNCTION: LEGOBATMAN 0x005feb80
 void ZipUps_Update(void *world_ptr, void *unused, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -334,6 +523,43 @@ void ZipUp_Release(GameObject_s *obj) {
 }
 
 void ZipUps_Draw(void *world, void *unused, f32 dt);
+
+struct ZipDrawView {
+  char pad0[0x90];
+  nuvec_s pos[2];
+  char pad1[0xec - 0xa8];
+  f32 y[2];
+  u16 rotx[2];
+  u16 rotz[2];
+};
+struct ZipDrawWorld {
+  char pad0[0x2b04];
+  char *specials;
+};
+void NuMtxRotateZ(numtx_s *m, i32 a);
+void NuMtxRotateX(numtx_s *m, i32 a);
+i32 NuSpecialDrawAtAlpha(void *handle, numtx_s *matrix, f32 alpha);
+
+// STUB: LEGOBATMAN 0x005fedc0
+static void ZipUp_DrawPart(ZipDrawView *z, i32 idx, i32 slot, u16 angle,
+                           ZipDrawWorld *world, f32 alpha) {
+  numtx_s mtx;
+  nuvec_s v;
+  if (slot == -1)
+    return;
+  slot <<= 4;
+  if (world->specials[slot + 0xe] == 0)
+    return;
+  i32 b = idx != 0;
+  NuMtxSetRotationY(&mtx, angle);
+  NuMtxRotateZ(&mtx, z->rotz[b]);
+  NuMtxRotateX(&mtx, z->rotx[b]);
+  v.x = z->pos[idx].x;
+  v.y = z->y[b];
+  v.z = z->pos[idx].z;
+  NuMtxTranslate(&mtx, &v);
+  NuSpecialDrawAtAlpha(world->specials + slot, &mtx, alpha);
+}
 
 // FUNCTION: LEGOBATMAN 0x005ff4c0
 void ZipUp_Activate(GIZMO *gizmo, i32 active) {
@@ -518,4 +744,42 @@ i32 Unk_InlineUser_NuASin_005fcc90(f32 a) { return NuASin(a); }
 // Keeps the header-static copies above alive.
 void Unk_InlineUser_Hs_005fcf70(f32 *v, i32 i) {
   NuMtxRotateXInline(v + 16, i);
+}
+
+struct Unk5ff920Mtl {
+  char pad0[0x40];
+  u32 flags40;
+  char pad44[0x70 - 0x44];
+  f32 f70;
+  i16 s74;
+};
+extern Unk5ff920Mtl *g_unk00aca5b0;
+Unk5ff920Mtl *NuMtlCreate3D(i32 count);
+void NuMtlUpdate(Unk5ff920Mtl *mtl);
+void NuStrCat(char *dst, const char *src);
+i32 FUN_006e6060(char *path, VARIPTR *buffer, void *tex);
+
+// FUNCTION: LEGOBATMAN 0x005ff920
+void FUN_005ff920(char *name, VARIPTR *buffer, void **tex) {
+  char path[0x40] = "stuff\\";
+  g_unk00aca5b0 = 0;
+  if (name != 0) {
+    NuStrCat(path, name);
+    buffer->addr = (buffer->addr + 0xf) & ~0xf;
+    i32 id = FUN_006e6060(path, buffer, *tex);
+    if (id == 0) {
+      g_unk00aca5b0 = 0;
+      return;
+    }
+    g_unk00aca5b0 = NuMtlCreate3D(1);
+    g_unk00aca5b0->flags40 &= 0xfffffcff;
+    g_unk00aca5b0->flags40 &= 0xfffff3ff;
+    g_unk00aca5b0->f70 = 1.0f;
+    g_unk00aca5b0->flags40 &= 0xffff3fff;
+    g_unk00aca5b0->flags40 &= 0xfffffff0;
+    g_unk00aca5b0->flags40 = (g_unk00aca5b0->flags40 & 0xffffffdf) | 0x10;
+    g_unk00aca5b0->flags40 &= 0xfffcffff;
+    g_unk00aca5b0->s74 = (i16)id;
+    NuMtlUpdate(g_unk00aca5b0);
+  }
 }

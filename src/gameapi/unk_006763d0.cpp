@@ -19,6 +19,8 @@ void Unk_InlineUser_006763d0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 #include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include <stddef.h>
+#include <string.h>
+#pragma intrinsic(memcpy)
 
 typedef struct PUZZLE_s {
   char name[0x10]; // 0x00
@@ -105,6 +107,79 @@ extern "C" void EdFileRead(void *buf, i32 len);
 extern "C" void EdFileReadNuVec(nuvec_s *out);
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+
+extern nuvec_s ShadNorm;
+extern f32 g_unk009ca98c;
+extern const f64 g_unk00851338;
+extern const f64 g_unk00851370;
+extern f32 g_unk00968a78;
+extern u8 g_unk00ad2a70;
+i32 qrand(void);
+void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
+extern "C" void NewTerrPlatformsOff(void);
+f32 GameShadow(struct GameObject_s *object, nuvec_s *position, f32 probe_height,
+               i32 flags);
+
+struct PuzzleView {
+  u8 pad0[0x34];
+  nuvec_s v34;
+  u8 pad40[0x50 - 0x40];
+  f32 f50;
+  u8 pad54[0x56 - 0x54];
+  u16 s56;
+  u8 pad58[0x5e - 0x58];
+  u16 s5e;
+  u16 s60;
+  u8 b62[9];
+  u8 pad6b[0x86 - 0x6b];
+  u8 b86[4];
+  u8 pad8a;
+  u8 b8b;
+  u8 b8c;
+  u8 b8d;
+  u8 pad8e[2];
+  u8 b90;
+};
+
+// STUB: LEGOBATMAN 0x00678280
+void Puzzle_InitShadow(PUZZLE *puzzle) {
+  PuzzleView *v = (PuzzleView *)puzzle;
+  char order[10] = {0, 1, 2, 3, 4, 5, 6, 7, 8, -1};
+  char n = 9;
+  NewTerrPlatformsOff();
+  f32 h = GameShadow(0, &v->v34, g_unk009ca98c, -1);
+  v->v34.y = h;
+  if (h != g_unk00851338) {
+    v->v34.y = h + g_unk00851370;
+    FindAnglesZX(&ShadNorm, &v->s5e, &v->s60);
+  }
+  *(u16 *)((u8 *)puzzle + 0x54) &= 0x3fdb;
+  switch ((*(u16 *)((u8 *)puzzle + 0x54) >> 6) & 0xf) {
+  case 1:
+    v->f50 = g_unk00968a78;
+    *(u16 *)((u8 *)puzzle + 0x54) =
+        (*(u16 *)((u8 *)puzzle + 0x54) & 0xd3ff) | 0x1000;
+    v->b8c = 1;
+    v->b8d = 1;
+    v->b8b = 0xff;
+    g_unk00ad2a70 = 0;
+    for (i32 i = 0; i < 9; i++)
+      v->b62[i] = i;
+    *(u16 *)((u8 *)puzzle + 0x54) |= 0x20;
+    v->b8c = 1;
+    v->b8d = 1;
+    v->b90 = 0;
+    *(i32 *)&v->b86[0] = -1;
+    for (i32 i = 0; i < 4; i++) {
+      i32 k = (char)(qrand() % (0xffff / n + 1));
+      v->b86[i] = order[k];
+      if (k < n)
+        memcpy(&order[k], &order[k + 1], n - k);
+      n--;
+    }
+    v->s56 = 0;
+  }
+}
 
 // STUB: LEGOBATMAN 0x006784c0
 // The b6 |= insert keeps the char in dx (orig ax); all else matches.
@@ -265,3 +340,6 @@ ADDGIZMOTYPE *Puzzle_RegisterGizmo(i32 type_id) {
   puzzle_gizmotype_id = type_id;
   return &addtype;
 }
+
+// FUNCTION: LEGOBATMAN 0x00678b90
+void Unk_00678b90(void) {}

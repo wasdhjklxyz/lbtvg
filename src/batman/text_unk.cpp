@@ -136,6 +136,116 @@ i32 PcInputCommandAllowed(i32 port, i32 command) {
   }
   return 1;
 }
+extern "C" char __ImageBase;
+extern "C" void *NuMemAllocFn(int size, const char *file, int line);
+extern "C" void NuFileSetAppDirectory(char *path);
+extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...);
+extern "C" int NuRegionGet(void);
+extern "C" void InitPadDescriptors(const u16 *first, const u16 *second,
+                                   const u16 *third, const u16 *fourth,
+                                   const i8 *order);
+void InitGameBeforeConfig(void);
+void InitPanel(u8 widescreen);
+void Unk_006f11e0(f32 a, f32 b, i32 c);
+void NuTimeBarInit(void);
+struct NUCAMERA;
+extern "C" NUCAMERA *NuCameraCreate();
+i32 NuTimeBarCreateSet(i32 *colours);
+struct OPTIONSSAVE_s;
+f32 SetSfxVolumeFromOptions0059f430(OPTIONSSAVE_s *options);
+f32 SetMusicVolumeFromOptions0059f3c0(OPTIONSSAVE_s *options);
+void saveloadInit(VARIPTR *buffer, VARIPTR end, i32 size, const char *product,
+                  const char *icon, const char *title, i32 flags);
+
+extern i32 g_unk0093547c;
+extern VARIPTR g_unk00a958a0;
+extern VARIPTR g_unk00a958a8;
+extern VARIPTR g_unk00a9589c;
+extern VARIPTR g_unk00a958d8;
+extern char g_unk009be490[];
+extern i32 *g_unk00a96384;
+extern i32 g_unk00a97b88[];
+extern char g_unk008511c0[];
+extern i32 g_unk009be48c;
+extern i32 g_unk00a28b4c;
+extern i32 g_unk00a96070;
+extern i32 g_unk009be594;
+extern i32 g_unk0093546c;
+extern i32 g_unk009be5a0;
+extern i32 g_unk009be59c;
+extern i32 g_unk0093555c;
+extern i32 g_unk0094c070;
+extern i32 g_unk009d0efc;
+extern char *g_unk009c59cc;
+extern i32 g_unk0094c080;
+extern i32 g_unk0094c084;
+extern char g_unk0094c088;
+extern u8 g_unk0094c08c;
+extern char *g_unk00940ef4;
+extern char g_unk00940ef8[];
+extern char g_unk009cabdc[];
+extern NUCAMERA *g_unk00a96128;
+extern i32 g_unk00a95fe8;
+extern i32 g_unk00a95fb4;
+extern i32 g_unk00a95fb8;
+extern i32 g_unk00a95fbc;
+
+// STUB: LEGOBATMAN 0x00408900
+extern "C" void InitOnce(i32 argc, char **argv) {
+  g_unk00a958a0.void_ptr = NuMemAllocFn(g_unk0093547c, ".\\pcbatman.cpp", 0x66);
+  g_unk00a958d8.addr = g_unk00a958a0.addr + (u32)g_unk0093547c;
+  g_unk00a9589c = g_unk00a958a0;
+  InitGameBeforeConfig();
+  NuFileSetAppDirectory(g_unk009be490);
+  NuFileSetAppDirectory(g_unk009be490);
+  Unk_006f11e0(1.0f, 0.5f, 0);
+  g_unk00a96384 = g_unk00a97b88;
+  i16 first[] = {0x1e, 0x20, 0x11, 0x1f, -1,   -1,   -1,   -1, -1,
+                 -1,   0x1d, 0x39, 0x25, 0x24, 0x16, 0x23, -1, -1,
+                 -1,   0x1c, -1,   -1,   -1,   -1,   -1};
+  i16 third[] = {0xcb, 0xcd, 0xc8, 0xd0, -1,   -1,   -1,   -1, -1,
+                 -1,   0x9d, 0x52, 0x51, 0x50, 0x4c, 0x4f, -1, -1,
+                 -1,   0x9c, -1,   -1,   -1,   -1,   -1};
+  i8 order[] = {0,  1, 2, 3, 12, 13, 14, 15, 16, 18,
+                23, 4, 5, 6, 7,  8,  10, 11, 9,  -1};
+  InitPadDescriptors((const u16 *)first, NULL, (const u16 *)third, NULL, order);
+
+  NuInitHardware(&g_unk00a958a0, &g_unk00a958d8, 4, g_unk009be59c, 0x18,
+                 &g_unk0093555c, 7, 6, g_unk0093546c, 7, g_unk009be5a0, 0x19,
+                 "game.dat", 8, &__ImageBase, 0x12, g_unk00a96070 ? 8 : 0, 0x21,
+                 0x200, g_unk00a96070 ? 0x100 : 0xe0, 0x1a, 0x602, 0x15, 1, 5,
+                 &g_unk009be594, g_unk00a28b4c ? 0x1c : 0xa, 0, 0x640, 0, 0,
+                 0xb, 5, 0x1fff, 0xe, g_unk00a96384, 0xf, g_unk00a96384 + 1,
+                 0x2e, g_unk008511c0, 0x2d, g_unk008511c0, 0x2f,
+                 "Warner Bros Interactive Entertainment\\LEGOBatman", 0x30,
+                 "Warner Bros. Interactive Entertainment", 0x31, "LEGO Batman",
+                 0x35, g_unk009be48c, 0x33, 0, 0x48, 1, 0x49, 1, 0x4b, 1, 0x4d,
+                 1, 0x5b, 8, 0x54, 1, 0x5c, 0x65, 0);
+
+  if (NuRegionGet() != 2) {
+    g_unk00a96070 = 1;
+  }
+  i32 m = g_unk0094c070;
+  if (m == 3) {
+    m = g_unk009d0efc;
+  }
+  *(u8 *)(g_unk009c59cc + 0x10) = (m != 0);
+  NuTimeBarInit();
+  g_unk00a96128 = NuCameraCreate();
+  InitPanel(*(u8 *)(g_unk009c59cc + 0x10));
+  g_unk00a95fe8 = NuTimeBarCreateSet(NULL);
+  g_unk00a95fb4 = NuTimeBarCreateSet(NULL);
+  g_unk00a95fb8 = NuTimeBarCreateSet(NULL);
+  g_unk00a95fbc = NuTimeBarCreateSet(NULL);
+  *(u8 *)(g_unk009c59cc + 8) = g_unk0094c080;
+  *(u8 *)(g_unk009c59cc + 9) = g_unk0094c084;
+  *(u8 *)(g_unk009c59cc + 0xa) = g_unk0094c088;
+  *(u8 *)(g_unk009c59cc + 0xb) = (g_unk0094c08c != 0);
+  SetSfxVolumeFromOptions0059f430((OPTIONSSAVE_s *)(g_unk009c59cc + 4));
+  SetMusicVolumeFromOptions0059f3c0((OPTIONSSAVE_s *)(g_unk009c59cc + 4));
+  saveloadInit(&g_unk00a958a0, g_unk00a958a8, 0x7e18, g_unk009cabdc,
+               g_unk00940ef4, g_unk00940ef8, 4);
+}
 
 // FUNCTION: LEGOBATMAN 0x00408e60
 i32 Text_ExpandButtonString(char *input, char *output) {
@@ -168,6 +278,43 @@ i32 Text_ExpandButtonString(char *input, char *output) {
     return 1;
   }
   return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x004090b0
+void TextNoOp(void) {}
+
+extern i32 Text_Language;
+extern i32 g_unk0095f728;
+extern i32 g_unk0095f72c;
+extern i32 g_unk0095f730;
+extern i32 g_unk0095f734;
+extern i32 g_unk0095f750;
+extern i32 g_unk0095f778;
+extern i32 g_unk0095f77c;
+
+// FUNCTION: LEGOBATMAN 0x004090c0
+void FUN_004090c0(void) {
+  g_unk0095f728 = 0x40;
+  g_unk0095f72c = 0x80;
+  g_unk0095f730 = 0x20;
+  g_unk0095f734 = 0x10;
+  g_unk0095f750 = 0x840;
+  g_unk0095f77c = 0x120;
+  g_unk0095f778 = 0x20;
+  if (Text_Language != 0) {
+    g_unk0095f778 = 0x40;
+  }
+}
+
+extern f32 DAT_00a97cb0, DAT_00a97cb4, DAT_00a97cb8, DAT_00a97cd8, DAT_00a97cdc;
+extern i32 DAT_00a97cbc;
+void FUN_006f0220(f32 a, f32 b, i32 c, i32 d, i32 e, i32 f, f32 g, f32 h,
+                  f32 i);
+
+// FUNCTION: LEGOBATMAN 0x00409140
+void FUN_00409140(void) {
+  FUN_006f0220(DAT_00a97cb0, DAT_00a97cb4, DAT_00a97cbc, 0, 0, 1, DAT_00a97cb8,
+               DAT_00a97cd8, DAT_00a97cdc);
 }
 
 // FUNCTION: LEGOBATMAN 0x004f9a60
@@ -207,6 +354,9 @@ void Text_LoadAndFixUpStrings(unsigned char *filename, unsigned char **buffer,
 int NuRegionGet(void);
 void MenuLoadTechnicalStrings(char *filepath, char *language, variptr_u *buf,
                               variptr_u buf_end);
+
+// FUNCTION: LEGOBATMAN 0x004f9aa0
+void Text_Nop() {}
 
 // from saga legoapi/menus/core/text.cpp
 // FUNCTION: LEGOBATMAN 0x004f9ab0
@@ -248,10 +398,9 @@ VUFNT *Text_IsFontLoaded(void) { return app_fnt; }
 // close: register allocation only; orig aligns into eax and copies to esi
 // for the table pointer, this aligns straight into esi.
 void Text_InitStringTable(i32 count, variptr_u *buf, variptr_u *) {
-  u32 addr = (buf->addr + 3) & ~3;
   u32 table_size = (count + 1) * sizeof(char *);
-  char **tab = (char **)addr;
-  buf->addr = (addr + table_size + 3) & ~3;
+  char **tab = (char **)((buf->addr + 3) & ~3);
+  buf->addr = ((u32)tab + table_size + 3) & ~3;
   TTab_Original = tab;
   memset(tab, 0, table_size);
   tab[0] = Text_ErrString;
@@ -275,6 +424,55 @@ i32 Text_GetMaxOverallStrings(void) { return Text_MaxStrings_Overall; }
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00408700
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+// STUB: LEGOBATMAN 0x0059dea0
+void Text_ExpandButtons(char *src, char *dst) {
+  char button[0x40];
+  char name[0xf0];
+  char *p;
+  i32 n;
+  i32 len;
+  *dst = 0;
+  while (*src) {
+    if (*src == '[') {
+      n = 1;
+      p = src + 1;
+      name[0] = '[';
+      while (*p && *p != ']') {
+        name[n] = *p;
+        p++;
+        n++;
+      }
+      if (src[n]) {
+        name[n] = ']';
+        name[n + 1] = 0;
+        len = NuStrLen(name);
+        if (len > 0 && Text_ExpandButtonString(name, button)) {
+          char *b = button;
+          while (*b) {
+            *dst = *b;
+            dst[1] = 0;
+            dst++;
+            b++;
+          }
+          NuStrCat(dst, button);
+          src += len;
+          continue;
+        }
+      }
+      *dst = *src;
+      dst[1] = 0;
+      dst++;
+      src = p;
+    } else {
+      *dst = *src;
+      dst[1] = 0;
+      dst++;
+      src++;
+    }
+  }
+  *dst = 0;
+}
 
 // from saga-pc legoapi/text.cpp
 // FUNCTION: LEGOBATMAN 0x0059dfc0
@@ -400,6 +598,53 @@ void TextCrawl_Init(TEXTCRAWL *crawl, i32 id, i32 reset) {
   NuMtxTranslate(&TextCrawlMatrix, &TextCrawlOffset);
   if (reset != 0) {
     TextCrawlTime = 0.0f;
+  }
+}
+
+struct TextResetView {
+  char pad0[0x53ac];
+  i32 enabled;
+};
+extern i32 g_unk00ad7434;
+extern f32 g_unk0095ebcc, g_unk0095ebd0, g_unk0099efe4, g_unk0099efe8;
+extern i32 g_unk0099f070, g_unk0099f074, g_unk0099f078;
+void SetUnk00ad7448(i32 v);
+
+struct TextFontView {
+  char pad0[0x53ac];
+  VUFNT *font;
+};
+extern f32 g_unk0095ebd4, g_unk0095ebd8;
+void NuQFntSet(VUFNT *font);
+
+// FUNCTION: LEGOBATMAN 0x0059ee70
+i32 Text_SelectFont(TextFontView *t) {
+  if (t->font) {
+    NuQFntSet(t->font);
+    SetUnk00ad7448((i32)t->font);
+    NuQFntSetSpaceWidth(t->font, 24.0f);
+    g_unk0095ebcc = g_unk0099efe4;
+    g_unk0095ebd0 = g_unk0099efe8;
+    g_unk0099f070 = 0xff;
+    g_unk0099f074 = 0xff;
+    g_unk0099f078 = 0xff;
+    g_unk0099efe4 = g_unk0099efe4 * g_unk0095ebd4;
+    g_unk0099efe8 = g_unk0099efe8 * g_unk0095ebd8;
+    return 1;
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x0059ef00
+void TextResetState_0059ef00(TextResetView *view) {
+  if (view->enabled != 0) {
+    SetUnk00ad7448(g_unk00ad7434);
+    SetQFont2D();
+    g_unk0099efe4 = g_unk0095ebcc;
+    g_unk0099f070 = -1;
+    g_unk0099efe8 = g_unk0095ebd0;
+    g_unk0099f074 = -1;
+    g_unk0099f078 = -1;
   }
 }
 

@@ -164,6 +164,9 @@ void NuDeferredFilterGen::resetAll() {
   deferred_geometry_count = 0;
 }
 
+// STUB: LEGOBATMAN 0x007082f0
+void FUN_007082f0() {}
+
 // FUNCTION: LEGOBATMAN 0x007089c0
 void NuDeferredFilterGen::template_blurLuminanceMap() {
   Unk00530ca0(0x16, 1);
@@ -174,4 +177,110 @@ void NuDeferredFilterGen::template_blurLuminanceMap() {
   NuPostFilter::copy(tex18, 0, i14, 0, g_unk029f3e2c, 0);
   NuPostFilter::blur7x7(tex18, 0, tex18, 1, 2, program - 1, true, 1.0f,
                         g_unk029f3e48);
+}
+
+i32 NuFileWrite(i32 file, void *data, i32 size);
+i32 NuFileWriteInt(i32 file, i32 value);
+i32 NuFilePos(i32 file);
+extern i32 g_unk029e6518;
+extern i32 g_unk029f18a0[];
+
+struct PCEffectTexView;
+void PCGraphicsBindEffectTexture(PCEffectTexView *texture, u32 stage);
+struct DeferredItem {
+  i32 pad0;
+  char flag;
+};
+void FUN_00706d40(DeferredItem *item, i32 a, i32 b, i32 c);
+struct DeferredItemList {
+  char pad0[0x4c];
+  DeferredItem **items;
+  i32 count;
+  void FUN_00708c80(i32 a, i32 b, i32 c);
+};
+
+// FUNCTION: LEGOBATMAN 0x00708c80
+void DeferredItemList::FUN_00708c80(i32 a, i32 b, i32 c) {
+  for (i32 i = 0; i != 8; i++) {
+    PCGraphicsBindEffectTexture(0, i);
+  }
+  for (i32 i = 0; i != count; i++) {
+    DeferredItem *item = items[i];
+    if (item->flag != 0) {
+      FUN_00706d40(item, a, b, c);
+    }
+  }
+}
+
+// STUB: LEGOBATMAN 0x00708d00
+i32 NuFileWriteBlockHeader(i32 file, void *data, void *data2) {
+  NuFileWrite(file, data, 4);
+  g_unk029f18a0[g_unk029e6518] = NuFilePos(file);
+  g_unk029e6518++;
+  NuFileWriteInt(file, 0);
+  if (data2 != 0) {
+    NuFileWrite(file, data2, 4);
+  }
+  return g_unk029e6518 - 1;
+}
+
+__int64 NuFileSeek(i32 file, __int64 offset, i32 whence);
+
+// STUB: LEGOBATMAN 0x00708dc0
+static void NuFileEndBlock(i32 file) {
+  i32 start = g_unk029f18a0[g_unk029e6518];
+  g_unk029e6518--;
+  i32 end = NuFilePos(file);
+  NuFileSeek(file, start, 0);
+  NuFileWriteInt(file, end - start - 4);
+  NuFileSeek(file, end, 0);
+}
+
+u32 NuFileWriteUnsignedInt(i32 file, u32 value);
+i32 NuFileWriteUnsignedShort(i32 file, u16 value);
+
+struct Unk708e10Data {
+  u32 a, b, c;
+  u16 d, e;
+  u32 f, g, h, i, j, k;
+};
+
+// STUB: LEGOBATMAN 0x00708e10
+static void Unk_WriteHeader(Unk708e10Data *s, i32 file) {
+  NuFileWriteUnsignedInt(file, s->a);
+  NuFileWriteUnsignedInt(file, s->b);
+  NuFileWriteUnsignedInt(file, s->c);
+  NuFileWriteUnsignedShort(file, s->d);
+  NuFileWriteUnsignedShort(file, s->e);
+  NuFileWriteUnsignedInt(file, s->f);
+  NuFileWriteUnsignedInt(file, s->g);
+  NuFileWriteUnsignedInt(file, s->h);
+  NuFileWriteUnsignedInt(file, s->i);
+  NuFileWriteUnsignedInt(file, s->j);
+  NuFileWriteUnsignedInt(file, s->k);
+}
+
+i32 NuFileWriteShort(i32 file, i16 value);
+struct Unk708f60Data {
+  i32 i[12];
+  u16 s[4];
+};
+// STUB: LEGOBATMAN 0x00708f60
+static void Unk_WriteBody(Unk708f60Data *d, i32 file) {
+  NuFileWriteInt(file, d->i[0]);
+  NuFileWriteInt(file, d->i[1]);
+  NuFileWriteInt(file, d->i[2]);
+  NuFileWriteInt(file, d->i[3]);
+  NuFileWriteInt(file, d->i[4]);
+  NuFileWriteInt(file, d->i[5]);
+  NuFileWriteInt(file, d->i[6]);
+  NuFileWriteInt(file, d->i[7]);
+  NuFileWriteInt(file, d->i[8]);
+  NuFileWriteInt(file, d->i[9]);
+  NuFileWriteInt(file, d->i[10]);
+  NuFileWriteInt(file, d->i[11]);
+  NuFileWriteShort(file, d->s[0]);
+  NuFileWriteShort(file, d->s[1]);
+  NuFileWriteShort(file, d->s[2]);
+  NuFileWriteShort(file, d->s[3]);
 }

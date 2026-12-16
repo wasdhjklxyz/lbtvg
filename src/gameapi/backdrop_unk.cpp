@@ -190,3 +190,59 @@ void Backdrop_deletedist(NUFPAR *parser) {
 void Unk_InlineUser_backdrop_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
+
+// FUNCTION: LEGOBATMAN 0x00658200
+i32 Backdrop_platformList(NUFPAR *parser) {
+  i32 n = 0;
+  while (NuFParGetWord(parser) != 0) {
+    n++;
+    if (NuStrICmp(parser->word_buf, "PC") == 0) {
+      return 1;
+    }
+  }
+  return n == 0;
+}
+
+struct NULISTLNK;
+struct NULISTHDR;
+extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
+
+// STUB: LEGOBATMAN 0x00658490
+void Backdrop_initLists(u8 *obj) {
+  if (obj != 0) {
+    NULISTHDR *list = (NULISTHDR *)(obj + 0x3160);
+    ((void **)list)[0] = 0;
+    ((void **)list)[1] = 0;
+    u8 *p = obj;
+    i32 i = 0x20;
+    do {
+      NuListAppend(list, (NULISTLNK *)p);
+      p += 0x50;
+      i--;
+    } while (i != 0);
+    i += 8;
+    i32 *q = (i32 *)(obj + 0xeb0);
+    do {
+      q[0] = 0;
+      q[1] = 0;
+      q = (i32 *)((u8 *)q + 0x4ec);
+      i--;
+    } while (i != 0);
+  }
+}
+
+extern "C" NULISTLNK *NuListGetHead(NULISTHDR *list);
+extern "C" NULISTLNK *NuListGetNext(NULISTHDR *list, NULISTLNK *node);
+extern "C" i32 NuSpecialDrawAt(void *sp, void *mtx);
+
+// FUNCTION: LEGOBATMAN 0x00658dc0
+void Unk00658dc0(u8 *obj) {
+  if (obj) {
+    for (i32 i = 0; i < *(i32 *)(obj + 0x3168); i++) {
+      NULISTHDR *list = (NULISTHDR *)(obj + 0xeb0 + i * 0x4ec);
+      for (NULISTLNK *n = NuListGetHead(list); n; n = NuListGetNext(list, n)) {
+        NuSpecialDrawAt(*(void **)((u8 *)n + 8), (u8 *)n + 0x10);
+      }
+    }
+  }
+}

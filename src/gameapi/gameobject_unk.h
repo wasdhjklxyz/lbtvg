@@ -160,10 +160,12 @@ struct GameObject_s {
     u8 b1fc; // 0x1fc low byte; bit 7 = active player (PlayerIdToGameObj)
   };
   u8 pad3[0x21c - 0x200];
-  f32 f21c; // 0x21c, AddGameObject: 2000000
-  f32 f220; // 0x220, AddGameObject: 2000000
-  f32 f224; // 0x224, AddGameObject: 2000000
-  u8 pad228[0x246 - 0x228];
+  f32 f21c;                          // 0x21c, AddGameObject: 2000000
+  f32 f220;                          // 0x220, AddGameObject: 2000000
+  f32 f224;                          // 0x224, AddGameObject: 2000000
+  f32 velocity_magnitude;            // 0x228, APIObjectVelocities
+  f32 horizontal_velocity_magnitude; // 0x22c, APIObjectVelocities
+  u8 pad230[0x246 - 0x230];
   u16 u246; // 0x246, MovingBackwards: facing compared with pad input
   u8 pad248[0x24a - 0x248];
   i16 supporting_platform_id; // 0x24a, UpdateLastSafePosition (saga name)

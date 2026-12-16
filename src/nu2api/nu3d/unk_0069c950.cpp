@@ -46,6 +46,27 @@ void NuShaderObjectBaseInit(NUSHADEROBJECTBASE *shader, const u32 *key,
   shader->field0 = index;
 }
 
+struct ShaderObjView0069c9f0 {
+  i32 a;
+  i32 b;
+  union {
+    i32 d;
+    struct {
+      u16 lo;
+      u16 hi;
+    } w;
+  } c;
+};
+
+// FUNCTION: LEGOBATMAN 0x0069c9f0
+void NuShaderObjectBaseReset(ShaderObjView0069c9f0 *s) {
+  s->c.d = 0;
+  s->c.w.hi = 0;
+  s->c.w.lo = 0;
+  s->b = 0;
+  s->a = -1;
+}
+
 // from saga-pc nu2api/nushaderobjectbase.cpp
 // FUNCTION: LEGOBATMAN 0x0069ca10
 extern "C" void NuShaderObjectBaseSetWaterSpeed(f32 speed) {

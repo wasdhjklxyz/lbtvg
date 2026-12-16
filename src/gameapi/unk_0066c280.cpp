@@ -82,6 +82,51 @@ void EdFileReadNuVec(nuvec_s *v);
 u16 EdFileReadUnsignedShort();
 int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 a);
 
+extern f32 g_unk00851344;
+f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+
+static inline f32 TeleMin(f32 a, f32 b) {
+  if (a <= b) {
+    return a;
+  }
+  return b;
+}
+
+// STUB: LEGOBATMAN 0x0066c2c0
+TELEPORT *Teleport_FindNearest(char *world, nuvec_s *pos, f32 *out_dist,
+                               nuvec_s *out_pos) {
+  f32 best = g_unk00851344;
+  TELEPORT *found = NULL;
+  TELEPORT *t = *(TELEPORT **)(world + 0x4790);
+  i32 i;
+  for (i = 0; i < *(i32 *)(world + 0x4794); i++) {
+    f32 d1 = NuVecDistSqr(pos, &t->v70, 0);
+    f32 d2 = NuVecDistSqr(pos, &t->v7c, 0);
+    if (d1 > d2) {
+      d1 = d2;
+    }
+    f32 d = d1;
+    if (d < best) {
+      best = d;
+      found = t;
+    }
+    t++;
+  }
+  if (out_dist) {
+    *out_dist = best;
+  }
+  if (out_pos && found) {
+    f32 a = NuVecDistSqr(pos, &found->v70, 0);
+    f32 b = NuVecDistSqr(pos, &found->v7c, 0);
+    if (a <= b) {
+      *out_pos = found->v70;
+    } else {
+      *out_pos = found->v7c;
+    }
+  }
+  return found;
+}
+
 // STUB: LEGOBATMAN 0x0066c3e0
 // register rotation from the second EdFileRead on (orig movsx eax, ours ecx).
 i32 Teleports_Load(void *world_ptr, void *unused) {
@@ -185,6 +230,172 @@ void Teleports_StoreProgress(void *world_ptr, void *unused,
         progress->visible[word] &= ~bit;
       if (!teleport->enabled)
         progress->enabled[word] &= ~bit;
+    }
+  }
+}
+
+extern WORLDINFO_s *WORLD;
+
+struct TeleportE8 {
+  char pad0[0xe8];
+  i32 f_e8;
+  char pad1[0x178 - 0xec];
+};
+
+struct Obj0066ce30Inner {
+  char pad0[0xae];
+  u8 fae;
+};
+struct Obj0066ce30 {
+  char pad0[0x9bc];
+  Obj0066ce30Inner *p9bc;
+  char pad1[0x9da - 0x9c0];
+  u8 f9da;
+  char pad2[0x9e4 - 0x9db];
+  u32 f9e4;
+};
+
+// STUB: LEGOBATMAN 0x0066ce30
+static void FUN_0066ce30(Obj0066ce30 *o, i32 *a, i32 *b) {
+  if (o->p9bc->fae & 4) {
+    if (o->f9e4 & 0x400) {
+      *a = 0;
+      *b = 3;
+    } else {
+      *a = 3;
+      *b = 0;
+    }
+  } else if (o->f9e4 & 0x400) {
+    if (o->f9da > 0) {
+      *a = 2;
+      *b = 3;
+    } else {
+      *a = 0;
+      *b = 1;
+    }
+  } else {
+    if (o->f9da > 0) {
+      *a = 1;
+      *b = 0;
+    } else {
+      *a = 3;
+      *b = 2;
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0066cf70
+void Teleports_ClearE8(WORLDINFO_s *world) {
+  TeleportE8 *t = (TeleportE8 *)world->teleports;
+  if (t != NULL) {
+    for (i32 i = 0; i < WORLD->teleport_count; i++, t++) {
+      t->f_e8 = 0;
+    }
+  }
+}
+
+struct TpSpecial {
+  char d[0xc];
+};
+struct TpView {
+  u8 flags;
+  char pad1[0x1c - 1];
+  TpSpecial sp[2];
+  u16 rot[4];
+  numtx_s mtx[2];
+  char padbc[0xc4 - 0xbc];
+  f32 blend;
+  char pad_end[0x178 - 0xc8];
+};
+struct TpWorld {
+  char pad0[0x4790];
+  char *tps;
+  i32 count;
+};
+struct TpObj {
+  char pad0[0x1648 * 0 + 0x1c];
+  u8 f;
+};
+extern i32 g_unk00960544;
+extern i32 g_unk009cabf4;
+extern f32 FRAMETIME;
+extern i32 HIGHGAMEOBJECT;
+extern char *GAMEOBJECTS_unk;
+extern "C++" u16 SeekRot(u16 cur, u16 tgt, f32 rate);
+extern f32 SeekLinearF(f32 cur, f32 tgt, f32 step);
+extern i32 NuSpecialExistsFn(void *sp);
+extern numtx_s *NuSpecialGetDrawMtx(void *sp);
+extern void NuMtxPreRotateX(numtx_s *m, i32 a);
+
+// STUB: LEGOBATMAN 0x0066cfc0
+void FUN_0066cfc0(TpWorld *w) {
+  TpView *t;
+  i32 i;
+  if (!w->tps)
+    return;
+  t = (TpView *)((char *)w->tps + 0xb0);
+  for (i = 0; i < WORLD->teleport_count; i++, t++) {
+    TpSpecial *sp = t->sp;
+    u16 *r = t->rot;
+    numtx_s *m = t->mtx;
+    i32 j;
+    for (j = 2; j != 0; j--) {
+      *r = SeekRot(r[0], r[2], 5.0f);
+      if (NuSpecialExistsFn(sp)) {
+        *m = *NuSpecialGetDrawMtx(sp);
+        NuMtxPreRotateX(m, *r);
+      }
+      sp++;
+      r++;
+      m++;
+    }
+    if (g_unk00960544 != -1 && (t->flags & 4)) {
+      i32 k;
+      for (k = 0; k < HIGHGAMEOBJECT; k++) {
+        char *o = GAMEOBJECTS_unk + k * 0x1648;
+        if ((o[0x1fc] & 1) && o[0x9db] == g_unk00960544)
+          break;
+      }
+      if (k == HIGHGAMEOBJECT)
+        t->flags &= ~4;
+    }
+    f32 target;
+    if (g_unk009cabf4)
+      target = 1.0f;
+    else if ((t->flags & 1) && (t->flags & 2) && !(t->flags & 4))
+      target = 1.0f;
+    else
+      target = 0.0f;
+    if (t->blend != target)
+      t->blend = SeekLinearF(t->blend, target, (f32)(FRAMETIME * 4.0));
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0066d180
+void Unk_0066d180(void) {}
+
+extern i32 g_unk00960544;
+
+struct ClearFlagInner {
+  char pad0[0xb0];
+  u8 low : 2;
+  u8 bit2 : 1;
+};
+
+struct ClearFlagObj {
+  char pad0[0x9bc];
+  ClearFlagInner *inner;
+  char pad1[0x9db - 0x9c0];
+  char id;
+};
+
+// STUB: LEGOBATMAN 0x0066d9c0
+void ClearInnerFlag4(ClearFlagObj *o) {
+  if (g_unk00960544 != -1 && o->id == g_unk00960544) {
+    ClearFlagInner *in = o->inner;
+    if (in && in->bit2) {
+      ClearFlagInner *q = in;
+      q->bit2 = 0;
     }
   }
 }

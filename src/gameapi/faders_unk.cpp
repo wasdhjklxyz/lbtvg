@@ -89,3 +89,69 @@ void Faders_Configure(WORLDINFO_s *world, char *config) {
 void Unk_InlineUser_faders_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
+
+struct Unk00655990Obj {
+  char pad0[0x51a8];
+  char *specials;
+  i32 count;
+};
+extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
+
+// FUNCTION: LEGOBATMAN 0x00655990
+void HideAllFaderSpecials(Unk00655990Obj *obj) {
+  if (obj->specials != 0) {
+    for (i32 i = 0; i < obj->count; i++) {
+      NuSpecialSetVisibility(obj->specials + i * 0x28, 0);
+    }
+  }
+}
+
+struct Unk006559e0Cam {
+  u8 pad0[0x30];
+  nuvec_s pos;
+};
+extern Unk006559e0Cam *pNuCam;
+i32 NuSpecialExistsFn(nuhspecial_s *sp);
+numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
+f32 NuSpecialGetAnimPos(nuhspecial_s *sp);
+f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
+i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
+
+// STUB: LEGOBATMAN 0x006559e0
+void DrawFaders(WORLDINFO_s *world) {
+  FADER_s *fader = world->faders;
+  i32 i;
+  if (fader == NULL) {
+    return;
+  }
+  for (i = 0; i < world->fader_count; ++i, ++fader) {
+    nuhspecial_s *sp;
+    if (NuSpecialExistsFn(&fader->draw_at) != 0) {
+      sp = &fader->draw_at;
+    } else {
+      sp = &fader->special;
+    }
+    numtx_s matrix = *NuSpecialGetDrawMtx(sp);
+    f32 alpha;
+    if (NuSpecialExistsFn(&fader->while_animating) != 0) {
+      alpha = 1.0f - NuSpecialGetAnimPos(&fader->while_animating);
+      if (fader->flags & 1) {
+        alpha = 1.0f - alpha;
+      }
+    } else {
+      f32 distance =
+          NuVecDist((nuvec_s *)((u8 *)&matrix + 0x30), &pNuCam->pos, NULL);
+      if (distance < 0.5f) {
+        continue;
+      }
+      if (distance < 2.0f) {
+        alpha = (f32)((distance - 0.5) / 1.5);
+      } else {
+        alpha = 1.0f;
+      }
+    }
+    if (alpha > 0.0f) {
+      NuSpecialDrawAtAlpha(&fader->special, &matrix, alpha);
+    }
+  }
+}

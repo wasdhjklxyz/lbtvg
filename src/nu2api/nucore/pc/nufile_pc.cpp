@@ -297,6 +297,49 @@ struct nuthread_s {
 // GLOBAL: LEGOBATMAN 0x00b03be0
 extern nuthread_s g_nuThreads[];
 
+// GLOBAL: LEGOBATMAN 0x00b05920
+extern u8 g_nuThreadUsed[16];
+
+static inline i32 NuThreadFindFree(void) {
+  i32 i = 0;
+  do {
+    if (g_nuThreadUsed[i] == 0)
+      return i;
+    i++;
+  } while (i < 16);
+  return -1;
+}
+
+// FUNCTION: LEGOBATMAN 0x006e3a20
+i32 NuThreadCreate(LPTHREAD_START_ROUTINE func, void *param, i32 priority) {
+  i32 i = NuThreadFindFree();
+  if (i == -1)
+    return -1;
+  g_nuThreads[i].signal = CreateSemaphoreA(NULL, 0, 8, NULL);
+  g_nuThreads[i].thread = CreateThread(NULL, 4, func, param, 0, NULL);
+  HANDLE h = g_nuThreads[i].thread;
+  switch (priority) {
+  case -2:
+    SetThreadPriority(h, THREAD_PRIORITY_LOWEST);
+    break;
+  case -1:
+    SetThreadPriority(h, THREAD_PRIORITY_BELOW_NORMAL);
+    break;
+  case 0:
+    SetThreadPriority(h, THREAD_PRIORITY_NORMAL);
+    break;
+  case 1:
+    SetThreadPriority(h, THREAD_PRIORITY_ABOVE_NORMAL);
+    break;
+  case 2:
+    SetThreadPriority(h, THREAD_PRIORITY_HIGHEST);
+    break;
+  }
+  ResumeThread(g_nuThreads[i].thread);
+  g_nuThreadUsed[i] = 1;
+  return i;
+}
+
 // FUNCTION: LEGOBATMAN 0x006e3ad0
 void NuThreadSignalSend(i32 thread) {
   ReleaseSemaphore(g_nuThreads[thread].signal, 1, NULL);
@@ -379,3 +422,12 @@ void NetStatCounters::Clear() {
   values[2] = 0;
   values[3] = 0;
 }
+
+// FUNCTION: LEGOBATMAN 0x006e40c0
+void Unk_006e40c0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006e40d0
+void Unk_006e40d0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006e40e0
+void Unk_006e40e0(void) {}

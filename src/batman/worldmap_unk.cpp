@@ -108,9 +108,11 @@ public:
 
 float NuRandFloat(void);
 
+struct numtl_s;
 class DynamicMaterialManager {
 public:
   void *GetMaterial(char const *a, char const *b, int c);
+  static i32 IsDynamicMaterial(numtl_s *mtl);
 };
 
 // GLOBAL: LEGOBATMAN 0x00ad2af8
@@ -181,6 +183,9 @@ public:
   void UpdateOverallMode();
   i32 IsBeaconVisible(int index) const;
   void ToggleInteractive(int on, int instant); // WorldMapBase
+  WMLOCATION_s *GetLocation(const void *area);
+  void FUN_005c40b0(void *out, WMLOCATION_s *loc);
+  void RenderTrueHeroInfo(f32 dt);
 
   u8 pad004[0x10 - 4];
   char level_name[0x40]; // 0x010, WorldMapBase
@@ -196,7 +201,8 @@ public:
   u8 pad364[0x370 - 0x364];
   WMLOCATION_s locations[0x10]; // 0x370, 0x50 each (count unproven)
   i32 location_count;           // 0x870
-  u8 pad874[0x958 - 0x874];
+  u8 pad874[0x954 - 0x874];
+  void *area954;      // 0x954
   nugscn_s *scene958; // 0x958
   u8 pad95c[0x980 - 0x95c];
   WMBEACON_s *beacons;  // 0x980
@@ -236,6 +242,182 @@ VuVec VuVec::DividedBy(f32 s) const {
   r.y = y * inv;
   r.z = z * inv;
   return r;
+}
+
+struct ThisRet_00518560 {
+  ThisRet_00518560 *Self();
+};
+
+struct Field20_00518530 {
+  char pad0[0x20];
+  int field20;
+  bool Has20();
+};
+
+struct Depth_00518500 {
+  char pad0[0x22c];
+  f32 depth;
+  void StepDepth();
+};
+
+// STUB: LEGOBATMAN 0x00518500
+void Depth_00518500::StepDepth() { depth = (f32)(depth - 0.05); }
+
+// FUNCTION: LEGOBATMAN 0x00518530
+bool Field20_00518530::Has20() { return field20 != 0; }
+
+// FUNCTION: LEGOBATMAN 0x00518560
+ThisRet_00518560 *ThisRet_00518560::Self() { return this; }
+
+struct Field870_005185b0 {
+  char pad0[0x870];
+  int field870;
+  int Get870();
+};
+
+// FUNCTION: LEGOBATMAN 0x005185b0
+int Field870_005185b0::Get870() { return field870; }
+
+extern "C" f32 NuFsqrt(f32 f);
+extern VuVec g_unk00945ec0;
+
+struct Color_00518630 {
+  char pad0[0x890];
+  f32 r;
+  f32 g;
+  f32 b;
+  u32 Pack(u32 a);
+};
+
+// STUB: LEGOBATMAN 0x00518630
+u32 Color_00518630::Pack(u32 a) {
+  struct {
+    f32 r, g, b;
+  } c = {r, g, b};
+  return (((((u32)(i32)(c.b * 255.0) & 0xff) | ((a & 0xff) << 8)) << 8 |
+           ((u32)(i32)(c.g * 255.0) & 0xff))
+          << 8) |
+         ((u32)(i32)(c.r * 255.0) & 0xff);
+}
+
+f32 SeekValF(f32 current, f32 target, f32 rate);
+void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
+i32 GetMenuID();
+
+// STUB: LEGOBATMAN 0x00519f60
+void WorldMap::RenderTrueHeroInfo(f32 dt) {
+  VuVec pos;
+  f32 target;
+  WMLOCATION_s *loc = GetLocation(area954);
+  if ((i32)loc != i9b4) {
+    if (loc != 0) {
+      FUN_005c40b0(&pos, loc);
+      GameAudio_PlaySfx(0xbf, &pos, 0, 0);
+    } else if (loc9b0 != 0) {
+      FUN_005c40b0(&pos, loc9b0);
+      GameAudio_PlaySfx(0xc0, &pos, 0, 0);
+    }
+    i9b4 = (i32)loc;
+  }
+  loc9b0 = loc != 0 ? loc : loc9b0;
+  if (loc != 0 && GetMenuID() != 0x13) {
+    target = 1.0f;
+  } else {
+    target = 0.0f;
+  }
+  f9ac = SeekValF(f9ac, target, (f32)(dt * 500.0));
+  if (loc != 0) {
+    target = 0.3f;
+  } else {
+    target = 1.0f;
+  }
+  f9b8 = SeekValF(f9b8, target, (f32)(dt * 250.0));
+}
+
+// FUNCTION: LEGOBATMAN 0x0051a0e0
+VuVec FUN_0051a0e0(const VuVec &v, f32 s) {
+  VuVec r = g_unk00945ec0;
+  f32 q = v.y / v.x;
+  f32 t = 1.0f + q * q * s * s;
+  f32 u = t / (s * s);
+  f32 w = 1.0f / u;
+  r.x = NuFsqrt(w);
+  if (v.x < 0.0f) {
+    r.x = (f32)(r.x * -1.0);
+  }
+  r.y = r.x * q;
+  return r;
+}
+
+struct WMSquareMtl {
+  char pad0[0x54];
+  f32 r, g, b;
+};
+
+struct WMSquare {
+  char pad0[0x22c];
+  f32 depth;
+  char pad230[0x9d4 - 0x230];
+  WMSquareMtl *mtl9d4;
+  WMSquareMtl *mtl9d8;
+  WMSquareMtl *mtl9dc;
+  WMSquareMtl *mtl9e0;
+  void RenderSquare(const VuVec &pos, f32 size, u32 *color, WMSquareMtl *mtl,
+                    f32 depth);
+  void FUN_0051ad50(const VuVec &pos, i32 alt, f32 alpha);
+  void FUN_0051ab80(const VuVec &pos, i32 a, i32 b, f32 alpha);
+};
+
+extern const f64 g_unk00851438;
+extern const f64 g_unk00850fd8;
+extern f32 g_unk00945f28;
+
+// STUB: LEGOBATMAN 0x0051ab80
+void WMSquare::FUN_0051ab80(const VuVec &pos, i32 a, i32 b, f32 alpha) {
+  volatile u8 d;
+  volatile u8 al = (u8)(alpha * g_unk00851438);
+  i32 sel = (a != 0 || b != 0);
+  VuVec p = pos;
+  WMSquareMtl *mtl = sel ? mtl9d8 : mtl9d4;
+  if (mtl == 0)
+    return;
+  u8 bb = 0xff;
+  d = bb;
+  u8 g;
+  i32 dyn = DynamicMaterialManager::IsDynamicMaterial((numtl_s *)mtl);
+  u8 c;
+  if (!dyn) {
+    bb = (u8)(mtl->r * g_unk00850fd8);
+    g = (u8)(mtl->g * g_unk00850fd8);
+    c = (u8)(mtl->b * g_unk00850fd8);
+  } else {
+    c = d;
+    g = c;
+  }
+  u32 color = (((al << 8) | c) << 8 | g) << 8 | bb;
+  RenderSquare(p, g_unk00945f28, &color, mtl, depth);
+}
+
+// STUB: LEGOBATMAN 0x0051ad50
+void WMSquare::FUN_0051ad50(const VuVec &pos, i32 alt, f32 alpha) {
+  u8 a = (u8)(alpha * g_unk00851438);
+  VuVec p = pos;
+  WMSquareMtl *mtl = alt ? mtl9e0 : mtl9dc;
+  u8 b = 0xff;
+  volatile u8 d = b;
+  u8 g;
+  i32 dyn = DynamicMaterialManager::IsDynamicMaterial((numtl_s *)mtl);
+  u8 c;
+  if (mtl && !dyn) {
+    b = (u8)(mtl->r * g_unk00850fd8);
+    g = (u8)(mtl->g * g_unk00850fd8);
+    c = (u8)(mtl->b * g_unk00850fd8);
+  } else {
+    c = d;
+    g = c;
+  }
+  u32 color = (((a << 8) | c) << 8 | g) << 8 | b;
+  RenderSquare(p, g_unk00945f28, &color, mtl, depth);
 }
 
 // FUNCTION: LEGOBATMAN 0x0051b2b0

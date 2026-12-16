@@ -15,10 +15,8 @@ static f32 NuFabs(f32 f);
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x00614820
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-// FUNCTION: LEGOBATMAN 0x00616280
-static f32 NuFdiv(f32 a, f32 b);
-// FUNCTION: LEGOBATMAN 0x00616360
-static f32 NuCosApprox(i32 angle);
+
+#include "../nu2api/numath/nuplane.h"
 
 typedef struct DOORSPLINE_s {
   i16 length; // 0x00
@@ -31,25 +29,28 @@ typedef struct DOOR_s {
   char name[0x80];               // 0x00
   char camera_spline_name[0x20]; // 0x80
   DOORSPLINE_s *spline;          // 0xa0
-  u32 pada4[(0xd4 - 0xa4) / 4];
-  nuvec_s pos;                 // 0xd4
-  f32 radius;                  // 0xe0
-  nuvec_s normal;              // 0xe4
-  i16 level;                   // 0xf0
-  i16 level_f2;                // 0xf2
-  i16 freeplay_level;          // 0xf4
-  u8 teleport_in;              // 0xf6, 0 = "air"
-  u8 teleport_out;             // 0xf7, 0 = "air"
-  u8 next_sock;                // 0xf8
-  u8 flags;                    // 0xf9
-  u8 vehicle;                  // 0xfa
-  u8 active;                   // 0xfb
-  DOORSPLINE_s *camera_spline; // 0xfc
-  f32 camera_wait;             // 0x100
-  f32 camera_blend_time;       // 0x104
-  u64 takeover_character_mask; // 0x108
-  u32 pad110[(0x120 - 0x110) / 4];
-  void *cutscene; // 0x120
+  nuvec_s point0;                // 0xa4
+  nuvec_s point1;                // 0xb0
+  nuvec_s opposite_midpoint;     // 0xbc
+  nuvec_s point3;                // 0xc8
+  nuvec_s pos;                   // 0xd4
+  f32 radius;                    // 0xe0
+  nuvec_s normal;                // 0xe4
+  i16 level;                     // 0xf0
+  i16 level_f2;                  // 0xf2
+  i16 freeplay_level;            // 0xf4
+  u8 teleport_in;                // 0xf6, 0 = "air"
+  u8 teleport_out;               // 0xf7, 0 = "air"
+  u8 next_sock;                  // 0xf8
+  u8 flags;                      // 0xf9
+  u8 vehicle;                    // 0xfa
+  u8 active;                     // 0xfb
+  DOORSPLINE_s *camera_spline;   // 0xfc
+  f32 camera_wait;               // 0x100
+  f32 camera_blend_time;         // 0x104
+  u64 takeover_character_mask;   // 0x108
+  NUPLANE plane;                 // 0x110
+  void *cutscene;                // 0x120
   u32 pad124;
 } DOOR_s;
 
@@ -67,9 +68,79 @@ typedef struct WORLDINFO_s {
   u8 pad2af4[0x2b0c - 0x2af4];
   struct GIZMOSYS_s *gizmo_sys; // 0x2b0c
   u8 pad2b10[0x47a8 - 0x2b10];
-  DOOR_s *doors;  // 0x47a8
-  i32 door_count; // 0x47ac
+  DOOR_s *doors;      // 0x47a8
+  i32 door_count;     // 0x47ac
+  DOOR_s *start_door; // 0x47b0
 } WORLDINFO_s;
+
+#define DOOR_FLAG_USE_AS_START 0x8
+
+// GLOBAL: LEGOBATMAN 0x00acb080
+DOOR_s *setlastdoor_last;
+
+void NuVecAdd(NUVEC *v, NUVEC *v0, NUVEC *v1);
+void NuVecScale(NUVEC *v, NUVEC *v0, f32 k);
+f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
+void NuVecSurfaceNormal(NUVEC *v, NUVEC *v0, NUVEC *v1, NUVEC *v2);
+void NuVecSub(NUVEC *v, NUVEC *v0, NUVEC *v1);
+void NuPlnEqn(NUPLANE *out, NUVEC *pnt0, NUVEC *pnt1, NUVEC *pnt2);
+
+// from saga-pc legoapi/doors.cpp
+// FUNCTION: LEGOBATMAN 0x00614f40
+void Doors_Init(WORLDINFO_s *world) {
+  DOOR_s *door;
+  i32 index;
+  setlastdoor_last = NULL;
+  world->start_door = NULL;
+  door = world->doors;
+  if (door == NULL) {
+    return;
+  }
+  for (index = 0; index < world->door_count; ++index, ++door) {
+    f32 distance;
+    NuVecAdd(&door->pos, &door->spline->pts[0], &door->spline->pts[1]);
+    NuVecAdd(&door->pos, &door->pos, &door->spline->pts[2]);
+    NuVecAdd(&door->pos, &door->pos, &door->spline->pts[3]);
+    NuVecScale(&door->pos, &door->pos, 0.25f);
+    door->radius = NuVecDist(&door->pos, &door->spline->pts[0], NULL);
+    distance = NuVecDist(&door->pos, &door->spline->pts[1], NULL);
+    if (distance > door->radius) {
+      door->radius = distance;
+    }
+    distance = NuVecDist(&door->pos, &door->spline->pts[2], NULL);
+    if (distance > door->radius) {
+      door->radius = distance;
+    }
+    distance = NuVecDist(&door->pos, &door->spline->pts[3], NULL);
+    if (distance > door->radius) {
+      door->radius = distance;
+    }
+    door->radius *= 1.01f;
+    NuVecSurfaceNormal(&door->normal, &door->spline->pts[0],
+                       &door->spline->pts[1], &door->spline->pts[3]);
+    door->point0 = door->spline->pts[0];
+    door->point1 = door->spline->pts[1];
+    door->point3 = door->spline->pts[3];
+    NuVecAdd(&door->opposite_midpoint, &door->point1, &door->point3);
+    NuVecScale(&door->opposite_midpoint, &door->opposite_midpoint, 0.5f);
+    NuVecSub(&door->opposite_midpoint, &door->opposite_midpoint, &door->point0);
+    NuVecScale(&door->opposite_midpoint, &door->opposite_midpoint, 2.0f);
+    NuVecAdd(&door->opposite_midpoint, &door->opposite_midpoint, &door->point0);
+    NuVecSurfaceNormal(&door->normal, &door->point0, &door->point1,
+                       &door->point3);
+    NuPlnEqn(&door->plane, &door->point0, &door->point1, &door->point3);
+    if (world->start_door == NULL &&
+        (door->flags & DOOR_FLAG_USE_AS_START) != 0 &&
+        door->spline->length >= 6) {
+      world->start_door = door;
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00616280
+static f32 NuFdiv(f32 a, f32 b);
+// FUNCTION: LEGOBATMAN 0x00616360
+static f32 NuCosApprox(i32 angle);
 
 // GLOBAL: LEGOBATMAN 0x00acb000
 char Door_ExitName[64];
@@ -255,6 +326,44 @@ typedef struct LEVELDATA_s {
 
 // GLOBAL: LEGOBATMAN 0x00aca894
 extern LEVELDATA *LDataList;
+
+extern f32 g_unk0085cae0;
+f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+
+// STUB: LEGOBATMAN 0x00615490
+u8 *FindDoorEntry_00615490(u8 *ctx, i32 level, i32 id, nuvec_s *pos) {
+  u8 *e = *(u8 **)(ctx + 0x47a8);
+  u8 *best;
+  if (e == 0) {
+    return 0;
+  }
+  f32 bestDist = g_unk0085cae0;
+  best = 0;
+  for (i32 i = 0; i < *(i32 *)(ctx + 0x47ac); i++, e += 0x128) {
+    if (e[0xf9] & 4) {
+      continue;
+    }
+    i16 a = *(i16 *)(e + 0xf0);
+    if ((u16)a == 0xffff) {
+      continue;
+    }
+    if (id == -1 || a != id) {
+      if (level == -1 ||
+          (i32) * (i8 *)((u8 *)LDataList + a * 0x150 + 0xab) != level) {
+        continue;
+      }
+    }
+    if (!pos) {
+      return e;
+    }
+    f32 d = NuVecDistSqr(pos, (nuvec_s *)(e + 0xd4), 0);
+    if (d < bestDist) {
+      bestDist = d;
+      best = e;
+    }
+  }
+  return best;
+}
 
 // 0x2e90 bytes per entry; only the completion flag byte is evidenced.
 struct Unk009ca958 {
@@ -939,5 +1048,96 @@ void Minicam_CalcCamPos(void) {
     NuVecRotateY(&MiniCam.position, &MiniCam.position, MiniCam.yaw);
     ObstacleCamRotZ = MiniCam.roll;
     NuVecAdd(&MiniCam.position, &MiniCam.position, &MiniCam.target);
+  }
+}
+
+struct ObsCamGameCamView {
+  char pad0[0x1bc];
+  f32 f1bc;
+  f32 f1c0;
+  char pad1c4[0x214 - 0x1c4];
+  u8 b214;
+};
+extern ObsCamGameCamView *GameCam;
+extern i32 VehicleArea;
+extern f32 g_unk00acb688;
+extern f32 ObstacleCamEnd;
+extern f32 g_unk00acb108;
+extern f32 ObstacleCamBlendOutTime;
+extern f32 ObstacleCamTime;
+extern i32 g_unk00acb114;
+extern u16 g_unk00acb10c;
+extern u8 g_unk00acb10e;
+extern i32 g_unk00acb110;
+extern i32 g_unk00acb694;
+extern i32 g_unk00acb698;
+extern i32 g_unk00acb68c;
+extern f32 g_unk00a97d4c;
+void Hint_CancelCurrent(void);
+
+// FUNCTION: LEGOBATMAN 0x006170b0
+void FUN_006170b0(i32 a0, f32 a1, f32 a2, f32 a3, f32 a4, i32 a5, i32 a6) {
+  if (a0 != 0) {
+    g_unk00acb688 = a1;
+    ObstacleCamEnd = a2;
+    i32 v = VehicleArea != 0 ? 0 : a6;
+    ObstacleCamTime = 0.0f;
+    g_unk00acb114 = a0;
+    g_unk00acb108 = a3;
+    g_unk00acb10c = 0;
+    ObstacleCamBlendOutTime = a4;
+    g_unk00acb694 = 0;
+    g_unk00acb698 = 0;
+    g_unk00acb110 = a5;
+    g_unk00acb68c = v;
+    if (a5 != 0 && a1 == 0.0f && a3 <= 0.0f) {
+      g_unk00a97d4c = 1.0f;
+    }
+    if (a1 <= 0.0f && a3 <= 0.0f) {
+      GameCam->b214 = 0xff;
+      GameCam->f1bc = GameCam->f1c0;
+    }
+    Hint_CancelCurrent();
+    g_unk00acb10e = 0;
+  }
+}
+
+struct DoorCamState {
+  i16 w0;
+  i16 w2;
+  i32 pad4;
+  nuvec_s *pts;
+  i32 v;
+};
+extern DoorCamState g_unk00acb120;
+extern char g_unk00acb130[];
+extern nuvec_s g_unk00acb670[2];
+extern nuvec_s *g_unk00acb694p;
+extern nuvec_s *g_unk00acb698p;
+
+// STUB: LEGOBATMAN 0x006171a0
+void Door_SetCamState(nuvec_s *i, nuvec_s *b, i32 c, f32 d, f32 e, f32 f, f32 g,
+                      i32 h, i32 unused, i32 j) {
+  g_unk00acb120.w0 = 2;
+  g_unk00acb120.w2 = 0xc;
+  g_unk00acb120.pts = g_unk00acb670;
+  g_unk00acb120.v = c;
+  memset(g_unk00acb130, 0, 0x540);
+  if (i != NULL) {
+    g_unk00acb670[0] = *i;
+  }
+  if (b != NULL) {
+    g_unk00acb670[1] = *b;
+  }
+  FUN_006170b0((i32)&g_unk00acb120, d, e, f, g, j, 0);
+  if (b != NULL) {
+    if (h != 0) {
+      g_unk00acb694p = b;
+    }
+  }
+  if (i != NULL) {
+    if (h != 0) {
+      g_unk00acb698p = i;
+    }
   }
 }

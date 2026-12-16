@@ -995,3 +995,9 @@ void Lever_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
   if (obj->b1fc & 0x80)
     Unk_005d52f0(g_unk00960e08);
 }
+
+// FUNCTION: LEGOBATMAN 0x005bba50
+void Unk_005bba50(void) {}
+
+// FUNCTION: LEGOBATMAN 0x005bba60
+void Unk_005bba60(void) {}

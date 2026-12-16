@@ -35,6 +35,34 @@ public:
   virtual bool ReOpen(char const *name);
 };
 
+struct Unk595130Varip {
+  char *ptr;
+};
+extern "C++" void *NuHeapCreate(Unk595130Varip *buffer, void *buffer_end,
+                                u32 size);
+
+struct Unk595130 {
+  char pad0[8];
+  char *start;
+  u32 size;
+  void *heap;
+  i32 f14;
+  bool Init(Unk595130Varip *buf, char *end, i32 unused);
+};
+
+// FUNCTION: LEGOBATMAN 0x00595130
+bool Unk595130::Init(Unk595130Varip *buf, char *end, i32 unused) {
+  f14 = 0;
+  start = buf->ptr;
+  u32 sz = end - buf->ptr;
+  Unk595130Varip v;
+  v.ptr = start;
+  size = sz;
+  char *e = v.ptr + sz;
+  heap = NuHeapCreate(&v, e, sz);
+  return true;
+}
+
 // FUNCTION: LEGOBATMAN 0x00595170
 void NuFmvBuffer::Unlock() { NuHeapDestroy(heap); }
 

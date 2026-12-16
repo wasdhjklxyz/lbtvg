@@ -131,6 +131,9 @@ i32 GamePadReadBackend(struct FRAME_PAD *pad, i32 ignored);
 // FUNCTION: LEGOBATMAN 0x005289b0
 i32 NuDebugPadRead(FRAME_PAD *pad) { return GamePadReadBackend(pad, -1); }
 
+// FUNCTION: LEGOBATMAN 0x00528a10
+void Unk_00528a10(void) {}
+
 // from saga-pc nu2api/nuwin32/Stubs.cpp
 // FUNCTION: LEGOBATMAN 0x00528bc0
 i32 NuPs2ApplyDeadZone(i32 v, i32 deadrng) {

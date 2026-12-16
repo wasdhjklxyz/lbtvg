@@ -3,6 +3,8 @@
 
 #include "../nucore/common.h"
 #include "./nutrig_unk.h"
+#include <float.h>
+#include <math.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0068f4c0
@@ -111,6 +113,76 @@ f32 NuAtanf(i32 dx, i32 dy) {
   }
   return NuAngAtanQuadrantRadI((u32)dx, (u32)dy);
 }
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/numath_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0068f760
+u16 NuAngAtanQuadrant(f32 dx, f32 dy) {
+  i32 index;
+  if (dx > dy) {
+    index = (i32)((dy * 512.0) / dx);
+    return 0x4000 - ang[index];
+  }
+  index = (i32)((dx * 512.0) / dy);
+  return ang[index];
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/numath_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0068f7b0
+u16 NuAngAtanQuadrantInterp(f32 dx, f32 dy) {
+  f32 fraction;
+  i32 index;
+  f32 result;
+
+  if (dx > dy) {
+    fraction = dy * 512.0f / dx;
+    index = (i32)fraction;
+    fraction -= index;
+    result = (0x4000 - ang[index]) * (1.0f - fraction);
+    result += (0x4000 - ang[index + 1]) * fraction;
+    return (u16)result;
+  }
+  if (dx == dy) {
+    return ang[512];
+  }
+  fraction = dx * 512.0f / dy;
+  index = (i32)fraction;
+  fraction -= index;
+  result = ang[index] * (1.0f - fraction);
+  result += ang[index + 1] * fraction;
+  return (u16)result;
+}
+
+// FUNCTION: LEGOBATMAN 0x0068f8f0
+// does not compile yet: C2375: 'NuAngAtanQuadrantInterpF' : redefinition;
+// different linkage
+#if 0
+// from saga-pc nu2api/numath_includes.cpp
+f32 NuAngAtanQuadrantInterpF(f32 dx, f32 dy) {
+    f32 fraction;
+    i32 index;
+    f32 result;
+
+    if (dx > dy) {
+        fraction = dy * 512.0f / dx;
+        index = (i32)fraction;
+        fraction -= index;
+        result = (0x4000 - ang[index]) * (1.0f - fraction);
+        result += (0x4000 - ang[index + 1]) * fraction;
+        return result;
+    }
+    if (dx == dy) {
+        return (f32)ang[512];
+    }
+    fraction = dx * 512.0f / dy;
+    index = (i32)fraction;
+    fraction -= index;
+    result = ang[index] * (1.0f - fraction);
+    result += ang[index + 1] * fraction;
+    return result;
+}
+#endif
 
 // FUNCTION: LEGOBATMAN 0x0068fa00
 i32 NuAtan2D(f32 dx, f32 dy) {
@@ -241,6 +313,103 @@ void NuAng2AltSol(NUANG *out_x, NUANG *out_y, NUANG *out_z, NUANG x, NUANG y,
   *out_x = x + 0x8000;
   *out_y = -0x8000 - y;
   *out_z = z + 0x8000;
+}
+
+extern "C" void *NuMemAllocFn(int size, const char *file, int line);
+static int NuExp10FirstTime = 1;
+static f32 *NuExp10Table;
+
+extern f32 FUN_00742370(f32 x);
+extern f32 FUN_007424bc(f32 x);
+extern int NuPowFirstTime;
+extern f32 NuPowKeyX[];
+extern f32 NuPowKeyY[];
+extern f32 NuPowVal[];
+extern int NuPowHead;
+
+// STUB: LEGOBATMAN 0x0068fd60
+f32 NuPowCached(f32 x, f32 y) {
+  int i;
+  f32 r;
+  int idx;
+
+  if (x == 0.0f) {
+    return 0.0f;
+  }
+  i = 0;
+  if (NuPowFirstTime != 0) {
+    NuPowFirstTime = 0;
+    for (int k = 1; k < 33; k++) {
+      NuPowKeyX[k] = 3.40282346e+38f;
+    }
+  }
+  do {
+    if (NuPowKeyX[i + 1] == x && NuPowKeyY[i + 1] == y) {
+      return NuPowVal[i + 1];
+    }
+    i++;
+  } while (i < 32);
+  r = FUN_00742370(x);
+  r = r * y;
+  r = FUN_007424bc(r);
+  idx = NuPowHead + 1;
+  NuPowKeyX[idx] = x;
+  NuPowKeyY[idx] = y;
+  NuPowVal[idx] = r;
+  NuPowHead = idx & 0x1f;
+  return r;
+}
+
+// FUNCTION: LEGOBATMAN 0x006900c0
+// from saga-pc nu2api/numath_includes.cpp
+f32 NuExp10(f32 value) {
+  f32 result;
+  f32 counter;
+  f32 position;
+  f32 fraction;
+  i32 exponent;
+  i32 index;
+  if (NuExp10FirstTime) {
+    NuExp10Table = static_cast<f32 *>(NuMemAllocFn(40000, __FILE__, 871));
+    if (NuExp10Table == 0) {
+      return 0.0f;
+    }
+    for (counter = 0.0f; counter <= 9999.0f; counter += 1.0f) {
+      f32 arg = (f32)(counter / 10000.0);
+      NuExp10Table[(i32)counter] = (f32)pow(10.0, (double)arg);
+    }
+    NuExp10FirstTime = 0;
+  }
+  if (value == FLT_MAX) {
+    return FLT_MAX;
+  }
+  exponent = (i32)value;
+  value -= exponent;
+  if (value < 0.0f) {
+    --exponent;
+    value += 1.0f;
+  }
+  position = (f32)(value * 10000.0);
+  index = (i32)position;
+  fraction = position - index;
+  if (index < 9999) {
+    result = NuExp10Table[index + 1] * fraction +
+             NuExp10Table[index] * (1.0f - fraction);
+  } else {
+    result = NuExp10Table[index];
+  }
+  if (exponent > 0) {
+    while (exponent > 0) {
+      result *= 10.0f;
+      --exponent;
+    }
+  } else if (exponent < 0) {
+    while (exponent < 0) {
+      result *= 0.1f;
+      ++exponent;
+    }
+  }
+  return result;
 }
 
 // name is a pairing hint (saga-pc-guess): verify

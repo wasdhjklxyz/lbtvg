@@ -25,6 +25,8 @@ public:
   void ResetFontUnk0052e580();
   void Unk0052e8e0();
   void Initialize();
+  void CloseOutputUnk0052e540();
+  void CloseOutputUnk0052fcf0();
 
   u8 active;        // 0x000
   u8 debug_enabled; // 0x001
@@ -58,6 +60,18 @@ void FUN_0052e500(char *msg);
 void FUN_006d3520(void *output, char *msg);
 extern "C" const char *WINAPI DXGetErrorString9A(HRESULT hr);
 extern "C" const char *WINAPI DXGetErrorDescription9A(HRESULT hr);
+
+void NuFileClose(int file);
+
+// FUNCTION: LEGOBATMAN 0x0052e540
+void CNuConsole::CloseOutputUnk0052e540() {
+  if (active) {
+    active = 0;
+    if (output_enabled) {
+      NuFileClose((int)output);
+    }
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x0052e6f0
 void CNuConsole::SendError(char *fmt, ...) {
@@ -239,6 +253,26 @@ void CNuConsole::ResetFontUnk0052e580() {
 
 void *Unk006dd970(char *name, i32 mode);
 
+// FUNCTION: LEGOBATMAN 0x0052fcd0
+PC_NATIVE_DEBUG_STATE::PC_NATIVE_DEBUG_STATE() {
+  enabled = 1;
+  write_log = 0;
+  cursor_x = 0;
+  cursor_y = 0;
+  line_count = 0;
+  log_file = 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x0052fcf0
+void CNuConsole::CloseOutputUnk0052fcf0() {
+  if (active) {
+    active = 0;
+    if (output_enabled) {
+      NuFileClose((int)output);
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0052fd10
 void CNuConsole::Initialize() {
   char path[0x400];
@@ -264,6 +298,168 @@ void Unk_InlineUser_cnuconsole_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
+struct PC_DEVICE_STATE_CACHE {
+  void *vertex_declaration;
+  void *index_buffer;
+  void *vertex_buffer;
+  u32 stream_stride;
+  u32 stream_number;
+  u32 stream_offset;
+  void *textures[5];
+  i32 sampler_states[8][14];
+  i32 state_key;
+  i32 render_states[12];
+  void Invalidate();
+};
+
+// FUNCTION: LEGOBATMAN 0x0052fdc0
+void PC_DEVICE_STATE_CACHE::Invalidate() {
+  vertex_declaration = (void *)-1;
+  index_buffer = (void *)-1;
+  vertex_buffer = (void *)-1;
+  stream_stride = (u32)-1;
+  stream_number = (u32)-1;
+  stream_offset = (u32)-1;
+  for (i32 stage = 0; stage < 5; ++stage) {
+    textures[stage] = (void *)-1;
+  }
+  for (i32 index = 0; index < 8 * 14; ++index) {
+    sampler_states[0][index] = -1;
+  }
+  state_key = -1;
+  render_states[0] = -1;
+  render_states[1] = -1;
+  render_states[2] = -1;
+  render_states[3] = -1;
+  render_states[4] = -1;
+  render_states[5] = -1;
+  render_states[6] = -1;
+  render_states[7] = -1;
+  render_states[8] = -1;
+  render_states[9] = -1;
+  render_states[10] = -1;
+  render_states[11] = -1;
+}
+
+extern i32 g_unk009d08d0;
+
+// FUNCTION: LEGOBATMAN 0x0052fec0
+i32 GetUnk009d08d0() { return g_unk009d08d0; }
+
+// FUNCTION: LEGOBATMAN 0x0052fee0
+bool FUN_0052fee0() { return g_unk009d08d8 == 0; }
+
+class CD3DCoreGrab {
+public:
+  void FUN_0052afb0();
+  void FUN_0052b750(const void *vp);
+  void FUN_0052af60();
+};
+extern CD3DCoreGrab g_d3dCoreGrab;
+extern PC_DEVICE_STATE_CACHE g_unk009d6978_cache;
+
+// FUNCTION: LEGOBATMAN 0x0052fef0
+void FUN_0052fef0() {
+  g_unk009d6978_cache.Invalidate();
+  g_d3dCoreGrab.FUN_0052af60();
+}
+
+// FUNCTION: LEGOBATMAN 0x0052ff20
+extern "C" void PCDeviceClear(u32 count, const RECT *rectangles, u32 flags,
+                              u32 colour, f32 depth, u32 stencil) {
+  IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
+  extern i32 g_unk009d6970;
+  g_unk009d6970 = device->Clear(count, (const D3DRECT *)rectangles, flags,
+                                colour, depth, stencil);
+}
+
+// FUNCTION: LEGOBATMAN 0x0052fff0
+// does not compile yet: C2061: syntax error : identifier 'PC_TEXTURE_RESOURCE'
+extern "C" void PCDeviceCreateDepthSurface(u32 width, u32 height, i32 format,
+                                           i32 multisample, u32 quality,
+                                           BOOL discard, void **surface,
+                                           HANDLE *shared_handle) {
+  IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
+  extern i32 g_unk009d6970;
+  g_unk009d6970 = device->CreateDepthStencilSurface(
+      width, height, (D3DFORMAT)format, (D3DMULTISAMPLE_TYPE)multisample,
+      quality, discard, (IDirect3DSurface9 **)surface, shared_handle);
+}
+
+// FUNCTION: LEGOBATMAN 0x00530030
+extern "C" void PCDeviceCreateIndexBuffer(u32 size, u32 usage, i32 format,
+                                          i32 pool, void **resource,
+                                          HANDLE *shared_handle) {
+  extern i32 g_unk009d10c4;
+  extern i32 g_unk009d6970;
+  if (g_unk009d10c4 == 0) {
+    usage |= 0x10;
+  }
+  IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
+  g_unk009d6970 = device->CreateIndexBuffer(
+      size, usage, (D3DFORMAT)format, (D3DPOOL)pool,
+      (IDirect3DIndexBuffer9 **)resource, shared_handle);
+}
+
+// FUNCTION: LEGOBATMAN 0x00530110
+extern "C" void PCDeviceCreateTexture(u32 width, u32 height, u32 levels,
+                                      u32 usage, i32 format, i32 pool,
+                                      void **texture) {
+  IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
+  extern i32 g_unk009d6970;
+  g_unk009d6970 =
+      device->CreateTexture(width, height, levels, usage, (D3DFORMAT)format,
+                            (D3DPOOL)pool, (IDirect3DTexture9 **)texture, NULL);
+}
+
+// FUNCTION: LEGOBATMAN 0x00530150
+extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage,
+                                           u32 vertex_format, i32 pool,
+                                           void **resource) {
+  extern i32 g_unk009d10c4;
+  extern i32 g_unk009d6970;
+  if (g_unk009d10c4 == 0) {
+    usage |= 0x10;
+  }
+  IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
+  g_unk009d6970 =
+      device->CreateVertexBuffer(size, usage, vertex_format, (D3DPOOL)pool,
+                                 (IDirect3DVertexBuffer9 **)resource, NULL);
+}
+
+// FUNCTION: LEGOBATMAN 0x00530220
+extern "C" void PCDeviceDrawIndexedPrimitive(i32 type, i32 base_vertex,
+                                             u32 minimum_vertex,
+                                             u32 vertex_count, u32 start_index,
+                                             u32 primitive_count) {
+  IDirect3DDevice9 *device;
+  extern i32 g_unk009d6970;
+  extern i32 g_unk009d1080;
+  device = (IDirect3DDevice9 *)g_unk009d08d8;
+  ++g_unk009d1080;
+  g_unk009d6970 = device->DrawIndexedPrimitive(
+      (D3DPRIMITIVETYPE)type, base_vertex, minimum_vertex, vertex_count,
+      start_index, primitive_count);
+}
+
+// FUNCTION: LEGOBATMAN 0x005302f0
+extern "C" void PCDeviceDrawPrimitiveUPPc(i32 type, u32 count,
+                                          const void *vertices, u32 stride) {
+  extern i32 g_unk009d1084;
+  extern void *g_unk009d697c;
+  extern void *g_unk009d6980;
+  extern i32 g_unk009d6970;
+  ++g_unk009d1084;
+  g_unk009d6980 = NULL;
+  g_unk009d697c = NULL;
+  IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
+  g_unk009d6970 =
+      device->DrawPrimitiveUP((D3DPRIMITIVETYPE)type, count, vertices, stride);
+}
+
+// FUNCTION: LEGOBATMAN 0x00530350
+void FUN_00530350() { g_d3dCoreGrab.FUN_0052afb0(); }
+
 // FUNCTION: LEGOBATMAN 0x00530380
 extern "C" void PCDeviceEvictManagedResources() {
   IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
@@ -271,11 +467,191 @@ extern "C" void PCDeviceEvictManagedResources() {
   g_unk009d6970 = device->EvictManagedResources();
 }
 
+// FUNCTION: LEGOBATMAN 0x00530ca0
+// does not compile yet: C2065: 'PCDeviceStateCacheEnabled' : undeclared
+// identifier
+extern "C" void PCDeviceSetRenderState(i32 state, u32 value) {
+  extern u8 g_unk0094e324;
+  extern i32 g_unk009d6b64;
+  extern i32 g_unk009d6b68[];
+  extern i32 g_unk009d6970;
+  i16 cache_index;
+
+  if (g_unk0094e324 != 0) {
+    switch (state) {
+    case D3DRS_COLORWRITEENABLE:
+      cache_index = 0;
+      break;
+    case D3DRS_COLORWRITEENABLE1:
+      cache_index = 1;
+      break;
+    case D3DRS_COLORWRITEENABLE2:
+      cache_index = 2;
+      break;
+    case D3DRS_COLORWRITEENABLE3:
+      cache_index = 3;
+      break;
+    case D3DRS_ZENABLE:
+      cache_index = 4;
+      break;
+    case D3DRS_ZWRITEENABLE:
+      cache_index = 5;
+      break;
+    case D3DRS_ZFUNC:
+      cache_index = 6;
+      break;
+    case D3DRS_CULLMODE:
+      cache_index = 7;
+      break;
+    case D3DRS_ALPHATESTENABLE:
+      cache_index = 8;
+      break;
+    case D3DRS_ALPHABLENDENABLE:
+      cache_index = 9;
+      break;
+    case D3DRS_SRCBLEND:
+      cache_index = 10;
+      break;
+    case D3DRS_DESTBLEND:
+      cache_index = 11;
+      break;
+    default:
+      goto submit;
+    }
+    if ((u32)g_unk009d6b68[cache_index] == value) {
+      return;
+    }
+    g_unk009d6b68[cache_index] = (i32)value;
+  }
+
+submit:
+  g_unk009d6b64 = -1;
+  g_unk009d6970 = ((IDirect3DDevice9 *)g_unk009d08d8)
+                      ->SetRenderState((D3DRENDERSTATETYPE)state, value);
+}
+
+// FUNCTION: LEGOBATMAN 0x00530e40
+// does not compile yet: C2065: 'PCDeviceSamplerInvalidation' : undeclared
+// identifier
+extern "C" void PCDeviceSetSamplerState(u32 stage, i32 state, u32 value) {
+  extern i32 g_unk00b09808[][2];
+  extern u8 g_unk0094e324;
+  extern i32 g_unk009d69a4[8][14];
+  extern i32 g_unk009d6970;
+  g_unk00b09808[stage][0] = -1;
+  g_unk00b09808[stage][1] = -1;
+  if (g_unk0094e324 != 0 && stage < 8 && state < 14 && state != 4) {
+    if ((u32)g_unk009d69a4[stage][state] == value) {
+      return;
+    }
+    g_unk009d69a4[stage][state] = (i32)value;
+  }
+  g_unk009d6970 =
+      ((IDirect3DDevice9 *)g_unk009d08d8)
+          ->SetSamplerState(stage, (D3DSAMPLERSTATETYPE)state, value);
+}
+
+// FUNCTION: LEGOBATMAN 0x00530ef0
+// does not compile yet: C2061: syntax error : identifier 'PC_BUFFER_RESOURCE'
+extern "C" void PCDeviceSetStreamSource(u32 stream, void *buffer, u32 offset,
+                                        u32 stride) {
+  extern u8 g_unk0094e324;
+  extern void *g_unk009d6980;
+  extern u32 g_unk009d6984;
+  extern u32 g_unk009d6988;
+  extern u32 g_unk009d698c;
+  extern i32 g_unk009d6970;
+  if (g_unk0094e324 != 0) {
+    if (g_unk009d6980 == buffer && g_unk009d6984 == stride &&
+        g_unk009d6988 == stream && g_unk009d698c == offset) {
+      return;
+    }
+    g_unk009d6980 = buffer;
+    g_unk009d6988 = stream;
+    g_unk009d6984 = stride;
+    g_unk009d698c = offset;
+  }
+  g_unk009d6970 =
+      ((IDirect3DDevice9 *)g_unk009d08d8)
+          ->SetStreamSource(stream, (IDirect3DVertexBuffer9 *)buffer, offset,
+                            stride);
+}
+
+// FUNCTION: LEGOBATMAN 0x00530f90
+extern "C" void PCDeviceSetTexture(u32 stage, void *texture) {
+  extern u8 g_unk0094e324;
+  extern void *g_unk009d6990[];
+  extern i32 g_unk009d6970;
+  if (g_unk0094e324 != 0 && stage < 5) {
+    if (g_unk009d6990[stage] == texture) {
+      return;
+    }
+    g_unk009d6990[stage] = texture;
+  }
+  IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
+  g_unk009d6970 = device->SetTexture(stage, (IDirect3DBaseTexture9 *)texture);
+}
+
+extern void BeginUnk009d58f4Section(void);
+extern void EndUnk009d58f4Section(void);
+
+// FUNCTION: LEGOBATMAN 0x00531110
+extern "C" void NuVpSubmit(const void *viewport) {
+  if (viewport != NULL) {
+    g_d3dCoreGrab.FUN_0052b750(viewport);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00531130
+extern "C" i32 PCDeviceShowCursor(i32 show) {
+  extern i32 g_unk009d6970;
+  if (g_unk009d08d8 != NULL) {
+    BeginUnk009d58f4Section();
+    IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
+    g_unk009d6970 = device->ShowCursor(show);
+    EndUnk009d58f4Section();
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x005311b0
 extern "C" i32 PCDeviceTestCooperativeLevel() {
   IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
   return device->TestCooperativeLevel();
 }
+
+struct Unk_VtObj {
+  struct Unk_Vt *vt;
+};
+struct Unk_Vt {
+  char pad[0x30];
+  i32(__stdcall *fn)(Unk_VtObj *);
+};
+
+struct Unk_Vt2 {
+  char pad[0x2c];
+  i32(__stdcall *fn)(void *, i32, i32, i32, i32);
+};
+struct Unk_VtObj2 {
+  struct Unk_Vt2 *vt;
+};
+extern i32 g_unk9d6970;
+
+// FUNCTION: LEGOBATMAN 0x005314f0
+void FUN_005314f0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o) {
+  g_unk9d6970 = o->vt->fn(o, a, b, c, d);
+}
+
+// FUNCTION: LEGOBATMAN 0x00531520
+i32 FUN_00531520(Unk_VtObj *o) { return o->vt->fn(o); }
+
+// FUNCTION: LEGOBATMAN 0x00531530
+void FUN_00531530(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o) {
+  g_unk9d6970 = o->vt->fn(o, a, b, c, d);
+}
+
+// FUNCTION: LEGOBATMAN 0x00531560
+i32 FUN_00531560(Unk_VtObj *o) { return o->vt->fn(o); }
 
 // FUNCTION: LEGOBATMAN 0x00531620
 extern "C" void PCDeviceSetGammaRamp(const D3DGAMMARAMP *ramp) {

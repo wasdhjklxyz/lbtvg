@@ -70,6 +70,59 @@ extern char *GizmoPickup_OutputName;
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
+struct GIZMOPICKUPSYS_s;
+extern GIZMOPICKUPSYS_s *GizmoPickupSys;
+
+// FUNCTION: LEGOBATMAN 0x006338c0
+GIZMOPICKUPSYS_s *GetGizmoPickupSys() { return GizmoPickupSys; }
+
+struct PickV2 {
+  char pad0[0x7c];
+  u32 flags;
+};
+struct PickV1 {
+  char pad0[0x64];
+  u32 flags;
+};
+struct PickV {
+  char pad0[0x12c];
+  PickV1 *a;
+  PickV2 *b;
+};
+extern i32 g_unk00acd810;
+// FUNCTION: LEGOBATMAN 0x006338d0
+i32 FUN_006338d0(PickV *o) {
+  if (o->a->flags & 0x80000)
+    return 1;
+  if (o->b) {
+    u32 f = o->b->flags;
+    if (f & 0x200100)
+      return 1;
+    if (g_unk00acd810 && (f & 1))
+      return 1;
+  }
+  return 0;
+}
+
+extern i32 CUTSTOPGAME;
+void EnableShadowMapRendering(i32 enable);
+void ResetShadowMapRendering(void);
+void FUN_00633ef0(char *obj, int a, int b);
+
+// STUB: LEGOBATMAN 0x00634420
+void FUN_00634420(char *obj) {
+  if (obj != 0) {
+    if (CUTSTOPGAME == 0 ||
+        (*(unsigned char *)(*(char **)(obj + 0x12c) + 0x64) & 0xe0) == 0) {
+      EnableShadowMapRendering(0);
+      int *p = *(int **)(obj + 0x5220);
+      FUN_00633ef0(obj, p[0], p[2]);
+      FUN_00633ef0(obj, (*(int **)(obj + 0x5220))[1], 0x40);
+      ResetShadowMapRendering();
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00634480
 i32 GizmoPickups_GetMaxGizmos(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;

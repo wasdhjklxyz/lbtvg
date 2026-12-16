@@ -33,3 +33,43 @@ void SockParBATMAN_two_player_only(NUFPAR *parser, void *ctx) {
 void Unk_InlineUser_sockpar_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
+
+struct SockSlotView {
+  unsigned short flags;
+  unsigned short bits;
+  char pad4[0x184 - 4];
+};
+struct SockOwnerView {
+  char pad0[0x29cc];
+  SockSlotView **slots;
+};
+extern i32 player2;
+
+static void SockSlotApply(SockSlotView *e) {
+  if (e->bits & 1) {
+    if (player2)
+      e->flags |= 0x100;
+    else
+      e->flags &= 0xfeff;
+  }
+  if (e->bits & 2) {
+    if (player2)
+      e->flags &= 0xfeff;
+    else
+      e->flags |= 0x100;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00415a00
+void SockSlotsFixup(SockOwnerView *owner) {
+  if (owner == 0 || owner->slots == 0)
+    return;
+  SockSlotView *e = (SockSlotView *)((char *)*owner->slots + 0x68);
+  for (i32 i = 8; i != 0; i--) {
+    SockSlotApply(&e[0]);
+    SockSlotApply(&e[1]);
+    SockSlotApply(&e[2]);
+    SockSlotApply(&e[3]);
+    e += 4;
+  }
+}

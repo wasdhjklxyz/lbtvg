@@ -33,6 +33,14 @@ void JobOccVec3Add(float *d, const float *a, const float *b) {
   d[2] = a[2] + b[2];
 }
 
+// FUNCTION: LEGOBATMAN 0x0073be70
+void JobOccVec3Transform(float *d, const float *v, const float *m) {
+  d[0] = v[0] * m[0] + v[1] * m[4] + v[2] * m[8] + m[12];
+  d[1] = v[0] * m[1] + v[1] * m[5] + v[2] * m[9] + m[13];
+  d[2] = v[0] * m[2] + v[1] * m[6] + v[2] * m[10] + m[14];
+  d[3] = v[0] * m[3] + v[1] * m[7] + v[2] * m[11] + m[15];
+}
+
 // FUNCTION: LEGOBATMAN 0x0073bf40
 void JobOccVec3Scale(float *d, const float *a, float s) {
   d[0] = a[0] * s;
@@ -221,30 +229,53 @@ struct JobOccJob {
   int unk0c;
 };
 
+struct JobOccItem {
+  unsigned char b[0x20];
+};
+
 // STUB: LEGOBATMAN 0x0073bbc0
 void JobOccRun(JobOccJob *job) {
-  JobOccInitCube();
-  JobOccHeader *header = job->header;
-  unsigned int *flags = job->flags;
-  JobOccList *list = job->list;
-  unsigned int visible = header->unk0;
-  unsigned int flagBits = *flags;
-  int count = list->count;
-  unsigned int total = *header->countPtr;
-  void *buffer = 0;
-  void *p = JobOccUnk0073c770(&buffer, job->unk0c, count);
-  unsigned int n = 0;
-  int bit = 0;
-  unsigned int bits = list->bits;
-  unsigned char *items = list->items;
+  unsigned int n;
+  unsigned int visible;
+  unsigned int *flags;
+  unsigned int total;
+  int count;
+  JobOccList *list;
+  JobOccHeader *header;
+  void *p;
+  void *buffer;
+  unsigned int flagBits;
+  int unk0c;
+  int bit;
+  JobOccVecB *items;
+  unsigned int nwords;
   unsigned int i;
-  for (i = 0; i < bits >> 5 && n < total; i++, n++) {
+  JobOccInitCube();
+  header = job->header;
+  flags = job->flags;
+  list = job->list;
+  unk0c = job->unk0c;
+  visible = header->unk0;
+  flagBits = *flags;
+  count = list->count;
+  total = *header->countPtr;
+  buffer = 0;
+  p = JobOccUnk0073c770(&buffer, unk0c, count);
+  n = 0;
+  bit = 0;
+  nwords = list->bits >> 5;
+  items = (JobOccVecB *)list->items;
+  for (i = 0; i < nwords && n < total; i++) {
     while (!JobOccGetBit(bit, (const unsigned char *)flagBits))
       bit++;
-    if (JobOccGet2Bits((const unsigned char *)visible, bit) == 1) {
-      if (JobOccUnk0073c1f0(items + i * 0x20, count, buffer, p))
+    switch (
+        (int)(signed char)JobOccGet2Bits((const unsigned char *)visible, bit)) {
+    case 1:
+      if (JobOccUnk0073c1f0(&items[i * 2], count, buffer, p))
         JobOccSet2Bits((unsigned char *)visible, bit, 0);
+      break;
     }
+    n++;
     bit++;
   }
   Unk006e2090(buffer, ".\\job_occlusion.cpp", 0x124);

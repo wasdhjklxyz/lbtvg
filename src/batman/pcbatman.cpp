@@ -240,12 +240,147 @@ void PC_CONTROL_SCREEN::SetPlaySoundFn(void (*callback)(i32)) {
 
 #define PC_CONTROL_FADE_OUT 3
 
+// FUNCTION: LEGOBATMAN 0x00404600
+// does not compile yet: C2065: '0' : undeclared identifier
+// from saga-pc legoapi/control_setup.cpp
+PC_CONTROL_SCREEN *PC_CONTROL_SCREEN::InitDefaults(void) {
+  fade = 0.0f;
+  deadzone[3] = 32.0f;
+  active = 0;
+  deadzone[2] = 32.0f;
+  initialized = 0;
+  deadzone[1] = 32.0f;
+  row_count = 0;
+  deadzone[0] = 32.0f;
+  selected_row = 0;
+  keyboard_deadzone = 5.0f;
+  capture_state = 0;
+  release_reset = 0;
+  x_scale = 0.9f;
+  release_frames = 0;
+  selected_player = 0;
+  y_scale = 0.8f;
+  missing_binding = 0;
+  phase = 0;
+  for (i32 i = 3; i >= 0; --i) {
+    saved_ports[i] = -1;
+  }
+  play_sound = 0;
+  return this;
+}
+
+struct Unk004046a0Mtl {
+  char pad0[0x40];
+  u32 flags40;
+};
+struct Unk004046a0Src {
+  i32 f0, f4;
+  i32 *f8;
+  i32 fc;
+  const char *f10;
+};
+struct Unk004046a0 {
+  char pad0[0xa];
+  u8 b0a;
+  char pad0b[0x1c - 0xb];
+  i32 f1c;
+  char pad20[0x74 - 0x20];
+  i32 f74;
+  char pad78[0xa0 - 0x78];
+  i32 fa0;
+  char pada4[0xebc - 0xa4];
+  Unk004046a0Mtl *mtl;
+  i32 fec0;
+  void Init(Unk004046a0Src *src, i32 a, i32 b);
+};
+extern "C" void PcInputSetBlockedKeys(const char *keys);
+extern "C" i32 NuMtlSetCurrentRenderPlane(i32 plane);
+Unk004046a0Mtl *NuMtlCreate(i32 count);
+void NuMtlUpdate(Unk004046a0Mtl *mtl);
+
+// STUB: LEGOBATMAN 0x004046a0
+void Unk004046a0::Init(Unk004046a0Src *src, i32 a, i32 b) {
+  i32 *list = src->f8;
+  f74 = src->f4;
+  fec0 = src->fc;
+  b0a = 1;
+  fa0 = src->f0;
+  PcInputSetBlockedKeys(src->f10);
+  i32 old = NuMtlSetCurrentRenderPlane(2);
+  mtl = NuMtlCreate(1);
+  mtl->flags40 = (mtl->flags40 & 0xfffffff1) | 1;
+  mtl->flags40 &= 0xffffcfff;
+  mtl->flags40 |= 0xc000;
+  NuMtlUpdate(mtl);
+  NuMtlSetCurrentRenderPlane(old);
+  f1c = 0;
+  if (list[0] != 0) {
+    i32 *e = (i32 *)list[0];
+    do {
+      *(i32 *)((char *)this + f1c * 12 + 0xac) = (i32)e;
+      struct Ent {
+        i16 a;
+        u8 b;
+        u8 c;
+        f32 f;
+      };
+      Ent *en = (Ent *)e;
+      i32 n = 0;
+      while (en[n].b != 0xff) {
+        en[n].f = 0.0f;
+        n++;
+      }
+      *(i32 *)((char *)this + f1c * 12 + 0xa4) = n;
+      *(i32 *)((char *)this + (f1c + 0xe) * 12) = 0;
+      f1c++;
+      e = (i32 *)list[f1c];
+    } while (e != 0);
+  }
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/control_setup.cpp
 // FUNCTION: LEGOBATMAN 0x004047d0
 void PC_CONTROL_SCREEN::BeginFadeOut(i32) { phase = PC_CONTROL_FADE_OUT; }
 
 extern "C" void PcInputResetMouseMotion();
+
+extern "C" i32 PcInputHashAuxiliaryBindings();
+
+extern "C" i32 PcInputMixConfigurationHash(i32 previous, i32 value);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc legoapi/control_setup.cpp
+// FUNCTION: LEGOBATMAN 0x004047e0
+i32 PC_CONTROL_SCREEN::HashConfiguration(void) {
+  i32 hash = PcInputHashAuxiliaryBindings();
+  hash = PcInputMixConfigurationHash(hash, (u32)keyboard_deadzone);
+  for (i32 i = 0; i < 4; ++i) {
+    hash = PcInputMixConfigurationHash(hash, (u32)deadzone[i]);
+  }
+  return hash;
+}
+
+i32 PcInput_ScanForAnyInput(u32 excluded, u8 kinds, i32 *kind, i32 *value,
+                            i32 skip_active);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc legoapi/control_setup.cpp
+// FUNCTION: LEGOBATMAN 0x004048a0
+i32 PC_CONTROL_SCREEN::WaitForRelease(void) {
+  if (release_frames == 0) {
+    return 1;
+  }
+  PcInputResetMouseMotion();
+  i32 kind;
+  i32 value;
+  if (PcInput_ScanForAnyInput(0, 0x1a, &kind, &value, 0) < 0) {
+    release_frames -= 1;
+  } else {
+    release_frames = release_reset;
+  }
+  return release_frames == 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x00404910
 void PC_CONTROL_SCREEN::PlaySoundCallback(i32 sound_id) {
@@ -259,6 +394,109 @@ void PC_CONTROL_SCREEN::PlaySoundCallback(i32 sound_id) {
 void PC_CONTROL_SCREEN::ResetReleaseFrames(void) {
   release_frames = release_reset = 3;
   PcInputResetMouseMotion();
+}
+
+i32 PcInput_PortIsKeyboard(i32);
+
+extern "C" void PcInputSetDeadzone(i32 port, i32 value);
+
+extern "C" void PcInputSetAlternateDeadzone(i32 port, i32 value);
+
+extern "C" void PcInputCopyBindings(i32 port, i32 to_auxiliary, i32 bank);
+
+extern "C" void PcInputStageAuxiliaryConfig(i32 port, i32 bank, i32 key);
+
+extern "C" void PcInputSaveConfiguration();
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc legoapi/control_setup.cpp
+// FUNCTION: LEGOBATMAN 0x00404950
+void PC_CONTROL_SCREEN::SaveConfiguration(void) {
+  i32 changed = 0;
+  for (i32 i = 0; i < player_count; ++i) {
+    if (ports[i] < 0) {
+      continue;
+    }
+    i32 port = ports[i];
+    changed = 1;
+    PcInputSetDeadzone(port, (i32)deadzone[i]);
+    if (PcInput_PortIsKeyboard(port)) {
+      PcInputSetAlternateDeadzone(port, (i32)keyboard_deadzone);
+    }
+    PcInputCopyBindings(port, 0, i);
+    PcInputStageAuxiliaryConfig(port, i, i);
+  }
+  if (changed) {
+    PcInputSaveConfiguration();
+  }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc legoapi/control_setup.cpp
+// FUNCTION: LEGOBATMAN 0x00404a00
+u8 PC_CONTROL_SCREEN::PortAllowed(i32 player, i32 port,
+                                  i32 allow_keyboard_sharing) {
+  i32 keyboard_used = 0;
+  if (port == ports[player]) {
+    return 1;
+  }
+  for (i32 i = 0; i < player_count; ++i) {
+    if (i != player) {
+      if (PcInput_PortIsKeyboard(ports[i])) {
+        keyboard_used = 1;
+      }
+      if (port == ports[i]) {
+        return 0;
+      }
+    }
+  }
+  if (!allow_keyboard_sharing && keyboard_used &&
+      PcInput_PortIsKeyboard(port)) {
+    return 0;
+  }
+  return 1;
+}
+
+i32 PcInputBindingPresent(i32 port, i32 action, i32 auxiliary, i32 player);
+
+// FUNCTION: LEGOBATMAN 0x00404ab0
+// from saga-pc legoapi/control_setup.cpp
+u8 PC_CONTROL_SCREEN::HasMissingBindings(void) {
+  for (i32 player = 0; player < player_count; ++player) {
+    if (ports[player] < 0 || original_ports[player] < 0) {
+      continue;
+    }
+    for (i32 row = 0; row < row_count; ++row) {
+      PC_CONTROL_ITEM *item = rows[row].items;
+      for (i32 index = 0; index < rows[row].count; ++index, ++item) {
+        if (item->kind != 0) {
+          continue;
+        }
+        i32 blocked = 0;
+        if (player == 0) {
+          if (item->flags & 0x20) {
+            blocked = 1;
+          }
+        } else if (player == 1) {
+          if (item->flags & 0x40) {
+            blocked = 1;
+          }
+        } else {
+          blocked = 1;
+        }
+        if (blocked) {
+          continue;
+        }
+        if (item->flags & 8) {
+          continue;
+        }
+        if (!PcInputBindingPresent(0, item->command, 1, player)) {
+          return 1;
+        }
+      }
+    }
+  }
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00404bb0
@@ -276,6 +514,94 @@ i32 PC_CONTROL_SCREEN::ItemAllowsBinding(PC_CONTROL_ROW *row, i32 index,
   return 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x00404c10
+// does not compile yet: C2065: 'PC_CONTROL_ITEM_UNBOUND_PLAYER1' : undeclared
+// identifier from saga-pc legoapi/control_setup.cpp
+void PC_CONTROL_SCREEN::AdvanceSelection(PC_CONTROL_ROW *row) {
+  PC_CONTROL_ITEM *items = row->items;
+  for (;;) {
+    if (!(drop_in && items[row->selected].label != 0) &&
+        !(selected_player == 0 && (items[row->selected].flags & 0x20)) &&
+        !(selected_player == 1 && (items[row->selected].flags & 0x40)) &&
+        !(items[row->selected].flags & 0x80)) {
+      return;
+    }
+    if (++row->selected >= row->count) {
+      row->selected = 0;
+    }
+  }
+}
+
+struct VUFNT;
+u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character);
+extern VUFNT *g_unk029f3f30;
+struct PcFontGlyph {
+  u32 a;
+  u32 b;
+  f32 width;
+};
+struct PcFontView {
+  char pad0[0x14];
+  f32 height;
+  char pad1[0x1c];
+  PcFontGlyph *glyphs;
+};
+// FUNCTION: LEGOBATMAN 0x00404c90
+extern "C" void PcControlFontScale(VUFNT *fontp, f32 width, f32 height, f32 *sx,
+                                   f32 *sy) {
+  if (!fontp) {
+    fontp = g_unk029f3f30;
+  }
+  if (!fontp) {
+    return;
+  }
+  PcFontView *font = (PcFontView *)fontp;
+  u16 glyph = NuQFntEncodeUnicodeChar(fontp, 'M');
+  if (glyph != 0xffff) {
+    *sx = (f32)(width * 7.0 / font->glyphs[glyph].width);
+    *sy = (f32)(height * 18.0 / font->height);
+  } else {
+    f32 scale = (f32)(height * 18.0 / font->height);
+    *sy = scale;
+    *sx = scale / height;
+  }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc legoapi/control_setup.cpp
+// FUNCTION: LEGOBATMAN 0x00404d30
+u32 PC_CONTROL_SCREEN::ScaleColour(f32 brightness, f32 alpha, u32 colour) {
+  f32 a = (colour >> 24) * alpha;
+  if (a > 255.0) {
+    a = 255.0f;
+  }
+  f32 r = (colour & 0xff) * brightness;
+  if (r > 255.0) {
+    r = 255.0f;
+  }
+  f32 g = ((colour >> 8) & 0xff) * brightness;
+  if (g > 255.0) {
+    g = 255.0f;
+  }
+  f32 b = ((colour >> 16) & 0xff) * brightness;
+  if (b > 255.0) {
+    b = 255.0f;
+  }
+  return (((i32)b & 0xff) << 16) | ((i32)a << 24) | (((i32)g & 0xff) << 8) |
+         ((i32)r & 0xff);
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc legoapi/control_setup.cpp
+// FUNCTION: LEGOBATMAN 0x00404e90
+u32 PC_CONTROL_SCREEN::ScaleAlpha(f32 alpha, u32 colour) {
+  f32 scaled = (colour >> 24) * alpha;
+  if (scaled > 255.0) {
+    scaled = 255.0f;
+  }
+  return ((u32)scaled << 24) | (colour & 0xffffff);
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/control_setup.cpp
 // FUNCTION: LEGOBATMAN 0x004057c0
@@ -283,6 +609,92 @@ void PC_CONTROL_SCREEN::ClearTextKeys(void) {
   for (i32 i = 0; i < 12; ++i) {
     text[i].key = 0;
   }
+}
+
+i32 NuStrLen(const char *text);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc legoapi/control_setup.cpp
+// FUNCTION: LEGOBATMAN 0x004057f0
+u32 PC_CONTROL_SCREEN::HashString(const char *string) {
+  i32 count = NuStrLen(string);
+  if (!count) {
+    return 0;
+  }
+  i32 prefix = (u32)string & 3;
+  if (prefix > count) {
+    prefix = count;
+  }
+  u32 hash = 0;
+  for (i32 i = 0; i < prefix; ++i) {
+    hash = (hash << 8) | (i8)*string++;
+  }
+  count -= prefix;
+  i32 tail = count & 3;
+  count -= tail;
+  for (i32 i = 0; i < count; i += 4) {
+    hash = (hash & 0x80000000) ? (hash << 1) | 1 : hash << 1;
+    hash ^= *(const u32 *)string;
+    string += 4;
+  }
+  if (tail) {
+    u32 value = 0;
+    for (i32 i = 0; i < tail; ++i) {
+      value = (value << 8) | (i8)*string++;
+    }
+    hash = ((hash & 0x80000000) ? (hash << 1) | 1 : hash << 1) ^ value;
+  }
+  return hash;
+}
+
+void TextDecode(char *source, u8 *destination);
+
+i32 NuStrCpy(char *dst, const char *src);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc legoapi/control_setup.cpp
+// FUNCTION: LEGOBATMAN 0x004058c0
+void PC_CONTROL_SCREEN::QueueText(char *string, f32 x, f32 y, f32 z,
+                                  i32 alignment, f32 sx, f32 sy, u32 colour,
+                                  f32 brightness, f32 wrap, u32 key) {
+  char decoded[0x400];
+  if (!string || !*string) {
+    return;
+  }
+  TextDecode(string, (u8 *)decoded);
+  if (!key) {
+    key = HashString(decoded);
+    key = PcInputMixConfigurationHash(key, *(i32 *)&x);
+    key = PcInputMixConfigurationHash(key, *(i32 *)&y);
+  }
+  i32 index;
+  for (index = 0; index < 12; ++index) {
+    if (text[index].key == key) {
+      break;
+    }
+  }
+  if (index == 12) {
+    for (index = 0; index < 12; ++index) {
+      if (!text[index].key) {
+        text[index].fade = 0;
+        text[index].key = key;
+        break;
+      }
+    }
+    if (index == 12) {
+      return;
+    }
+  }
+  NuStrCpy(text[index].text, decoded);
+  text[index].colour = ScaleColour(brightness, 1.0f, colour);
+  text[index].x = x;
+  text[index].y = y;
+  text[index].z = z;
+  text[index].alignment = (i8)alignment;
+  text[index].refreshed = 1;
+  text[index].x_scale = sx;
+  text[index].y_scale = sy;
+  text[index].wrap_width = wrap;
 }
 
 // FUNCTION: LEGOBATMAN 0x00405b10
@@ -301,10 +713,280 @@ i32 PC_CONTROL_SCREEN::CountPlayerRows(PC_CONTROL_ROW *row) {
   return count;
 }
 
+extern PC_CONTROL_ITEM *PcControlRows[];
+extern const char *PcControlText[];
+extern i16 *PcControlTextIds[];
+extern char **TTab;
+extern PC_CONTROL_SCREEN PcControlScreen;
+// FUNCTION: LEGOBATMAN 0x00405b60
+void PcControlRegister(PC_CONTROL_CONFIG *config, VARIPTR *buffer,
+                       VARIPTR *end) {
+  if (!config->rows) {
+    config->rows = PcControlRows;
+  }
+  for (i32 i = 0; i < 45; ++i) {
+    PcControlText[i] = TTab[*PcControlTextIds[i]];
+    if (!PcControlText[i]) {
+      PcControlText[i] = "????";
+    }
+  }
+  PcControlScreen.Register(config, buffer, end);
+}
+
 // FUNCTION: LEGOBATMAN 0x00405c80
 i32 PC_CtrlConfigGetPlayerPort(i32 player) {
   if (player < 0)
     return -1;
   extern i32 pc_ctrl_port[];
   return pc_ctrl_port[player];
+}
+
+extern "C" void *PcInput_FindConfig(u8 mask, i32 port, i32 key);
+extern "C" i32 PcInput_GetValue_0051ff80();
+extern "C" i32 PcInputIsMouseDevice(i32 port);
+extern "C" i32 PcInputIsJoystickDevice(i32 port);
+
+// FUNCTION: LEGOBATMAN 0x00405ca0
+void PC_CONTROL_SCREEN::RefreshItems(void) {
+  void *configuration = 0;
+  for (i32 i = 0; i < 2; ++i) {
+    configuration = PcInput_FindConfig(1, ports[selected_player], i);
+    if (configuration) {
+      break;
+    }
+  }
+  PC_CONTROL_ROW *row;
+  for (i32 r = 0; r < row_count; ++r) {
+    row = &rows[r];
+    PC_CONTROL_ITEM *item = row->items;
+    for (i32 i = 0; i < row->count; ++i, ++item) {
+      item->flags &= 0x1f;
+      if (item->kind == 4) {
+        if (ports[selected_player] < 0 &&
+            (item->label == 0x28 || item->label == 0x2b)) {
+          item->flags |= 0x80;
+        }
+        if (item->label == 0x28 && !configuration) {
+          item->flags |= 0x80;
+        }
+        if (item->label == 0x2b &&
+            !PcInput_PortIsKeyboard(ports[selected_player])) {
+          item->flags |= 0x80;
+        }
+      }
+      if (drop_in && item->kind == 4 && item->label != 0) {
+        item->flags |= 0x20 | 0x40 | 0x80;
+      }
+      if (item->kind == 2) {
+        if (!PcInputIsJoystickDevice(ports[0])) {
+          item->flags |= 0x20;
+        }
+        if (!PcInputIsJoystickDevice(ports[1])) {
+          item->flags |= 0x40;
+        }
+      }
+      if (item->kind == 0) {
+        item->unbound_player1 = ports[0] < 0;
+        item->unbound_player2 = ports[1] < 0;
+        item->unbound_selected = ports[selected_player] < 0;
+        if ((item->flags & 7) == 1) {
+          item->label = 7;
+        }
+        if ((item->flags & 7) == 2) {
+          item->label = 8;
+        }
+        if ((item->flags & 7) == 3) {
+          item->label = 9;
+        }
+        if ((item->flags & 7) == 4) {
+          item->label = 10;
+        }
+        if ((item->flags & 7) == 1 || (item->flags & 7) == 2) {
+          if (PcInputIsMouseDevice(ports[0])) {
+            item->flags |= 0x20;
+          }
+          if (PcInputIsMouseDevice(ports[1])) {
+            item->flags |= 0x40;
+          }
+        }
+        if (PcInputIsMouseDevice(ports[selected_player])) {
+          if ((item->flags & 7) == 3) {
+            item->label = 0x29;
+          }
+          if ((item->flags & 7) == 4) {
+            item->label = 0x2a;
+          }
+        }
+        i32 (*filter)(i32, i32) =
+            (i32 (*)(i32, i32))PcInput_GetValue_0051ff80();
+        if (filter) {
+          if (!filter(ports[0], item->command)) {
+            item->flags |= 0x20;
+          }
+          if (!filter(ports[1], item->command)) {
+            item->flags |= 0x40;
+          }
+        }
+        if (item->flags & 8) {
+          if (PcInput_PortIsKeyboard(ports[0])) {
+            item->flags |= 0x20;
+          }
+          if (PcInput_PortIsKeyboard(ports[1])) {
+            item->flags |= 0x40;
+          }
+        }
+      }
+      if (item->kind == 2) {
+        i32 player = selected_player;
+        if (!player) {
+          if (item->flags & 0x20) {
+            player = 1;
+          }
+        } else if (item->flags & 0x40) {
+          --player;
+        }
+        item->label = 0x22;
+        if (PcInput_PortIsKeyboard(ports[player])) {
+          item->label = 0x23;
+        }
+      }
+      if (((item->flags & 0x20) && selected_player == 0) ||
+          ((item->flags & 0x40) && selected_player != 0)) {
+        item->flags |= 0x80;
+      }
+    }
+  }
+  AdvanceSelection(row);
+}
+
+extern "C" void NuQFntSetPointSize(struct vufnt_s *font, f32 w, f32 h);
+extern "C" f32 NuQFntHeight(struct vufnt_s *font);
+i32 FUN_00406f60(char *text, f32 width);
+extern "C" char *NuStrChr(char *s, char c);
+
+// FUNCTION: LEGOBATMAN 0x00407130
+// from saga-pc legoapi/control_setup.cpp
+void PC_CONTROL_SCREEN::DrawQueuedText(f32 delta) {
+  delta += delta;
+  PC_CONTROL_TEXT *entry = text;
+  for (i32 i = 0; i < 12; ++i, ++entry) {
+    if (!entry->key) {
+      continue;
+    }
+    f32 x = entry->x;
+    f32 y = entry->y;
+    u32 colour = entry->colour;
+    f32 sx = entry->x_scale;
+    f32 sy = entry->y_scale;
+    i32 alignment = entry->alignment;
+    if (!entry->refreshed) {
+      entry->fade -= delta;
+      if (entry->fade < 0.0f) {
+        entry->key = 0;
+        continue;
+      }
+    } else {
+      entry->refreshed = 0;
+      entry->fade += delta;
+      if (entry->fade > 1.0f) {
+        entry->fade = 1.0f;
+      }
+    }
+    colour = ScaleAlpha(entry->fade, colour);
+    if (entry->wrap_width > 0.0f) {
+      NuQFntSetPointSize(font, x_scale * sx, y_scale * sy);
+      f32 spacing = (f32)(NuQFntHeight(font) * 0.800000011920929);
+      i32 lines = FUN_00406f60(entry->text, entry->wrap_width);
+      f32 line_y = (f32)(y - lines * spacing * 0.5);
+      char *line = entry->text;
+      for (i32 j = 0; j < lines; ++j) {
+        char *end = NuStrChr(line, '\n');
+        if (end) {
+          *end = 0;
+        }
+        DrawText(line, x, line_y, 0.0f, alignment, sx, sy, colour, 1, 0.0f);
+        if (end) {
+          *end = ' ';
+          line_y += spacing;
+          line = end + 1;
+        }
+      }
+    } else {
+      DrawText(entry->text, x, y, 0.0f, alignment, sx, sy, colour, 1, 0.0f);
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x004084c0
+extern PC_CONTROL_SCREEN PcControlScreen;
+i32 PcControlUpdate(struct FRAME_PAD *first, struct FRAME_PAD *second,
+                    f32 elapsed) {
+  return PcControlScreen.Update(first, second, elapsed);
+}
+
+// FUNCTION: LEGOBATMAN 0x004084f0
+void PcControlDraw(void) { PcControlScreen.Draw(); }
+
+i32 NuPadUnk006d5df0(i32 i);
+extern "C" i32 NuPadGetDeadzoneByPortPS(i32 port);
+extern "C" i32 PcInputAlternateDeadzone(i32 port);
+extern "C" void PcInputSuppressKeyOne(u8 key);
+void PcInput_Call520220(i32 a, i32 b);
+extern "C" void PcInputResetMouseMotion(void);
+// FUNCTION: LEGOBATMAN 0x00408500
+void PC_CONTROL_SCREEN::Initialize(i32 count, i32 player, i32 resolve_bank,
+                                   u8 is_drop_in) {
+  if (!initialized || active) {
+    return;
+  }
+  if (count <= 0) {
+    player_count = 2;
+  } else {
+    player_count = count;
+  }
+  if (player >= 0) {
+    selected_player = player;
+  }
+  drop_in = is_drop_in;
+  if (drop_in && player_count == 1 && saved_ports[1] >= 0) {
+    player_count = 2;
+  }
+  active = 1;
+  missing_binding = 0;
+  phase = 1;
+  for (i32 i = 0; i < 4; ++i) {
+    ports[i] = -1;
+    original_ports[i] = -1;
+  }
+  for (i32 i = 0; i < player_count; ++i) {
+    ports[i] = NuPadUnk006d5df0(i);
+    original_ports[i] = ports[i];
+    if (ports[i] == -1) {
+      ports[i] = saved_ports[i];
+    } else {
+      PcInputCopyBindings(ports[i], 1, i);
+      deadzone[i] = (f32)NuPadGetDeadzoneByPortPS(ports[i]);
+      if (PcInput_PortIsKeyboard(ports[i])) {
+        keyboard_deadzone = (f32)PcInputAlternateDeadzone(ports[i]);
+      }
+    }
+  }
+  config_hash = HashConfiguration();
+  RefreshItems();
+  for (i32 i = 0; i < 12; ++i) {
+    text[i].key = 0;
+  }
+  PcInputSuppressKeyOne(1);
+  if (resolve_bank >= 0) {
+    PcInput_Call520220(resolve_bank, player_count);
+  }
+  missing_binding = HasMissingBindings();
+  release_reset = 3;
+  release_frames = 3;
+  PcInputResetMouseMotion();
+}
+
+// FUNCTION: LEGOBATMAN 0x004086c0
+void PcControlInit(i32 a, i32 b, i32 c, u8 d) {
+  PcControlScreen.Initialize(a, b, c, d);
 }

@@ -47,7 +47,6 @@ typedef struct {
   long frames;
 } vorbis_look_floor0;
 
-
 /***********************************************/
 
 // FUNCTION: LEGOBATMAN 0x00556a70
@@ -229,5 +228,34 @@ vorbis_func_floor floor0_exportbundle={
   &floor0_free_look,&floor0_inverse1,&floor0_inverse2
 };
 
+extern float COS_LOOKUP[];
+#define COS_LOOKUP_SZ 128
 
+// FUNCTION: LEGOBATMAN 0x00556f70
+float vorbis_coslook_f0(float a){
+  double d=a*(.31830989*(float)COS_LOOKUP_SZ);
+  int i=vorbis_ftoi(d-.5);
 
+  return COS_LOOKUP[i]+ (d-i)*(COS_LOOKUP[i+1]-COS_LOOKUP[i]);
+}
+
+extern float FUN_00556fc0_table[];
+
+// FUNCTION: LEGOBATMAN 0x00556fc0
+float FUN_00556fc0(float a){
+  double d=a*64.0-32.0;
+  int i=vorbis_ftoi(d-.5);
+
+  return FUN_00556fc0_table[i]+ (d-i)*(FUN_00556fc0_table[i+1]-FUN_00556fc0_table[i]);
+}
+
+extern float FUN_00557030_table1[];
+extern float FUN_00557030_table2[];
+
+// FUNCTION: LEGOBATMAN 0x00557030
+float FUN_00557030(float a){
+  int i=vorbis_ftoi(a*-8.0-.5);
+  return (i<0)?1.f:
+    ((i>=(35<<5))?0.f:
+     FUN_00557030_table2[i&31]*FUN_00557030_table1[i>>5]);
+}

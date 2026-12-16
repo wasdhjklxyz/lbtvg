@@ -15,3 +15,9 @@ void Unk_InlineUser_006162c0(f32 *v, f32 a, i32 i) {
   v[0] = NuSinApprox(i);
   NuVec4Set(v, a, a, a, a);
 }
+
+#include <string.h>
+extern char g_unk00acb130[0x540];
+
+// FUNCTION: LEGOBATMAN 0x00616390
+void FUN_00616390(void) { memset(g_unk00acb130, 0, 0x540); }

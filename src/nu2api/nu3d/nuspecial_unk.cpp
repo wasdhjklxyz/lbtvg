@@ -2,7 +2,9 @@
 // nuanim_gen.cpp (0x0070b350) and nutexanm_gen.cpp (0x00711580) anchors.
 
 #include "nuspecial.h"
+#include <stdarg.h>
 #include <stddef.h>
+#include <stdio.h>
 
 int NuStrICmp(const char *a, const char *b);
 float NuVecMag(nuvec_s *v);
@@ -34,6 +36,90 @@ int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name) {
   out->scene = 0;
   out->special = 0;
   out->display_special = 0;
+  return 0;
+}
+
+// STUB: LEGOBATMAN 0x0070eee0
+// does not compile yet: C2065: 'NUGSCN' : undeclared identifier
+#if 0
+// from saga-pc nu2api/nu3d_includes.cpp
+i32 NuSpecialFindMultiWC(NUGSCN *scene, nuhspecial_s *dest, char (*wildcards)[20], char *pattern, i32 capacity, i32 flags) {
+        i32 count = 0;
+        if (scene != NULL) {
+            NUSPECIAL_LEGACY *special;
+            NUDISPLAY_SPECIAL *display_special;
+            i32 index;
+            if (scene->display_list != NULL) {
+                return NuSpecialFindMultiWCDisplay(scene, dest, wildcards, pattern, capacity, flags);
+            }
+            special = scene->specials;
+            display_special = NULL;
+            for (index = 0; index < scene->special_count; ++index, ++special, ++display_special) {
+                i32 result;
+                if (wildcards != NULL) {
+                    result = NuStrICmpWC(pattern, special->name, *wildcards);
+                } else {
+                    result = NuStrICmpWC(pattern, special->name, NULL);
+                }
+                if (result == 0) {
+                    if (dest != NULL) {
+                        dest->scene = scene;
+                        dest->special = (NUMTX *)special;
+                        dest->display_special = scene->display_list != NULL ? display_special : NULL;
+                        ++dest;
+                    }
+                    if (wildcards != NULL) {
+                        ++wildcards;
+                    }
+                    if (++count >= capacity) {
+                        return count;
+                    }
+                }
+            }
+            if (flags != 0 && special_debug != 0) {
+                PCSpecialEmptyHandler(pattern);
+            }
+            return count;
+        }
+        PCSpecialEmptyHandler();
+        return 0;
+    }
+#endif
+
+extern int special_debug;
+char *NuStrIStr(char *text, char *substring);
+void FUN_006fced0(...);
+int NuSpecialFindMulti(nugscn_s *scene, char *pattern, int capacity, int flags);
+
+// STUB: LEGOBATMAN 0x0070f130
+int NuSpecialFindSubstr(nugscn_s *scene, nuhspecial_s *dest, char *pattern,
+                        int capacity, int flags) {
+  NUDISPLAYSPECIAL *display_special = NULL;
+  int count = 0;
+  if (scene != NULL) {
+    nuspecial_s *special;
+    int index;
+    if (scene->display_list != NULL)
+      return NuSpecialFindMulti(scene, pattern, capacity, flags);
+    special = scene->specials;
+    for (index = 0; index < scene->numspecial;
+         index++, special++, display_special++) {
+      if (NuStrIStr(special->name, pattern) != NULL) {
+        dest->scene = scene;
+        dest->special = special;
+        dest->display_special =
+            scene->display_list != NULL ? display_special : NULL;
+        count++;
+        dest++;
+        if (count >= capacity)
+          return count;
+      }
+    }
+    if (flags != 0 && special_debug != 0)
+      FUN_006fced0(pattern);
+    return count;
+  }
+  FUN_006fced0();
   return 0;
 }
 
@@ -893,6 +979,13 @@ extern f32 qfnt_rezscale_h;
 extern f32 qfnt_rezscale_w;
 
 extern i32 nuqfnt_cs_mode;
+extern float g_NuSpecialF_009a6dc8;
+extern float g_NuSpecialF_009a6dcc;
+// FUNCTION: LEGOBATMAN 0x00710270
+float NuSpecialGetF_00710270(void) { return g_NuSpecialF_009a6dc8; }
+
+// FUNCTION: LEGOBATMAN 0x00710280
+float NuSpecialGetF_00710280(void) { return g_NuSpecialF_009a6dcc; }
 
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00710290
@@ -1046,6 +1139,150 @@ void NuQFntUTF8toQCode(VUFNT *font, char *text, u16 *encoded) {
   *encoded = 0;
 }
 
+struct QFntGlyphUnk {
+  char pad0[8];
+  f32 width;
+};
+struct QFntViewUnk {
+  char pad0[0x24];
+  f32 spacing;
+  char pad1[4];
+  f32 *x_scale;
+  char pad2[4];
+  QFntGlyphUnk *glyphs;
+};
+extern QFntViewUnk *g_unk029f3f30;
+extern f32 g_unk029f3f2c;
+extern u8 g_unk029f3f38;
+extern f32 g_NuSpecialF_009a6dc8;
+u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character);
+
+// STUB: LEGOBATMAN 0x007105a0
+f32 NuQFntStringWidthUnk(QFntViewUnk *font, u16 *str) {
+  f32 zero;
+  f32 sum;
+  f32 w;
+  u16 c;
+  if (font == NULL) {
+    font = g_unk029f3f30;
+    if (font == NULL) {
+      return 0.0f;
+    }
+  }
+  zero = 0.0f;
+  sum = *font->x_scale;
+  c = *str;
+  if (c != 0) {
+    do {
+      i32 ch = c;
+      str++;
+      switch (ch) {
+      case 0x20:
+        if (g_unk029f3f2c == 0.0f) {
+          w = g_unk029f3f2c;
+        } else {
+          w = font->glyphs[ch].width;
+        }
+        break;
+      case 0x30:
+      case 0x31:
+      case 0x32:
+      case 0x33:
+      case 0x34:
+      case 0x35:
+      case 0x36:
+      case 0x37:
+      case 0x38:
+      case 0x39:
+        if (g_unk029f3f38 & 1) {
+          w = font->glyphs[NuQFntEncodeUnicodeChar((VUFNT *)font, '0')].width;
+        } else {
+          w = font->glyphs[ch].width;
+        }
+        break;
+      case 0xffff:
+        w = zero;
+        break;
+      default:
+        w = font->glyphs[ch].width;
+        break;
+      }
+      c = *str;
+      w += font->spacing;
+      f32 sp = font->spacing;
+      sum = w + sp + sum;
+    } while (c != 0);
+  }
+  return g_NuSpecialF_009a6dc8 * zero * sum;
+}
+
+struct QFntUtf8Unk {
+  char pad0[0x10];
+  i32 unicode_count; // 0x10
+  char pad14[0x24 - 0x14];
+  f32 spacing; // 0x24
+  char pad28[4];
+  f32 *x_scale; // 0x2c
+  char pad30[4];
+  QFntGlyphUnk *glyphs;   // 0x34
+  VUCHARIDX *unicode_map; // 0x38
+};
+
+// STUB: LEGOBATMAN 0x007106b0
+f32 NuQFntStringWidthUTF8Unk(QFntUtf8Unk *font, char *str) {
+  f32 scale;
+  f32 sum;
+  f32 w;
+  u16 c;
+  u16 idx;
+  if (font == NULL) {
+    font = (QFntUtf8Unk *)g_unk029f3f30;
+    if (font == NULL) {
+      return 0.0f;
+    }
+  }
+  sum = 0.0f;
+  scale = *font->x_scale;
+  while (*str != 0) {
+    str = (char *)NuUnicodeCharFromUTF8(&c, (u8 *)str);
+    idx = UnicodeToIndexFast(font->unicode_map, font->unicode_count, c);
+    if (idx == 0xffff) {
+      idx = NuQFntEncodeUnicodeChar((VUFNT *)font, '?');
+    }
+    switch (c) {
+    case 0x20:
+      if (g_unk029f3f2c != 0.0f) {
+        w = g_unk029f3f2c;
+      } else {
+        w = font->glyphs[idx].width;
+      }
+      break;
+    case 0x30:
+    case 0x31:
+    case 0x32:
+    case 0x33:
+    case 0x34:
+    case 0x35:
+    case 0x36:
+    case 0x37:
+    case 0x38:
+    case 0x39:
+      if (g_unk029f3f38 & 1) {
+        w = font->glyphs[NuQFntEncodeUnicodeChar((VUFNT *)font, '0')].width;
+      } else {
+        w = font->glyphs[idx].width;
+      }
+      break;
+    default:
+      w = font->glyphs[idx].width;
+      break;
+    }
+    f32 sp = font->spacing;
+    sum = w + sp + sum;
+  }
+  return g_NuSpecialF_009a6dc8 * sum * scale;
+}
+
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x007107d0
 f32 NuQFntHeight(VUFNT *font) {
@@ -1163,6 +1400,13 @@ void NuQFntSetColour(VUFNT *font, u32 colour) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x007109d0
+f32 NuQFntVPrintUnk(QFntUtf8Unk *font, const char *fmt, va_list args) {
+  char buf[1024];
+  vsprintf(buf, fmt, args);
+  return NuQFntStringWidthUTF8Unk(font, buf);
+}
+
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00710a30
 void NuQFntMoveRS(void *stream, VUFNT *font, f32 x, f32 y, f32 z) {
@@ -1256,6 +1500,12 @@ static PC_TEXTURE_ANIM_LIST *ntal_free = 0;
 static PC_TEXTURE_ANIM_LIST TextureAnimationListBuffer[64] = {0};
 
 static void *GHGTextureProgramsPC = 0;
+
+// FUNCTION: LEGOBATMAN 0x00710ff0
+void Unk_00710ff0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00711090
+void Unk_00711090(void) {}
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp

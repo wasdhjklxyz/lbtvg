@@ -237,6 +237,47 @@ i32 GizmoBlowupGetNameTableId(char *name);
 i32 GizmoFileReadName(char *name);
 void GizDigUnk0063b1e0(GIZDIG_s *dig);
 
+// FUNCTION: LEGOBATMAN 0x0063b1a0
+static char *CopyUntilUnderscore(const char *src, char *dst, i32 max) {
+  char *ret = dst;
+  i32 i = 0;
+  if (dst == 0 || src == 0) {
+    return 0;
+  }
+  do {
+    i32 prev = i;
+    i++;
+    if (prev >= max - 1) {
+      break;
+    }
+    char c = *src;
+    *dst = c;
+    dst++;
+    src++;
+    if (c == '_') {
+      break;
+    }
+  } while (*src != 0);
+  return ret;
+}
+
+// STUB: LEGOBATMAN 0x0063b1e0
+void GizDigUnk0063b1e0(GIZDIG_s *dig) {
+  char buf[0x40];
+  if (dig != NULL && (*(u8 *)((char *)dig + 0x58) & 0x40)) {
+    void **node = *(void ***)(*(char **)((char *)dig + 0x34) + 0x24);
+    for (; node != NULL; node = (void **)*node) {
+      char *name = NuSpecialGetName((nuhspecial_s *)(node + 1));
+      if (name != NULL) {
+        memset(buf, 0, 0x40);
+        if (CopyUntilUnderscore(name, (char *)buf + 0, 0x40) != NULL) {
+          NuStrCat(buf, "");
+        }
+      }
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0063b270
 static void edgizdig_ReadAnimSetData(GAMEANIMOBJ_s *object, u8 version) {
   if (object == NULL)
@@ -395,6 +436,162 @@ nuvec_s *GizmoDig_GetPos(GIZMO *gizmo) {
   return NULL;
 }
 
+void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *m, i32 flag);
+// FUNCTION: LEGOBATMAN 0x0063b790
+void FUN_0063b790(u8 *obj) {
+  struct {
+    f32 m[16];
+  } mtx;
+  *(u32 *)(obj + 0x40) = 0;
+  *(u32 *)(obj + 0x9c) = (*(u32 *)(obj + 0x9c) & 0xfff4697f) | 3;
+  *(f32 *)(obj + 0x6c) = NuSinApprox(0x6000);
+  *(u16 *)(obj + 0x76) = 0;
+  u8 *a = *(u8 **)(obj + 0x34);
+  if (a != NULL) {
+    u8 *n = *(u8 **)(a + 0x24);
+    while (n != NULL) {
+      memset(*(void **)(n + 0x24), 0, 0xcc);
+      EvalAnim((nuhspecial_s *)(n + 4), *(f32 *)(n + 0x18), (numtx_s *)&mtx, 1);
+      EvalAnim((nuhspecial_s *)(n + 4), *(f32 *)(n + 0x1c), (numtx_s *)&mtx, 1);
+      n = *(u8 **)n;
+    }
+  }
+  *(u16 *)(obj + 0x70) = 0;
+}
+
+struct FUN_0063b840_fl {
+  u32 b0 : 1;
+  u32 b1 : 1;
+  u32 p2 : 8;
+  u32 b10 : 1;
+  u32 p11 : 1;
+  u32 b12 : 1;
+  u32 p13 : 2;
+  u32 b15 : 1;
+  u32 p16 : 5;
+  u32 b21 : 1;
+};
+struct FUN_0063b840_hdr {
+  u8 *objs;
+  char pad4[0xa];
+  u16 count;
+};
+// FUNCTION: LEGOBATMAN 0x0063b840
+void FUN_0063b840(void *unused, FUN_0063b840_hdr *hdr, u32 *bits) {
+  if (hdr == NULL)
+    return;
+  u8 *obj = hdr->objs;
+  u8 *a = *(u8 **)(obj + 0x34);
+  u8 *b = *(u8 **)(a + 0x24);
+  if (b != NULL)
+    *(f32 *)(*(u8 **)(b + 0x24) + 0xc4) = 1.0f;
+  for (i32 i = 0; i < hdr->count; i++, obj += 0xa0) {
+    FUN_0063b790(obj);
+    if (bits != NULL && i < 128) {
+      FUN_0063b840_fl *f = (FUN_0063b840_fl *)(obj + 0x9c);
+      i32 w = i / 32;
+      u32 m = 1 << (i & 31);
+      f->b1 = (bits[w + 4] & m) != 0;
+      f->b0 = (bits[w] & m) != 0;
+      f->b10 = (bits[w + 8] & m) != 0;
+      f->b12 = (bits[w + 12] & m) != 0;
+      f->b15 = (bits[w + 16] & m) != 0;
+      f->b21 = 0;
+    }
+  }
+}
+
+struct Unk0063b970Ctx {
+  char pad0[0x47c0];
+  struct Unk0063b970Sys *sys;
+};
+struct Unk0063b970Obj {
+  char pad0[0x80];
+  nuvec_s pos;
+  char pad8c[0x194 - 0x8c];
+  f32 f194;
+  char pad198[0x1a0 - 0x198];
+  f32 f1a0;
+  char pad1a4[0x1dc - 0x1a4];
+  f32 f1dc;
+};
+struct Unk0063b970Elem {
+  char pad0[0x10];
+  nuvec_s pos;
+  f32 f1c;
+};
+struct Unk0063b970Elem2 {
+  char pad0[0x10];
+  nuvec_s pos;
+  char pad1c[0x6c - 0x1c];
+  f32 f6c;
+  u16 h70;
+  u16 h72;
+  char pad74[0x9c - 0x74];
+  u32 flags;
+};
+struct Unk0063b970Sys {
+  Unk0063b970Elem2 *elems;
+  char pad4[0xe - 4];
+  u16 count;
+};
+struct Unk0063b970Player {
+  char pad0[0x9bc];
+  void *p9bc;
+  char pad9c0[0x9db - 0x9c0];
+  i8 b9db;
+};
+
+extern Unk0063b970Player *Player[8];
+float NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+
+// STUB: LEGOBATMAN 0x0063b970
+static Unk0063b970Elem2 *FUN_0063b970(Unk0063b970Obj *obj, Unk0063b970Ctx *ctx,
+                                      i32 mode, i32 id) {
+  Unk0063b970Elem2 *result = NULL;
+  if (ctx->sys == NULL || obj == NULL)
+    return NULL;
+  f32 hi = obj->f1a0;
+  f32 lo = obj->f194;
+  nuvec_s vec = obj->pos;
+  f32 best = 1000000.0f;
+  Unk0063b970Elem2 *e = ctx->sys->elems;
+  for (i32 i = 0; i < ctx->sys->count; i++, e++) {
+    if (id != -1 && id != e->h72 && id != 2)
+      continue;
+    if (mode == 3) {
+      if (!(e->flags & 2) || !(e->flags & 1) || e->h70 != 0)
+        continue;
+    } else if (mode != 2) {
+      if (!(e->flags & 2) || !(e->flags & 1))
+        continue;
+      if (mode == 1) {
+        if (e->h70 != 0 || g_unk009604cc == -1)
+          continue;
+        i32 j;
+        for (j = 0; j < 8; j++) {
+          if (Player[j] != NULL && Player[j]->b9db == g_unk009604cc &&
+              Player[j]->p9bc == e)
+            break;
+        }
+        if (j < 8)
+          continue;
+      }
+    }
+    f32 r = e->f6c;
+    if (lo < e->pos.y - r && hi <= e->pos.y + r) {
+      r = obj->f1dc + e->f6c;
+      f32 dist = NuVecXZDistSqr(&e->pos, &vec, NULL);
+      f32 r2 = r * r;
+      if (r2 > dist && best > dist) {
+        best = dist;
+        result = e;
+      }
+    }
+  }
+  return result;
+}
+
 // FUNCTION: LEGOBATMAN 0x0063bb60
 void GizDigs_EarlyUpdate(void *world_ptr, void *unused, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -403,6 +600,45 @@ void GizDigs_EarlyUpdate(void *world_ptr, void *unused, f32 dt) {
   GIZDIG_s *dig = world->giz_dig_sys->digs;
   for (i32 i = 0; i < world->giz_dig_sys->count; i++, dig++)
     dig->flags &= ~0x200000;
+}
+
+struct Unk0063c2e0Data {
+  char pad0[2];
+  u16 id;
+};
+struct Unk0063c2e0Node {
+  Unk0063c2e0Node *next;
+  char pad4[0x20];
+  Unk0063c2e0Data *data;
+};
+struct Unk0063c2e0Anim {
+  char pad0[0x24];
+  Unk0063c2e0Node *head;
+};
+struct Unk0063c2e0A {
+  char pad0[0x34];
+  Unk0063c2e0Anim *anim;
+  char pad38[0x9c - 0x38];
+  u32 flags;
+};
+struct Unk0063c2e0B {
+  char pad0[0x15b8];
+  u16 id;
+};
+
+// FUNCTION: LEGOBATMAN 0x0063c2e0
+i32 Unk0063c2e0(Unk0063c2e0A *a, Unk0063c2e0B *b) {
+  if (a->flags & 0x200) {
+    u16 id = b->id;
+    if ((i16)id != -1) {
+      for (Unk0063c2e0Node *n = a->anim->head; n != 0; n = n->next) {
+        if (n->data->id == id) {
+          return 1;
+        }
+      }
+    }
+  }
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x0063c330
@@ -417,6 +653,39 @@ i32 GizDig_AnimComplete(GIZDIG_s *dig) {
       if (dig->anim_set->state != 0)
         return 0;
     } else if (dig->anim_set->state != 2) {
+      return 0;
+    }
+  }
+  return 1;
+}
+
+struct DigAnimView_s {
+  u8 pad0[0x18];
+  i32 state; // 0x18
+};
+
+struct DigUserView_s {
+  u8 pad0[0x34];
+  DigAnimView_s *anim_set; // 0x34
+  u8 pad38[0x58 - 0x38];
+  u32 flags58; // 0x58
+  u8 pad5c[0x9c - 0x5c];
+  u32 flags9c; // 0x9c
+};
+
+// FUNCTION: LEGOBATMAN 0x0063c3a0
+i32 GizDig_ObjAnimComplete(DigUserView_s *obj) {
+  if (obj->flags58 & 2)
+    return 0;
+  if (obj->flags58 & 0x40) {
+    if (!(obj->flags9c & 0x1000))
+      return 0;
+  }
+  if (obj->anim_set != NULL) {
+    if (obj->flags9c & 0x80) {
+      if (obj->anim_set->state != 0)
+        return 0;
+    } else if (obj->anim_set->state != 2) {
       return 0;
     }
   }
@@ -612,4 +881,77 @@ ADDGIZMOTYPE *GizDig_RegisterGizmo(i32 type_id) {
   addtype.fns.add_level_sfx_fn = GizDigs_AddLevelSfx;
   dig_gizmotype_id = type_id;
   return &addtype;
+}
+
+struct DigPlayerData {
+  char pad0[0x72];
+  i16 mode;
+};
+struct DigObjView {
+  char pad0[0x1fc];
+  u8 flags;
+  char pad1[0x9bc - 0x1fd];
+  DigPlayerData *player;
+};
+i32 Player_HasFastDig(GameObject_s *object);
+i32 Player_HasFastMech(GameObject_s *object);
+extern f32 g_unk00aced18;
+
+struct Unk63c870Tbl {
+  char pad0[0xc];
+  i32 *flags;
+};
+struct Unk63c870Ptr {
+  char pad0[0x50];
+  Unk63c870Tbl *tbl;
+};
+struct Unk63c870Obj {
+  char pad0[0x50];
+  Unk63c870Tbl *tbl;
+  char pad1[0x9d0 - 0x54];
+  i16 sfx;
+};
+extern i16 g_unk00961a6c;
+extern i16 g_unk00961a70;
+extern i16 g_unk00961a74;
+extern i16 g_unk00961a78;
+i32 qrand(void);
+
+// STUB: LEGOBATMAN 0x0063c870
+static void FUN_0063c870(Unk63c870Obj *o) {
+  i32 list[4];
+  i32 n = 0;
+  i32 *flags = o->tbl->flags;
+  if (flags[g_unk00961a6c] != 0) {
+    list[n++] = g_unk00961a6c;
+  }
+  if (flags[g_unk00961a70] != 0) {
+    list[n++] = g_unk00961a70;
+  }
+  if (flags[g_unk00961a74] != 0) {
+    list[n++] = g_unk00961a74;
+  }
+  if (flags[g_unk00961a78] != 0) {
+    list[n++] = g_unk00961a78;
+  }
+  if (n != 0) {
+    i32 r = qrand() / (0xffff / n + 1);
+    if (list[r] == o->sfx) {
+      r = (r + 1) % n;
+    }
+    o->sfx = (i16)list[r];
+  } else {
+    o->sfx = -1;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0063c920
+f32 GizDig_GetSpeed(DigObjView *obj) {
+  if ((obj->flags & 0x80) && Player_HasFastDig((GameObject_s *)obj) &&
+      obj->player->mode == 0)
+    return 3.0f;
+  if ((obj->flags & 0x80) && Player_HasFastMech((GameObject_s *)obj) &&
+      obj->player->mode == 1)
+    return 3.0f;
+  return g_unk00aced18 + 1.0;
 }

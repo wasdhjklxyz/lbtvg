@@ -2,6 +2,8 @@
 
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/nuvec.h"
 #include <stddef.h>
 
 struct RIPPLEEFFECT_s {
@@ -130,6 +132,352 @@ i32 LookupRippleEffectIndex(char *name) {
       return i;
   }
   return -1;
+}
+
+struct RIPPLE_NODE {
+  u8 pad0[0x30];
+  f32 m30, m31, m32; // 0x30
+  u8 pad3c[4];
+  f32 vx, vy, vz; // 0x40
+  u8 pad4c[4];
+  f32 initial_size; // 0x50
+  f32 size;         // 0x54
+  f32 growth;       // 0x58
+  u8 start_rgba[4]; // 0x5c
+  u8 rgba[4];       // 0x60
+  u8 end_rgba[4];   // 0x64
+  f32 age;          // 0x68
+  f32 lifetime;     // 0x6c
+  f32 delay;        // 0x70
+  u16 flags;        // 0x74
+  u8 pad76[2];
+  RIPPLE_NODE *next;     // 0x78
+  RIPPLE_NODE *previous; // 0x7c
+};
+
+struct RIPPLE_SET {
+  u16 capacity;           // 0x00
+  u16 active_count;       // 0x02
+  RIPPLE_NODE *nodes;     // 0x04
+  RIPPLE_NODE *free_head; // 0x08
+  RIPPLE_NODE *newest;    // 0x0c
+  RIPPLE_NODE *oldest;    // 0x10
+};
+
+extern RIPPLE_NODE **eraselist;
+
+static void SetupMainPoolPtrs(RIPPLE_NODE *nodes, i32 count) {
+  i32 i;
+  if (nodes != NULL) {
+    for (i = 1; i < count - 1; ++i) {
+      nodes[i].next = &nodes[i + 1];
+      nodes[i].previous = &nodes[i - 1];
+    }
+    nodes[0].next = &nodes[1];
+    nodes[0].previous = &nodes[count - 1];
+    nodes[count - 1].next = &nodes[0];
+    nodes[count - 1].previous = &nodes[count - 2];
+  }
+}
+
+static RIPPLE_SET *RippleAllocSet(VARIPTR *buffer) {
+  RIPPLE_SET *set = (RIPPLE_SET *)((buffer->addr + 3) & ~3u);
+  buffer->addr = (u32)(set + 1);
+  return set;
+}
+
+static RIPPLE_NODE *RippleAllocNodes(VARIPTR *buffer, i32 count) {
+  RIPPLE_NODE *nodes = (RIPPLE_NODE *)((buffer->addr + 127) & ~127u);
+  buffer->addr = (u32)nodes + count * sizeof(*nodes);
+  return nodes;
+}
+
+static RIPPLE_NODE **RippleAllocEraseList(VARIPTR *buffer, i32 count) {
+  RIPPLE_NODE **erase_list = (RIPPLE_NODE **)((buffer->addr + 3) & ~3u);
+  buffer->addr = (u32)(erase_list + count);
+  return erase_list;
+}
+
+static RIPPLE_NODE *RippleAllocPool(VARIPTR *buffer, i32 count) {
+  RIPPLE_NODE *nodes = RippleAllocNodes(buffer, count);
+  SetupMainPoolPtrs(nodes, count);
+  eraselist = RippleAllocEraseList(buffer, count);
+  return nodes;
+}
+
+extern "C" void *memset(void *, int, unsigned int);
+
+struct RippleResetView {
+  u16 count;
+  u16 pad2;
+  RIPPLE_NODE *nodes;
+  RIPPLE_NODE *head;
+  u32 f0c;
+  u32 f10;
+};
+
+// STUB: LEGOBATMAN 0x00655ef0
+void RippleReset(RippleResetView *v) {
+  u32 size = v->count << 7;
+  RIPPLE_NODE *nodes = v->nodes;
+  u16 count = v->count;
+  memset(nodes, 0, size);
+  *(u32 *)v = 0;
+  v->head = 0;
+  v->f0c = 0;
+  v->f10 = 0;
+  v->nodes = nodes;
+  v->count = count;
+  SetupMainPoolPtrs(nodes, count);
+  v->head = v->nodes;
+}
+
+// from saga-pc legoapi/ripples.cpp
+// FUNCTION: LEGOBATMAN 0x00655fa0
+void InitRipples(RIPPLE_SET **result, VARIPTR *buffer, VARIPTR *unused_end,
+                 i32 count) {
+  RIPPLE_NODE *nodes;
+  i32 node_count;
+  *result = RippleAllocSet(buffer);
+  node_count = count <= 0 ? 0 : count;
+  if (node_count >= 64) {
+    node_count = 64;
+  }
+  (*result)->capacity = (u16)node_count;
+  (*result)->active_count = 0;
+  nodes = RippleAllocPool(buffer, (*result)->capacity);
+  (*result)->nodes = nodes;
+  (*result)->free_head = (*result)->nodes;
+  (*result)->newest = NULL;
+  (*result)->oldest = NULL;
+}
+
+// STUB: LEGOBATMAN 0x00656040
+RIPPLE_NODE *RippleAllocNode(RIPPLE_SET *set) {
+  if (set->active_count < set->capacity) {
+    RIPPLE_NODE *node = set->free_head;
+    RIPPLE_NODE *newest = set->newest;
+    RIPPLE_NODE *free_head;
+    if (node->next == node) {
+      free_head = NULL;
+    } else {
+      node->next->previous = node->previous;
+      node->previous->next = node->next;
+      free_head = node->next;
+    }
+    if (newest != NULL) {
+      node->next = newest->next;
+      newest->next->previous = node;
+      node->previous = newest;
+      newest->next = node;
+    } else {
+      node->next = node;
+      node->previous = node;
+    }
+    set->active_count++;
+    set->free_head = free_head;
+    set->newest = node;
+    if (set->active_count == set->capacity) {
+      set->free_head = NULL;
+    }
+    return node;
+  }
+  return NULL;
+}
+
+// FUNCTION: LEGOBATMAN 0x006560b0
+static void RippleFreeNode(RIPPLE_SET *set, RIPPLE_NODE *node) {
+  RIPPLE_NODE *free_head = set->free_head;
+  RIPPLE_NODE *newest = set->newest;
+  if (set->active_count > 0) {
+    if (node->previous != NULL) {
+      node->previous->next = node->next;
+    } else {
+      newest = node->next;
+    }
+    if (node->next != NULL) {
+      node->next->previous = node->previous;
+    }
+    if (free_head == NULL) {
+      node->previous = node;
+      node->next = node;
+    } else {
+      node->next = free_head->next;
+      free_head->next = node;
+      node->previous = free_head;
+      node->next->previous = node;
+    }
+    --set->active_count;
+    set->free_head = node;
+    set->newest = newest;
+    if (set->active_count == 0) {
+      set->newest = NULL;
+      set->oldest = NULL;
+    }
+  }
+}
+
+extern f32 FRAMETIME;
+extern RIPPLE_NODE **eraselist;
+extern i32 RippleEraseCount;
+
+// STUB: LEGOBATMAN 0x00656220
+void UpdateRippleSet(RIPPLE_SET *set) {
+  RIPPLE_NODE *node;
+  RIPPLE_NODE *next;
+  i32 i;
+  if (set == NULL) {
+    return;
+  }
+  node = set->newest;
+  i32 count = RippleEraseCount;
+  RIPPLE_NODE **list = eraselist;
+  for (i = 0; i < set->active_count; ++i) {
+    if (node == NULL) {
+      continue;
+    }
+    next = node->next;
+    if (node->age <= node->lifetime) {
+      if (node->delay > 0.0f) {
+        node->delay -= FRAMETIME;
+      } else {
+        f32 ratio = node->age / node->lifetime;
+        u16 flags = node->flags;
+        if ((flags & 1) != 0) {
+          node->initial_size = node->size + (node->growth - node->size) * ratio;
+        }
+        if ((flags & 2) != 0) {
+          node->start_rgba[3] =
+              (u8)(i32)(node->rgba[3] +
+                        (node->end_rgba[3] - node->rgba[3]) * ratio);
+        }
+        if ((flags & 4) != 0) {
+          node->start_rgba[0] =
+              (u8)(i32)(node->rgba[0] +
+                        (node->end_rgba[0] - node->rgba[0]) * ratio);
+          node->start_rgba[1] =
+              (u8)(i32)(node->rgba[1] +
+                        (node->end_rgba[1] - node->rgba[1]) * ratio);
+          node->start_rgba[2] =
+              (u8)(i32)(node->rgba[2] +
+                        (node->end_rgba[2] - node->rgba[2]) * ratio);
+        }
+        if ((flags & 8) != 0) {
+          node->m30 += node->vx;
+          node->m31 += node->vy;
+          node->m32 += node->vz;
+        }
+      }
+      node->age += FRAMETIME;
+    } else {
+      list[count++] = node;
+    }
+    node = next;
+  }
+  for (i = 0; i < count; ++i) {
+    node = list[i];
+    if (node != NULL) {
+      if (node == set->oldest) {
+        set->oldest = node->next;
+      }
+      RippleFreeNode(set, node);
+    }
+    list[i] = NULL;
+  }
+  RippleEraseCount = 0;
+}
+
+void NuMtlDestroy(void *material);
+void FUN_00728460(int);
+
+struct RippleMtlEntry {
+  char pad0[0x24];
+  char *mtl;
+};
+struct RippleMtlOwner {
+  char pad0[0x4808];
+  RippleMtlEntry *entries;
+  int count;
+};
+
+extern u32 PickupFlickerFrame;
+extern "C" void DrawRipple(RIPPLE_NODE *node);
+
+// FUNCTION: LEGOBATMAN 0x006565d0
+void DrawRippleSet(RIPPLE_SET *set) {
+  if (PickupFlickerFrame >= 3) {
+    if (set != NULL) {
+      RIPPLE_NODE *node = set->newest;
+      for (i32 i = 0; i < set->active_count; i++) {
+        if (node != NULL) {
+          DrawRipple(node);
+          node = node->next;
+        }
+      }
+    }
+  }
+}
+
+struct NURND_VERTEX3D {
+  NUVEC position;
+  NUVEC normal;
+  u32 colour;
+  f32 u, v;
+};
+void NuRndrTriStrip3dClip(NURND_VERTEX3D *vertices, i32 count, NUMTX *matrix,
+                          void *material);
+
+// FUNCTION: LEGOBATMAN 0x00656470
+extern "C" void DrawRipple(RIPPLE_NODE *node) {
+  NURND_VERTEX3D vertices[4];
+  NUMTX matrix;
+  NUVEC extent;
+  NUVEC corners[4];
+  extent.y = node->initial_size;
+  corners[0].x = 0;
+  corners[0].y = extent.y;
+  corners[0].z = 0;
+  extent.x = -extent.y;
+  corners[1].x = extent.x;
+  corners[1].y = 0;
+  corners[1].z = 0;
+  corners[2].x = -corners[0].x;
+  corners[2].y = extent.x;
+  corners[2].z = 0;
+  corners[3].x = -extent.x;
+  corners[3].y = -corners[1].y;
+  corners[3].z = 0;
+  vertices[0].position = corners[0];
+  vertices[1].position = corners[1];
+  vertices[2].position = corners[3];
+  vertices[3].position = corners[2];
+  vertices[0].u = 1;
+  vertices[0].v = 0;
+  vertices[1].u = 0;
+  vertices[1].v = 0;
+  vertices[2].u = 1;
+  vertices[2].v = 1;
+  vertices[3].u = 1;
+  vertices[3].v = 0;
+  u32 colour = *(u32 *)(node->start_rgba);
+  vertices[0].colour = colour;
+  vertices[1].colour = colour;
+  vertices[2].colour = colour;
+  vertices[3].colour = colour;
+  matrix = *(NUMTX *)node;
+  NuRndrTriStrip3dClip(vertices, 4, &matrix, *(void **)((char *)node + 0x4c));
+}
+
+// FUNCTION: LEGOBATMAN 0x00656610
+void FUN_00656610(RippleMtlOwner *owner) {
+  int i;
+  for (i = 0; i < owner->count; i++) {
+    char *m = owner->entries[i].mtl;
+    if (m != NULL) {
+      FUN_00728460(*(short *)(m + 0x74));
+      NuMtlDestroy(owner->entries[i].mtl);
+    }
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x00656660
@@ -316,6 +664,7 @@ int NuAToI(const char *s);
 class LightningManager {
 public:
   void Unk00656a10(i32 frame, nuhspecial_s *special);
+  LightningManager();
   void Init();
   static void Lightning_Configure(WORLDINFO_s *world, char *buffer);
 
@@ -360,6 +709,28 @@ void LMC_AddCutSceneStrike(NUFPAR *parser) {
 extern u8 Lightning_ConfigKeywords[];
 
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
+
+void NuMtlDestroy(void *material);
+
+struct LightningMtlView {
+  char pad0[0x3dc];
+  void *mtl_a;
+  void *mtl_b;
+  void DestroyMtls();
+};
+
+// FUNCTION: LEGOBATMAN 0x00657260
+LightningManager::LightningManager() { Init(); }
+
+// FUNCTION: LEGOBATMAN 0x00657270
+void LightningMtlView::DestroyMtls() {
+  if (mtl_b != NULL) {
+    NuMtlDestroy(mtl_b);
+  }
+  if (mtl_a != NULL) {
+    NuMtlDestroy(mtl_a);
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x006572a0
 void LightningManager::Lightning_Configure(WORLDINFO_s *world, char *buffer) {

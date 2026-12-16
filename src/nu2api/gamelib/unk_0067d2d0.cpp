@@ -45,6 +45,9 @@ void NuRainSetTexture(f32 u0, f32 v0, f32 u1, f32 v1) {
 
 extern f32 NuRainFall;
 
+// FUNCTION: LEGOBATMAN 0x0067dca0
+void Unk_0067dca0(void) {}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nurain.c
 // FUNCTION: LEGOBATMAN 0x0067dcb0

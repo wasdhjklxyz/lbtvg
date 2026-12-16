@@ -237,6 +237,48 @@ extern NuFmvStreamPCBink g_unk00a94030[2]; // the PC FMV streams
 // GLOBAL: LEGOBATMAN 0x0095e6c0
 i32 NuFmvStreamPCBink::ms_OpenCriticalSection = -1;
 
+struct FmvSlot18 {
+  u32 u0;
+  u8 used;
+  u8 pad[0x18 - 5];
+};
+
+// GLOBAL: LEGOBATMAN 0x00a94670
+extern FmvSlot18 g_unk00a94670[2];
+
+// FUNCTION: LEGOBATMAN 0x00594130
+bool NuFmvAllocSlots(i32 unused, NuFmvStreamPCBink **stream, FmvSlot18 **slot) {
+  if (stream) {
+    *stream = 0;
+    i32 i = 0;
+    u8 *p = &g_unk00a94030[0].open;
+    do {
+      if (*p != 1) {
+        *p = 1;
+        *stream = &g_unk00a94030[i];
+        break;
+      }
+      p += 0x320;
+      i++;
+    } while (p != &g_unk00a94030[2].open);
+  }
+  if (slot) {
+    *slot = 0;
+    i32 i = 0;
+    u8 *p = &g_unk00a94670[0].used;
+    do {
+      if (*p != 1) {
+        *p = 1;
+        *slot = &g_unk00a94670[i];
+        break;
+      }
+      p += 0x18;
+      i++;
+    } while (p != &g_unk00a94670[2].used);
+  }
+  return true;
+}
+
 // FUNCTION: LEGOBATMAN 0x005941b0
 NuFmvStream::NuFmvStream() {}
 

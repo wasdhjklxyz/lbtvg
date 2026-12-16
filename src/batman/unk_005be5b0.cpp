@@ -453,7 +453,7 @@ void GameObjectOrigin(GameObject_s *object) {
   object->collision_max.z = object->v80.z + object->radius;
   f32 bottom = object->v80.y - object->height;
   object->collision_min.y = bottom;
-  f32 top = object->v80.y + object->height;
+  f32 top = object->height + object->v80.y;
   object->collision_max.y = top;
   object->upper_position.x =
       object->position.x + object->previous_velocity.x * FRAMETIME;

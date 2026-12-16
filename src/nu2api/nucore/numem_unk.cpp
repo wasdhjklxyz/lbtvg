@@ -476,3 +476,6 @@ void NuMemDestroyDiscardable(NUMEMDISCARDABLE *buffer) {
 void Unk_InlineUser_numem_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
+
+// FUNCTION: LEGOBATMAN 0x006e25b0
+void Unk_006e25b0(void) {}

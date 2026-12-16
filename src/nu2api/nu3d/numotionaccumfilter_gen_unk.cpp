@@ -41,6 +41,7 @@ struct NuMotionAccumFilterGen : NuPostFilterGen {
   i32 current_frame;                   // 0x24
   bool b28;                            // 0x28
   bool b29;                            // 0x29
+  f32 FUN_007017a0(i32 *out);
 };
 
 // FUNCTION: LEGOBATMAN 0x00701300
@@ -60,6 +61,9 @@ NuMotionAccumFilterGen::NuMotionAccumFilterGen() {
 // FUNCTION: LEGOBATMAN 0x00701350
 void NuMotionAccumFilterGen::initResources() {}
 
+// FUNCTION: LEGOBATMAN 0x00701360
+void Unk_00701360(void) {}
+
 // FUNCTION: LEGOBATMAN 0x00701370
 void NuMotionAccumFilterGen::initTextureResources(i32 width, i32 height) {
   accumulation_texture = NuEffectTexCreate2D(width, height, 1, 0x21, 2);
@@ -68,4 +72,24 @@ void NuMotionAccumFilterGen::initTextureResources(i32 width, i32 height) {
 // FUNCTION: LEGOBATMAN 0x007013a0
 void NuMotionAccumFilterGen::destroyTextureResources() {
   Unk006e47f0(accumulation_texture);
+}
+
+extern f32 g_unk00adf690;
+
+// FUNCTION: LEGOBATMAN 0x007017a0
+f32 NuMotionAccumFilterGen::FUN_007017a0(i32 *out) {
+  i32 n = f10;
+  if (n == 0 || g_unk00adf690 == 0.0f) {
+    *out = 1;
+    return 0.0f;
+  }
+  if (blend > 1.0f) {
+    blend = 1.0f;
+  }
+  if (blend < 0.0f) {
+    blend = 0.0f;
+  }
+  f32 r = g_unk00adf690 / n;
+  *out = current_frame == 0;
+  return r;
 }

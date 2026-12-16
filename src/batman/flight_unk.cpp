@@ -65,6 +65,165 @@ void Flight_Init(WORLDINFO *world) {
   memset(&FlightData, 0, sizeof(FlightData));
 }
 
+struct nuhspecial_s {
+  void *a;
+  void *b;
+  void *c;
+  void *d;
+};
+struct V3 {
+  f32 x, y, z;
+};
+struct FLIGHTTURRETENT {
+  void *turret;
+  void *blowup;
+  u16 count;
+  void *vecs;
+  u16 zero;
+  i32 pad;
+};
+struct FLIGHTDATA_b {
+  i32 count;
+  FLIGHTTURRETENT ent[3];
+  i32 vcount;
+  f32 vecs[33];
+};
+extern i32 g_unk009ca8b8;
+extern u8 g_unk00961c48;
+extern FLIGHTDATA_b FlightData_b;
+int NuSPrintf(char *buf, char *fmt, ...);
+int NuSpecialFind(void *scene, nuhspecial_s *out, char *name, int flags);
+int NuSpecialExistsFn(nuhspecial_s *sp);
+f32 *NuSpecialGetPos(nuhspecial_s *sp);
+void *GizTurret_FindByName(void *system, char *name);
+void *GizmoBlowUp_FindByName(WORLDINFO *world, char *name);
+
+// STUB: LEGOBATMAN 0x00511010
+void Flight_Reset(WORLDINFO *world) {
+  char name[16];
+  nuhspecial_s sp;
+  i32 i;
+  if (world == 0 || *(i32 *)((char *)world + 0x2b0c) == 0)
+    return;
+  memset(&FlightData_b, 0, 0xd4);
+  if (*(i32 *)((char *)world + 0x12c) == g_unk009ca8b8) {
+    f32 *dst = FlightData_b.vecs;
+    i = 0;
+    for (; i != 10; dst += 3) {
+      i++;
+      NuSPrintf(name, "MAD_turret%02d", i);
+      NuSpecialFind(*(void **)((char *)world + 0x140), &sp, name, 0);
+      if (NuSpecialExistsFn(&sp)) {
+        V3 *p = (V3 *)NuSpecialGetPos(&sp);
+        *(V3 *)dst = *p;
+        FlightData_b.vcount++;
+      }
+    }
+  }
+  FLIGHTTURRETENT *e = &FlightData_b.ent[0];
+  i = 1;
+  for (; i != 4; i++, e++) {
+    NuSPrintf(name, "turret%d", i);
+    void *sys = *(void **)((char *)world + 0x47cc);
+    if (sys == 0)
+      continue;
+    e->turret = GizTurret_FindByName(sys, name);
+    if (e->turret == 0)
+      continue;
+    NuSPrintf(name, "scare_bup%d", i);
+    e->blowup = GizmoBlowUp_FindByName(world, name);
+    if (e->blowup == 0)
+      continue;
+    e->count = (u16)FlightData_b.vcount;
+    e->vecs = FlightData_b.vecs;
+    e->zero = 0;
+    FlightData_b.count++;
+    *((u8 *)e->turret + 0x12d) = g_unk00961c48;
+  }
+}
+
+// STUB: LEGOBATMAN 0x005111f0
+void Flight_Update(WORLDINFO *world) {
+  ((u32 *)&FlightData)[1] = 1;
+  ((u32 *)&FlightData)[2] = 2;
+  ((u32 *)&FlightData)[3] = 3;
+  ((u32 *)&FlightData)[4] = 4;
+  ((u32 *)&FlightData)[5] = 5;
+  ((u32 *)&FlightData)[6] = 6;
+  ((u32 *)&FlightData)[7] = 7;
+  ((u32 *)&FlightData)[8] = 8;
+  ((u32 *)&FlightData)[9] = 9;
+  ((u32 *)&FlightData)[10] = 10;
+  ((u32 *)&FlightData)[11] = 11;
+  ((u32 *)&FlightData)[12] = 12;
+  ((u32 *)&FlightData)[13] = 13;
+  ((u32 *)&FlightData)[14] = 14;
+  ((u32 *)&FlightData)[15] = 15;
+  ((u32 *)&FlightData)[16] = 16;
+  ((u32 *)&FlightData)[17] = 17;
+  ((u32 *)&FlightData)[18] = 18;
+  ((u32 *)&FlightData)[19] = 19;
+  ((u32 *)&FlightData)[20] = 20;
+  ((u32 *)&FlightData)[21] = 21;
+  ((u32 *)&FlightData)[22] = 22;
+  ((u32 *)&FlightData)[23] = 23;
+  ((u32 *)&FlightData)[24] = 24;
+  ((u32 *)&FlightData)[25] = 25;
+  ((u32 *)&FlightData)[26] = 26;
+  ((u32 *)&FlightData)[27] = 27;
+  ((u32 *)&FlightData)[28] = 28;
+  ((u32 *)&FlightData)[29] = 29;
+  ((u32 *)&FlightData)[30] = 30;
+  ((u32 *)&FlightData)[31] = 31;
+  ((u32 *)&FlightData)[32] = 32;
+  ((u32 *)&FlightData)[33] = 33;
+  ((u32 *)&FlightData)[34] = 34;
+  ((u32 *)&FlightData)[35] = 35;
+  ((u32 *)&FlightData)[36] = 36;
+  ((u32 *)&FlightData)[37] = 37;
+  ((u32 *)&FlightData)[38] = 38;
+  ((u32 *)&FlightData)[39] = 39;
+  ((u32 *)&FlightData)[40] = 40;
+  ((u32 *)&FlightData)[41] = 41;
+  ((u32 *)&FlightData)[42] = 42;
+  ((u32 *)&FlightData)[43] = 43;
+  ((u32 *)&FlightData)[44] = 44;
+  ((u32 *)&FlightData)[45] = 45;
+  ((u32 *)&FlightData)[46] = 46;
+  ((u32 *)&FlightData)[47] = 47;
+  ((u32 *)&FlightData)[48] = 48;
+  ((u32 *)&FlightData)[49] = 49;
+  ((u32 *)&FlightData)[50] = 50;
+  ((u32 *)&FlightData)[51] = 51;
+  ((u32 *)&FlightData)[52] = 52;
+  ((u32 *)&FlightData)[53] = 53;
+  ((u32 *)&FlightData)[54] = 54;
+  ((u32 *)&FlightData)[55] = 55;
+  ((u32 *)&FlightData)[56] = 56;
+  ((u32 *)&FlightData)[57] = 57;
+  ((u32 *)&FlightData)[58] = 58;
+  ((u32 *)&FlightData)[59] = 59;
+  ((u32 *)&FlightData)[60] = 60;
+  ((u32 *)&FlightData)[61] = 61;
+  ((u32 *)&FlightData)[62] = 62;
+  ((u32 *)&FlightData)[63] = 63;
+  ((u32 *)&FlightData)[64] = 64;
+  ((u32 *)&FlightData)[65] = 65;
+  ((u32 *)&FlightData)[66] = 66;
+  ((u32 *)&FlightData)[67] = 67;
+  ((u32 *)&FlightData)[68] = 68;
+  ((u32 *)&FlightData)[69] = 69;
+  ((u32 *)&FlightData)[70] = 70;
+  ((u32 *)&FlightData)[71] = 71;
+  ((u32 *)&FlightData)[72] = 72;
+  ((u32 *)&FlightData)[73] = 73;
+  ((u32 *)&FlightData)[74] = 74;
+  ((u32 *)&FlightData)[75] = 75;
+  ((u32 *)&FlightData)[0x80] = 1;
+  ((u16 *)&FlightData)[0x100] = 1;
+  ((u16 *)&FlightData)[0x102] = 1;
+}
+
 // FUNCTION: LEGOBATMAN 0x005115b0
 void Flight_A_Init(WORLDINFO *world) {
   memset(&FlightData, 0, sizeof(FlightData));

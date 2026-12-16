@@ -175,6 +175,12 @@ void GizBombGens_SetResetFlag(void *world_ptr, void *system_ptr,
   system->progress = progress_ptr;
 }
 
+// STUB: LEGOBATMAN 0x00485540
+void FUN_00485540() {}
+
+// STUB: LEGOBATMAN 0x004858d0
+void FUN_004858d0() {}
+
 // FUNCTION: LEGOBATMAN 0x00485c50
 i32 GizBombGens_GetMaxGizmos(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;

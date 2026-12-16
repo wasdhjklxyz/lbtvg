@@ -89,6 +89,38 @@ i32 GizTorp_Load(void *world_ptr, void *unused) {
   return 1;
 }
 
+struct GTBufWorld {
+  u8 pad0[0x104];
+  union {
+    u32 addr;
+    void *p;
+  } giz_buffer;
+  u8 pad108[0x12c - 0x108];
+  GTLEVEL *current_level;
+  u8 pad130[0x5274 - 0x130];
+  GIZTORPMACHINESYS *sys;
+};
+
+// FUNCTION: LEGOBATMAN 0x00491810
+void *GizTorps_ReserveBufferSpace(void *pointer) {
+  GTBufWorld *world = (GTBufWorld *)pointer;
+  world->sys = NULL;
+  if (world->current_level->max_torp_machines > 0) {
+    world->giz_buffer.addr = (world->giz_buffer.addr + 3) & ~3u;
+    world->sys = (GIZTORPMACHINESYS *)world->giz_buffer.p;
+    world->giz_buffer.addr += sizeof(GIZTORPMACHINESYS);
+    memset(world->sys, 0, sizeof(GIZTORPMACHINESYS));
+    world->giz_buffer.addr = (world->giz_buffer.addr + 3) & ~3u;
+    world->sys->machines = (GIZTORPMACHINE *)world->giz_buffer.p;
+    world->giz_buffer.addr +=
+        world->current_level->max_torp_machines * sizeof(GIZTORPMACHINE);
+    memset(world->sys->machines, 0,
+           world->current_level->max_torp_machines * sizeof(GIZTORPMACHINE));
+    world->sys->f8 = 1.0f;
+  }
+  return world->sys;
+}
+
 // from saga giztorpedo.cpp
 // FUNCTION: LEGOBATMAN 0x00491900
 void GizTorp_SetVisibility(GIZMO *gizmo, i32 visible) {
@@ -107,6 +139,47 @@ void GizTorp_Activate(GIZMO *gizmo, i32 active) {
   }
 }
 
+#include "../nu2api/numath/nuvec.h"
+struct Entry004919b0 {
+  char pad0[0x10];
+  nuvec_s pos;
+  char pad1c[0x2d - 0x1c];
+  u8 flags;
+  char pad2e[2];
+};
+struct List004919b0 {
+  Entry004919b0 *data;
+  i32 count;
+};
+struct Owner004919b0 {
+  char pad0[0x5274];
+  List004919b0 *list;
+};
+extern f32 g_unk00851344;
+float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+
+// FUNCTION: LEGOBATMAN 0x004919b0
+Entry004919b0 *FUN_004919b0(Owner004919b0 *owner, nuvec_s *pos, f32 *out_dist) {
+  Entry004919b0 *best = NULL;
+  f32 best_dist = g_unk00851344;
+  if (owner != NULL && owner->list != NULL) {
+    for (i32 i = 0; i < owner->list->count; i++) {
+      Entry004919b0 *e = &owner->list->data[i];
+      if ((e->flags & 1) && (e->flags & 2)) {
+        f32 d = NuVecDistSqr(pos, &e->pos, NULL);
+        if (d < best_dist) {
+          best_dist = d;
+          best = e;
+        }
+      }
+    }
+    if (out_dist != NULL)
+      *out_dist = best_dist;
+    return best;
+  }
+  return NULL;
+}
+
 // Batman's form of saga giztorpedo.cpp's GizTorp_Update
 // FUNCTION: LEGOBATMAN 0x00491a90
 // `t < 0.5f` / `t > 0.5f` (constant on the right) keep 0.5 as one dword in
@@ -123,6 +196,70 @@ void GizTorp_Update(void *world_ptr, void *unused, f32 dt) {
         machine->activation_time = 0.5f;
     }
   }
+}
+
+struct GTDrawWorld {
+  u8 pad0[0x2b04];
+  u8 *p2b04; // 0x2b04
+  u8 pad2b08[0x5274 - 0x2b08];
+  GIZTORPMACHINESYS *sys; // 0x5274
+};
+// GLOBAL: LEGOBATMAN 0x009cabf4
+extern i32 g_unk009cabf4;
+extern i32 Draw3DObject(void *world, i32 idx, f32 *pos, i32 a, i32 b, i32 c,
+                        f32 x, f32 y, f32 z, i32 d);
+void EnableShadowMapRendering(i32 enable);
+void ResetShadowMapRendering();
+struct numtx_s {
+  f32 m[16];
+};
+void NuMtxSetRotationY(numtx_s *m, i32 a);
+void NuMtxTranslate(numtx_s *m, f32 *v);
+void NuMtxPreScaleU(numtx_s *m, f32 s);
+i32 NuSpecialDrawAt(void *sp, numtx_s *mtx);
+// GLOBAL: LEGOBATMAN 0x00aca584
+extern i32 g_unk00aca584;
+
+// FUNCTION: LEGOBATMAN 0x00491b10
+void GizTorp_Draw(void *world_ptr, void *unused, f32 elapsed) {
+  GTDrawWorld *world = (GTDrawWorld *)world_ptr;
+  GIZTORPMACHINESYS *system;
+  numtx_s matrix;
+  i32 index;
+  if (world == NULL)
+    return;
+  system = world->sys;
+  if (system == NULL || system->count == 0)
+    return;
+  EnableShadowMapRendering(0);
+  for (index = 0; index < system->count; ++index) {
+    GIZTORPMACHINE *machine = &system->machines[index];
+    if (machine->visible && g_unk009cabf4 != 0) {
+      NuMtxSetRotationY(&matrix, (u16)machine->s20);
+      NuMtxTranslate(&matrix, machine->position);
+      NuMtxPreScaleU(&matrix, system->f8);
+      if (!machine->b2 && world->p2b04[0xe8e] != 0)
+        NuSpecialDrawAt(world->p2b04 + 0xe80, &matrix);
+      else if (machine->b2 == 1 && world->p2b04[0xe9e] != 0)
+        NuSpecialDrawAt(world->p2b04 + 0xe90, &matrix);
+    }
+    if (machine->active && machine->activation_time > 0.0f &&
+        g_unk00aca584 != 0) {
+      if (machine->s28 == 2) {
+        Draw3DObject(world, 0x6b, machine->position, 0, 0, 0, 1.0f, 1.0f, 1.0f,
+                     2);
+        Draw3DObject(world, 0x6f, machine->position, 0, 0, 0, 1.0f, 1.0f, 1.0f,
+                     2);
+      }
+      if (machine->s28 == 1) {
+        Draw3DObject(world, 0x68, machine->position, 0, 0, 0, 1.0f, 1.0f, 1.0f,
+                     2);
+        Draw3DObject(world, 0x6d, machine->position, 0, 0, 0, 1.0f, 1.0f, 1.0f,
+                     2);
+      }
+    }
+  }
+  ResetShadowMapRendering();
 }
 
 // from saga giztorpedo.cpp

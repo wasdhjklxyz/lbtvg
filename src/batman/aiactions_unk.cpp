@@ -1250,6 +1250,115 @@ i32 Action_EngageOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x00459fb0
+i32 Action_ShootAtOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
+                           AIPACKET_s *packet, char **params, i32 param_4,
+                           i32 param_5, f32 param_6) {
+  GameObject_s *object;
+  f32 fraction;
+  i32 explicit_range;
+  i32 index;
+  char *value;
+  GameObject_s *opponent;
+  nuvec_s difference;
+  f32 distance;
+  i32 outside_arc;
+  nuvec_s relative;
+
+  explicit_range = 0;
+  if (packet == NULL || packet->pd0 == NULL || packet->pd0->obj == NULL) {
+    return 1;
+  }
+  object = packet->pd0->obj;
+  if (param_5 != 0) {
+    processor->action_data_5 = engagefiretime;
+    fraction = NuRandFloat();
+    for (index = 0; index < param_4; ++index) {
+      if ((value = NuStrIStr(params[index], "firerange")) != NULL) {
+        processor->action_data_4 = AIParamToFloat(processor, value + 10);
+        explicit_range = 1;
+      } else if (NuStrIStr(params[index], "offscreen") != NULL) {
+        processor->action_data_1 |= 1;
+      } else if (NuStrIStr(params[index], "no_fire_in_minicut") != NULL) {
+        processor->action_data_1 |= 4;
+      } else if ((value = NuStrIStr(params[index], "fireinterval")) != NULL) {
+        processor->action_data_5 = AIParamToFloat(processor, value + 13);
+      } else if ((value = NuStrIStr(params[index], "opponent=")) != NULL) {
+        processor->action_data_3 = GetNamedGameObject(sys, value + 9);
+      } else if (NuStrIStr(params[index], "instant") != NULL) {
+        fraction = 0.0f;
+      } else if (NuStrICmp(params[index], "frontArcOnly") == 0) {
+        processor->action_data_2 = 1;
+      } else if (NuStrIStr(params[index], "no_los_check") != NULL) {
+        processor->action_data_1 |= 0x80;
+      }
+    }
+    processor->action_timer = fraction * processor->action_data_5;
+    if (!explicit_range) {
+      if (packet->movement_param == 0.0f) {
+        processor->action_data_4 = 9999.9f;
+      } else {
+        processor->action_data_4 = packet->movement_param + aitol;
+      }
+    }
+  }
+  opponent = (GameObject_s *)processor->action_data_3;
+  if (opponent == NULL || !(opponent->flags1fc & 1) ||
+      !(opponent->flags1fc & 0x1000) ||
+      (opponent->b257 != 0 && !(opponent->f1544 > 0.0f))) {
+    if (packet->pe4 == NULL || packet->pe4->ai == NULL ||
+        (opponent = packet->pe4->obj) == NULL) {
+      return 0;
+    }
+  }
+
+  distance =
+      NuVecDistSqr(&packet->pd0->pos5c, &opponent->position, &difference);
+  object->flags140c |= 0x200;
+  outside_arc = processor->action_data_2;
+  if (outside_arc != 0) {
+    NuVecSub(&relative, &opponent->position, &packet->pd0->pos5c);
+    NuVecRotateY(&relative, &relative,
+                 -(i32) * (u16 *)((char *)packet->pd0 + 0x246));
+    if (relative.z > 0.0f) {
+      outside_arc = 0;
+    }
+  }
+  if ((((unsigned __int64)1 << opponent->b259) &
+       g_unk00960894->api_object_sys->line_of_sight[object->b259]) == 0 &&
+      !(processor->action_data_1 & 0x80)) {
+    return 0;
+  }
+  if (object->b254 == 0 && (processor->action_data_1 & 1) == 0) {
+    return 0;
+  }
+  if (!(distance < processor->action_data_4 * processor->action_data_4)) {
+    return 0;
+  }
+  if (opponent->b257 != 0 && !(opponent->f1544 > 0.0f)) {
+    return 0;
+  }
+  if (outside_arc != 0) {
+    return 0;
+  }
+  packet->look_target = &opponent->position;
+  if (MiniCutCam != 0 && (processor->action_data_1 & 4) != 0) {
+    processor->action_timer =
+        (f32)(NuRandFloat() * processor->action_data_5 + 2.0);
+  } else {
+    processor->action_timer -= param_6;
+  }
+  if (opponent->b257 == 0 && processor->action_timer <= 0.0f) {
+    processor->action_timer = (f32)(NuRandFloat() * processor->action_data_5 +
+                                    processor->action_data_5 * 0.5);
+    if (PartyMemberInWay(object, opponent) == 0) {
+      object->p112c->buttons8 |= g_unk0095f72c;
+      object->fire_target13b8 = opponent;
+    }
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x0045a990
 i32 Action_FollowDirection(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                            AIPACKET_s *packet, char **params, i32 param_count,
@@ -1530,6 +1639,59 @@ float SeekValF(float current, float target, float step);
 static inline f32 RunSpeedFabs(f32 f) {
   u32 bits = *(u32 *)&f & 0x7fffffff;
   return *(f32 *)&bits;
+}
+
+struct Unk0045c150Item {
+  char pad0[0x80];
+  char name[0x68];
+  u16 flags;
+  char padea[0x104 - 0xea];
+};
+struct Unk0045c150World {
+  char pad0[0x4798];
+  Unk0045c150Item *items;
+  i32 count;
+};
+extern Unk0045c150World *WORLD;
+
+i32 qrand(void);
+
+// STUB: LEGOBATMAN 0x0045c0b0
+char *PickRandomFlagged(char **arr, i32 n) {
+  char *scratch[32];
+  i32 count = 0;
+  i32 i;
+  char *r = 0;
+  if (n > 32) {
+    n = 32;
+  }
+  for (i = 0; i < n; i++) {
+    if (arr[i] != 0 && (arr[i][0xe8] & 0x40)) {
+      count++;
+    }
+  }
+  if (count != 0) {
+    i32 idx = qrand() % (0xffff / count + 1);
+    r = arr[idx];
+    arr[idx] = 0;
+  }
+  return r;
+}
+
+// STUB: LEGOBATMAN 0x0045c150
+Unk0045c150Item *FUN_0045c150(const char *name) {
+  Unk0045c150World *w = WORLD;
+  const char *n = name;
+  Unk0045c150Item *item = w->items;
+  for (i32 i = 0; i < w->count; i++, item++) {
+    if ((item->flags & 0x40) && (item->flags & 0x80) &&
+        NuStrICmp(n, item->name) == 0) {
+      return item;
+    }
+    i++;
+    item++;
+  }
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x0045d520
@@ -1948,6 +2110,25 @@ AIPATHCNXHELPER_s *AIPathCnxHelperSys_AddHelper(void *sys, void *cnx, u8 dir,
 void AddClimbHelper(WORLDINFO_s *world, void *cnx, AILOCATOR_s *locator);
 void AddLedgeHelper(WORLDINFO_s *world, void *cnx, i32 dir, void *ledge1,
                     void *ledge2, i32 ledge_dir);
+
+struct AIPathCnxType_s {
+  i32 type;
+  char pad[0x44];
+  char name[0x24];
+};
+extern AIPathCnxType_s aipathcnxtypes[];
+extern i32 naipathcnxtypes;
+
+// STUB: LEGOBATMAN 0x00461220
+i32 AIPathCnxTypeFromName(const char *name) {
+  i32 i = 0;
+  while (i < naipathcnxtypes) {
+    if (NuStrICmp(aipathcnxtypes[i].name, name) == 0)
+      return aipathcnxtypes[i].type;
+    i++;
+  }
+  return 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x00461af0
 i32 Action_CnxHelper(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -2703,6 +2884,181 @@ struct AssignLocatorAISys_s {
 
 AILOCATORSET_s *AIPathFindLocatorSet(AISYS_s *sys, char *name);
 
+struct GFPPacket {
+  u8 pad0[0xd0];
+  u8 *owner;
+  u8 pad1[0x13f - 0xd4];
+  u8 goal_speed[0x45];
+  f32 param;
+};
+struct GFPProc {
+  u8 pad0[0x68];
+  u8 data1;
+  u8 data2;
+  u8 pad6a[2];
+  void *data3;
+};
+struct GFPPad {
+  u8 pad0[4];
+  u32 b4;
+  u32 b8;
+};
+struct GFPObj {
+  u8 pad0[0x112c];
+  GFPPad *pad;
+};
+extern f32 drop_back_in_timer;
+extern f32 party_follow_offsets[];
+void FollowAPIObject(Unk_AIPacketObj *api, void *target, i32 flags, f32 param);
+
+// STUB: LEGOBATMAN 0x00468ea0
+i32 Action_GameFollowPlayer(AISYS_s *sys, AISCRIPTPROCESS_s *processor_,
+                            AIPACKET_s *packet_, char **params, i32 count,
+                            i32 first_time, f32 elapsed) {
+  GFPPacket *packet = (GFPPacket *)packet_;
+  GFPProc *processor = (GFPProc *)processor_;
+  f32 distance;
+  u8 *object;
+  i32 index;
+  if (packet == NULL || packet->owner == NULL ||
+      *(u8 **)packet->owner == NULL || sys == NULL ||
+      *(void **)((u8 *)sys + 0x1698) == NULL) {
+    return 1;
+  }
+  object = *(u8 **)packet->owner;
+  if (first_time != 0) {
+    for (index = 0; index < count; index++) {
+      if (AIActionParseSpeedFn != NULL &&
+          AIActionParseSpeedFn(params[index], packet->goal_speed) != 0) {
+        continue;
+      }
+      if (NuStrICmp(params[index], "ignore_radius") == 0) {
+        processor->data1 |= 2;
+      } else if (NuStrICmp(params[index], "can_go_off_path") == 0) {
+        processor->data1 |= 1;
+      } else if (NuStrICmp(params[index], "hold_special_button") == 0) {
+        processor->data2 = 1;
+      } else if (NuStrICmp(params[index], "nearest") == 0) {
+        if (player != NULL && player2 != NULL) {
+          distance = NuVecDist((nuvec_s *)(packet->owner + 0x5c),
+                               (nuvec_s *)((u8 *)player + 0x5c), NULL);
+          if (distance <= NuVecDist((nuvec_s *)(packet->owner + 0x5c),
+                                    (nuvec_s *)((u8 *)player2 + 0x5c), NULL)) {
+            processor->data3 = player;
+          } else {
+            processor->data3 = player2;
+          }
+        } else {
+          processor->data3 = player;
+        }
+      } else if (packet->param == 0.0f) {
+        packet->param = AIParamToFloat(processor_, params[index]);
+      }
+    }
+  }
+  if ((processor->data3 != NULL ? processor->data3 : (void *)player) == NULL) {
+    return 0;
+  }
+  if ((i8)packet->owner[0x24c] != -1 && drop_back_in_timer > 0.0f) {
+    FollowAPIObject((Unk_AIPacketObj *)packet->owner, player, processor->data1,
+                    0.01f);
+  } else if ((i8)packet->owner[0x24c] != -1) {
+    distance = party_follow_offsets[(i8)packet->owner[0x24c]] + packet->param;
+    FollowAPIObject((Unk_AIPacketObj *)packet->owner, player, processor->data1,
+                    distance);
+  } else if (*(f32 *)(object + 0x135c) > 0.0f) {
+    distance = packet->param + 0.5;
+    FollowAPIObject((Unk_AIPacketObj *)packet->owner, player, processor->data1,
+                    distance);
+  } else {
+    FollowAPIObject((Unk_AIPacketObj *)packet->owner, player, processor->data1,
+                    packet->param);
+  }
+  if (processor->data2 != 0) {
+    ((GFPPad *)((GFPObj *)object)->pad)->b8 |= g_unk0095f730;
+    ((GFPPad *)((GFPObj *)object)->pad)->b4 |= g_unk0095f730;
+  }
+  return 0;
+}
+
+i32 NuAngAdd(i32 a, i32 b);
+
+// STUB: LEGOBATMAN 0x004691f0
+i32 Action_MoveForward(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
+                       AIPACKET_s *packet, char **params, i32 count,
+                       i32 first_time, f32 elapsed) {
+  GameObject_s *object;
+  i32 random_direction = 0;
+  i32 minimum_turn = 0;
+  i32 maximum_turn = 0;
+  i32 turn;
+  i32 index;
+  char *value;
+  nuvec_s destination;
+  if (player != NULL) {
+    if (packet == NULL || packet->pd0 == NULL || packet->pd0->obj == NULL) {
+      goto out;
+    }
+    object = packet->pd0->obj;
+    if (first_time != 0) {
+      *(f32 *)((u8 *)processor + 0x70) = (f32) * (u16 *)((u8 *)object + 0x246);
+      turn = 0;
+      for (index = 0; index < count; index++) {
+        if (AIActionParseSpeedFn != NULL &&
+            AIActionParseSpeedFn(params[index], &packet->goal_speed_mode) !=
+                0) {
+          continue;
+        }
+        value = NuStrIStr(params[index], "min_turn");
+        if (value != NULL) {
+          minimum_turn = (i32)((i32)AIParamToFloat(processor, value + 9) *
+                               (f64)(65536.0f / 360.0f));
+          continue;
+        }
+        value = NuStrIStr(params[index], "max_turn");
+        if (value != NULL) {
+          maximum_turn = (i32)((i32)AIParamToFloat(processor, value + 9) *
+                               (f64)(65536.0f / 360.0f));
+          continue;
+        }
+        if (NuStrIStr(params[index], "rand_turn_dir") != NULL) {
+          random_direction = 1;
+          continue;
+        }
+        value = NuStrIStr(params[index], "turn");
+        if (value != NULL) {
+          turn = (i32)((i32)AIParamToFloat(processor, value + 5) *
+                       (f64)(65536.0f / 360.0f));
+        }
+      }
+      if (maximum_turn != 0) {
+        turn = (i32)((f32)(maximum_turn - minimum_turn) * NuRandFloat()) +
+               minimum_turn;
+      }
+      if (turn != 0) {
+        if (random_direction != 0 && (NuRand(NULL) & 1) != 0) {
+          turn = -turn;
+        }
+        *(f32 *)((u8 *)processor + 0x70) =
+            (f32)NuAngAdd((i32) * (f32 *)((u8 *)processor + 0x70), turn);
+      }
+    }
+    if ((*((u8 *)packet + 0x166) & 1) != 0) {
+      destination.x = 0.0f;
+      destination.y = 0.0f;
+      destination.z = 10.0f;
+      NuVecRotateY(&destination, &destination,
+                   (i32) * (f32 *)((u8 *)processor + 0x70));
+      NuVecAdd(&destination, &destination, (nuvec_s *)((u8 *)object + 0x5c));
+      AIMoveInstruction(packet, &destination, 0.0f,
+                        (AIPATHINFO *)((u8 *)packet + 0x158), 1, 0.01f);
+    }
+    return 0;
+  }
+out:
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x0046bb20
 i32 Action_AssignLocatorInSet(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                               AIPACKET_s *packet, char **args, int argc,
@@ -3335,15 +3691,54 @@ i32 Action_AddTorpedoPacket(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
+struct Unk00470ae0Info {
+  char pad0[4];
+  i32 type;
+};
+struct Unk00470ae0Node {
+  char pad0[8];
+  char **args;
+  i32 argc;
+  Unk00470ae0Info *info;
+  NULISTHDR inner;
+};
+void FUN_0059f4e0(i32 a, i32 b, char *s, i32 c);
+
+// FUNCTION: LEGOBATMAN 0x00470ae0
+void FUN_00470ae0(i32 a, NULISTHDR *list) {
+  if (list == NULL)
+    return;
+  NULISTLNK *outer = NuListGetHead(list);
+  while (outer != NULL) {
+    NULISTLNK *mid = NuListGetHead((NULISTHDR *)((char *)outer + 0x14));
+    while (mid != NULL) {
+      NULISTHDR *h = (NULISTHDR *)((char *)mid + 0x10);
+      Unk00470ae0Node *n = (Unk00470ae0Node *)NuListGetHead(h);
+      while (n != NULL) {
+        if (n->info != NULL && n->info->type == 0x465ab0) {
+          for (i32 i = 0; i < n->argc; i++) {
+            char *s = NuStrIStr(n->args[i], "name=");
+            if (s != NULL)
+              FUN_0059f4e0(a, 0, s + 5, -1);
+          }
+        }
+        n = (Unk00470ae0Node *)NuListGetNext(h, (NULISTLNK *)n);
+      }
+      mid = NuListGetNext((NULISTHDR *)((char *)outer + 0x14), mid);
+    }
+    outer = NuListGetNext(list, outer);
+  }
+}
+
 // STUB: LEGOBATMAN 0x004717b0
 // original keeps `target` in the dead `packet` home slot and `stun_flags` in
 // a local; this form allocates them the other way round (edi/esi swapped too)
 i32 Action_StunOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                         AIPACKET_s *packet, char **args, int argc, int flags,
                         f32 time) {
-  GameObject_s *target = packet->pe4->obj;
-  GameObject_s *self = packet->pd0->obj;
   f32 stun_time = 5.0f;
+  GameObject_s *self = packet->pd0->obj;
+  GameObject_s *target = packet->pe4->obj;
   i32 stun_flags = 0;
   char *s;
   i32 i;
@@ -5475,6 +5870,33 @@ i32 SuperCounter_AreaCheck(nuvec_s *pos, i32 area, SUPERCOUNTER *counter,
                            SUPERCOUNTERSAVE *save, i32 a);
 void AddPickups(i32 type, i32 a, i32 b, i32 c, nuvec_s *pos, nuvec_s *vel,
                 f32 f, i32 d, f32 g, f32 h, GameObject_s *obj, i32 e, i32 k);
+
+struct Unk473da0Inner {
+  char pad0[0x14];
+  u8 count;
+  char pad15[0x88 - 0x15];
+  char *entries;
+};
+struct Unk473da0Mid {
+  char pad0[8];
+  Unk473da0Inner *inner;
+};
+struct Unk473da0Obj {
+  char pad0[0x21c];
+  Unk473da0Mid *mid;
+};
+
+// FUNCTION: LEGOBATMAN 0x00473da0
+char *Unk_FindEntryByName(Unk473da0Obj *obj, const char *name, i32 *out_index) {
+  i32 i;
+  for (i = 0; i < obj->mid->inner->count; i++) {
+    if (NuStrICmp(*(char **)(obj->mid->inner->entries + i * 0x28), name) == 0) {
+      *out_index = i;
+      return obj->mid->inner->entries + i * 0x28;
+    }
+  }
+  return NULL;
+}
 
 // FUNCTION: LEGOBATMAN 0x004740b0
 i32 Action_SetSuperCounter(AISYS_s *sys, AISCRIPTPROCESS_s *process,

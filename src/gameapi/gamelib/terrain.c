@@ -570,7 +570,7 @@ i32 ReadTerrainPickup(char *base_path, i16 **buffer, TERRPICKUPSET *terrain) {
   return group_count;
 }
 
-// STUB: LEGOBATMAN 0x00564210
+// FUNCTION: LEGOBATMAN 0x00564210
 // one scheduling swap left: orig computes the final loop's `add ecx, 0x30`
 // before `lea edx, [ebp+0x14c]`, ours the other way round.
 void terrainpickupinit(char *path, void **buffer) {
@@ -676,8 +676,10 @@ void terrainpickupinit(char *path, void **buffer) {
       group->bounds_max.z = maximum.z;
     }
   }
-  for (i = 0, group = terrain->groups; i < 32; i++) {
-    group[i].scene_index = i;
+  group = terrain->groups;
+  for (i = 0; i < 32; i++) {
+    group->scene_index = i;
+    group++;
     terrain->platforms[i].scene_object = NULL;
   }
   PickupTerr = terrain;
@@ -969,6 +971,181 @@ NUVEC *TerrainSkin(NUVEC *result, PLATSKININFO *info, NUVEC *position,
   result->y = point.y;
   result->z = point.z;
   return result;
+}
+
+typedef struct TERRAIN_SKIN_STREAM {
+  i16 kind;
+  i16 count;
+  f32 min_x;
+  f32 max_x;
+  f32 min_z;
+  f32 max_z;
+  TERRAIN_SHAPE polygons[1];
+} TERRAIN_SKIN_STREAM;
+extern i32 SkinFlipTab[8];
+
+// STUB: LEGOBATMAN 0x00566b60
+void SkinPlatform(TERRAIN_GROUP *group, u8 *stream, PLATSKININFO *info) {
+  TERRAIN_SKIN_STREAM *output = (TERRAIN_SKIN_STREAM *)stream;
+  TERRAIN_SKIN_STREAM *input;
+  TERRAIN_SKIN_STREAM *cursor;
+  TERRAIN_SHAPE *source;
+  TERRAIN_SHAPE *polygon;
+  NUVEC *p;
+  NUVEC transformed;
+  NUVEC4 a;
+  NUVEC4 b;
+  NUVEC cross0;
+  NUVEC cross1;
+  i32 count;
+  i32 vertex;
+  f32 z;
+  f32 min_x;
+  f32 min_y;
+  f32 min_z;
+  f32 max_x;
+  f32 max_y;
+  f32 max_z;
+  f32 pmin_x;
+  f32 pmin_y;
+  f32 pmin_z;
+  f32 pmax_x;
+  f32 pmax_y;
+  f32 pmax_z;
+  if (CurTerr == NULL) {
+    return;
+  }
+  if (group->chunk_type != 0 && group->chunk_type != 1) {
+    return;
+  }
+  input = group->data;
+  cursor = output;
+  while (input->kind >= 0) {
+    cursor->kind = input->kind;
+    cursor->count = input->count;
+    min_x = min_y = min_z = 123456789.0f;
+    max_x = max_y = max_z = -123456789.0f;
+    count = input->count;
+    source = input->polygons;
+    polygon = cursor->polygons;
+    for (; count > 0; --count) {
+      if (source->normals[1].y > 65535.0) {
+        vertex = 2;
+      } else {
+        vertex = 3;
+      }
+      pmin_x = pmin_y = pmin_z = 123456789.0f;
+      *polygon = *source;
+      pmax_x = pmax_y = pmax_z = -123456789.0f;
+      for (p = &polygon->vectors[vertex]; vertex >= 0; --vertex, --p) {
+        *p = *TerrainSkin(
+            &transformed, info,
+            &source->vectors[SkinFlipTab[vertex + info->mirrored * 4]], -1.0f,
+            info->flags);
+        p->x = p->x - ((NUMTX *)info->matrix)->m30;
+        p->y = p->y - ((NUMTX *)info->matrix)->m31;
+        p->z = p->z - ((NUMTX *)info->matrix)->m32;
+        z = p->z;
+        if (p->x < min_x) {
+          min_x = p->x;
+        }
+        if (p->x > max_x) {
+          max_x = p->x;
+        }
+        if (p->y < min_y) {
+          min_y = p->y;
+        }
+        if (p->y > max_y) {
+          max_y = p->y;
+        }
+        if (z < min_z) {
+          min_z = z;
+        }
+        if (z > max_z) {
+          max_z = z;
+        }
+        if (p->x < pmin_x) {
+          pmin_x = p->x;
+        }
+        if (p->x > pmax_x) {
+          pmax_x = p->x;
+        }
+        if (p->y < pmin_y) {
+          pmin_y = p->y;
+        }
+        if (p->y > pmax_y) {
+          pmax_y = p->y;
+        }
+        if (z < pmin_z) {
+          pmin_z = z;
+        }
+        if (z > pmax_z) {
+          pmax_z = z;
+        }
+      }
+      polygon->min_x = pmin_x - 0.05;
+      polygon->min_y = pmin_y - 0.05;
+      polygon->min_z = pmin_z - 0.05;
+      polygon->max_x = pmax_x + 0.05;
+      polygon->max_y = pmax_y + 0.05;
+      polygon->max_z = pmax_z + 0.05;
+      if (source->normals[1].y < 65535.0) {
+        a.x = polygon->vectors[1].x - polygon->vectors[3].x;
+        a.y = polygon->vectors[1].y - polygon->vectors[3].y;
+        a.z = polygon->vectors[1].z - polygon->vectors[3].z;
+        b.x = polygon->vectors[2].x - polygon->vectors[3].x;
+        b.y = polygon->vectors[2].y - polygon->vectors[3].y;
+        b.z = polygon->vectors[2].z - polygon->vectors[3].z;
+        {
+          f32 length;
+          f32 inverse;
+          cross1.x = a.y * b.z - a.z * b.y;
+          cross1.y = a.z * b.x - a.x * b.z;
+          cross1.z = a.x * b.y - a.y * b.x;
+          polygon->normals[1] = cross1;
+          length = NuFsqrt(polygon->normals[1].x * polygon->normals[1].x +
+                           polygon->normals[1].y * polygon->normals[1].y +
+                           polygon->normals[1].z * polygon->normals[1].z);
+          inverse = NuFdiv(1.0f, length);
+          polygon->normals[1].x = polygon->normals[1].x * inverse;
+          polygon->normals[1].y = polygon->normals[1].y * inverse;
+          polygon->normals[1].z = polygon->normals[1].z * inverse;
+        }
+      }
+      a.x = polygon->vectors[2].x - polygon->vectors[0].x;
+      a.y = polygon->vectors[2].y - polygon->vectors[0].y;
+      a.z = polygon->vectors[2].z - polygon->vectors[0].z;
+      b.x = polygon->vectors[1].x - polygon->vectors[0].x;
+      b.y = polygon->vectors[1].y - polygon->vectors[0].y;
+      b.z = polygon->vectors[1].z - polygon->vectors[0].z;
+      {
+        f32 length;
+        f32 inverse;
+        cross0.x = a.y * b.z - a.z * b.y;
+        cross0.y = a.z * b.x - a.x * b.z;
+        cross0.z = a.x * b.y - a.y * b.x;
+        polygon->normals[0] = cross0;
+        length = NuFsqrt(polygon->normals[0].x * polygon->normals[0].x +
+                         polygon->normals[0].y * polygon->normals[0].y +
+                         polygon->normals[0].z * polygon->normals[0].z);
+        inverse = NuFdiv(1.0f, length);
+        polygon->normals[0].x = polygon->normals[0].x * inverse;
+        polygon->normals[0].y = polygon->normals[0].y * inverse;
+        polygon->normals[0].z = polygon->normals[0].z * inverse;
+      }
+      ++source;
+      ++polygon;
+    }
+    cursor->min_x = min_x - 0.05;
+    cursor->max_x = max_x + 0.05;
+    cursor->min_z = min_z - 0.05;
+    cursor->max_z = max_z + 0.05;
+    input = (TERRAIN_SKIN_STREAM *)source;
+    cursor = (TERRAIN_SKIN_STREAM *)polygon;
+  }
+  cursor->kind = -1;
+  cursor->count = -1;
+  group->data = output;
 }
 
 // FUNCTION: LEGOBATMAN 0x00567130
@@ -1738,6 +1915,101 @@ static __forceinline void TerrainFinishScanGroup(u8 **group_header,
     ++group_shape_count;                                                       \
     ++scaled_shape_count;                                                      \
   }
+
+#define WALL_PAIR(idx)                                                         \
+  {                                                                            \
+    NUVEC *a = &node->points[idx];                                             \
+    NUVEC *b = &node->points[(idx) + 1];                                       \
+    if (((a->x >= min_x && b->x <= max_x) ||                                   \
+         (b->x >= min_x && a->x <= max_x)) &&                                  \
+        ((a->z >= min_z && b->z <= max_z) ||                                   \
+         (b->z >= min_z && a->z <= max_z)) &&                                  \
+        wall_count < 64) {                                                     \
+      entry->position = *a;                                                    \
+      entry->material[0] = material_low;                                       \
+      entry->material[1] = mask;                                               \
+      entry->material[2] = 0;                                                  \
+      entry->material[3] = 0;                                                  \
+      ++entry;                                                                 \
+      ++wall_count;                                                            \
+      entry->position = *b;                                                    \
+      entry->material[0] = material_low;                                       \
+      entry->material[1] = mask;                                               \
+      entry->material[2] = 0;                                                  \
+      entry->material[3] = 0;                                                  \
+      ++entry;                                                                 \
+      ++wall_count;                                                            \
+    }                                                                          \
+  }
+// STUB: LEGOBATMAN 0x0056d1b0
+void ScanWallSplineTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
+  f32 min_x;
+  f32 min_y;
+  f32 min_z;
+  f32 max_x;
+  f32 max_y;
+  f32 max_z;
+  i16 *terminator;
+  i32 wall_count;
+  TERRAIN_SPATIAL_NODE *node;
+
+  WallSplinesOnly = 0;
+  ScaleTerrain = ScaleTerrainT1;
+  terminator = (i16 *)TerI->scan_list_storage;
+  platinrange = 0;
+  TerI->scan_group_index = -1;
+  TerrainComputeScanBounds(&min_x, &min_y, &min_z, &max_x, &max_y, &max_z);
+  terminator[0] = 0;
+  terminator[1] = 0;
+  min_x -= 0.02f;
+  min_z -= 0.02f;
+  max_x += 0.02f;
+  max_z += 0.02f;
+  wall_count = 0;
+  WallSplCount = wall_count;
+  for (node = CurTerr->spatial_nodes; node != NULL;
+       node = ((TERRAIN_SPATIAL_NODE **)node)[-1]) {
+    u8 *material_bytes = (u8 *)&node->material_mask;
+    u32 material_low;
+    u32 mask;
+    i32 first;
+    if (material_bytes[1] != 0 && (material_bytes[1] & terrain_mask) == 0)
+      continue;
+    material_low = material_bytes[0];
+    mask = material_bytes[1];
+    for (first = 0; first < node->point_count; first += 16) {
+      NUVEC *points = node->points + first;
+      i32 end;
+      TERRAIN_WALL_POINT *entry;
+      i32 i;
+      if (points[0].y != 2147483648.0f) {
+        if (points[1].y >= min_x && max_x >= points[0].y &&
+            points[3].y >= min_z && max_z >= points[2].y) {
+          end = first + 16;
+          if (end > node->point_count)
+            end = node->point_count;
+        } else {
+          end = 0;
+        }
+      } else {
+        end = node->point_count;
+      }
+      entry = WallSplList + wall_count;
+      i = first;
+      for (; i <= end - 4; i += 4) {
+        WALL_PAIR(i)
+        WALL_PAIR(i + 1)
+        WALL_PAIR(i + 2)
+        WALL_PAIR(i + 3)
+      }
+      for (; i < end; ++i) {
+        WALL_PAIR(i)
+      }
+      WallSplCount = wall_count;
+    }
+  }
+  TerrOverRideScan = NULL;
+}
 
 // Fills TerI's scan list with the shapes near the query's sweep: static
 // cells, pickup instances, then platforms (rotating ones transformed into
@@ -3622,4 +3894,47 @@ char *TerrErrorString(i32 error) {
   if (index >= 7)
     index = 0;
   return errstr[index];
+}
+
+typedef struct TerrSndInfo40 {
+  char pad0[0x14];
+  i16 group;
+  char pad16[0x40 - 0x16];
+} TerrSndInfo40;
+typedef struct TerrSndGroup8 {
+  i16 start;
+  i16 count;
+  i32 pad4;
+} TerrSndGroup8;
+extern TerrSndInfo40 *g_soundInfo;
+extern TerrSndGroup8 g_groups[];
+extern i16 g_groupBuffer[];
+
+// FUNCTION: LEGOBATMAN 0x005796f0
+void TerrainForEachSoundId(i32 *list, void (*cb)(i32)) {
+  i32 id;
+  i32 g;
+  i32 i;
+  i32 n;
+  if (g_soundInfo == NULL) {
+    return;
+  }
+  id = *list;
+  if (id == -1) {
+    return;
+  }
+  do {
+    list++;
+    if (id >= 0) {
+      cb(id);
+      g = g_soundInfo[id].group;
+      if (g != -1) {
+        n = g_groups[g].count;
+        for (i = 0; i < n; i++) {
+          cb(g_groupBuffer[g_groups[g].start + i]);
+        }
+      }
+    }
+    id = *list;
+  } while (id != -1);
 }

@@ -183,6 +183,64 @@ void NuCameraSet(NUCAMERA *camera);
 
 extern NUCAMERAREFLECT global_reflect;
 
+struct Unk7162f0Block {
+  u32 d[27];
+};
+extern Unk7162f0Block g_unk029f3d20;
+
+struct CamProjView {
+  char pad0[0x40];
+  f32 m[16];
+  u32 flags;
+  f32 near_z;
+  f32 far_z;
+  f32 f8c;
+  f32 f90;
+};
+struct CamSrcView {
+  char pad0[0x40];
+  f32 fov;
+  f32 pad44;
+  f32 aspect;
+};
+extern "C" void *FUN_0073cb80(void *p, int v, u32 n);
+i32 FUN_0073c990(f32 v);
+#include "../numath/nutrig_unk.h"
+extern double g_unk00851018;
+extern double g_unk008543d8;
+extern double g_unk00852290;
+extern double g_unk0085ca08;
+extern NUMTX g_unk02a10b60;
+void FUN_006922f0(NUMTX *m, NUMTX *m0);
+void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
+
+// STUB: LEGOBATMAN 0x00715200
+void FUN_00715200(CamProjView *c, CamSrcView *src, int skip) {
+  if (!skip || !(c->flags & 1)) {
+    f32 a = c->near_z;
+    c->flags |= 1;
+    f32 b = c->far_z;
+    f32 h = src->fov * g_unk00851018;
+    i32 ang = FUN_0073c990(h * g_unk008543d8);
+    f32 cs = NuSinApprox(ang + 0x4000);
+    f32 s = cs / NuSinApprox(ang);
+    f32 t = c->f8c * src->aspect;
+    f32 x = t * s;
+    f32 y = s * c->f90;
+    FUN_0073cb80(&c->m[0], 0, 0x40);
+    c->m[0] = x;
+    c->m[5] = y;
+    c->m[10] = g_unk00852290 / (a - b);
+    c->m[11] = 1.0f;
+    c->m[14] = (b * g_unk0085ca08) / (a - b);
+  }
+  FUN_006922f0(&g_unk02a10b60, (NUMTX *)src);
+  NuMtxMulVU0((NUMTX *)c, &g_unk02a10b60, (NUMTX *)&c->m[0]);
+}
+
+// FUNCTION: LEGOBATMAN 0x007162f0
+void GetUnk7162f0(Unk7162f0Block *out) { *out = g_unk029f3d20; }
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00716310
@@ -198,6 +256,18 @@ extern NUVEC cam_axes;
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00716350
 void NuCameraSetAxes(NUVEC *axes) { cam_axes = *axes; }
+
+// FUNCTION: LEGOBATMAN 0x00716390
+NUVEC *NuCameraGetAxes(void) { return &cam_axes; }
+
+// FUNCTION: LEGOBATMAN 0x007163a0
+NUVEC *NuCameraGetAxes2(void) { return &cam_axes; }
+
+// FUNCTION: LEGOBATMAN 0x007163b0
+NUMTX *NuCameraGetViewportMtx(void) { return &vpc_vport_mtx; }
+
+// FUNCTION: LEGOBATMAN 0x007163c0
+NUMTX *NuCameraGetScissorMtx(void) { return &vpc_sci_mtx; }
 
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00716430
@@ -250,12 +320,139 @@ void NuCameraTransformView(NUVEC *view, NUVEC *world, i32 count,
   }
 }
 
+extern nuvec_s g_unk029f3d50;
+f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+
+void NuMtxMulH(NUMTX *, const NUMTX *, const NUMTX *);
+
+f32 NuVecMtxTransformH(NUVEC *, NUVEC *, struct numtx_s *);
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00716660
+void NuCameraTransformScreenClip(NUVEC *screen, NUVEC *world, i32 count,
+                                 NUMTX *matrix) {
+  NUMTX transform;
+  NUVEC *end = world + count;
+  if (matrix != NULL) {
+    NuMtxMulH(&transform, matrix, &vpc_vport_mtx);
+    while (world < end) {
+      NuVecMtxTransformH(screen++, world++, &transform);
+    }
+  } else {
+    while (world < end) {
+      NuVecMtxTransformH(screen++, world++, &vpc_vport_mtx);
+    }
+  }
+}
+
+extern f32 g_unk029f3d6c;
+extern f32 g_unk029f3d70;
+extern NUMTX g_unk009a7150;
+void NuVec4MtxTransform(NUVEC4 *out, const NUVEC *v, const NUMTX *m);
+
+// FUNCTION: LEGOBATMAN 0x00716860
+i32 NuCameraSphereCulled(NUVEC *v, f32 r, NUMTX *m) {
+  NUVEC a;
+  NUVEC4 b;
+  NuVecMtxTransform(&a, v, m);
+  NuVecMtxTransform(&a, &a, &vmtx);
+  if (!(0.0f > (a.z - g_unk029f3d6c) + r) &&
+      !(0.0f > (g_unk029f3d70 - a.z) + r)) {
+    NuVec4MtxTransform(&b, &a, &g_unk009a7150);
+    r = -r;
+    if (!(b.x < r) && !(b.y < r) && !(b.z < r) && !(b.w < r))
+      return 0;
+  }
+  return 1;
+}
+
+extern f32 DAT_029f3d6c;
+extern f32 DAT_029f3d70;
+extern f32 DAT_029e640c;
+extern f32 DAT_029f3414;
+
+// STUB: LEGOBATMAN 0x00716930
+int FUN_00716930(NUVEC *pts, int count, NUMTX *m) {
+  NUMTX mtx;
+  NUVEC out;
+  int flags;
+  int c;
+  f32 nz;
+  f32 kx;
+  f32 ky;
+
+  if (m != 0) {
+    NuMtxMul(&mtx, m, &vmtx);
+  } else {
+    mtx = vmtx;
+  }
+  flags = -1;
+  if (count > 0) {
+    do {
+      NuVecMtxTransform(&out, pts, &mtx);
+      c = 0;
+      if (out.z < DAT_029f3d6c) {
+        c = 0x20;
+      }
+      if (out.z > DAT_029f3d70) {
+        c |= 0x10;
+      }
+      nz = -out.z;
+      kx = DAT_029e640c;
+      ky = DAT_029f3414;
+      if (out.x < kx * nz) {
+        c |= 1;
+      }
+      if (kx * out.z < out.x) {
+        c |= 2;
+      }
+      if (out.y < ky * nz) {
+        c |= 8;
+      }
+      if (out.y > ky * out.z) {
+        c |= 4;
+      }
+      flags &= c;
+      pts++;
+    } while (--count != 0);
+  }
+  return flags;
+}
+
+// FUNCTION: LEGOBATMAN 0x00716a80
+f32 DistSqrToUnk716a80(nuvec_s *a) {
+  return NuVecDistSqr(a, &g_unk029f3d50, 0);
+}
+
+// FUNCTION: LEGOBATMAN 0x00716ae0
+void GetUnk716ae0(nuvec_s *out) { *out = g_unk029f3d50; }
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00716b00
 extern "C" void NuCameraGetClippingRatios(f32 *horizontal, f32 *vertical) {
   *horizontal = zx;
   *vertical = zy;
+}
+
+struct Cam716b20 {
+  int d[27];
+};
+extern Cam716b20 g_cam29f2de0;
+extern Cam716b20 g_cam29f3d90;
+extern Cam716b20 *g_cam29f3fb8;
+void FUN_006f1e80(i32 a);
+
+// FUNCTION: LEGOBATMAN 0x00716b20
+void SetCameraUnk716b20(Cam716b20 *cam) {
+  if (cam != g_cam29f3fb8 && g_cam29f3fb8 == 0) {
+    g_cam29f2de0 = *(Cam716b20 *)&global_camera;
+  }
+  if (cam != 0) {
+    g_cam29f3d90 = *(Cam716b20 *)&global_camera;
+    FUN_006f1e80((i32)&g_cam29f2de0);
+  }
+  g_cam29f3fb8 = cam;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -266,6 +463,14 @@ f32 NuCameraFocalLenToFOV(f32 focal_length) {
   f32 ratio = (f32)(17.5 / focal_length);
   f32 result = (f32)(NuAtan2DAF(ratio, 1.0f) * PCAtan2RadianScale * 2.0);
   return result;
+}
+
+// STUB: LEGOBATMAN 0x00716f20
+f32 NuCameraFOVToFocalLen(f32 fov, f32 aspect) {
+  fov = (f32)(fov * 0.5);
+  f32 a = NuSinApprox((i32)(fov * 10430.3779296875));
+  i32 b = (i32)(aspect * -10430.3779296875);
+  return (f32)(17.5 / (a / NuSinApprox(0x4000 - b)));
 }
 
 // name is a pairing hint (saga-pc-guess): verify

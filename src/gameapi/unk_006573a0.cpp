@@ -55,6 +55,37 @@ typedef struct level_sfx_pulse_prefix_s LEVEL_SFX_PULSE;
 
 void AddLevelSfxFromId(i32 sfx_id, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx);
 
+void NuSpecialSetVisibility(nuhspecial_s *special, i32 visible);
+struct GIZMOSYS_s;
+struct GIZMO_s;
+struct WORLDINFO_s;
+GIZMO_s *GizmoFindByName(GIZMOSYS_s *sys, i32 type_id, char *name);
+WORLDINFO_s *WorldInfo_CurrentlyActive(void);
+
+struct WorldView2b0c {
+  u8 pad[0x2b0c];
+  GIZMOSYS_s *gizmo_sys;
+};
+
+// FUNCTION: LEGOBATMAN 0x00657910
+void Pulses_Reset(LEVEL_SFX_PULSE *system) {
+  i32 i;
+  if (system == NULL) {
+    return;
+  }
+  for (i = 0; i < system->pulse_count; ++i) {
+    NuSpecialSetVisibility(&system->pulses[i].special, 0);
+    system->pulses[i].disabled = 0;
+    system->pulses[i].active = 0;
+    system->pulses[i].timer = system->pulses[i].start_wait;
+    if (system->pulses[i].gizmo_name[0] != '\0') {
+      system->pulses[i].gizmo = GizmoFindByName(
+          ((WorldView2b0c *)WorldInfo_CurrentlyActive())->gizmo_sys, -1,
+          system->pulses[i].gizmo_name);
+    }
+  }
+}
+
 // from saga-pc legoapi/pulses.cpp
 // FUNCTION: LEGOBATMAN 0x00657d90
 void Pulses_AddSfx(LEVEL_SFX_PULSE *system, i32 *ids, i32 *count,

@@ -21,6 +21,9 @@ extern void *LevelHackData;
 
 extern void *OldLevelHackData;
 
+// FUNCTION: LEGOBATMAN 0x004db8e0
+void Unk_004db8e0(void) {}
+
 // from saga-pc legoapi/netplay.cpp
 // FUNCTION: LEGOBATMAN 0x004db8f0
 void *SetLevelHack(i32 size) {
@@ -29,6 +32,23 @@ void *SetLevelHack(i32 size) {
   LevelHackSendTimer = 0.0f;
   LevelHackDataSize = size;
   return OldLevelHackData;
+}
+
+extern i32 g_unk0096053c;
+
+struct NetCharView {
+  char pad0[0x9d0];
+  i16 v9d0;
+  char pad1[0x9db - 0x9d2];
+  char v9db;
+};
+
+// FUNCTION: LEGOBATMAN 0x004db940
+i32 NetCharMatches(NetCharView *p, i32 v) {
+  if (g_unk0096053c != -1 && p && p->v9db == g_unk0096053c && p->v9d0 == v) {
+    return 1;
+  }
+  return 0;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -73,6 +93,17 @@ public:
   };
 };
 
+class ThisReturner {
+public:
+  ThisReturner *GetSelf();
+};
+
+// FUNCTION: LEGOBATMAN 0x004dba70
+ThisReturner *ThisReturner::GetSelf() { return this; }
+
 // from saga-pc gamelib/util/gamelib_util_types.h
 // FUNCTION: LEGOBATMAN 0x004dba90
 NETMESSAGE::MessageData::MessageData() { references = 0; }
+
+// FUNCTION: LEGOBATMAN 0x004dbaa0
+void Unk_004dbaa0(void) {}
