@@ -45,6 +45,20 @@ void NuWindInit(void) {
   }
 }
 
+// STUB: LEGOBATMAN 0x0067c180
+u8 *NuWindAllocateGrp(void) {
+  i32 n = g_nuWindCount;
+  i32 i;
+  u8 *buf;
+  for (i = 0, buf = g_nuWindBuf; i < n; i++) {
+    if (*(u16 *)(buf + i * 0x4c) == 0) {
+      *(u16 *)(buf + i * 0x4c) = 1;
+      return g_nuWindBuf + i * 0x4c;
+    }
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x0067d2a0
 void NuWindSetup(u8 **mem, i32 unused, i32 arg, i32 count) {
   g_nuWindCount = count;
