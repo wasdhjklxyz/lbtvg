@@ -831,6 +831,104 @@ struct MouseSmoothView {
   f32 smoothed[3];
 };
 
+extern u8 g_unk009cff58;
+extern i8 g_unk009cff51;
+extern i32 g_unk009cff5c;
+extern i32 g_unk009cff60;
+extern i32 g_unk009cff90;
+extern i32 g_unk009cff94;
+extern i32 *g_unk009d08b4;
+extern u8 g_nuKeyboardPages[0x200];
+
+struct RsKeyboardVt {
+  char p0[0x1c];
+  i32(__stdcall *fn1c)(void *);
+  char p1c[0x24 - 0x20];
+  i32(__stdcall *fn24)(void *, i32, i32);
+  char p28[0x64 - 0x28];
+  i32(__stdcall *fn64)(void *);
+};
+struct RsKeyboard {
+  RsKeyboardVt *methods;
+};
+
+struct Unk009d0888Obj {
+  char p0[0x24];
+  i32 i24;
+  i32 i28;
+  i32 Fn51eb90();
+};
+
+// STUB: LEGOBATMAN 0x0051eb90
+i32 Unk009d0888Obj::Fn51eb90() {
+  this->i28 = 0;
+  if (g_unk009cff58 & 2) {
+    return *g_unk009d08b4;
+  }
+  if (!this->i24) {
+    memset(g_nuKeyboardPages + ((i32)g_unk009cff51 << 8), 0, *g_unk009d08b4);
+    return ((i32)g_unk009cff51 << 8) + (i32)g_nuKeyboardPages;
+  }
+  this->i28 = 1;
+  RsKeyboard *k = (RsKeyboard *)this->i24;
+  i32 result;
+  if (k->methods->fn64(k) < 0) {
+    if (k->methods->fn1c(k) < 0) {
+      result = *g_unk009d08b4;
+    } else {
+      result = k->methods->fn64(k);
+    }
+  } else {
+    result = 0;
+  }
+  u8 page = g_unk009cff51;
+  u8 newpage = page ^ 1;
+  i32 idx = (i32)newpage << 8;
+  g_unk009cff51 = (i8)newpage;
+  if (k->methods->fn24(k, idx + (i32)g_nuKeyboardPages, 0x100)) {
+    return result;
+  }
+  i32 count = *g_unk009d08b4;
+  i32 i = 0;
+  i32 found = 0;
+  g_unk009cff90 = g_unk009cff5c;
+  if (count > 0) {
+    i32 base = (i32)newpage << 8;
+    do {
+      if (g_nuKeyboardPages[base + i] == page) {
+        if (g_unk009cff5c == i) {
+          found = i + 1;
+          break;
+        }
+      } else if (g_unk009cff5c == i) {
+        found = i;
+        break;
+      }
+      i++;
+    } while (i < count);
+  }
+  if (g_unk009cff60) {
+    g_unk009cff60 -= 1;
+    if (found) {
+      g_unk009cff60 = 6;
+    }
+    memset(g_nuKeyboardPages + ((i32)newpage << 8), 0, count);
+    if (g_unk009cff5c) {
+      if (!g_nuKeyboardPages[g_unk009cff5c + ((i32)newpage << 8)]) {
+        g_unk009cff5c = 0;
+      }
+    }
+  } else {
+    if (found) {
+      g_unk009cff5c = found;
+    }
+  }
+  if (!g_unk009cff5c) {
+    g_unk009cff94 = 0;
+  }
+  return ((i32)newpage << 8) + (i32)g_nuKeyboardPages;
+}
+
 // FUNCTION: LEGOBATMAN 0x0051ed30
 extern "C" f32 NuMouseSmoothAxis(i32 axis) {
   MouseSmoothView *m = (MouseSmoothView *)g_inputRemap;
@@ -1616,9 +1714,6 @@ struct Unk00521550Obj {
   u32 Fn(i32 a, u32 b);
 };
 
-struct Unk009d0888Obj {
-  i32 Fn51eb90();
-};
 extern Unk009d0888Obj g_unk009d0888;
 struct Unk00520b40Obj {
   char p0[0x4e10];
