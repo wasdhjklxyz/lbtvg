@@ -4,6 +4,7 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gameapi_types.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0062be60
@@ -381,7 +382,6 @@ struct Unk0062c240Player {
   f32 f1544;
 };
 extern i32 g_unk009604c8;
-extern i32 g_unk00ab3988;
 extern Unk0062c240Player *Player[];
 
 // STUB: LEGOBATMAN 0x0062c240
@@ -648,7 +648,6 @@ i32 NewRayCastScaleYMask(nuvec_s *a, nuvec_s *b, f32 x, f32 y, i32 z, u32 mask);
 i32 TerrainPlatId(void);
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
-extern const f32 g_unk00850fa4;
 extern const f64 g_unk00851018;
 
 // STUB: LEGOBATMAN 0x0062c690

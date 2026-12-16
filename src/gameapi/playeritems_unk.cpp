@@ -1,9 +1,11 @@
 // gameapi/playeritems_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../batman/worldinfo_unk.h"
+#include "../nu2api/nu3d/nu3d_types.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nulist.h"
 #include "area_unk.h"
+#include "gameapi_types.h"
 #include <string.h>
 
 struct PLAYERITEMTYPE_s;
@@ -622,22 +624,7 @@ extern i32 LEGOCONTEXT_WEAPONOUT;
 
 i32 NuAtan2D(f32 dx, f32 dy);
 
-typedef struct COINPACKET_s {
-  u32 coins;              // 0x00
-  f32 scale;              // 0x04
-  u16 lastcoin;           // 0x08
-  u8 active;              // 0x0a
-  u8 field_0xb;           // 0x0b
-  f32 double_score_timer; // 0x0c
-} COINPACKET;
-
 i32 NuStrICmp(const char *a, const char *b);
-
-struct GIZMOPICKUPTYPE_s {
-  u8 pad0[0x12];
-  u16 score; // 0x12
-  u8 pad14[0x3c - 0x14];
-};
 
 struct GIZMOPICKUPSYS_s {
   GIZMOPICKUPTYPE_s *types; // 0x00
@@ -654,13 +641,6 @@ struct PLAYERITEMTYPE_s {
 };
 
 // Carried-item list nodes: the item's type at +8.
-struct PLAYERITEM_s {
-  NULISTLNK link;
-  PLAYERITEMTYPE_s *type; // 0x08
-  nuvec_s pos;            // 0x0c
-  u8 pad18[0x27 - 0x18];
-  u8 flags; // 0x27, 1 = in use
-};
 
 // FUNCTION: LEGOBATMAN 0x005f1140
 i32 PlayerItems_DontPickUpItemType(GameObject_s *obj, PLAYERITEMTYPE_s *type) {
@@ -1073,10 +1053,6 @@ i32 Unk005f1fa0(Unk005f1fa0Obj *obj) {
   }
   return 0;
 }
-
-struct NuDynamicLight {
-  static void destroy(NuDynamicLight *light);
-};
 
 struct LightList005f2830 {
   NuDynamicLight **lights;
@@ -2101,7 +2077,6 @@ void FUN_00636080(Unk00636080Obj *o) {
 extern u32 g_unkab0880;
 extern u32 g_unkaca57c;
 extern u32 g_unkacd9cc;
-extern i32 netclient;
 i32 FUN_0048da20(char *world, i32 *o1, i32 *o2, i32 *o3, i32 *o4, i32 *o5,
                  i32 *o6, i32 *o7);
 
@@ -2323,7 +2298,6 @@ void FUN_00636930(Unk636d00Obj *o, int flag, int ecx_arg, int eax_arg);
 struct nuvec_s;
 extern nuvec_s g_unk0095fd20;
 extern f32 g_unk00852224;
-extern f32 DAT_00850fac;
 int FUN_0048dc20(void);
 void AddPickups(i32 type, i32 a, i32 b, i32 c, nuvec_s *pos, nuvec_s *vel,
                 f32 f, i32 d, f32 g, f32 h, GameObject_s *obj, i32 e, i32 k);
@@ -2855,7 +2829,6 @@ struct Unk0063a2f0Slot {
   u64 flags;
 };
 extern Unk0063a2f0Slot *CInfo;
-extern i32 g_unk0096049c;
 extern i32 g_unk009604a8;
 
 i32 FUN_004c1bd0(void *);
@@ -3094,7 +3067,6 @@ void FUN_0063a5a0(Unk0063a5a0View *o, u8 v) {
 struct nuvec_s;
 void FUN_005a0300(i32 sfx_id, char *obj, nuvec_s *position, i32 unused);
 extern i32 (*g_unk00ace090)(char *);
-extern f32 g_unk00851124;
 
 // FUNCTION: LEGOBATMAN 0x0063a620
 void FUN_0063a620(char *obj) {
@@ -3124,14 +3096,6 @@ void FUN_0063a690(char *obj) {
   }
 }
 
-struct Unk5e7600Obj {
-  char pad0[0xc];
-  i32 *flags;
-};
-struct Unk5e7600Ent {
-  i32 a;
-  u32 mask;
-};
 i32 CollectMatching(Unk5e7600Obj *obj, Unk5e7600Ent *ents, i32 n, u32 mask,
                     i16 *out, i32 max);
 

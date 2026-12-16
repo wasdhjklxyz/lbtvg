@@ -1,9 +1,11 @@
 // nu2api/numath/nuvec4_unk.cpp: VU0-named generic fallbacks after NuFsqrt
 // (0x00691b30), like saga's numaths.c.
 
+#include "../nu2api_types.h"
 #include "./nuinline_unk.h"
 #include "./nutrig_unk.h"
 #include "numath.h"
+#include "numath_types.h"
 #include "nuvec4.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -259,12 +261,6 @@ u32 NuVecToRGBA(NUVEC *v, f32 alpha) {
 }
 
 // TCS layout, from saga-pc nu2api/numath/nuquat.h
-typedef struct nuquat_s { // size 0x10
-  f32 x;                  // 0x0
-  f32 y;                  // 0x4
-  f32 z;                  // 0x8
-  f32 w;                  // 0xc
-} NUQUAT;
 
 void NuMtxInv(numtx_s *m, numtx_s *m0);
 
@@ -572,12 +568,6 @@ extern PcShaderSlotsView *PCShaderSlots;
 
 struct nushadermtldesc_s;
 struct numtl_s;
-class ShaderMtlDescFilter {
-public:
-  ShaderMtlDescFilter(nushadermtldesc_s const *desc, numtl_s const *mtl, i32 a,
-                      i32 b);
-  i32 p0, p1, p2, p3, p4, p5, p6, p7;
-};
 struct ShaderSlotEntry {
   i32 unk0;
   i32 refcount;

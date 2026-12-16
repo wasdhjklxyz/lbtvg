@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "batman_types.h"
 
 // FUNCTION: LEGOBATMAN 0x0050bda0
 static f32 NuFabs(f32 f);
@@ -124,7 +125,6 @@ extern Unk0050d450Area *g_unk009ca160;
 extern Unk0050d450Area *g_unk009ca164;
 extern Unk0050d450Area *g_unk009ca168;
 extern void *gizaimessagesys;
-extern f32 g_unk00851120;
 Unk0050db90Obj *GetNamedGameObject(void *sys, char *name);
 Unk0050db90Tgt *CheckGizAIMessage(void *sys, const char *name, void *msg);
 Unk0050d450Area *AISysFindArea(void *sys, char *name);

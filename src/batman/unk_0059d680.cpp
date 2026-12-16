@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "batman_types.h"
 
 // FUNCTION: LEGOBATMAN 0x0059d680
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -37,7 +38,6 @@ void Text_InitLanguageList(LANGUAGEDATA *language_list) {
     ++LANGUAGECOUNT;
 }
 
-extern i32 Text_Language;
 // GLOBAL: LEGOBATMAN 0x00a95884
 extern void (*Text_GameSetLanguageFn)(i32 language);
 i32 NuLanguageGet(void);

@@ -1,6 +1,8 @@
 // gameapi/sfx_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/numusic/numusic_types.h"
+#include "gameapi_types.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -45,7 +47,6 @@ struct SfxMtxEntry {
   char pad304[0x330 - 0x304];
 };
 extern SfxMtxEntry *g_unk00a28cc0;
-extern i32 g_unk00a28cb0;
 void DebFreeInstantly(i32 *handle);
 
 void DebrisSetup2(VARIPTR *, VARIPTR, VARIPTR *, VARIPTR, char *, i32, i32, i32,
@@ -244,9 +245,6 @@ void DebReAlloc(DEBRISKEY *key, i32 particle_count) {
 }
 
 extern DEBRISKEY *debkeydata;
-extern i32 freedebkeyptr;
-extern i32 maxdebkeys;
-extern i16 *freedebkeys;
 void FUN_0055bb80(i32 index);
 void FUN_0055d780(i32 *handle);
 void RemoveDebrisEffectFromStack(DEBRISKEY *key);

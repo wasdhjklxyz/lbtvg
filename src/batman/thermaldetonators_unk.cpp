@@ -1,11 +1,13 @@
 // batman/thermaldetonators_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "../gameapi/gameapi_types.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/sfx_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "batman_types.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
 
@@ -19,11 +21,6 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // Both tables are 0x1c-byte entries tested at +0x9623cc / +0x96274c, 0x380
 // (32 entries) apart; the +4 flags offset (and so both bases) is assumed.
-struct TERRSURFACE_s {
-  f32 f0;
-  u32 flags; // 0x04
-  u32 pad8[5];
-};
 
 // GLOBAL: LEGOBATMAN 0x009623c8
 extern TERRSURFACE_s TerSurface[32];
@@ -163,7 +160,6 @@ struct CHEAT_s;
 i32 Cheat_IsOn(CHEAT_s *cheat);
 extern CHEAT_s g_unk009370a0;
 extern f32 g_unk0085158c;
-extern i32 g_unk009ca868;
 void FUN_004013ca(void *a, void *b, i32 c);
 u8 *FUN_00402496(void *a, i32 b, f32 c);
 void FUN_004028f1(void *a, i32 b);

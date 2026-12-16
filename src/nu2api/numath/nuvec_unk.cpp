@@ -4,8 +4,10 @@
 
 #include <math.h>
 
+#include "../nu2api_types.h"
 #include "./nuinline_unk.h"
 #include "numath.h"
+#include "numath_types.h"
 #include "nuplane.h"
 #include "nutrig_unk.h"
 
@@ -1727,8 +1729,6 @@ void NuMtxTruncate24Bit(NUMTX *out, NUMTX *input) {
 
 void NuMtxMulH(NUMTX *, const NUMTX *, const NUMTX *);
 
-extern NUMTX NuMtxSetIdentityTemplate;
-
 // from saga-pc nu2api/numath_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00688590
 void NuMtx24BitCorrection(NUMTX *correction, NUMTX *matrix) {
@@ -2041,13 +2041,6 @@ unsigned int fseed;
 typedef struct NuMtxIndexedView { // size 0x40
   f32 elements[4][4];             // 0x00
 } NuMtxIndexedView;
-
-typedef struct nuquat_s { // size 0x10
-  f32 x;                  // 0x0
-  f32 y;                  // 0x4
-  f32 z;                  // 0x8
-  f32 w;                  // 0xc
-} NUQUAT;
 
 // FUNCTION: LEGOBATMAN 0x00689130
 i32 FUN_00689130(f32 f) {
@@ -3442,19 +3435,6 @@ extern "C" f32 NuBez3EvaluateX(NUVEC4 *control, f32 t) {
 }
 
 // TCS layout, from saga-pc legoapi/legoapi_types.h
-struct nugraph_s {  // size 0x5c
-  i8 interpolation; // 0x00
-  i8 point_count;   // 0x01
-  u8 pad_02[2];     // 0x02
-  f32 x[8];         // 0x04
-  f32 y[8];         // 0x24
-  f32 x_scale;      // 0x44
-  f32 y_scale;      // 0x48
-  f32 x_extent;     // 0x4c
-  f32 y_extent;     // 0x50
-  f32 x_offset;     // 0x54
-  f32 y_offset;     // 0x58
-};
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numath_includes.cpp

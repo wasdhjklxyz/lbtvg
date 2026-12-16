@@ -1,9 +1,11 @@
 // batman/jumping_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "../gameapi/gameapi_types.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "batman_types.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
 
@@ -1005,7 +1007,6 @@ struct Unk4bfe50Obj {
 extern f32 _AnimDuration(i32 a, i32 b, f32 c, f32 d, i32 e);
 
 extern "C" f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
-extern f32 g_unk00851120;
 
 // FUNCTION: LEGOBATMAN 0x004bf930
 void FUN_004bf930(char *o, i32 v) {
@@ -1467,7 +1468,6 @@ struct Unk4c1a90Obj {
 };
 struct Unk63a200Obj;
 i32 FUN_0063a200(Unk63a200Obj *obj);
-extern f32 g_unk00851124;
 extern f32 g_unk008514cc;
 
 // STUB: LEGOBATMAN 0x004c1a90

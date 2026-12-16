@@ -3,6 +3,7 @@
 
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
+#include "nu3d_types.h"
 
 // FUNCTION: LEGOBATMAN 0x0069d2f0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -56,21 +57,6 @@ struct VirtualStackAllocator { // size 0x10
 };
 
 // TCS layout, from saga-pc gamelib/util/CRC16.h
-struct ShaderLexicalSlice { // size 0x8
-  const char *begin;        // 0x0
-  i32 length;               // 0x4
-
-  ShaderLexicalSlice(const char *text, i32 size) : begin(text), length(size) {}
-
-  bool Equals(const char *text);
-  bool StartsWith(const char *text);
-  char *HeapCopy();
-  char *ArenaCopy(VirtualStackAllocator *arena);
-  i32 AsInteger(i32 skipped_prefix);
-  const char *GetBegin();
-  const char *At(i32 offset);
-  bool NotEquals(const char *text);
-};
 
 bool Equals(const char *text);
 

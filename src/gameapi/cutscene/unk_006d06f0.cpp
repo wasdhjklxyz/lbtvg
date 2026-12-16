@@ -2,6 +2,7 @@
 // (cutscene event dispatch by name; "Fn" names go to a global table).
 
 #include "../../nu2api/nucore/common.h"
+#include "cutscene_types.h"
 #include <stddef.h>
 #include <stdio.h>
 
@@ -264,7 +265,6 @@ struct CutEndInst_s {
   i32 ia4;
   void *ia8;
 };
-extern u8 g_unk00ad7555;
 void FUN_006d0ce0(void *inst, f32 t, i32 a);
 void CutSceneEndCharactersPC(void *inst, f32 frame);
 void FUN_006ca890(void *a);

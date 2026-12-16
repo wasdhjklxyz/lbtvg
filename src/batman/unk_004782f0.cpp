@@ -1,6 +1,7 @@
 // batman/unk_004782f0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/gameapi_types.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -32,7 +33,6 @@ struct Unk478810Obj {
   u8 b84;
 };
 extern Unk478810Ent *EDataList;
-extern i32 EPISODECOUNT;
 extern u8 *g_unk009c59cc;
 
 extern "C" i32 NuStrCpy(char *dst, const char *src);

@@ -4,10 +4,13 @@
 
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/area_unk.h"
+#include "../gameapi/gameapi_types.h"
 #include "../gameapi/gameobject_unk.h"
+#include "../nu2api/nu3d/nu3d_types.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "batman_types.h"
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
 #include <string.h>
@@ -87,9 +90,6 @@ GameObject_s *AddGameObject() {
   return NULL;
 }
 
-struct NuDynamicLight {
-  static void destroy(NuDynamicLight *light);
-};
 extern "C" void rtlDynamicFree(int id);
 void DestroySnakeBody(GameObject_s *object);
 
@@ -209,11 +209,6 @@ i32 UnderPlayerControl(GameObject_s *object) {
     return 1;
   return 0;
 }
-
-typedef struct CHARCONTEXTINFO_s {
-  u8 pad0[8];
-  unsigned __int64 flags; // 0x08
-} CHARCONTEXTINFO;
 
 // GLOBAL: LEGOBATMAN 0x0094176c
 extern CHARCONTEXTINFO *CInfo;
@@ -562,12 +557,6 @@ extern i32 g_unk00960524;
 // GLOBAL: LEGOBATMAN 0x00960574
 extern i32 g_unk00960574;
 
-struct TERRSURFACE_s {
-  f32 f0;
-  u32 flags; // 0x04
-  u32 pad8[5];
-};
-
 // GLOBAL: LEGOBATMAN 0x009623c8
 extern TERRSURFACE_s TerSurface[32];
 // GLOBAL: LEGOBATMAN 0x00962748
@@ -893,11 +882,6 @@ extern char *txt_UNKNOWN;
 extern i16 *g_unk00a9581c;
 
 // The two weirdo character ids (saga's id_WEIRDO1/id_WEIRDO2).
-struct Unk00acad34 {
-  u8 pad0[0x84];
-  i16 id_weirdo1; // 0x84
-  i16 id_weirdo2; // 0x86
-};
 // GLOBAL: LEGOBATMAN 0x00acad34
 extern Unk00acad34 *g_unk00acad34;
 

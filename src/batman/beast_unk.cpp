@@ -1,7 +1,9 @@
 // batman/, file unknown (between Move_CHARACTER and Move_BEAST).
 
+#include "../gameapi/gameapi_types.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/sfx_unk.h"
+#include "batman_types.h"
 
 void PartStop_Flickerer(PART_s *part);
 
@@ -10,10 +12,6 @@ void PartStop_Poo(PART_s *part) {
   PartStop_Flickerer(part);
   PlaySfx("lego_PLOP", &part->pos);
 }
-
-struct CHEAT_s {
-  u32 pad0[4];
-};
 
 // GLOBAL: LEGOBATMAN 0x00936f10
 extern CHEAT_s g_unk00936f10[];
@@ -24,11 +22,6 @@ void *AddGameMessage(char *text, nuvec_s *position, float scale,
                      nuvec_s *target_position, float target_scale,
                      unsigned char red, unsigned char green, unsigned char blue,
                      u32 flags, float duration);
-
-typedef struct CHARCONTEXTINFO_s {
-  u8 pad0[8];
-  unsigned __int64 flags; // 0x08, 0x10: the context owns the animation
-} CHARCONTEXTINFO;
 
 // GLOBAL: LEGOBATMAN 0x0094176c
 extern CHARCONTEXTINFO *CInfo;
@@ -299,9 +292,6 @@ struct Unk4cfe00Info {
 };
 void FUN_0040207c(GameObject_s *obj);
 
-struct MoveUnk4cc9f0Obj {
-  void Update();
-};
 struct Unk4cfe00Info;
 i32 Unk005cfd70(char *obj);
 i32 FUN_004cab90(void);

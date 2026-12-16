@@ -2,6 +2,8 @@
 // 0x006ea240..0x006ea2d0.
 
 #include "../../nucore/common.h"
+#include "../nu3d_types.h"
+#include "pc_types.h"
 #include <stdio.h>
 
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
@@ -33,10 +35,6 @@ void Unk006e47f0(void *shader);
 extern void *g_nuInstSurfGeomUnk029f1b38;
 // GLOBAL: LEGOBATMAN 0x029f1b3c
 extern void *g_nuInstSurfGeomUnk029f1b3c;
-
-struct NuInstSurfGeom {
-  static i32 DestroyPS();
-};
 
 // FUNCTION: LEGOBATMAN 0x006e8f20
 i32 NuInstSurfGeom::DestroyPS() {
@@ -72,7 +70,6 @@ struct MovieGrabChunk {
   i32 f8;
   i32 fc;
 };
-extern i32 g_unk029f1ab0;
 extern i32 g_unk029f1ab4[];
 extern MovieGrabChunk g_unk029f1ac4[];
 extern i32(__stdcall *g_unk02a17948)(i32, i32, void *, void *, i32, i32);
@@ -261,7 +258,6 @@ struct Unk006e9c90Item {
 extern i32 g_unk029f1b14;
 extern Unk006e9c90Arg *g_unk029f1b18;
 extern i32 g_unk029f1b1c;
-extern i32 g_unk029f1ab0;
 extern Unk006e9c90Item g_unk029f1ad0[];
 i32 __stdcall FUN_006e9550(void *a);
 void FUN_006e8fc0(i32 a, i32 b, i32 c, i32(__stdcall *fn)(void *));
@@ -401,14 +397,6 @@ void NuMovieGrabDetachFrameBuffer(NUMOVIEGRABINFO *info) {
     info->buffer = 0;
   }
 }
-
-class CD3DCoreGrab {
-public:
-  i32 Unk0052bbf0(i32 width, i32 height, u8 **bitmap);
-  void FUN_0052b1c0();
-  void FUN_0052b0e0(char flag);
-  void FUN_0052bb00(char a, char b, i32 mode);
-};
 
 // GLOBAL: LEGOBATMAN 0x009d08d0
 extern CD3DCoreGrab g_d3dCoreGrab;
@@ -875,7 +863,6 @@ struct Unk6eac90Obj {
 extern u8 g_shadowsEnabled;
 extern i32 g_shadowMethod;
 extern i32 g_unk009a727c;
-extern i32 g_unk029f2b34;
 void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
 
 // FUNCTION: LEGOBATMAN 0x006eac90
@@ -1024,7 +1011,6 @@ extern f32 g_unkb104fc, g_unkb10500, g_unkb10504, g_unkb10508, g_unkb1050c,
 extern f32 g_unkb10538, g_unkb1053c, g_unkb10540, g_unkb10544;
 extern u16 g_unkb102e0;
 extern i32 g_unk029f3f74, g_unk029f3f78;
-extern i32 g_rndr_state_global_id;
 ViewportMtxCopy *FUN_007163b0(void);
 f32 *FUN_007163c0(void);
 void NuVpGetPosition2(f32 *x, f32 *y);
@@ -1252,7 +1238,6 @@ void FUN_006eb840(char *p);
 // FUNCTION: LEGOBATMAN 0x006eb8a0
 void FUN_006eb8a0(void) { FUN_006eb840((char *)&DAT_00b102c8); }
 
-extern u16 DAT_00b102e2;
 extern char g_mtx029960d0[], g_mtx00b05940[];
 extern f32 g_f009a1958;
 extern i32 g_i00b10514, g_i00b10518;
@@ -1289,7 +1274,6 @@ void FUN_006eb920(u8 a, u8 b, f32 c, f32 *v) {
 }
 
 extern u16 DAT_00b102e0;
-extern u16 DAT_00b102e2;
 extern u16 DAT_00b102e8;
 
 // STUB: LEGOBATMAN 0x006eb840

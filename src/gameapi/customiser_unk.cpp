@@ -5,6 +5,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gameapi_types.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -45,9 +46,6 @@ extern "C" i32 TriggerAutoSave();
 extern "C" void NewMenuBatte(i32 a, i32 b, i32 c);
 
 struct TIMER_s;
-struct GAMEMENU_s {
-  u8 pad[0xe0];
-};
 extern "C" void MenuRememberCursor(GAMEMENU_s *menu);
 void MenuReset(void);
 void ResetTimer(TIMER_s *timer, float time);

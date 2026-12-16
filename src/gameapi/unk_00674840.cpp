@@ -4,6 +4,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gameapi_types.h"
 
 // FUNCTION: LEGOBATMAN 0x00674840
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -24,8 +25,6 @@ i32 FUN_00674860(const char *name) {
   }
   return -1;
 }
-
-extern i32 g_a96070;
 
 // FUNCTION: LEGOBATMAN 0x006748a0
 void FUN_006748a0(const char *name, char *bik, char *sub) {

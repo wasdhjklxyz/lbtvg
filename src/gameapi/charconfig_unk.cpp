@@ -2,6 +2,7 @@
 
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
+#include "gameapi_types.h"
 
 typedef struct nufpar_s {
   unsigned char pad0[0x910];
@@ -2275,7 +2276,6 @@ void CC_backpack_layer(NUFPAR *parser) {
     charconfig.runtime->hose_locators[i] = -1;
 }
 
-extern i32 CHARCOUNT;
 extern CHARCONFIG_RUNTIME_s *g_unk00acb82c;
 
 #include <stddef.h>

@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "batman_types.h"
 
 // FUNCTION: LEGOBATMAN 0x00430b90
 static f32 NuSinApprox(i32 angle);
@@ -176,7 +177,6 @@ i32 Unk_PlayerHasPickupType(void) {
   return 0;
 }
 
-extern i32 g_unk00960578;
 extern f32 FRAMETIME;
 extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, f32 *pos,
                                                   i32 count, f32 time, i32 a,

@@ -1,9 +1,11 @@
 // batman/, file unknown: CreatureCrate_Stop and its TU's NuSinApprox copy.
 
+#include "../gameapi/gameapi_types.h"
 #include "../gameapi/sfx_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "batman_types.h"
 #include "worldinfo_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -196,8 +198,6 @@ void SetFlicker(GameObject_s *object, float duration);
 void Player_ClearContext(GameObject_s *object, i32 mode);
 void Player_ResetContexts(GameObject_s *object);
 void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
-extern i32 g_unk0096052c;
-extern i32 g_unk00960578;
 i32 qrand(void);
 i32 NuAtan2D(f32 dx, f32 dy);
 extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,

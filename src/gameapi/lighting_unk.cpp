@@ -1,10 +1,12 @@
 // gameapi/lighting_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../batman/worldinfo_unk.h"
+#include "../nu2api/nu3d/nu3d_types.h"
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gameapi_types.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -57,12 +59,7 @@ static void ZeroLightSetupPrivate(NUVEC *direction0, NUVEC *colour0,
                                direction2, colour2);
 }
 
-class NuShadowLightManagerUnk {
-public:
-  void AddUnk0070a420(void *light);
-};
 extern NuShadowLightManagerUnk nuspecial_shadow_manager;
-extern i32 g_unk029f2b68;
 struct Unk_0063dda0Obj {
   char pad0[6];
   char on;
@@ -547,25 +544,6 @@ void EnableShadowMapRendering(i32) {
 extern "C" void SetSpotLightMode(void) { NuLightSpotFadeSet(0x80808080); }
 
 // TCS layout, from saga-pc legoapi/menus/screens/store.h
-struct COLLECTID {              // size 0x1c
-  i16 id;                       // 0x00
-  u8 type;                      // 0x02
-  u8 area_index;                // 0x03
-  u32 price;                    // 0x04
-  u8 can_buy;                   // 0x08
-  u8 counts_towards_completion; // 0x09
-  u16 gold_bricks;              // 0x0a
-
-  union { // size 0x10
-    char cheat_code[16];
-
-    struct {               // size 0x10
-      u8 grid_reserved[8]; // 0x0c
-      f32 grid_x;          // 0x14
-      f32 grid_y;          // 0x18
-    };
-  }; // 0x0c
-};
 
 i32 AddToCollection(i32);
 
@@ -697,14 +675,12 @@ void FUN_0063fd30(Unk63fd30Owner *owner) {
 void Unk_0063fea0(void) {}
 
 i32 Collection_Got(i32 id);
-extern i32 CHARCOUNT;
 struct Unk006409e0Char {
   u8 pad0[0x1c8];
   i16 s1c8;
   u8 pad1ca[0x240 - 0x1ca];
 };
 extern Unk006409e0Char *GCDataList;
-extern u8 *Game_CharacterSave;
 extern i32 g_unk00ad0bf4;
 
 static inline i32 Unk006409e0InList(i32 id) {
@@ -713,7 +689,6 @@ static inline i32 Unk006409e0InList(i32 id) {
   return GCDataList[id].s1c8;
 }
 
-extern i32 g_unk00ad0bf0;
 struct CHARACTERDATA_s;
 extern CHARACTERDATA_s *CDataList;
 
@@ -815,10 +790,6 @@ static f32 NuFsign(f32 f);
 // FUNCTION: LEGOBATMAN 0x00641850
 static i32 NuASin(f32 sin);
 
-struct NuDynamicLight {
-  static void destroy(NuDynamicLight *light);
-};
-
 void rtlDynamicFree(i32 id);
 
 i32 NuFileExists(char *name);
@@ -895,12 +866,6 @@ struct CHARACTERDATA_s {
   u32 pad0;
   u32 flags; // 0x04
   u32 pad8[(0x48 - 8) / 4];
-};
-
-struct AREASAVE_s {
-  u8 pad0[6];
-  u8 minikit_complete; // 0x06
-  u8 pad7[0xc - 7];
 };
 
 struct Unk00acb82c {
@@ -1244,7 +1209,6 @@ struct Unk644650Player {
   i8 b9db;
 };
 extern i32 LEGOCONTEXT_SUPERCARRY;
-extern i32 g_unk00ab3988;
 extern void GizmoBlowup_SetVisibility(Unk644650Gizmo *blowup, i32 visible);
 
 // FUNCTION: LEGOBATMAN 0x00644650
@@ -1278,7 +1242,6 @@ struct SCSlot {
 extern SCSlot g_unk00ad1080[1];
 extern i16 g_unk0096197c;
 extern u16 g_unk00961980;
-extern i32 g_unk00966720;
 extern "C" f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
 i32 NuAtan2D(f32 dx, f32 dy);
 void NuMtxRotateY(numtx_s *m, i32 a);

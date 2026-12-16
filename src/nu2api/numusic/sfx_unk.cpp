@@ -1,6 +1,7 @@
 // nu2api/numusic/sfx_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../nucore/common.h"
+#include "numusic_types.h"
 #include <string.h>
 
 typedef struct nusoundinfo_s {
@@ -391,13 +392,6 @@ void PauseGameAudio(i32 ignored) {
 #include <stddef.h>
 
 // TCS layout, from saga-pc legoapi/render/core/gameliball.h
-typedef struct sfx_file_info_s { // size 0x1c
-  const char *filename;          // 0x00
-  i32 pitch;                     // 0x04
-  i32 static_sample;             // 0x08
-  i32 index;                     // 0x0c
-  u32 unknown_10[3];             // 0x10
-} SFX_FILE_INFO;
 
 int NuStrLen(const char *s);
 
@@ -911,19 +905,8 @@ struct debris_particle_s { // size 0x20
 };
 
 // TCS layout, from saga-pc legoapi/items/objects/objectsall.h
-typedef struct debris_float_key_s { // size 0x8
-  f32 time;                         // 0x0
-  f32 value;                        // 0x4
-} DEBRIS_FLOAT_KEY;
 
 // TCS layout, from saga-pc legoapi/items/objects/objectsall.h
-typedef struct debris_colour_key_s { // size 0x8
-  f32 time;                          // 0x0
-  u8 red;                            // 0x4
-  u8 green;                          // 0x5
-  u8 blue;                           // 0x6
-  u8 alpha_unused;                   // 0x7
-} DEBRIS_COLOUR_KEY;
 
 // TCS layout, from saga-pc legoapi/render/core/gameliball.h
 typedef struct debris_particle_s DEBRISPARTICLE;
@@ -1337,11 +1320,6 @@ typedef struct debris_chunk_control_s {           // size 0x2c
 } DEBRIS_CHUNK_CONTROL;
 
 // TCS layout, from saga-pc legoapi/legoapi_types.h
-typedef struct debris_process_sphere_s { // size 0x1c
-  NUVEC position;                        // 0x00
-  NUVEC momentum;                        // 0x0c
-  f32 time;                              // 0x18
-} DEBRIS_PROCESS_SPHERE;
 
 // TCS layout, from saga-pc legoapi/legoapi_types.h
 typedef void (*DEBRISMOMENTUMADJUSTER)(struct debris_key_s *,
@@ -1517,7 +1495,6 @@ DEBRISPARTICLE *GenDebIndex(DEBRISKEY *key, DEBRIS_INFO *effect, float time) {
   return particle;
 }
 
-extern f32 globaltime;
 void FUN_00684ad0(NUVEC *out, NUVEC *v, i32 a);
 void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
 
@@ -1713,12 +1690,6 @@ void UpdateDebrisRenderStackPriority(void) {
 }
 
 extern struct debris_key_s *debkeydata;
-
-extern i16 *freedebkeys;
-
-extern i32 maxdebkeys;
-
-extern i32 freedebkeyptr;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
@@ -2065,10 +2036,6 @@ void DebrisReflectionOrientation(i32 handle, i16 x, i16 y, f32 plane,
 float NuRandFloatSeeded(unsigned int *seed);
 
 extern u32 debrisseed;
-
-extern f32 globaltime;
-
-extern f32 panelglobaltime;
 
 extern struct debris_info_s **debtab;
 

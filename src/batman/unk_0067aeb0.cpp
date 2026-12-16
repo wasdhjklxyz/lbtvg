@@ -1,8 +1,10 @@
 // batman/unk_0067aeb0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/gameapi_types.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "batman_types.h"
 
 // FUNCTION: LEGOBATMAN 0x0067aeb0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -20,8 +22,6 @@ extern char *fullslotname(i32);
 extern i32 saveload_slotcode[6];
 
 extern i32 saveload_slotused[6];
-
-extern i32 saveload_savepresent;
 
 #include <string.h>
 extern char g_savePath1[];
@@ -53,7 +53,6 @@ void FUN_0067af40(char *unused) {
 
 extern char g_savePath3[];
 extern char g_saveGameName[];
-extern i32 g_unk0094d3ac;
 
 // STUB: LEGOBATMAN 0x0067afa0
 char *FUN_0067afa0(i32 slot) {
@@ -106,10 +105,6 @@ i32 saveload_getinfo(void) {
   return count;
 }
 
-extern i32 saveload_autosave;
-
-extern i32 saveload_status;
-
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/socksysall.c
 // FUNCTION: LEGOBATMAN 0x0067b230
@@ -159,9 +154,6 @@ struct PC_SAVE_HEADER {
 extern "C" void NuMemCpy(void *destination, const void *source, u32 count);
 extern "C++" i32 FUN_00529c10(void);
 extern "C++" i32 FUN_00529c20(void);
-extern char g_unk009d1340[];
-extern i32 g_unk0094d3a4;
-extern i32 g_unk0094d3a4;
 
 // STUB: LEGOBATMAN 0x0067b270
 i32 PCSaveSlot(i32 slot, void *buffer, i32 size, u32 hash) {

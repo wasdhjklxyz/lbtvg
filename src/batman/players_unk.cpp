@@ -3,10 +3,12 @@
 
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/area_unk.h"
+#include "../gameapi/gameapi_types.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "batman_types.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
 #include <stdio.h>
@@ -84,7 +86,6 @@ struct Unk43eb20Obj {
   char pad3[0x1418 - 0x1410];
   u32 f1418;
 };
-extern i32 g_unk00960578;
 
 void FUN_00505100(void *p, int a, int b, int c, f32 d, int e, int f, f32 g);
 struct Unk43eab0Obj {
@@ -1171,11 +1172,6 @@ GameObject_s *Player_FindByID(i32 id) {
   return 0;
 }
 
-typedef struct PLAYERSTARTENTRY_s {
-  nuvec_s *pos;
-  u32 pad4[3];
-} PLAYERSTARTENTRY;
-
 // GLOBAL: LEGOBATMAN 0x00ab3710
 extern PLAYERSTARTENTRY PlayerStart[8];
 
@@ -1409,10 +1405,6 @@ i32 Players_BothActive() {
   }
   return 0;
 }
-
-typedef struct CHEAT_s {
-  u32 pad0[4];
-} CHEAT_s;
 
 // GLOBAL: LEGOBATMAN 0x00936f10
 extern CHEAT_s g_unk00936f10[];
@@ -1859,23 +1851,12 @@ i32 CanPullLeversUnk005c35b0(i32 character_id) {
   return CanPullLevers(character_id) != 0;
 }
 
-typedef struct STATUSCOLLECT_s {
-  u16 completion_points; // 0x00
-  u8 gold_bricks;        // 0x02
-  u8 flags;              // 0x03, 1: 100%, 2: all gold bricks
-} STATUSCOLLECT_s;
-
 // GLOBAL: LEGOBATMAN 0x00ab08ac
 extern STATUSCOLLECT_s *Game_CompletionSave;
 // GLOBAL: LEGOBATMAN 0x00ab39c0
 extern i32 g_unk00ab39c0;
 
 // The two customisable character ids (saga CharacterCustomiser).
-struct Unk00acad34 {
-  u8 pad0[0x84];
-  i16 id_weirdo1; // 0x84
-  i16 id_weirdo2; // 0x86
-};
 // GLOBAL: LEGOBATMAN 0x00acad34
 extern Unk00acad34 *g_unk00acad34;
 

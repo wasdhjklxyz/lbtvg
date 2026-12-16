@@ -1,7 +1,9 @@
 // gameapi/ai/aisys/AIBugPit.cpp: certain range 0x006b1220..0x006be490.
 
 #include "AIBugPit.h"
+#include "../../../nu2api/nu3d/nu3d_types.h"
 #include "../../../nu2api/nucore/nustring.h"
+#include "../ai_types.h"
 #include "../aisys_unk.h"
 
 // GLOBAL: LEGOBATMAN 0x0099e2c0
@@ -284,7 +286,6 @@ struct BugRouteObj6ac580 {
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 void FUN_006a9670(void *o, i32 *p);
 void FUN_006ac1a0(void *path, void *a, void *b);
-extern f32 g_unk008675bc;
 
 // STUB: LEGOBATMAN 0x006ac580
 i32 FUN_006ac580(BugRouteCtx6ac580 *ctx, BugRouteObj6ac580 *o) {
@@ -1721,7 +1722,6 @@ void FUN_006a10b0(...);
 void FUN_006a10c0(...);
 void FUN_006a1d90(struct nufpar_s *parser, i32 *idx);
 void FUN_006a1c90(void *cond, struct nufpar_s *parser);
-extern i32 g_unk00ad4524;
 extern XCondCur *g_unk00ad44fc;
 extern void *load_conditionshdr;
 extern i32 g_unk00ad99dcb4;
@@ -1935,7 +1935,6 @@ extern i32 ai_onlyusepackfile;
 extern char global_aiscripts[];
 
 extern NULISTHDR *g_unk00ad4508;
-extern i32 condition_has_no_goto;
 
 struct XRefScript {
   char pad0[8];

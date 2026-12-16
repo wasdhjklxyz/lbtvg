@@ -1,6 +1,7 @@
 // nu2api/numath/nugraph_gen.cpp (leaked __FILE__, anchor 0x0068e660).
 
 #include "../nucore/common.h"
+#include "numath_types.h"
 #include <stddef.h>
 
 extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
@@ -26,19 +27,6 @@ extern "C" void nugraphFreeTempCurveData(void) {
 #include "nuvec.h"
 
 // TCS layout, from saga-pc legoapi/legoapi_types.h
-struct nugraph_s {  // size 0x5c
-  i8 interpolation; // 0x00
-  i8 point_count;   // 0x01
-  u8 pad_02[2];     // 0x02
-  f32 x[8];         // 0x04
-  f32 y[8];         // 0x24
-  f32 x_scale;      // 0x44
-  f32 y_scale;      // 0x48
-  f32 x_extent;     // 0x4c
-  f32 y_extent;     // 0x50
-  f32 x_offset;     // 0x54
-  f32 y_offset;     // 0x58
-};
 
 static i32 curve_points;
 

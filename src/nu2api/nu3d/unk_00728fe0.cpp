@@ -2,24 +2,14 @@
 // vtable 0x89842c slot 2; Mac releases four shader handles).
 
 #include "../nucore/common.h"
+#include "nu3d_types.h"
 
 struct NuFramebuffer;
 struct NuProxyAttachment;
 
 // 12-byte port entry; only the reference count is evidenced.
-struct NuDataPortEntry {
-  u32 u00;
-  u32 u04;
-  i32 refs; // 0x08
-};
 
 // Entries first.
-class NuDataPortManager {
-public:
-  i32 registerPort(char const *name, void *data);
-
-  NuDataPortEntry ports[1];
-};
 
 // Mac NuDataPort<T>: {index, manager}; the Mac assert in unregister is
 // compiled out here.

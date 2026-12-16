@@ -3,6 +3,7 @@
 
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/numtx.h"
+#include "gameapi_types.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -567,17 +568,6 @@ static f32 NuFdiv(f32 a, f32 b);
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x00595fa0
 static f32 NuCosApprox(i32 angle);
-
-struct APIDEBRISENTRY_s {
-  i32 effect;      // 0x00
-  char name[0x10]; // 0x04
-};
-
-struct APIDEBRISSYS_s {
-  i32 named_count;           // 0x00
-  i32 capacity;              // 0x04
-  APIDEBRISENTRY_s *entries; // 0x08
-};
 
 // FUNCTION: LEGOBATMAN 0x00597e10
 i32 FindGameDebris(APIDEBRISSYS_s *debris_sys, char *name) {
@@ -1448,11 +1438,6 @@ void AnimListFrameArray(CHARACTERMODEL_s *model, i32 animation, f32 *frames) {
     frames[3] = info->event_frames[3];
   }
 }
-
-struct APICHARACTERMODELLIST_s {
-  i16 model_id; // 0x00
-  i16 pad02;
-};
 
 struct Unk59b640Info {
   u8 pad0[0x31];

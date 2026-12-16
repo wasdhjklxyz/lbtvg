@@ -5,6 +5,7 @@
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "area_unk.h"
+#include "gameapi_types.h"
 #include "gizmo_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -71,7 +72,6 @@ void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 struct GIZMOPICKUPSYS_s;
-extern GIZMOPICKUPSYS_s *GizmoPickupSys;
 
 // FUNCTION: LEGOBATMAN 0x006338c0
 GIZMOPICKUPSYS_s *GetGizmoPickupSys() { return GizmoPickupSys; }
@@ -104,7 +104,6 @@ i32 FUN_006338d0(PickV *o) {
   return 0;
 }
 
-extern i32 CUTSTOPGAME;
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering(void);
 void FUN_00633ef0(char *obj, int a, int b);
@@ -159,24 +158,6 @@ char *GizmoPickup_GetOutputName(GIZMO *gizmo, i32 output) {
 
 // FUNCTION: LEGOBATMAN 0x00634540
 i32 GizmoPickup_GetNumOutputs(GIZMO *gizmo) { return 1; }
-
-struct GIZMOPICKUPTYPE_s {
-  u8 pad0[4];
-  char *sfx; // 0x04
-  u8 pad8[0xc - 0x8];
-  char code;   // 0x0c
-  u8 variants; // 0x0d
-  u8 flags;    // 0x0e
-  u8 padf[0x14 - 0xf];
-  f32 f14; // 0x14
-  f32 f18; // 0x18
-  f32 f1c; // 0x1c
-  u8 pad20[0x2c - 0x20];
-  i16 debris; // 0x2c
-  u8 pad2e[0x34 - 0x2e];
-  f32 f34; // 0x34
-  f32 f38; // 0x38
-};
 
 struct GIZMOPICKUPSYS_s {
   GIZMOPICKUPTYPE_s *types; // 0x00

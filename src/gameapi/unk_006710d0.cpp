@@ -7,6 +7,7 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gameapi_types.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00670ce0
@@ -15,10 +16,6 @@ static f32 NuCosApprox(i32 angle);
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 #include "fade_unk.h"
-
-struct FADETYPE {
-  i32 type;
-};
 
 // Mac: FadeSystem; starts with the FADEINFO_s handed to every fade.
 struct FadeSystem : FADEINFO_s {

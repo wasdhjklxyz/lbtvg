@@ -4,6 +4,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "area_unk.h"
+#include "gameapi_types.h"
 #include "gizmo_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x005caa40
@@ -596,8 +597,6 @@ struct Unk5ccee0World {
   void *p138;
 };
 extern Unk5ccee0World *WORLD;
-extern i32 g_unk00960a28;
-extern i16 g_unk00960a2c[];
 extern f32 g_unk008510d4;
 i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
 

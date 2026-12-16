@@ -1,6 +1,8 @@
 // nu2api/nu3d/nuspecial_unk.cpp: NuSpecial* handle API, between the
 // nuanim_gen.cpp (0x0070b350) and nutexanm_gen.cpp (0x00711580) anchors.
 
+#include "../nu2api_types.h"
+#include "nu3d_types.h"
 #include "nuspecial.h"
 #include <stdarg.h>
 #include <stddef.h>
@@ -715,11 +717,6 @@ struct nulight_s {
   int shadow_active; // 0x12e0
 };
 
-class NuShadowLightManagerUnk {
-public:
-  void AddUnk0070a420(nulight_s *light);
-};
-
 // GLOBAL: LEGOBATMAN 0x029e6380
 extern NuShadowLightManagerUnk nuspecial_shadow_manager;
 
@@ -877,8 +874,6 @@ nugspline_s *NuSplineFindNextBeg(nugscn_s *scene, char *name,
   return 0;
 }
 
-extern u32 NuQFntMode;
-
 extern u32 NuQFntModeStack[16];
 
 extern i32 NuQFntModeStackIndex;
@@ -901,17 +896,8 @@ void NuQFntPopPrintMode(void) {
 }
 
 // TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
-typedef struct vucharidx_s { // size 0x4
-  u16 unicode;               // 0x0
-  u16 index;                 // 0x2
-} VUCHARIDX;
 
 // TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
-typedef struct vufntchar_s { // size 0xc
-  f32 x;                     // 0x0
-  f32 y;                     // 0x4
-  f32 width;                 // 0x8
-} VUFNTCHAR;
 
 // TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
 struct vufnt_s {                              // size 0x4c
@@ -938,8 +924,6 @@ struct vufnt_s {                              // size 0x4c
 
 // TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
 typedef struct vufnt_s VUFNT;
-
-extern VUFNT *system_qfont;
 
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00710240
@@ -1472,11 +1456,6 @@ void NuQFntSetColour2d(VUFNT *font, u32 colour) {
 }
 
 // TCS layout, from saga-pc nu2api/nu3d/nutexanm.h
-typedef struct PC_TEXTURE_ANIM_LIST {    // size 0xc
-  void *first;                           // 0x0
-  struct PC_TEXTURE_ANIM_LIST *next;     // 0x4
-  struct PC_TEXTURE_ANIM_LIST *previous; // 0x8
-} PC_TEXTURE_ANIM_LIST;
 
 // TCS layout, from saga-pc nu2api/numath/nurand.h
 typedef struct nunrand_s { // size 0x4
@@ -1492,8 +1471,6 @@ static u32 nta_sig_off = 0;
 static u32 nta_sig_old = 0;
 
 static i32 xdeflabtabcnt = 0;
-
-extern PC_TEXTURE_ANIM_LIST *ntal_first;
 
 static PC_TEXTURE_ANIM_LIST *ntal_free = 0;
 

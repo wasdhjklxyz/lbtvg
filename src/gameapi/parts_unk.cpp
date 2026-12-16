@@ -4,6 +4,8 @@
 #include <stddef.h>
 
 #include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numusic/numusic_types.h"
+#include "gameapi_types.h"
 
 void AddFiniteShotDebrisEffect2(i32 *handle, i32 effect, NUVEC *position,
                                 NUVEC *emitter_momentum,
@@ -12,11 +14,6 @@ void AddFiniteShotDebrisEffect2(i32 *handle, i32 effect, NUVEC *position,
 #include "../nu2api/numath/numtx.h"
 
 // TCS layout, from saga-pc legoapi/legoapi_types.h
-typedef struct debris_process_sphere_s { // size 0x1c
-  NUVEC position;                        // 0x00
-  NUVEC momentum;                        // 0x0c
-  f32 time;                              // 0x18
-} DEBRIS_PROCESS_SPHERE;
 
 // TCS layout, from saga-pc gameapi/edptl.h
 typedef struct debris_key_s DEBRISKEY;
@@ -158,42 +155,10 @@ extern EDPP_PARTICLE edpp_ptls[512];
 #include <string.h>
 
 // TCS layout, from saga-pc gameapi/edtools/edanim_internal.h
-typedef struct edanim_param_s { // size 0x2d4
-  i32 instance_id;              // 0x000
-  i32 effect_count;             // 0x004
-  i32 sound_count;              // 0x008
-  i32 control_mode;             // 0x00c
-  i32 control_switch;           // 0x010
-  f32 control_distance;         // 0x014
-  f32 switch_delay;             // 0x018
-  char effect_names[8][16];     // 0x01c
-  i32 effect_ids[8];            // 0x09c
-  i32 effect_intervals[8];      // 0x0bc
-  i32 effect_flags[8];          // 0x0dc
-  f32 effect_positions[8][3];   // 0x0fc
-  i16 effect_angles[8];         // 0x15c
-  i16 effect_angle_ranges[8];   // 0x16c
-  f32 previous_time;            // 0x17c
-  char sound_names[8][16];      // 0x180
-  i32 sound_ids[8];             // 0x200
-  i32 sound_flags[8];           // 0x220
-  f32 sound_values[8];          // 0x240
-  NUVEC sound_positions[8];     // 0x260
-  i32 platform_id;              // 0x2c0
-  f32 bounce_impulse;           // 0x2c4
-  f32 bounce_spring;            // 0x2c8
-  f32 bounce_damping;           // 0x2cc
-  i8 page;                      // 0x2d0
-  u8 unknown_2d1[3];            // 0x2d1
-} EDANIM_PARAM;
 
 void edanimSoundPlace(i32 sound_index, NUVEC *position);
 
 extern i32 edanim_sound_type;
-
-extern i32 edanim_nearest_param_id;
-
-extern EDANIM_PARAM AnimParams[64];
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
@@ -214,7 +179,6 @@ extern i32 g_unk009f7a10[8];
 extern Unk57faSlot g_slots_009f7aa0[64];
 extern i32 g_unk00a28cec;
 extern i32 g_unk00a28ab8[8];
-extern i32 g_unk009f78a0[8];
 extern i32 g_unk00a0f8cc[8];
 
 struct DebrisKeyView {
@@ -261,7 +225,6 @@ struct DsChunk {
   NUMTX effect_orientation;
   char pad4c[0x64 - 0x4c];
 };
-extern i32 g_unk00a28cb0;
 extern DsKey *g_unk00a28cc0;
 extern DsEff **g_unk00a28cb8;
 extern DsCtl *g_unk009f7890[2];
@@ -366,8 +329,6 @@ struct DebKeyView2 {
   i16 allocation_index;
 };
 extern DebKeyView2 *debris_keystack;
-extern i32 numspherecolldata;
-extern i32 numtoruscolldata;
 extern DebEffectView **debtab;
 extern DebCollEntry *spherecolldata;
 extern DebCollEntry *toruscolldata;
@@ -476,10 +437,6 @@ extern i32 edgra_page_vectors_valid[8];
 
 extern i32 edgra_page_calculate_done[8];
 
-extern i32 edgra_page_used[8];
-
-extern i32 edgra_page_on[8];
-
 void NuFadeObjInit(void);
 
 void NuWindInit(void);
@@ -516,12 +473,7 @@ struct EdgraClumpView {
   i16 individual_index;
   char pad4[0x0e];
 };
-extern i32 EdgraMaxClumps;
 extern EdgraClumpView *GrassClumps;
-extern i32 *IndGrassClumpsUsed;
-extern i32 edgra_ind_clumps_used;
-extern i32 edgra_clumps_used;
-extern void *edgra_page_scene[8];
 extern void *edgra_page_matrix_stack[8];
 
 // FUNCTION: LEGOBATMAN 0x00580580
@@ -613,7 +565,6 @@ void UpdateTotalPtls(DEBRIS_INFO *effect) {
 #endif
 
 i32 LookupDebrisEffectPageIgnore(char *name, i32 page, i32 ignore);
-extern i32 g_unk00a0fa1c[8];
 struct DebKeyView {
   char pad0[0x2d0];
   i32 switch_type;
@@ -775,8 +726,6 @@ struct Unk5819e0Eff {
   char pad0[0x11];
   i8 page;
 };
-extern i32 g_unk009e8954[8];
-extern i32 g_unk009e89a8;
 extern i32 EDPP_MAX_TYPES;
 
 // FUNCTION: LEGOBATMAN 0x005819e0
@@ -844,7 +793,6 @@ extern PageFreeLock *g_pf_lock;
 extern PageFreeKey *g_pf_keys;
 extern i32 g_unk009eaeec;
 extern i32 *g_unk00a28cac;
-extern i32 g_unk00a29550;
 
 // FUNCTION: LEGOBATMAN 0x00581b20
 void FUN_00581b20(i8 page) {
@@ -1034,8 +982,6 @@ struct Fse2Key {
 };
 extern i32 debris_suspended;
 extern i32 update_debris_enabled;
-extern f32 globaltime;
-extern f32 panelglobaltime;
 extern void *g_unk_00a28c9c;
 extern char *g_unk_00a28cc0;
 void SetSfxBitOnByIndex(i32 index);
@@ -1152,7 +1098,6 @@ void AddFiniteShotDebrisEffectUserData(i32 *handle, i32 effect, NUVEC *position,
 
 extern struct TERRAIN_SET *CurrentTerrain;
 
-extern i32 g_unk009e89a8;
 extern i32 g_unk0095deb8, g_unk0095debc;
 extern f32 g_unk0095dec0;
 extern i32 g_unk00a28c6c, g_unk00a28c88;

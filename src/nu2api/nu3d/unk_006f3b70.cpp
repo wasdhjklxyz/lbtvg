@@ -4,6 +4,7 @@
 // and 4), NuMotionAccumFilter (RTTI vtable 0x8982e4).
 
 #include "../nucore/common.h"
+#include "nu3d_types.h"
 #include <math.h>
 
 // 56-byte effect texture; layout unknown here.
@@ -489,16 +490,6 @@ void PCBuildGammaTable(f32 exponent, f32 scale, u8 *table) {
 #include "../numath/numtx.h"
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NUHGOBJ_JOINT_OVERRIDE { // size 0x34
-  NUVEC rotation;                       // 0x00
-  NUVEC translation;                    // 0x0c
-  NUVEC scale;                          // 0x18
-  i16 rotation_max[3];                  // 0x24
-  i16 rotation_min[3];                  // 0x2a
-  u8 joint_index;                       // 0x30
-  u8 flags;                             // 0x31
-  u8 unknown_32[2];                     // 0x32
-} NUHGOBJ_JOINT_OVERRIDE;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 typedef struct DWA_WEIGHT_BLOCK { // size 0x208
@@ -516,33 +507,10 @@ typedef struct NUHGOBJ_RENDER_PART { // size 0x14
 } NUHGOBJ_RENDER_PART;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NUHGOBJ_POI { // size 0x50
-  NUMTX matrix;              // 0x00
-  u8 unknown_40[4];          // 0x40
-  u8 joint_index;            // 0x44
-  u8 unknown_45[11];         // 0x45
-} NUHGOBJ_POI;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NUHGOBJ_EVAL_JOINT { // size 0x60
-  NUMTX bind_matrix;                // 0x00
-  NUVEC pivot;                      // 0x40
-  u8 unknown_4c_4f[4];              // 0x4c
-  u8 parent_index;                  // 0x50
-  u8 flags;                         // 0x51
-  u8 unknown_52_5f[14];             // 0x52
-} NUHGOBJ_EVAL_JOINT;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NUHGOBJ_TEXTURE_ANIM { // size 0x20
-  char *name;                         // 0x00
-  u32 unknown_04;                     // 0x04
-  i16 *frames;                        // 0x08
-  i16 frame_count;                    // 0x0c
-  i16 unknown_0e;                     // 0x0e
-  struct numtl_s *material;           // 0x10
-  u8 unknown_14[12];                  // 0x14
-} NUHGOBJ_TEXTURE_ANIM;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 typedef struct NUHGOBJ_EVAL {               // size 0x1c4
@@ -997,7 +965,6 @@ struct Unk6f1e80Vp {
   char pad[0x80];
 };
 extern Unk6f1e80Vp g_unk009a6f50;
-extern NUMTX g_unk009a6fd0;
 extern NUMTX g_unk009a7010;
 extern NUMTX g_unk009a7050;
 void FUN_0072ffc0(i32 a, i32 b);
@@ -1025,7 +992,6 @@ struct Unk6f1ed0Cam {
 };
 void FUN_0072ffc0(Unk6f1ed0Cam *a, i32 b);
 extern "C" void PCDeviceSetTransform(i32 state, const void *matrix);
-extern NUMTX g_unk009a6ed0;
 extern NUMTX g_unk009a6f10;
 
 // FUNCTION: LEGOBATMAN 0x006f1ed0
@@ -1521,8 +1487,6 @@ extern u32 g_unk009d0a10;
 extern u32 g_unk009d0a14;
 
 extern i32 g_unk009d0a18;
-extern i32 g_unk009d1014;
-extern i32 g_unk009d101c;
 
 static inline nueffecttex_s *MakeFx6f38d0(u32 div, i32 levels, i32 usage) {
   u32 h = g_unk009d0a14 / div;
@@ -1637,7 +1601,6 @@ struct NuProcessColourFilter : NuProcessColourFilterGen {
   virtual void render();
 };
 
-extern PC_EFFECT_SURFACE *PcSurfaceRegistry[256];
 extern u8 g_pc_surface_registry_init;
 
 // FUNCTION: LEGOBATMAN 0x006f3bd0
@@ -1727,7 +1690,6 @@ extern i32 PCFogEnabled;
 
 extern f32 g_rndr_global_specular;
 extern NUVEC g_rndr_ambient;
-extern i32 g_rndr_state_global_id;
 extern u16 PCRndrAmbientId;
 extern i32 PCRndrAmbientFlag;
 extern f32 PCRndrAmbientR;
@@ -1778,7 +1740,6 @@ extern u32 g_unk00893be0[];
 extern u32 g_unk00895a20[];
 extern u32 g_unk00895830[];
 extern VtxElem g_unk009a18f0[];
-extern i32 g_unk029f1ab0;
 extern void *g_unk029f1b04;
 extern void *g_unk029f1b08;
 extern void *g_unk029f1b0c;
@@ -2735,9 +2696,7 @@ struct Unk6f6f50Tex {
 };
 extern u32 g_unk009a18e8;
 extern u32 g_unk009a18ec;
-extern u32 g_unk009d091c;
 extern Unk6f6f50Tex g_unk00b10ad8_v[32];
-extern u8 g_unk0299656c[32];
 extern Unk6f6f50Tex *g_unk029dcc0c;
 extern void FUN_006ffb10(u32 a, u32 b);
 extern void FUN_006e4eb0(Unk6f6f50Tex *t, u32 w, u32 h, i32 l, i32 a, i32 b,

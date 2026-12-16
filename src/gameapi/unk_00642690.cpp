@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gameapi_types.h"
 
 // FUNCTION: LEGOBATMAN 0x00642690
 static f32 NuFabs(f32 f);
@@ -165,7 +166,6 @@ void FUN_00643460(char *obj) {
 }
 
 extern f32 g_unk00852224;
-extern f32 g_unk00851400;
 extern double g_unk00850ff8;
 extern f32 EShadY;
 extern u32 ClimbTypes[][7];
@@ -237,7 +237,6 @@ void FUN_00643d10(char *obj, f32 *out, f32 offset) {
 struct nuvec_s;
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-extern i32 g_unk00966720;
 
 // FUNCTION: LEGOBATMAN 0x00643e20
 void FUN_00643e20(char *obj, f32 *out, f32 *add) {

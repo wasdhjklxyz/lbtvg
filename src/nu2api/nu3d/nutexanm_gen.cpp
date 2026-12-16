@@ -3,6 +3,7 @@
 // 16-bit opcodes in a program block.
 
 #include "../nucore/common.h"
+#include "nu3d_types.h"
 #include <string.h>
 
 // Not yet named (nupad_gen.cpp / numemblk_gen.cpp ranges).
@@ -616,17 +617,10 @@ void NuTexAnimResetList(TEXTURE_ANIMATION *animation) {
 }
 
 // TCS layout, from saga-pc nu2api/nu3d/nutexanm.h
-typedef struct PC_TEXTURE_ANIM_LIST {    // size 0xc
-  void *first;                           // 0x0
-  struct PC_TEXTURE_ANIM_LIST *next;     // 0x4
-  struct PC_TEXTURE_ANIM_LIST *previous; // 0x8
-} PC_TEXTURE_ANIM_LIST;
 
 void NuThreadCriticalSectionEnd(i32 cs);
 
 void NuTexAnimEnvProc(PC_TEXTURE_ANIM_ENV *environment);
-
-extern PC_TEXTURE_ANIM_LIST *ntal_first;
 
 extern u16 script_mask;
 
@@ -700,29 +694,10 @@ void NuTexAnimProcess(f32 frame_time) {
 #include "../numath/numtx.h"
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NUANIM_LEGACY_KEY { // size 0x10
-  f32 time;                        // 0x0
-  f32 reciprocal_span;             // 0x4
-  f32 tangent;                     // 0x8
-  f32 value;                       // 0xc
-} NUANIM_LEGACY_KEY;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NUANIM_LEGACY_CURVE { // size 0x10
-  u8 key_mask[4];                    // 0x0
-  NUANIM_LEGACY_KEY *keys;           // 0x4
-  i32 key_count;                     // 0x8
-  u32 flags;                         // 0xc
-} NUANIM_LEGACY_CURVE;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NUANIM_LEGACY_SET { // size 0x10
-  u32 flags;                       // 0x0
-  f32 *constants;                  // 0x4
-  NUANIM_LEGACY_CURVE **curves;    // 0x8
-  i8 curve_count;                  // 0xc
-  u8 unknown_0d[3];                // 0xd
-} NUANIM_LEGACY_SET;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 typedef struct NUANIM_LEGACY_CHUNK { // size 0xc
@@ -732,26 +707,8 @@ typedef struct NUANIM_LEGACY_CHUNK { // size 0xc
 } NUANIM_LEGACY_CHUNK;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NUANIM_TIME2 { // size 0x18
-  f32 time;                   // 0x00
-  f32 time_offset;            // 0x04
-  i32 chunk;                  // 0x08
-  u32 time_mask;              // 0x0c
-  u32 time_byte;              // 0x10
-  i32 chunk_frame;            // 0x14
-} NUANIM_TIME2;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NUHGOBJ_JOINT_OVERRIDE { // size 0x34
-  NUVEC rotation;                       // 0x00
-  NUVEC translation;                    // 0x0c
-  NUVEC scale;                          // 0x18
-  i16 rotation_max[3];                  // 0x24
-  i16 rotation_min[3];                  // 0x2a
-  u8 joint_index;                       // 0x30
-  u8 flags;                             // 0x31
-  u8 unknown_32[2];                     // 0x32
-} NUHGOBJ_JOINT_OVERRIDE;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 typedef struct NUHGOBJ_RENDER_PART { // size 0x14
@@ -763,33 +720,10 @@ typedef struct NUHGOBJ_RENDER_PART { // size 0x14
 } NUHGOBJ_RENDER_PART;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NUHGOBJ_POI { // size 0x50
-  NUMTX matrix;              // 0x00
-  u8 unknown_40[4];          // 0x40
-  u8 joint_index;            // 0x44
-  u8 unknown_45[11];         // 0x45
-} NUHGOBJ_POI;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NUHGOBJ_EVAL_JOINT { // size 0x60
-  NUMTX bind_matrix;                // 0x00
-  NUVEC pivot;                      // 0x40
-  u8 unknown_4c_4f[4];              // 0x4c
-  u8 parent_index;                  // 0x50
-  u8 flags;                         // 0x51
-  u8 unknown_52_5f[14];             // 0x52
-} NUHGOBJ_EVAL_JOINT;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NUHGOBJ_TEXTURE_ANIM { // size 0x20
-  char *name;                         // 0x00
-  u32 unknown_04;                     // 0x04
-  i16 *frames;                        // 0x08
-  i16 frame_count;                    // 0x0c
-  i16 unknown_0e;                     // 0x0e
-  struct numtl_s *material;           // 0x10
-  u8 unknown_14[12];                  // 0x14
-} NUHGOBJ_TEXTURE_ANIM;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 typedef struct NUANIM_LEGACY_HEADER {  // size 0x10
@@ -1300,7 +1234,6 @@ struct Blk8 {
 };
 extern Blk8 g_unk029f1920;
 extern i32 g_unk029f2b18;
-extern i32 g_rndr_state_global_id;
 extern i16 g_unk00b102e8;
 extern i32 g_unk00b10560;
 
@@ -1417,29 +1350,6 @@ typedef struct NU_POST_DOF_PARAMETERS { // size 0x18
 } NU_POST_DOF_PARAMETERS;
 
 // TCS layout, from saga-pc legoapi/render/fx/game_deb.h
-typedef struct BURN_PARAMETERS { // size 0x54
-  i32 enabled;                   // 0x00
-  f32 start_angle;               // 0x04
-  f32 min_intensity;             // 0x08
-  f32 end_angle;                 // 0x0c
-  f32 max_intensity;             // 0x10
-  f32 intensity;                 // 0x14
-  i32 intensity_mode;            // 0x18
-  f32 dispersion;                // 0x1c
-  f32 fragment_glow;             // 0x20
-  f32 threshold;                 // 0x24
-  i32 source_available;          // 0x28
-  f32 source_direction_x;        // 0x2c
-  f32 source_direction_y;        // 0x30
-  f32 source_direction_z;        // 0x34
-  f32 source_inner_radius;       // 0x38
-  f32 source_inner_intensity;    // 0x3c
-  f32 source_outer_radius;       // 0x40
-  f32 source_outer_intensity;    // 0x44
-  f32 source_falloff_power;      // 0x48
-  f32 source_fade_start;         // 0x4c
-  f32 source_fade_end;           // 0x50
-} BURN_PARAMETERS;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 typedef struct nurndrlibscene_s { // size 0x218
@@ -1701,10 +1611,8 @@ void SetUnk029f2d88(i32 v) { g_unk029f2d88 = v; }
 
 extern i32 g_unk029f2b38;
 extern f32 g_unk029f2b70;
-extern i32 g_unk029f2b34;
 extern i32 g_unk029f2b54;
 extern i32 g_unk029f2b58;
-extern i32 g_unk029f2b68;
 extern i32 g_unk029f2b6c;
 extern i32 g_unk029f2b7c;
 extern i32 g_unk029f2b80;

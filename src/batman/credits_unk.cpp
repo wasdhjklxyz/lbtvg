@@ -1,10 +1,12 @@
 // batman/, file unknown: credits / titles scene (0x004a6c60..0x004aacb0).
 
+#include "../gameapi/gameapi_types.h"
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/numusic_unk.h"
+#include "batman_types.h"
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
 
@@ -148,7 +150,6 @@ f32 SeekLinearF(f32 current, f32 target, f32 step);
 i32 GetMenuID();
 i32 NuSpecialExistsFn(nuhspecial_s *special);
 
-extern i32 Text_Language;
 i32 NuStrCpy(char *dst, const char *src);
 void NuStrCat(char *dst, const char *src);
 
@@ -254,7 +255,6 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                             u8 green, u8 blue, f32 max_width, i32 max_lines,
                             void *message_box, i32 suppress_draw, u32 alpha);
-extern char g_unk00851578[];
 extern f32 g_unk00963450;
 extern f32 g_unk0096345c;
 extern f32 g_unk0093faa4;
@@ -839,8 +839,6 @@ void Level_Thunk_401299(void);
 void Level_StatusUpdate2(void);
 
 extern i32 GAMEDEMO;
-extern i32 Text_Language;
-extern i32 g_a96070;
 char *Text_GetLanguagePath(i32 language);
 
 // FUNCTION: LEGOBATMAN 0x004aac20

@@ -9,6 +9,8 @@
 #include <string.h>
 
 #include "../nu2api/nu3d/nuspecial.h"
+#include "../nu2api/numath/numath_types.h"
+#include "gameapi_types.h"
 #define NuFsign NuFsignStaticCopy
 #include "../nu2api/numath/nuinline_unk.h"
 #undef NuFsign
@@ -486,13 +488,6 @@ void SeekMtxUnk005aeef0(numtx_s *result, numtx_s *current, numtx_s *target,
   NuVecNorm((NUVEC *)&result->m10, (NUVEC *)&result->m10);
   NuVecNorm((NUVEC *)&result->m20, (NUVEC *)&result->m20);
 }
-
-typedef struct nuquat_s {
-  f32 x;
-  f32 y;
-  f32 z;
-  f32 w;
-} NUQUAT;
 
 extern "C" {
 void NuMtxToQuat(NUMTX *m, NUQUAT *q);
@@ -2001,12 +1996,6 @@ u8 StreakTimeCharFromFloat(f32 time) {
 
 // FUNCTION: LEGOBATMAN 0x005b2b90
 f32 StreakTimeFloatFromChar(u8 time) { return time * 0.0078125f; }
-
-struct TERRSURFACE_s {
-  f32 f0;
-  u32 flags; // 0x04
-  u32 pad8[5];
-};
 
 // GLOBAL: LEGOBATMAN 0x009623c8
 extern TERRSURFACE_s TerSurface[32];

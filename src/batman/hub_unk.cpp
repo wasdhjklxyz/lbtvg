@@ -1,5 +1,6 @@
 // batman/, file unknown: hub functions near Hub_Reset.
 
+#include "../gameapi/gameapi_types.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
@@ -303,9 +304,7 @@ void Unk_SetCutscene(char *name) {
 }
 
 extern i32 g_unk009c9f68;
-extern i32 g_unk0099e384;
 extern i32 g_unk009ca990;
-extern i32 g_unk0095f834;
 extern f32 g_unk00a97d74;
 void *CutScene_QueueRequest(void *info, void *system, char *name, i32 extra);
 void BackupMenu(void);
@@ -399,7 +398,6 @@ struct HubAreaHdr {
 };
 void *HubAreaInfo_Get();
 
-extern i32 CHARCOUNT;
 extern char *CDataList;
 extern char *GCDataList;
 extern i16 g_unk009363b4;
@@ -700,13 +698,9 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
 
 extern i32 menu_flash;
 
-extern f32 STATSPOSY;
-
 extern i16 dat_0088075c;
 
 extern char **TTab;
-
-extern i32 MenuStopDraw;
 
 // from saga-pc legogame/hub.cpp
 // FUNCTION: LEGOBATMAN 0x004943c0
@@ -957,11 +951,6 @@ extern "C" void Hub_ResetPanel(void) {
   HubMiniKitArea = -1;
 }
 
-struct APICHARACTERMODELLIST_s {
-  i16 model_id;
-  u8 load;
-  u8 pad03;
-};
 struct EXTRAMODEL_s;
 
 // GLOBAL: LEGOBATMAN 0x009363bc

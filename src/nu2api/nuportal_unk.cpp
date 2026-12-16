@@ -5,6 +5,8 @@
 
 #include "numath/nuvec.h"
 
+#include "nu2api_types.h"
+#include "nu3d/nu3d_types.h"
 #include "numath/nuplane.h"
 
 enum { NUPORTAL_FLAG_ACTIVE = 1 };
@@ -315,7 +317,6 @@ static __declspec(noinline) void VisibilityAbsoluteFour(NUVEC4 *destination,
 }
 
 extern i32 TreeInitialised;
-extern f32 g_unk029f3d6c;
 extern f32 g_unk029e640c;
 extern f32 g_unk029f3414;
 extern f32 g_unk029e3c6c;
@@ -1119,7 +1120,6 @@ static void transposeClipPlanes(NUPORTAL_FRUSTUM *frustum) {
   frustum->transposed_planes[31] = planes[7].d;
 }
 
-extern NUVEC NuPortalWorldCamera;
 // from saga-pc nu2api/nu3d_includes.cpp
 // STUB: LEGOBATMAN 0x00719110
 static i32 clipPortalAgainstFrustrum(NUGSCN *scene, i16 room_id,
@@ -1434,33 +1434,10 @@ typedef struct NUHGOBJ_RENDER_PART { // size 0x14
 } NUHGOBJ_RENDER_PART;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NUHGOBJ_POI { // size 0x50
-  NUMTX matrix;              // 0x00
-  u8 unknown_40[4];          // 0x40
-  u8 joint_index;            // 0x44
-  u8 unknown_45[11];         // 0x45
-} NUHGOBJ_POI;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NUHGOBJ_EVAL_JOINT { // size 0x60
-  NUMTX bind_matrix;                // 0x00
-  NUVEC pivot;                      // 0x40
-  u8 unknown_4c_4f[4];              // 0x4c
-  u8 parent_index;                  // 0x50
-  u8 flags;                         // 0x51
-  u8 unknown_52_5f[14];             // 0x52
-} NUHGOBJ_EVAL_JOINT;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NUHGOBJ_TEXTURE_ANIM { // size 0x20
-  char *name;                         // 0x00
-  u32 unknown_04;                     // 0x04
-  i16 *frames;                        // 0x08
-  i16 frame_count;                    // 0x0c
-  i16 unknown_0e;                     // 0x0e
-  struct numtl_s *material;           // 0x10
-  u8 unknown_14[12];                  // 0x14
-} NUHGOBJ_TEXTURE_ANIM;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 typedef struct NUHGOBJ_EVAL {               // size 0x1c4
@@ -1671,42 +1648,8 @@ i32 NuHGobjGetLayerIndex(const char *name, NUHGOBJ_EVAL *object) {
 }
 
 // TCS layout, from saga-pc nu2api/nuwin32/d3dCore.h
-typedef struct PC_VIEWPORT { // size 0x18
-  u32 x;                     // 0x00
-  u32 y;                     // 0x04
-  u32 width;                 // 0x08
-  u32 height;                // 0x0c
-  f32 min_z;                 // 0x10
-  f32 max_z;                 // 0x14
-} PC_VIEWPORT;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct nuvpcurrent_s { // size 0x40
-
-  union { // size 0x18
-    PC_VIEWPORT viewport;
-
-    struct {      // size 0x18
-      i32 x;      // 0x00
-      i32 y;      // 0x04
-      i32 width;  // 0x08
-      i32 height; // 0x0c
-      f32 min_z;  // 0x10
-      f32 max_z;  // 0x14
-    };
-  }; // 0x00
-
-  f32 center_x;           // 0x18
-  f32 center_y;           // 0x1c
-  f32 clip_min_x;         // 0x20
-  f32 clip_min_y;         // 0x24
-  f32 clip_max_x;         // 0x28
-  f32 clip_max_y;         // 0x2c
-  f32 projection_scale_x; // 0x30
-  f32 projection_scale_y; // 0x34
-  f32 scissor_scale_x;    // 0x38
-  f32 scissor_scale_y;    // 0x3c
-} NUVPCURRENT;
 
 extern i32 vport_inval;
 

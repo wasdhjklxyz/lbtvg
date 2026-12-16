@@ -3,12 +3,12 @@
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gameapi_types.h"
 #include "gameobject_unk.h"
 #include "gizmo_unk.h"
 #include <stdio.h>
 #include <stdlib.h>
 
-extern i32 LEGOCONTEXT_TECHNO;
 // FUNCTION: LEGOBATMAN 0x005a7c80
 char *Unk_005a7c80(char *obj) {
   if (LEGOCONTEXT_TECHNO != -1 && obj) {
@@ -207,7 +207,6 @@ struct Unk5a9830Obj {
   Unk5a9830Inner **pp;
 };
 
-extern i32 g_unk0096049c;
 extern i32 g_unk009604e0;
 extern i32 g_unk009604e4;
 extern i32 g_unk009604e8;

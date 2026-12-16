@@ -1,6 +1,8 @@
 // nu2api/nu3d/nuanim_gen.cpp: __FILE__ anchor at 0x0072c750
 // (NuAnimDataChunkDestroy).
 
+#include "../nu2api_types.h"
+#include "nu3d_types.h"
 #include <string.h>
 
 typedef struct nuanimcurveset_s NUANIMCURVESET;
@@ -154,19 +156,6 @@ typedef struct ANI3_JOINT { // size 0x30
 typedef i32 NUANG;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct ANI3_BUFFER { // size 0x10
-  i32 joint_count;           // 0x0
-  i16 max_joints;            // 0x4
-  u8 use_quaternions;        // 0x6
-  u8 pad_07;                 // 0x7
-
-  union { // size 0x4
-    ANI3_JOINT *joints;
-    f32 *animation_values;
-  }; // 0x8
-
-  u8 *joint_flags; // 0xc
-} ANI3_BUFFER;
 
 // height first (as it does for radius in collision_max.x/z). Swaps, locals,
 // chained stores, declaration order and later statements don't move it.
@@ -356,33 +345,10 @@ typedef struct NUHGOBJ_RENDER_PART { // size 0x14
 } NUHGOBJ_RENDER_PART;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NUHGOBJ_POI { // size 0x50
-  NUMTX matrix;              // 0x00
-  u8 unknown_40[4];          // 0x40
-  u8 joint_index;            // 0x44
-  u8 unknown_45[11];         // 0x45
-} NUHGOBJ_POI;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NUHGOBJ_EVAL_JOINT { // size 0x60
-  NUMTX bind_matrix;                // 0x00
-  NUVEC pivot;                      // 0x40
-  u8 unknown_4c_4f[4];              // 0x4c
-  u8 parent_index;                  // 0x50
-  u8 flags;                         // 0x51
-  u8 unknown_52_5f[14];             // 0x52
-} NUHGOBJ_EVAL_JOINT;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NUHGOBJ_TEXTURE_ANIM { // size 0x20
-  char *name;                         // 0x00
-  u32 unknown_04;                     // 0x04
-  i16 *frames;                        // 0x08
-  i16 frame_count;                    // 0x0c
-  i16 unknown_0e;                     // 0x0e
-  struct numtl_s *material;           // 0x10
-  u8 unknown_14[12];                  // 0x14
-} NUHGOBJ_TEXTURE_ANIM;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 typedef struct NUHGOBJ_EVAL {               // size 0x1c4
@@ -492,10 +458,6 @@ i32 findrange(NUHGOBJ_EVAL *object, i32 first_joint) {
    (scale_min)->minimum)
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct ANI3_SCALEMIN { // size 0x8
-  f32 scale;                   // 0x0
-  f32 minimum;                 // 0x4
-} ANI3_SCALEMIN;
 
 // height first (as it does for radius in collision_max.x/z). Swaps, locals,
 // chained stores, declaration order and later statements don't move it.
@@ -564,36 +526,13 @@ void CalcValue1648Get2Values(char *data, i32 quarter, i32 stride,
 #define ANI3_NODE_ROTATION 0x1
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NUHGOBJ_JOINT_OVERRIDE { // size 0x34
-  NUVEC rotation;                       // 0x00
-  NUVEC translation;                    // 0x0c
-  NUVEC scale;                          // 0x18
-  i16 rotation_max[3];                  // 0x24
-  i16 rotation_min[3];                  // 0x2a
-  u8 joint_index;                       // 0x30
-  u8 flags;                             // 0x31
-  u8 unknown_32[2];                     // 0x32
-} NUHGOBJ_JOINT_OVERRIDE;
 
 // TCS layout, from saga-pc nu2api/numath/nuang.h
 typedef i32 NUANG;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NUANGVEC { // size 0xc
-  NUANG x;                // 0x0
-  NUANG y;                // 0x4
-  NUANG z;                // 0x8
-} NUANGVEC;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NUANIM_TIME2 { // size 0x18
-  f32 time;                   // 0x00
-  f32 time_offset;            // 0x04
-  i32 chunk;                  // 0x08
-  u32 time_mask;              // 0x0c
-  u32 time_byte;              // 0x10
-  i32 chunk_frame;            // 0x14
-} NUANIM_TIME2;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 typedef union DWA_CURVE_CELL { // size 0x4
@@ -1176,9 +1115,6 @@ void NuSpecialUpdate(nuhspecial_s *special) {
 struct vufnt_s;
 typedef struct vufnt_s VUFNT;
 
-extern VUFNT *system_qfont;
-extern u32 NuQFntMode;
-
 void NuQFntMoveRS(void *stream, VUFNT *font, f32 x, f32 y, f32 z);
 
 struct QFntGlyphView {
@@ -1244,7 +1180,6 @@ i32 Unk_AddNativeTex(void *tex);
 QFntLoadResult *FUN_0072d980(void *a, i32 b, i32 c, i32 d, void *e, i32 f);
 
 struct RndrMtl;
-extern i32 numtl_renderplane;
 RndrMtl *FUN_00727b60(i32 a, i32 plane, i32 c);
 struct QMtl {
   char pad0[0x40];
@@ -1625,8 +1560,6 @@ void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha) {
       (f32)(g_unk029e3aec * 0.0625 / ((f64)g_unk029f3f78 / g_unk009a1e44));
 }
 
-extern NUMTX g_unk009a6ed0;
-
 NUMTX *NuCameraGetViewMtx(void);
 
 f32 NuVecNorm(NUVEC *out, NUVEC *input);
@@ -1646,7 +1579,6 @@ struct RndrMtl {
   char pad1[0x2c0 - 0x48];
   u16 count;
 };
-extern i32 numtl_renderplane;
 extern RndrMtl *g_unk029f3f94;
 extern RndrMtl *g_unk029f3f98;
 RndrMtl *FUN_00727b60(i32 a, i32 plane, i32 c);

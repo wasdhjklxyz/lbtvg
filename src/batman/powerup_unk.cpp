@@ -1,9 +1,11 @@
 // batman/, file unknown: power-up pickups (0x0048d650).
 
+#include "../gameapi/gameapi_types.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/sfx_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "batman_types.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0048b650
@@ -26,8 +28,6 @@ i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
 extern f32 FRAMETIME;
 extern i32 VehicleArea;
-extern i32 g_unk00960a28;
-extern i16 g_unk00960a2c[];
 
 // FUNCTION: LEGOBATMAN 0x0048b7b0
 void FUN_0048b7b0(char *world, nuvec_s *pos) {
@@ -817,7 +817,6 @@ extern u8 *g_unk009c59cc;
 extern i8 *g_unk00936e68;
 extern i32 g_unk009c59d4;
 struct CHEAT_s;
-extern CHEAT_s g_unk00937260;
 i32 Cheat_IsOn(CHEAT_s *cheat);
 
 // STUB: LEGOBATMAN 0x0048dc20
@@ -923,8 +922,6 @@ extern "C" i32 IsACoinType(i32 type) {
 }
 
 struct CHEAT_s;
-extern CHEAT_s g_unk00937260;
-extern i32 BonusArea;
 extern f32 DoubleScoreTime;
 extern i8 *g_unk00936e68;
 extern i32 g_unk009c59d4;
@@ -1022,7 +1019,6 @@ void FUN_005f7f40(Vec3Tmp *out, int a, float f);
 void FUN_00401217(int a, int b, Vec3Tmp *v, float f1, float f2, int c);
 
 extern char *Player[2];
-extern i32 netclient;
 extern "C" void FUN_00401de8(i32 a, void *out);
 
 // FUNCTION: LEGOBATMAN 0x0048e510

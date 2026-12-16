@@ -4,6 +4,7 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gameapi_types.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0065b9e0
@@ -40,7 +41,6 @@ struct HatObjView {
   u32 f1574;
 };
 extern i32 DAT_009605a0;
-extern f32 DAT_00850fac;
 extern f32 FRAMETIME;
 f32 AnimListFrame(void *model, i32 animation, i32 frame);
 f32 *AnimPlaying(void *packet, i32 animation, i32 target, i32 source);

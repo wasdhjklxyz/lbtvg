@@ -6,19 +6,15 @@
 
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "gameapi_types.h"
 
 #pragma optimize("", off)
 #pragma optimize("", on)
-extern char *g_unk0095e39c[32];
 extern char *g_unk00a37420;
 void FUN_0058b970(char *light);
 
-struct ChainOwnerB {
-  char *Alloc(i32 size, i32 clear, i32 a3, i32 a4);
-};
 extern ChainOwnerB *g_unk02a125cc;
 extern char g_unk02a125bf;
-extern f32 g_unk0095e22c;
 extern f32 g_unk00851084;
 extern f32 g_unk00851070;
 extern i32 nuvec_zero[3];

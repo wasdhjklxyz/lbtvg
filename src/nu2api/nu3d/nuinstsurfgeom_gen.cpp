@@ -1,14 +1,10 @@
 // nu2api/nu3d/nuinstsurfgeom_gen.cpp (leaked __FILE__ in Destroy).
 
 #include "../nucore/common.h"
+#include "nu3d_types.h"
 #include <stddef.h>
 
 extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
-
-struct NuInstSurfGeom {
-  static i32 Destroy();
-  static i32 DestroyPS();
-};
 
 // GLOBAL: LEGOBATMAN 0x029f3ebc
 extern i32 g_nuInstSurfGeomUnk029f3ebc;
@@ -53,14 +49,6 @@ struct InstSurfSlot {
   char b4;
   char pad[0x12e4 - 5];
   i32 owner;
-};
-
-struct InstSurfSlots {
-  InstSurfSlot *first;
-  InstSurfSlot *items[32];
-  i32 count;
-  void ReleaseAll();
-  bool Add(InstSurfSlot *slot);
 };
 
 struct InstSurfEntry44 {
@@ -231,30 +219,10 @@ void buildBitCountTable(void) {
 #include "../../gameapi/gameobject_unk.h"
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NUANIM_LEGACY_KEY { // size 0x10
-  f32 time;                        // 0x0
-  f32 reciprocal_span;             // 0x4
-  f32 tangent;                     // 0x8
-  f32 value;                       // 0xc
-} NUANIM_LEGACY_KEY;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NUANIM_TIME2 { // size 0x18
-  f32 time;                   // 0x00
-  f32 time_offset;            // 0x04
-  i32 chunk;                  // 0x08
-  u32 time_mask;              // 0x0c
-  u32 time_byte;              // 0x10
-  i32 chunk_frame;            // 0x14
-} NUANIM_TIME2;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NUANIM_LEGACY_CURVE { // size 0x10
-  u8 key_mask[4];                    // 0x0
-  NUANIM_LEGACY_KEY *keys;           // 0x4
-  i32 key_count;                     // 0x8
-  u32 flags;                         // 0xc
-} NUANIM_LEGACY_CURVE;
 
 // height first (as it does for radius in collision_max.x/z). Swaps, locals,
 // chained stores, declaration order and later statements don't move it.
@@ -324,20 +292,8 @@ f32 NuAnimCurveCalcVal2(NUANIM_LEGACY_CURVE *curve, NUANIM_TIME2 *time) {
 typedef i32 NUANG;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NUANGVEC { // size 0xc
-  NUANG x;                // 0x0
-  NUANG y;                // 0x4
-  NUANG z;                // 0x8
-} NUANGVEC;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NUANIM_LEGACY_SET { // size 0x10
-  u32 flags;                       // 0x0
-  f32 *constants;                  // 0x4
-  NUANIM_LEGACY_CURVE **curves;    // 0x8
-  i8 curve_count;                  // 0xc
-  u8 unknown_0d[3];                // 0xd
-} NUANIM_LEGACY_SET;
 
 static void Nu3dIncludesMtxFlipZ(NUMTX *matrix) {
   matrix->m02 = -matrix->m02;

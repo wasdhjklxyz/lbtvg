@@ -4,6 +4,7 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gameapi_types.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -244,12 +245,6 @@ void MenuInitialiseEx(MENUFNINFO *menu_info, i32 menu_id_count,
   FUN_0051fd10(-1);
 }
 
-struct GAMEMENU_s {
-  u8 pad0[0x14];
-  i16 menu; // 0x14
-  u8 pad16[0xe0 - 0x16];
-};
-
 // GLOBAL: LEGOBATMAN 0x00ad69d0
 extern GAMEMENU_s GameMenu[10];
 // GLOBAL: LEGOBATMAN 0x0099e380
@@ -431,8 +426,6 @@ typedef struct menu_s {     // size 0xe0
 
 extern "C" i32 saveload_slotused[];
 
-extern i32 Menu_Overwriteflag;
-
 extern i32 memcard_slot;
 
 extern i32 SAVESLOTS;
@@ -469,7 +462,6 @@ void MenuRememberCursor(MENU *menu) {
 }
 
 extern i32 g_menuback_sfx;
-extern f32 MenuAlpha;
 extern i32 MenuA;
 extern i32 MenuValidated;
 typedef void (*MENUEXITFN)(MENU *);
@@ -598,12 +590,6 @@ extern "C" void MenuRequestLoad(void) {
   memcard_loadcorrupt = 0;
 }
 
-extern i32 memcard_savefailed;
-
-extern i32 memcard_savestarted;
-
-extern i32 memcard_saveneeded;
-
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x006c0220
@@ -638,8 +624,6 @@ void MenuEnterAutoSaveCancel(MENU *menu) {
 
 void BackupMenu(void);
 
-extern i32 saveload_status;
-
 // from saga-pc gameapi/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x006c0710
 extern "C" void MenuUpdateDoNotRemoveCard(MENU *menu) {
@@ -648,17 +632,7 @@ extern "C" void MenuUpdateDoNotRemoveCard(MENU *menu) {
   }
 }
 
-extern i32 memcard_formatfailed;
-
-extern i32 memcard_cardchanged;
-
 extern f32 memcard_formatresult_delay;
-
-extern i32 memcard_formatting;
-
-extern f32 memcard_formatmessage_delay;
-
-extern i32 memcard_formatme;
 
 // from saga-pc gameapi/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x006c08f0
@@ -679,13 +653,7 @@ void MenuUpdateFormatting(MENU *menu) {
   }
 }
 
-extern i32 memcard_deletefailed;
-
 extern f32 memcard_deleteresult_delay;
-
-extern f32 memcard_deletemessage_delay;
-
-extern i32 memcard_deleteneeded;
 
 // from saga-pc gameapi/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x006c09e0
@@ -702,7 +670,6 @@ void MenuUpdateDeleting(MENU *menu) {
   }
 }
 
-extern i32 g_unk0099e384;
 extern i32 memcard_autosaveinprogress;
 extern i32 memcard_autosaveneeded;
 extern f32 g_unk00ad73e8;

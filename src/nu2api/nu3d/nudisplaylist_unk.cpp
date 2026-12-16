@@ -2,6 +2,8 @@
 // job_occlusion.cpp (0x0073bbc0); NuSpecialDrawAt sits next to the display
 // list renderer it calls.
 
+#include "../nu2api_types.h"
+#include "nu3d_types.h"
 #include "nuspecial.h"
 
 int NuDisplayListRndrSpecial(nuhspecial_s *sp, numtx_s *mtx, int a, int b,
@@ -10,17 +12,8 @@ int NuDisplayListRndrSpecial(nuhspecial_s *sp, numtx_s *mtx, int a, int b,
 #include <stddef.h>
 
 // TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
-typedef struct vucharidx_s { // size 0x4
-  u16 unicode;               // 0x0
-  u16 index;                 // 0x2
-} VUCHARIDX;
 
 // TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
-typedef struct vufntchar_s { // size 0xc
-  f32 x;                     // 0x0
-  f32 y;                     // 0x4
-  f32 width;                 // 0x8
-} VUFNTCHAR;
 
 // TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
 struct vufnt_s {                              // size 0x4c
@@ -56,8 +49,6 @@ typedef struct vufnt_s VUFNT;
 
 f32 NuQFntPrintJustifiedRSW(void *, VUFNT *, u16 *, f32, f32, f32, f32, f32,
                             f32, f32, u32, NUMTX *);
-
-extern VUFNT *system_qfont;
 
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00739f90
@@ -305,9 +296,7 @@ struct Unk73b110Local {
   i32 pad114[0x52];
 };
 
-extern i32 g_unk009a7214;
 extern i32 g_unk009a7270;
-extern i32 g_unk029f2b68;
 extern i32 g_unk029f4618;
 extern i32 nuspecial_shadow_manager;
 void *FUN_007380a0(void *a, void *b);

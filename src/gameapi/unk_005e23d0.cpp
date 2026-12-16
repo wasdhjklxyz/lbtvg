@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gameapi_types.h"
 
 // FUNCTION: LEGOBATMAN 0x005e23d0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -183,7 +184,6 @@ void Unk_AdjustVec_005e3770(char *obj, nuvec_s *vec) {
   NuVecSub(vec, vec, (nuvec_s *)(obj + 0x5c));
 }
 
-extern u32 g_unk00aca1f0;
 extern u32 g_unk009623b4;
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 i32 NewRayCastScaleYMask(nuvec_s *a, nuvec_s *b, f32 x, f32 y, i32 z, u32 mask);

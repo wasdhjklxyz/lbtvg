@@ -5,6 +5,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gameapi_types.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x006207a0
@@ -34,7 +35,6 @@ struct GCDataView {
   u8 pad1[0x240 - 0x14];
 };
 
-extern i32 CHARCOUNT;
 extern GCDataView *GCDataList;
 
 // FUNCTION: LEGOBATMAN 0x006208d0

@@ -1,6 +1,7 @@
 // batman/unk_0040a860.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/gameapi_types.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -179,12 +180,6 @@ i32 qrand(void);
 extern f32 g_unk009ca98c;
 // GLOBAL: LEGOBATMAN 0x009f7a44
 extern "C" nuvec_s ShadNorm; // C data in terrain.c (Mac: _ShadNorm)
-
-typedef struct SHARDSYS_s {
-  i16 *list; // 0x00
-  u8 pad4[4];
-  i32 count; // 0x08
-} SHARDSYS;
 
 // GLOBAL: LEGOBATMAN 0x00960964
 extern SHARDSYS *ShardSys;

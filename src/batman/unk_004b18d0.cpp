@@ -1,8 +1,10 @@
 // batman/unk_004b18d0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/gameapi_types.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "batman_types.h"
 
 // FUNCTION: LEGOBATMAN 0x004b18d0
 static f32 NuSinApprox(i32 angle);
@@ -84,8 +86,6 @@ typedef struct menu_s {     // size 0xe0
   i32 state;                // 0xdc
 } MENU;
 
-extern i32 saveload_autosave;
-
 extern i32 startnewgame;
 
 extern i32 startnewgame_initiated;
@@ -116,9 +116,7 @@ void PC_WINDOW_OPTIONS::SetDesiredBloomMethod(i32 value) {
 extern "C" void *memset(void *, int, unsigned int);
 i32 GetMenuID();
 i32 NuKeyboard_db(i32 key);
-extern i32 Paused;
 extern i32 g_unk009cadf0[15];
-extern i32 g_unk00a96390;
 
 // STUB: LEGOBATMAN 0x004b1c60
 void FUN_004b1c60() {
@@ -238,13 +236,9 @@ extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                        f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                        u8 green, u8 blue);
 
-extern f32 STATSPOSY;
-
 extern i32 menu_flash;
 
 void Text_MakeScore(u32 score, char *text);
-
-extern i32 MenuStopDraw;
 
 void BackupMenu(void);
 
@@ -259,8 +253,6 @@ extern i8 DropInConfigurationPlayer;
 i32 PcControlUpdate(struct FRAME_PAD *, struct FRAME_PAD *, f32);
 
 extern f32 FRAMETIME;
-
-extern struct FRAME_PAD **Game_NuPad;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legogame/menu.cpp
@@ -295,7 +287,6 @@ extern void *WORLD;
 extern f32 g_unk_00aca840;
 extern u8 g_unk_00aca82c;
 extern f32 g_unk_009cca7c;
-extern i32 g_unk0099e384;
 extern char GameMenu[];
 extern const f32 g_unk_00851108;
 extern const f32 g_unk_00851120;

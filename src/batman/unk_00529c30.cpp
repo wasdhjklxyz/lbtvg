@@ -1,11 +1,10 @@
 // batman/unk_00529c30.cpp: placed by tools/new.py; file name unproven.
 
 #include "../nu2api/nucore/common.h"
+#include "batman_types.h"
 #include <stddef.h>
 
 extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
-extern void *g_unk009d58fc;
-extern int g_unk009d5900;
 
 // FUNCTION: LEGOBATMAN 0x00529c30
 void FUN_00529c30() {

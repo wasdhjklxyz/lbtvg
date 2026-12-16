@@ -4,6 +4,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gameapi_types.h"
 #include <stddef.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -414,7 +415,6 @@ struct Unk0064f380Entry {
 };
 extern i16 g_unk00aca274[];
 extern i16 g_unk00ad1260[];
-extern u8 *Game_CharacterSave;
 extern Unk0064f380Entry *g_unk00ad0bd8;
 extern u16 g_unk00ad0bde;
 extern u32 g_unk00ab08d0;

@@ -1,7 +1,9 @@
 // nu2api/nu3d/nuqfnt_unk.cpp: saga keeps NuQFntDuplicate in
 // nu2api/nu3d/nuqfnt.cpp; file name unproven.
 
+#include "../nu2api_types.h"
 #include "../nucore/common.h"
+#include "nu3d_types.h"
 #include <stddef.h>
 
 // An empty function (0x006fceb0 is a lone `ret`), see nutexanm_gen.cpp.
@@ -35,7 +37,6 @@ typedef struct vufnt_s {
 
 // GLOBAL: LEGOBATMAN 0x029f4640
 extern i32 g_nuMtlRenderPlane;
-extern i32 numtl_renderplane;
 
 void NuMemCpy(unsigned char *dst, unsigned char *src, int n);
 NUMTL *NuMtlCreateUnk00727b60(i32 is3d);
@@ -96,8 +97,6 @@ void NuTimeBarInitEx(VARIPTR *buffer, VARIPTR end);
 void NuQFntMoveRS(void *stream, VUFNT *font, f32 x, f32 y, f32 z);
 extern VUFNT *g_unk029f3f30;
 extern i32 g_unk029f3f38;
-extern i32 g_unk029f3f40;
-extern i32 g_unk029edb20[16];
 
 struct QFntLoadMtl;
 struct QFntLoadView {
@@ -344,8 +343,6 @@ extern NUCAMERA NuPortalRestoreCamera;
 void NuRndrBoundingBox(NUVEC *minimum, NUVEC *maximum, struct numtx_s *matrix,
                        i32 colour);
 
-extern NUMTX NuMtxSetIdentityTemplate;
-
 void NuCameraSet(NUCAMERA *camera);
 
 extern NUCAMERA NuPortalDebugCamera;
@@ -399,10 +396,7 @@ void NuVecMtxRotate(NUVEC *out, NUVEC *v, NUMTX *m);
 void NuVecScale(NUVEC *out, NUVEC *v, float s);
 void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
 extern i32 NuPortalDebugEnabled;
-extern f32 zx;
-extern f32 zy;
 extern NUCAMERA global_camera;
-extern NUVEC NuPortalWorldCamera;
 void NuRndrLine3dDbg(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1,
                      i32 colour);
 

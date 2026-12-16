@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gameapi_types.h"
 
 // FUNCTION: LEGOBATMAN 0x005cf5c0
 static f32 NuSinApprox(i32 angle);
@@ -168,10 +169,8 @@ struct Unk005cfd70Res {
   char pad0[0xc];
   i32 *list;
 };
-extern i16 g_unk009618d0;
 
 extern i32 g_unk00960520;
-extern i32 g_unk009604a4;
 
 struct Unk5cfc30Inner {
   char pad0[0x24];
@@ -458,7 +457,6 @@ i32 FUN_005d02a0(char *obj, f32 a) {
   return 0;
 }
 
-extern i32 g_unk00960478;
 extern i16 g_unk00961978;
 struct nuvec_s;
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);

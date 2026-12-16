@@ -1,7 +1,9 @@
 // nu2api/nu3d: NuSSAOFilterGen (RTTI vtable 0x897dc4; saga
 // nupostfilter_generic.cpp). File boundary unproven.
 
+#include "../nu2api_types.h"
 #include "../nucore/common.h"
+#include "nu3d_types.h"
 
 struct NuPostFilterGen {
   NuPostFilterGen() : enabled(false) {}
@@ -482,7 +484,6 @@ struct OccCorner {
 };
 void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
-extern NUMTX vmtx;
 #include "../numath/numtx_inline_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x0072a4d0
@@ -620,8 +621,6 @@ void OcclusionManager::RenderZPass() const {
   }
 }
 
-extern OcclusionManager g_OcclusionManager;
-
 // FUNCTION: LEGOBATMAN 0x0072aec0
 void OcclusionManagerEndFrame_0072aec0(void) {
   if (g_OcclusionManager.initialized && g_OcclusionManager.enabled) {
@@ -645,9 +644,6 @@ void NuOcclusionManagerAddOccluderSphere(const NUVEC *center, f32 radius) {
 }
 
 struct InstSurfSlot;
-struct InstSurfSlots {
-  bool Add(InstSurfSlot *slot);
-};
 struct ShadowSlotView {
   char pad0[6];
   char flag;

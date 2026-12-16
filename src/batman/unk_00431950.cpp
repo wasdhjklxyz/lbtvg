@@ -1,8 +1,10 @@
 // batman/unk_00431950.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/gameapi_types.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "batman_types.h"
 
 // FUNCTION: LEGOBATMAN 0x00431950
 static f32 NuSinApprox(i32 angle);
@@ -38,8 +40,6 @@ extern EpisodeCheckGame *g_unk009c59cc;
 
 struct CHEAT_s;
 i32 Cheat_IsOn(CHEAT_s *cheat);
-extern CHEAT_s g_unk00937260;
-extern i32 BonusArea;
 extern i32 GAMEDEMO;
 struct Unk431ac0Ctr {
   i32 i;
@@ -137,7 +137,6 @@ i32 Cheat_IsOn(CHEAT_s *cheat);
 i32 FUN_00426f80(Unk432380Obj *obj);
 
 extern i32 g_unk00a96070;
-extern char g_unk009cabdc[];
 extern f32 g_unk00a95fe0, g_unk00a95fe4;
 int NuStrCpy(char *dst, const char *src);
 // STUB: LEGOBATMAN 0x00431d80
@@ -366,9 +365,7 @@ struct EpisodeCheckObj {
   u16 id;
 };
 
-extern i32 g_unk009c5a00;
 extern EpisodeCheckEntry *EDataList;
-extern i32 EPISODECOUNT;
 
 struct CharDataView {
   char pad0[4];
@@ -394,7 +391,6 @@ extern "C" i32 SecurityDoorType_Find(char *name);
 extern "C" i32 FUN_00641230(i32 a, i32 b);
 extern CharDataView *CDataList;
 extern CharDataBlock *GCDataList;
-extern i32 CHARCOUNT;
 extern u32 g_unk00acb834;
 extern i8 g_unk009ce749;
 extern i8 g_unk009ce74a;
@@ -593,7 +589,6 @@ void Cheats_UnlockFlagged_00434e90() {
 extern char *g_unk00ab3960;
 extern char *g_unk00ab3964;
 extern const f32 g_unk00851af4;
-extern const f32 g_unk00850fa4;
 void NewBuzz(void *pad, f32 duration, i32 a);
 void NewRumble(void *pad, f32 strength, i32 a);
 

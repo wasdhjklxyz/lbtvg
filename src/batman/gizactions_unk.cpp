@@ -2,6 +2,7 @@
 
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/area_unk.h"
+#include "../gameapi/gameapi_types.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "worldinfo_unk.h"
@@ -122,7 +123,6 @@ LEVELDATA_s483510 *Level_FindByName(char *name, i32 *idx_out);
 void *NewCutScene(void *a, void *cutscene_sys, char *name, i32 b);
 void FUN_0060efc0(i32 idx);
 extern i32 FreePlay;
-extern i32 netclient;
 
 // FUNCTION: LEGOBATMAN 0x00483510
 void GizActions_FreeplayLevel(GIZFLOW_s *unused0, FLOWBOX_s *unused1,

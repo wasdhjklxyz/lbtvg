@@ -3,6 +3,7 @@
 
 #include "../nucore/common.h"
 #include "../numusic/numusic_unk.h"
+#include "nusound_types.h"
 
 typedef struct nusound_filename_info_s nusound_filename_info_s;
 
@@ -192,7 +193,6 @@ static void FUN_005a08a0(Unk5a08a0Obj *o, i32 **a, i32 **b, i32 **c, i32 flag) {
   *c = &g_unk0095ed7c[4];
 }
 
-extern i32 g_unk00a28b4c;
 extern i32 g_unk00a28b50;
 extern i32 g_unk00a95aac;
 extern i32 g_unk0095edb8;

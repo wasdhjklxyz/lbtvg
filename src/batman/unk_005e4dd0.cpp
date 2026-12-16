@@ -2,6 +2,7 @@
 // The rest of this TU is the Mac's Tubes file (Tubes_Load ..
 // Tubes_RegisterGizmo 0x5e5d70); callbacks named by their RegisterGizmo slot.
 
+#include "../gameapi/gameapi_types.h"
 #include "../gameapi/gizmo_unk.h"
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
@@ -317,7 +318,6 @@ struct Unk5e5a20Obj {
   signed char slot;
 };
 extern i32 g_unk00960474;
-extern i32 g_unk00960478;
 
 // FUNCTION: LEGOBATMAN 0x005e5a20
 int FUN_005e5a20(Unk5e5a20Obj *o) {
@@ -374,16 +374,6 @@ ADDGIZMOTYPE *Tubes_RegisterGizmo(i32 type_id) {
 }
 
 i32 qrand(void);
-
-struct Unk5e7600Obj {
-  char pad0[0xc];
-  i32 *flags;
-};
-
-struct Unk5e7600Ent {
-  i32 a;
-  u32 mask;
-};
 
 struct Unk5e6150Obj {
   char pad0[0x150c];

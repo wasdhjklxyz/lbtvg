@@ -2,6 +2,7 @@
 // The rest of this TU is the Mac's Techno file (.. Technos_RegisterGizmo
 // 0x5a82d0); callbacks named by their RegisterGizmo slot.
 
+#include "../gameapi/gameapi_types.h"
 #include "../gameapi/gizmo_unk.h"
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
@@ -391,7 +392,6 @@ struct nuvec_s;
 i32 StartBigJump(GameObject_s *obj, nuvec_s *dest, i32 mode, f32 height_scale,
                  f32 b, i32 c, i32 d);
 void FUN_005a6750(void *a, i32 b);
-extern i32 LEGOCONTEXT_TECHNO;
 struct Unk5a78f0Inner {
   char pad0[0x12];
   u8 flags;

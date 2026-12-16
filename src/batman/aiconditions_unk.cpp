@@ -1,13 +1,16 @@
 // batman/, file unknown: AI script Condition_* parsers
 // (0x0044da30..0x00452120).
 
+#include "../gameapi/ai/ai_types.h"
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/area_unk.h"
+#include "../gameapi/gameapi_types.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../nu2api/nucore/nulist.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "batman_types.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
 #include <string.h>
@@ -417,7 +420,6 @@ struct CharItemsSys {
   CharItemsEntry *chars;
 };
 extern "C" const char *PlayerItemType_FindFromIx(i32 ix);
-extern i32 CHARCOUNT;
 
 // STUB: LEGOBATMAN 0x004471f0
 i16 FindCharItemByName(i32 charidx, const char *name) {
@@ -590,7 +592,6 @@ extern u8 g_unk00ad52cc;
 extern u8 g_unk00ad52cd;
 extern f32 g_unk00ad68d0;
 extern f32 g_unk00ad68d4;
-extern i32 g_unk00962144;
 extern i32 g_unkac74ec;
 void RegisterAIScriptActions(AIACTIONENTRY_s *);
 void FUN_006a1940(AICONDITIONENTRY_s *);
@@ -2862,17 +2863,6 @@ void *Condition_NeutralInTriggerAreaInit(AISYS_s *sys, char *name,
                                          AISCRIPT_s *script) {
   return name != NULL ? AISysFindArea(sys, name) : NULL;
 }
-
-struct AIAREA_s {
-  u8 pad0[0x38];
-  struct AIAreaOwner_s *owner; // 0x38
-  u8 pad3c[0x40 - 0x3c];
-};
-
-struct AIAreaOwner_s {
-  u8 pad0[0x244];
-  AIAREA_s *areas; // 0x244
-};
 
 // STUB: LEGOBATMAN 0x00452ff0
 // close: orig copies data through eax into ebp and keeps the object count in

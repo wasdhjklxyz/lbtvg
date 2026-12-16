@@ -1,5 +1,6 @@
 // gameapi/carrying_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "gameapi_types.h"
 #include "gameobject_unk.h"
 
 // GLOBAL: LEGOBATMAN 0x009604fc
@@ -111,8 +112,6 @@ int sprintf(char *buf, const char *fmt, ...);
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
 numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special);
 
-extern i32 CHARCOUNT;
-
 extern MINIKIT **Char_MiniKit;
 
 // from saga-pc legoapi/minikits.cpp
@@ -169,7 +168,6 @@ struct PulseMsg_s {
 
 extern PulseMsg_s AddGameMsg_Default;
 extern char *g_unk00a95800;
-extern f32 g_unk00a96028;
 f32 NuFmod(f32 a, f32 b);
 void *AddGameMsg(PulseMsg_s *message);
 
@@ -311,7 +309,6 @@ struct Unk647660Obj {
   char pad2985[0x29c8 - 0x2985];
   i32 **p29c8;
 };
-extern i32 CHARCOUNT;
 extern i32 *g_unk00ad1158;
 extern i32 g_unk00ad10cc;
 extern i32 g_unk00a958bc;
@@ -369,7 +366,6 @@ struct Unk00647eb0Msg {
   char pade4[0xfa - 0xe4];
   u16 ffa;
 };
-extern f32 g_unk00a95ff0;
 i32 FindGameMsgs(i32 type, i32 unused, i32 clear, i32 player, void *buf,
                  Unk00647eb0Msg **out);
 
@@ -418,7 +414,6 @@ struct Unk00647f80Entry {
 };
 extern Unk00647f80Save *g_unk00aca594;
 extern Unk00647f80Entry *g_unk00aca8fc;
-extern i32 g_unk00aca428;
 extern Unk00647f80Rec g_unk00ad10e0[];
 
 // FUNCTION: LEGOBATMAN 0x00647f80

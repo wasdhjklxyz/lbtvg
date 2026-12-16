@@ -2,6 +2,7 @@
 // nupad_gen.cpp (0x006d5700). The two globals are adjacent; saga keeps nuapi
 // state in one struct (ref/saga/src/nu2api/nucore/nuapi.h), so model it so.
 
+#include "../nu3d/nu3d_types.h"
 #include "nuapi_unk.h"
 #include <stdarg.h>
 #include <stdio.h>
@@ -83,10 +84,6 @@ void NuTexUnk006e6ba0(void); // NuWaterReset
 void NuMouseRead(void);
 void NuKeyboardRead(void);
 void NuOcclusionManagerBeginFrame(void);
-class NuShadowLightManagerUnk {
-public:
-  void ResetUnk0070a470();
-};
 // GLOBAL: LEGOBATMAN 0x029e6380
 extern NuShadowLightManagerUnk nuspecial_shadow_manager;
 

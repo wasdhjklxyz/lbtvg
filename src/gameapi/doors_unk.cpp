@@ -5,6 +5,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "gameapi_types.h"
 #include "gizmo_unk.h"
 #include <stddef.h>
 
@@ -299,13 +300,6 @@ void Door_SetCutCam(DOOR_s *door) {
   Door_CutLookAtPlayers = door->flags & 2;
 }
 
-typedef struct PLAYERSTARTENTRY_s {
-  nuvec_s *pos; // 0x00
-  u32 pad4[2];
-  i16 angle; // 0x0c
-  u16 pade;
-} PLAYERSTARTENTRY;
-
 // GLOBAL: LEGOBATMAN 0x00ab3710
 extern PLAYERSTARTENTRY PlayerStart[8];
 
@@ -486,7 +480,6 @@ void *CutScene_Find(void *cutscene_sys, char *name);
 i32 NuStrICmp(const char *a, const char *b);
 
 // annotated in batman/aiactions_unk.cpp (0x00ad68ec)
-extern u8 (*g_unk00ad68ec)(char *name);
 // GLOBAL: LEGOBATMAN 0x0095fd48
 extern u64 g_unk0095fd48;
 
@@ -1068,11 +1061,9 @@ extern f32 ObstacleCamTime;
 extern i32 g_unk00acb114;
 extern u16 g_unk00acb10c;
 extern u8 g_unk00acb10e;
-extern i32 g_unk00acb110;
 extern i32 g_unk00acb694;
 extern i32 g_unk00acb698;
 extern i32 g_unk00acb68c;
-extern f32 g_unk00a97d4c;
 void Hint_CancelCurrent(void);
 
 // FUNCTION: LEGOBATMAN 0x006170b0

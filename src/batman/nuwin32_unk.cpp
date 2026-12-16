@@ -8,6 +8,7 @@
 
 // needs windows.h first
 #include "../nu2api/numath/nuinline_unk.h"
+#include "batman_types.h"
 #include <shellapi.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -304,8 +305,6 @@ extern "C" char *PcGetUserFolder(const char *unused_company,
   return g_unk009d1490;
 }
 
-extern i32 g_unk0094d3a8;
-extern i32 g_unk0094d3ac;
 // GLOBAL: LEGOBATMAN 0x009d1698
 extern char PcFileDirectory[256];
 // GLOBAL: LEGOBATMAN 0x009d1598
@@ -365,15 +364,12 @@ extern "C" FILE *PcOpenPlatformFile(const char *name, const char *prefix,
   return file;
 }
 
-extern i32 g_unk0094d3a4;
-
 // FUNCTION: LEGOBATMAN 0x00527b00
 void SetSaveFolderParam(i32 v) { g_unk0094d3a4 = v; }
 
 extern i32 g_unk009d136c;
 
 extern "C" void NuMemCpy(void *dst, const void *src, u32 n);
-extern char g_unk009d1340[];
 // FUNCTION: LEGOBATMAN 0x00527b50
 void FUN_00527b50(void *src) {
   if (src)

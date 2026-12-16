@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gameapi_types.h"
 
 // FUNCTION: LEGOBATMAN 0x006320d0
 static f32 NuFabs(f32 f);
@@ -209,7 +210,6 @@ struct List00632480 {
 extern CharSys00632480 *apicharsys;
 extern f32 FRAMETIME;
 extern const f64 g_unk008522b0;
-extern f32 g_unk00a96060;
 extern i32 HIGHGAMEOBJECT;
 extern Obj00632480 *g_objs00632480;
 

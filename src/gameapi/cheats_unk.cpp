@@ -2,6 +2,7 @@
 
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "gameapi_types.h"
 #include "gameobject_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -9,12 +10,6 @@
 static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x005ce710
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-typedef struct CHEAT_s {
-  char *name; // 0x00
-  u32 pad4;
-  unsigned __int64 flags; // 0x08
-} CHEAT_s;
 
 typedef struct CHEATENTRY_s {
   CHEAT_s *cheat; // 0x00
