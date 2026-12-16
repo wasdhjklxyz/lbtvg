@@ -27,6 +27,8 @@ typedef struct MISSIONSYS_s {
   unsigned char timer[0x1d - 8]; // 0x08 TIMER_s
   unsigned char active;          // 0x1d
   unsigned char flags;           // 0x1e (bit 0 = pickups, saga-pc missions.h)
+  unsigned char party_count;     // 0x1f
+  short party[1];                // 0x20 characters required
 } MISSIONSYS;
 
 // GLOBAL: LEGOBATMAN 0x00acd7f8
@@ -160,6 +162,24 @@ i32 Mission_CurrentState(MISSIONSYS *ms) {
     return (i32)ms->active;
   }
   return 0;
+}
+
+i32 Collection_Got(i32 id);
+
+// FUNCTION: LEGOBATMAN 0x0062dc00
+i32 Missions_PartyAvailable(MISSIONSYS *ms) {
+  i32 i;
+  if (ms == 0) {
+    ms = MissionSys;
+  }
+  if (ms != 0) {
+    for (i = 0; i < ms->party_count; i++) {
+      if (!Collection_Got(ms->party[i])) {
+        return 0;
+      }
+    }
+  }
+  return 1;
 }
 
 // from saga-pc legoapi/missions.cpp
