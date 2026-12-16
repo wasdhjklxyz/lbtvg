@@ -1,6 +1,7 @@
 // batman/unk_0067b780.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -52,4 +53,16 @@ i16 *NuFadeObjAllocData(i32 count) {
     return &NuFadeData[NuFadeObjDataIndex - count];
   }
   return NULL;
+}
+
+// STUB: LEGOBATMAN 0x0067c010
+void NuFadeObjSetup(variptr_u *buffer, variptr_u *buffer_end, i32 max_data,
+                    i32 max_groups) {
+  buffer->addr = (buffer->addr + 15) & ~15;
+  NuFadeObjGroup = (struct PC_NUFADEGROUP_s *)buffer->void_ptr;
+  NuFadeMaxGroupsPC = max_groups;
+  buffer->addr = (buffer->addr + max_groups * 0x40 + 15) & ~15;
+  NuFadeMaxDataPC = max_data;
+  NuFadeData = (i16 *)buffer->void_ptr;
+  buffer->addr += max_data * 2;
 }

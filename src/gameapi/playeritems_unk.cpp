@@ -291,6 +291,34 @@ void CharPlatforms_Configure(WORLDINFO_s *world, char *config) {
   }
 }
 
+struct CharPlatformEntry {
+  u8 pad00[2];
+  i16 plat_id;
+  GameObject_s *object;
+  u8 pad08[0x0c];
+};
+
+struct CharPlatformSys {
+  u8 pad00[4];
+  i32 count;
+  u8 pad08[0x0c];
+  CharPlatformEntry entries[1];
+};
+
+// FUNCTION: LEGOBATMAN 0x006392e0
+GameObject_s *CharPlatform_FindObjFromPlatID(CharPlatformSys *sys,
+                                             i32 plat_id) {
+  if (sys == 0) {
+    return 0;
+  }
+  for (i32 i = 0; i < sys->count; i++) {
+    if (sys->entries[i].object != 0 && sys->entries[i].plat_id == plat_id) {
+      return sys->entries[i].object;
+    }
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x006394f0
 i32 FaceOpponent(GameObject_s *object, nuvec_s *position) {
   if (position == 0) {

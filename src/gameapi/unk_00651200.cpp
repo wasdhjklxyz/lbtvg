@@ -1,6 +1,7 @@
 // gameapi/unk_00651200.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -26,6 +27,23 @@ extern f32 CreditsAlpha;
 extern i32 CreditsFlag;
 
 static f32 Credits_Duration = 120.0f;
+
+struct CreditsType {
+  const char *name;
+  i32 data[5];
+};
+
+extern CreditsType CreditsTypes[6];
+
+// FUNCTION: LEGOBATMAN 0x006512e0
+CreditsType *CreditsFindType(const char *name) {
+  for (i32 i = 0; i < 6; i++) {
+    if (NuStrICmp(CreditsTypes[i].name, name) == 0) {
+      return &CreditsTypes[i];
+    }
+  }
+  return NULL;
+}
 
 // from saga-pc legoapi/credits.cpp
 // FUNCTION: LEGOBATMAN 0x00652200
