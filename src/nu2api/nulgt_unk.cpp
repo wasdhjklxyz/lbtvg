@@ -122,6 +122,37 @@ void NuDisplayListResetMaterialCursor(NUDISPLAYLIST *list) {
   list->mtl_last = list->first;
 }
 
+// STUB: LEGOBATMAN 0x007226a0
+void NuDisplayListExecute(NUDISPLAYLISTITEM *item, void (**handlers)(void *)) {
+  void (*fn)(void *);
+  void (**table)(void *) = handlers;
+
+  for (;;) {
+    switch (item->id) {
+    case 0:
+      item++;
+      break;
+    case 1:
+      item = (NUDISPLAYLISTITEM *)item->next;
+      break;
+    case 3:
+      fn = table[item->type - 128];
+      if (fn != NULL) {
+        fn(item->next);
+      }
+      item++;
+      break;
+    case 4:
+      return;
+    default:
+      for (;;) {
+      }
+    }
+    while (0) {
+    }
+  }
+}
+
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 // FUNCTION: LEGOBATMAN 0x007227b0
 void NuLgtLaser(i32 type, f32 width, f32 segment_length, f32 width_wobble,
