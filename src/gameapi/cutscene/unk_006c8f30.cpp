@@ -46,3 +46,37 @@ struct Unk006c9390CutScene {
 void instNuGCutScenePause(Unk006c9390CutScene *cutscene, i32 pause) {
   cutscene->paused = pause;
 }
+
+extern u8 g_Unk00ad7555;
+
+struct Unk006c93b0Sub {
+  u8 pad0[8];
+  f32 f8;
+};
+
+struct Unk006c93b0Aux {
+  u8 pad0[9];
+  i8 b9;
+};
+
+struct Unk006c93b0CutScene {
+  u8 pad0[0x58];
+  Unk006c93b0Sub *sub;
+  u8 pad1[0x88 - 0x5c];
+  u32 flags88;
+  u32 flags8c;
+  f32 f90;
+  f32 f94;
+  u8 pad2[0x9c - 0x98];
+  Unk006c93b0Aux *aux;
+};
+
+// FUNCTION: LEGOBATMAN 0x006c93b0
+void instNuGCutSceneEndButNotSystems(Unk006c93b0CutScene *cs) {
+  cs->f90 = cs->sub->f8;
+  cs->f94 = cs->sub->f8;
+  cs->flags8c &= ~0x40;
+  cs->flags88 = (cs->flags88 & ~2) | 0x1000;
+  if (cs->aux && cs->aux->b9 >= 0)
+    g_Unk00ad7555 = 0;
+}
