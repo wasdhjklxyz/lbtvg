@@ -475,6 +475,27 @@ void AIAntinodeMove(AIANTINODE *antinode, NUVEC *position, f32 radius,
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x006a9610
+static void AISysResetPathSearchConnectionChecks(AIPATH *path) {
+  if (path == NULL || path->nodes == NULL || path->node_count == 0)
+    return;
+  path->search_checksum++;
+  if (path->search_checksum == 0)
+    path->search_checksum = 1;
+  path->search_reset_node++;
+  if (path->search_reset_node >= path->node_count)
+    path->search_reset_node = 0;
+  AIPATHNODE *node = &path->nodes[path->search_reset_node];
+  for (i32 i = 0; i < node->connection_count; i++)
+    node->connections[i]->last_search_checksum = 0;
+}
+
+// Keeps the register-convention static above alive until its real callers
+// are matched.
+void Unk_InlineUser_006a9610(AIPATH *path) {
+  AISysResetPathSearchConnectionChecks(path);
+}
+
 // FUNCTION: LEGOBATMAN 0x006a9ac0
 AILOCATOR_s *AIPathFindLocator(AISYS_s *sys, char *name) {
   if (sys != NULL) {
