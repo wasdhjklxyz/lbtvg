@@ -197,3 +197,23 @@ extern "C" u8 NuPrim2DAddCLR(i32 minimum_unused, i32 maximum_unused,
                              f32 value) {
   return (u8)MIN(255.0f, MAX(0.0f, value));
 }
+
+// GLOBAL: LEGOBATMAN 0x029ee7f0
+extern i32 g_unk029ee7f0;
+// GLOBAL: LEGOBATMAN 0x029ee7f4
+extern f32 g_unk029ee7f4;
+// GLOBAL: LEGOBATMAN 0x029ee7f8
+extern f32 g_unk029ee7f8;
+// GLOBAL: LEGOBATMAN 0x029ee7fc
+extern f32 g_unk029ee7fc;
+// GLOBAL: LEGOBATMAN 0x029ee800
+extern f32 g_unk029ee800;
+
+// FUNCTION: LEGOBATMAN 0x00722770
+extern "C" void NuLgtSetArcMat(i32 mat, f32 a, f32 b, f32 c, f32 d) {
+  g_unk029ee7f4 = a;
+  g_unk029ee7f0 = mat;
+  g_unk029ee7f8 = b;
+  g_unk029ee7fc = c;
+  g_unk029ee800 = d;
+}

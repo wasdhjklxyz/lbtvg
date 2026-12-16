@@ -376,3 +376,33 @@ void rtlSetModifiers(f32 *values, char **names, i32 count) {
   modifier_names = names;
   modifier_cnt = count > 32 ? 32 : count;
 }
+
+struct RtlDirectionEntry { // size 0x8c
+  u8 pad00[0x5c];
+  u8 active; // 0x5c
+  u8 pad5d[0x0f];
+  u16 user_id; // 0x6c
+  u8 pad6e[0x1e];
+};
+
+// FUNCTION: LEGOBATMAN 0x0058b0b0
+extern "C" i32 rtlFindByUserId(RtlDirectionEntry *entries, u32 user_id) {
+  if (entries != NULL) {
+    for (i32 i = 0; i < 0x80; i++) {
+      if (entries[i].active != 0 && entries[i].user_id == user_id) {
+        return i;
+      }
+    }
+  }
+  return -1;
+}
+
+// FUNCTION: LEGOBATMAN 0x0058b0f0
+extern "C" i32 rtlGetDirection(RtlDirectionEntry *entries, u32 index,
+                               void **out) {
+  if (entries != NULL && out != NULL && index <= 0x80) {
+    *out = (u8 *)&entries[index] + 0x10;
+    return 1;
+  }
+  return 0;
+}

@@ -287,8 +287,12 @@ u16 PC_EFFECT_SURFACE::GetHeight() { return height; }
 typedef struct PC_DEVICE_BACKEND { // size 0x700
   u8 pad00[0x638];                 // 0x000
   i32 multisample_index;           // 0x638
+  u8 multisample_enabled;          // 0x63c
+  u8 pad3d[3];
+  i32 multisample_quality[5]; // 0x640
 
   u32 GetMultisampleType();
+  bool SupportsMultisample(i32 type);
 } PC_DEVICE_BACKEND;
 
 // GLOBAL: LEGOBATMAN 0x0094e040
@@ -298,6 +302,11 @@ extern u32 PCGraphicsMultisampleTypes[5];
 // FUNCTION: LEGOBATMAN 0x0052abd0
 u32 PC_DEVICE_BACKEND::GetMultisampleType() {
   return PCGraphicsMultisampleTypes[multisample_index];
+}
+
+// FUNCTION: LEGOBATMAN 0x0052a240
+bool PC_DEVICE_BACKEND::SupportsMultisample(i32 type) {
+  return multisample_enabled && multisample_quality[type] != -1;
 }
 
 // FUNCTION: LEGOBATMAN 0x0052c0a0

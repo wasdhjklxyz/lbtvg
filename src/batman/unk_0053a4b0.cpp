@@ -283,3 +283,5 @@ HRESULT WavReader::Read(u8 *buf, u32 size, u32 *read) {
 void Unk_InlineUser_unk_0053a4b0(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
+
+// SYNTHETIC: LEGOBATMAN 0x0053aac0 WavReader::`scalar deleting destructor'

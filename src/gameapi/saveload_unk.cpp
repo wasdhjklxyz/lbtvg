@@ -91,6 +91,17 @@ void UnloadGameFont(i32 unused) {
   NuQFntDestroy(QFont2D);
 }
 
+i32 NuQFntSetCoordinateSystem(i32 mode);
+void NuQFntSet(VUFNT *font);
+void NuQFntSetSpaceWidth(VUFNT *font, f32 width);
+
+// FUNCTION: LEGOBATMAN 0x006c3920
+void SetQFont2D() {
+  NuQFntSetCoordinateSystem(3);
+  NuQFntSet(QFont2D);
+  NuQFntSetSpaceWidth(QFont2D, 12.0f);
+}
+
 // from saga-pc gameapi/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x006c39b0
 i32 SplitTextFindNextWS(u8 *text, i32 position) {
