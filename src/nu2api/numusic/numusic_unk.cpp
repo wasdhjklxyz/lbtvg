@@ -954,7 +954,7 @@ struct UnkStereoPacket {
   f32 start_offset;
 };
 
-// FUNCTION: LEGOBATMAN 0x00537b10
+// STUB: LEGOBATMAN 0x00537b10
 extern "C" i32 NuSoundPlayStereoV(i32 token, ...) {
   va_list arguments;
   UnkStereoPacket packet;

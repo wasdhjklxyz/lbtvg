@@ -1309,7 +1309,7 @@ void NuSoundMgrUnk00536140() {
   ((UnkNuSoundMgr3 *)&g_nuSoundMgr)->Unk00535ec0();
 }
 
-// FUNCTION: LEGOBATMAN 0x00536160
+// STUB: LEGOBATMAN 0x00536160
 void NuSoundMgrUnk00536160() {
   g_nuSoundObjs[0]->Unk005398d0();
   g_nuSoundObjs[1]->Unk005398d0();

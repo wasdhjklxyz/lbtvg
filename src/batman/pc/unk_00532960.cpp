@@ -21,12 +21,6 @@ struct PC_DEVICE_STATE_CACHE {
 // FUNCTION: LEGOBATMAN 0x005318b0
 PC_DEVICE_STATE_CACHE::PC_DEVICE_STATE_CACHE() { Invalidate(); }
 
-// STUB: LEGOBATMAN 0x005318c0
-// does not compile yet: C2411: 'word0' : illegal struct/union member in 'second
-// operand'
-#if 0
-#endif
-
 extern i32 g_unk0094e494;
 
 struct Unk00531ff0VersionInfo {
@@ -89,7 +83,7 @@ i32 FUN_00532160(u32 *out) {
   return r - r;
 }
 
-// FUNCTION: LEGOBATMAN 0x00532460
+// STUB: LEGOBATMAN 0x00532460
 u32 FUN_00532460(void) {
   u32 v;
   i32 ok;
@@ -103,10 +97,10 @@ u32 FUN_00532460(void) {
   return v;
 }
 
-// FUNCTION: LEGOBATMAN 0x00532494
+// STUB: LEGOBATMAN 0x00532494
 i32 GetUnk0094e494() { return g_unk0094e494; }
 
-// FUNCTION: LEGOBATMAN 0x00532840
+// STUB: LEGOBATMAN 0x00532840
 int Unk00532840(void) { return -3; }
 
 // FUNCTION: LEGOBATMAN 0x00532960

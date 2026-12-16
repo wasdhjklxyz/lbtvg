@@ -651,7 +651,7 @@ void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 extern const f32 g_unk00850fa4;
 extern const f64 g_unk00851018;
 
-// FUNCTION: LEGOBATMAN 0x0062c690
+// STUB: LEGOBATMAN 0x0062c690
 static int FUN_0062c690(int idx, int target, char *obj) {
   f32 scale = 1.0f;
   i32 plat = -1;

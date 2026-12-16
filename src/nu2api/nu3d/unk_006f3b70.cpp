@@ -1063,11 +1063,6 @@ NUMTX *NuCameraGetClippingMtx(void);
 
 i32 NuCameraClipTestExtents(NUVEC *, NUVEC *, NUMTX *, f32, i32);
 
-// STUB: LEGOBATMAN 0x006f22c0
-// does not compile yet: C2065: 'NUVEC4BLOCK' : undeclared identifier
-#if 0
-#endif
-
 #include "../numath/nutrig_unk.h"
 i32 FUN_0073c990(f32 v);
 extern f64 g_unk00851018;

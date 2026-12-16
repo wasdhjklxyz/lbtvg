@@ -167,7 +167,7 @@ void ShaderParamSetValuesByIndex(ShaderParamTableView *table, i32 index,
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00694740
+// STUB: LEGOBATMAN 0x00694740
 void FUN_00694740(ShaderParamTableView *t, i32 index, i32 first_element,
                   i32 count, const f32 *values) {
   PC_SHADER_PARAMETER_LOCAL *p = &t->params[index];
