@@ -2,6 +2,7 @@
 
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include <d3d9.h>
 #include <signal.h>
 #include <stdarg.h>
 #include <stddef.h>
@@ -46,6 +47,8 @@ public:
 
 // GLOBAL: LEGOBATMAN 0x00ad31c4
 extern HWND g_hwnd_0ad31c4;
+// GLOBAL: LEGOBATMAN 0x009d08d8
+extern void *g_unk009d08d8;
 // GLOBAL: LEGOBATMAN 0x009d5970
 static char g_error_msg[0x800];
 // GLOBAL: LEGOBATMAN 0x009d6170
@@ -259,4 +262,10 @@ void CNuConsole::Initialize() {
 // matched.
 void Unk_InlineUser_cnuconsole_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
+}
+
+// FUNCTION: LEGOBATMAN 0x005311b0
+extern "C" i32 PCDeviceTestCooperativeLevel() {
+  IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
+  return device->TestCooperativeLevel();
 }
