@@ -54,3 +54,7 @@ jobs:
 
       - name: matches
         run: nix develop .#ci --command make check
+
+      # what progress.yml runs after the merge: fail here instead of on main
+      - name: progress
+        run: python3 tools/progress.py

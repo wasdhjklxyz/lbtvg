@@ -382,7 +382,24 @@ def lint(src):
         return f"{rel}: annotations go in the .c/.cpp that defines the function"
     if loose and loose != sorted(a for a, _ in match.annotations(src) + match.annotations(src, stubs=True)):
         return f"{rel}: an annotation isn't attached to a function (or a // SYNTHETIC: has no name)"
+    # an address the manifest has no entry for is no function start it knows:
+    # a // FUNCTION: there can't be verified, a // STUB: can never be promoted,
+    # and tools/progress.py has no size for either
+    unknown = [a for a in loose if a not in known_starts()]
+    if unknown:
+        return (f"{rel}: 0x{unknown[0]:08x} is not a function start in the manifest; fix the address, or "
+                "add it to tools/symbols/starts.txt and regenerate (docs/manifest.md)")
     return None
+
+
+_STARTS = None
+
+
+def known_starts():
+    global _STARTS
+    if _STARTS is None:
+        _STARTS = set(load())
+    return _STARTS
 
 
 def on_disk(path):

@@ -62,7 +62,8 @@ make match FUNC=0x5b2ce0 # until it says matched
 ## 4. send a PR
 
 - Commit through the hooks (`make hooks`). They format and re-check every
-  matched function you touched (the whole tree if a header changed). Don't
+  matched function you touched (the whole tree if a header changed), with
+  `make match` and with the manifest CI uses, so green there is green here. Don't
   use `--no-verify`. A PR that only touches `src/` and `brain/` merges
   itself once CI passes.
 - Smaller PRs merge faster: one file or subsystem is ideal.
