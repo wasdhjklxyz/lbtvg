@@ -62,3 +62,84 @@ extern "C" const char *__fastcall logic_error_what(void *this_,
   }
   return self->storage;
 }
+
+struct ShaderCompilerBufferAllocator { // size 0x10
+  u8 pad00[0x10];
+
+  ~ShaderCompilerBufferAllocator() throw();
+};
+
+void operator delete[](void *p) throw();
+
+struct ShaderParserInclude {
+  char *name;                         // 0x0
+  ShaderCompilerBufferAllocator text; // 0x4
+
+  ~ShaderParserInclude();
+};
+
+// FUNCTION: LEGOBATMAN 0x0069e130
+ShaderParserInclude::~ShaderParserInclude() {
+  if (name != 0) {
+    delete[] name;
+    name = 0;
+  }
+}
+
+#include <string.h>
+
+// std::vector<ShaderParserInclude *> helpers (MSVC8 <vector>); the vector
+// object is only `this`, unused.
+struct ShaderParserIncludeVector {
+  ShaderParserInclude **Ufill(ShaderParserInclude **first, u32 count,
+                              ShaderParserInclude *const *value);
+  ShaderParserInclude **Ucopy(ShaderParserInclude *const *first,
+                              ShaderParserInclude *const *last,
+                              ShaderParserInclude **dest);
+};
+
+// FUNCTION: LEGOBATMAN 0x006a04a0
+ShaderParserInclude **
+ShaderParserIncludeVector::Ufill(ShaderParserInclude **first, u32 count,
+                                 ShaderParserInclude *const *value) {
+  u32 n = count;
+  ShaderParserInclude **ptr = first;
+  for (; n > 0; --n, ++ptr) {
+    *ptr = *value;
+  }
+  return first + count;
+}
+
+// FUNCTION: LEGOBATMAN 0x006a0370
+ShaderParserInclude **
+ShaderParserIncludeVector::Ucopy(ShaderParserInclude *const *first,
+                                 ShaderParserInclude *const *last,
+                                 ShaderParserInclude **dest) {
+  i32 count = last - first;
+  ShaderParserInclude **end = dest + count;
+  if (count != 0) {
+    memmove_s(dest, count * sizeof(*first), first, count * sizeof(*first));
+  }
+  return end;
+}
+
+#include <stdlib.h>
+
+extern "C" void __cdecl _invalid_parameter_noinfo(void);
+
+// std::_Vector_const_iterator<ShaderParserInclude *> (checked iterator).
+struct ShaderParserIncludeConstIterator {
+  void *container;           // 0x0
+  ShaderParserInclude **ptr; // 0x4
+
+  bool operator<(const ShaderParserIncludeConstIterator &other) const;
+};
+
+// FUNCTION: LEGOBATMAN 0x0069dbc0
+bool ShaderParserIncludeConstIterator::operator<(
+    const ShaderParserIncludeConstIterator &other) const {
+  if (container == 0 || container != other.container) {
+    _invalid_parameter_noinfo();
+  }
+  return ptr < other.ptr;
+}
