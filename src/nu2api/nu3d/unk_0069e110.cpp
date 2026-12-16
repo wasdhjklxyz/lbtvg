@@ -20,3 +20,19 @@ extern "C" bool ShaderConditionHigherPrecedence(const char *left,
                                                 const char *right) {
   return ShaderConditionPrecedence(left) > ShaderConditionPrecedence(right);
 }
+
+// FUNCTION: LEGOBATMAN 0x006a00c0
+extern "C" const char *__fastcall logic_error_what(void *this_,
+                                                   int /*unused*/) {
+  struct LogicError {
+    char pad0[0x10];    // offset 0x0 to 0xf
+    char storage[0x10]; // offset 0x10 to 0x1f
+    char pad1[0x4];     // offset 0x20 to 0x23
+    u32 capacity;       // offset 0x24
+  };
+  LogicError *self = (LogicError *)this_;
+  if (self->capacity >= 0x10u) {
+    return *(const char *const *)&self->storage[0];
+  }
+  return self->storage;
+}

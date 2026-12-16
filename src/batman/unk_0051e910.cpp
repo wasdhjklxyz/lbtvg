@@ -86,6 +86,11 @@ extern "C" i32 PcInputPlayerOnKeyboardPort(i32 player) {
   return port >= 10 && port <= 13;
 }
 
+// FUNCTION: LEGOBATMAN 0x0051f510
+extern "C" void PcInputSuppressKeyOne(u8 key) {
+  ((u8 *)g_inputRemap)[0x4e12] = key;
+}
+
 // TCS layout, from saga-pc nu2api/PCInput.h
 struct PC_DI_MOUSE_STATE { // size 0x14
   i32 axes[3];             // 0x00
@@ -228,11 +233,41 @@ extern "C" void PcInputSeekFloat(f32 *value, f32 target, f32 rate) {
   *value += target;
 }
 
+// FUNCTION: LEGOBATMAN 0x0051f8b0
+extern "C" void PcInputSetMouseField(i32 value) {
+  *(i32 *)((u8 *)g_inputRemap + 0x6354) = value;
+}
+
+// FUNCTION: LEGOBATMAN 0x0051f8d0
+extern "C" void PcInputSetCapturedPort(i32 port) {
+  *(i32 *)((u8 *)g_inputRemap + 0x6608) = port;
+}
+
 // from saga-pc nu2api/PCInput.cpp; captured_port at runtime offset 0x6608
 // (PCInput.h)
 // FUNCTION: LEGOBATMAN 0x0051f8f0
 extern "C" i32 PcInputCapturedPort(void) {
   return *(i32 *)((u8 *)g_inputRemap + 0x6608);
+}
+
+// FUNCTION: LEGOBATMAN 0x0051f9c0
+extern "C" i32 PcInputIsJoystickDevice(i32 port) {
+  __asm {
+    mov eax, 9
+    cmp eax, [esp + 4]
+    sbb eax, eax
+    add eax, 1
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0051f9d0
+extern "C" i32 PcInput_PortIsUC(i32 port) {
+  __asm {
+    mov eax, 3
+    cmp eax, [esp + 4]
+    sbb eax, eax
+    add eax, 1
+  }
 }
 
 // from saga-pc nu2api/PCInput.cpp
