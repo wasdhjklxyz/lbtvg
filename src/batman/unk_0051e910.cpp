@@ -86,6 +86,21 @@ extern "C" f32 PcInputMouseY(void) {
   return ((Unk0051ee50MouseRuntime *)g_inputRemap)->position_y;
 }
 
+struct Unk0051efb0MouseRuntime {
+  u8 pad[0x6308];
+  f32 motion_x;
+  f32 motion_y;
+  f32 motion_z;
+};
+
+// FUNCTION: LEGOBATMAN 0x0051efb0
+extern "C" void PcInputResetMouseMotion(void) {
+  Unk0051efb0MouseRuntime *runtime = (Unk0051efb0MouseRuntime *)g_inputRemap;
+  runtime->motion_z = 0.0f;
+  runtime->motion_y = 0.0f;
+  runtime->motion_x = 0.0f;
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/PCInput.cpp
 // FUNCTION: LEGOBATMAN 0x0051f010
