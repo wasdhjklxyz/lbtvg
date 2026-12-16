@@ -30,6 +30,35 @@ f32 NuQFntPrintLenV(VUFNT *font, const char *format, char *arguments);
 
 extern VUFNT *system_qfont;
 
+extern u32 pc_aspect_mode;
+extern f32 pc_aspect_0;
+extern f32 pc_aspect_1;
+extern f32 pc_aspect_2;
+extern f32 pc_aspect_3;
+
+// FUNCTION: LEGOBATMAN 0x00529050
+f32 PcInputAspectRatio(void) {
+  volatile f32 r;
+  switch (pc_aspect_mode) {
+  case 0:
+    r = pc_aspect_0;
+    break;
+  case 1:
+    r = pc_aspect_1;
+    break;
+  case 2:
+    r = pc_aspect_2;
+    break;
+  case 3:
+    r = pc_aspect_3;
+    break;
+  default:
+    r = pc_aspect_0;
+    break;
+  }
+  return r;
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nuwin32/d3dApiCalls.cpp
 // FUNCTION: LEGOBATMAN 0x00529110
