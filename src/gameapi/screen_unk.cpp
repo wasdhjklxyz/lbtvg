@@ -271,6 +271,29 @@ void NuGScnUpdate(NUGSCN *scene, f32 delta);
 
 extern struct NUGSCN_s *backdrop_scene;
 
+// GLOBAL: LEGOBATMAN 0x00a97cfc
+extern f32 g_backdropColourTarget0;
+// GLOBAL: LEGOBATMAN 0x00a97d00
+extern f32 g_backdropColourTarget1;
+// GLOBAL: LEGOBATMAN 0x00a97d04
+extern f32 g_backdropColourTarget2;
+// GLOBAL: LEGOBATMAN 0x00a97d08
+extern f32 g_backdropColourTarget3;
+// GLOBAL: LEGOBATMAN 0x00a97d0c
+extern f32 g_backdropColourTarget4;
+// GLOBAL: LEGOBATMAN 0x0095f838
+extern f32 g_backdropColourBlend;
+
+// FUNCTION: LEGOBATMAN 0x005a4140
+void BackDrop_ClearColourTargets(void) {
+  g_backdropColourTarget0 = 0.0f;
+  g_backdropColourTarget1 = 0.0f;
+  g_backdropColourTarget2 = 0.0f;
+  g_backdropColourTarget3 = 0.0f;
+  g_backdropColourTarget4 = 0.0f;
+  g_backdropColourBlend = 0.0f;
+}
+
 // from saga-pc legoapi/screen.cpp
 // FUNCTION: LEGOBATMAN 0x005a44b0
 void BackDrop_Update(f32 dt) {
