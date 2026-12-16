@@ -554,3 +554,13 @@ void Unk_InlineUser_VecWrap_006a1420(f32 *v) {
 void Unk_InlineUser_Hs_006a1130(f32 *v, i32 i) {
   v[1] = (f32)NuAngSubInline(i, (i32)v[0]);
 }
+
+// GLOBAL: LEGOBATMAN 0x00ad4524
+extern i32 g_scriptErrorLevel;
+
+// FUNCTION: LEGOBATMAN 0x006a17e0
+extern "C" void SetScriptErrorLevel(u32 level) {
+  if (level <= 2u) {
+    *(u32 *)0xad4524 = level;
+  }
+}

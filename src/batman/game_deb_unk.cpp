@@ -459,3 +459,6 @@ void edanimParticleCreate(NUVEC *position) {
     ++AnimParams[edanim_nearest_param_id].effect_count;
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x00560c30
+extern "C" void edanimStopPage(i32 page) { ((i32 *)0x9f7a10)[page] = 0; }

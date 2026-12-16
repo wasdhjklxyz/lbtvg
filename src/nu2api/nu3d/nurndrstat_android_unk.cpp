@@ -20,3 +20,8 @@ void RndrStateSetReflection(i32 reflection) {
   g_rndr_state_reflection_id++;
   g_rndr_state_reflection_state = NULL;
 }
+
+// FUNCTION: LEGOBATMAN 0x006ef4b0
+extern "C" void Initialise_PS(void *state) {
+  *(u32 *)((u8 *)state + 0x13c) = 0x2993f80;
+}

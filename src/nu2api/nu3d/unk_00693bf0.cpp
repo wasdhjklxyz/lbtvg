@@ -55,3 +55,9 @@ struct PC_SHADER_PARAMETER_LOCAL { // size 0xc
 // from saga-pc nu2api/nushaderobjectbase.cpp
 // FUNCTION: LEGOBATMAN 0x006940b0
 i32 PC_SHADER_PARAMETER_LOCAL::IsBound() { return register_index >= 0; }
+
+// FUNCTION: LEGOBATMAN 0x006942a0
+extern "C" PC_SHADER_PARAMETER_LOCAL *
+PCShaderAllocateParameter(PC_SHADER_PARAMETER_LOCAL *base, i32 index) {
+  return (PC_SHADER_PARAMETER_LOCAL *)((u8 *)base + index * 0xc + 0x1c);
+}
