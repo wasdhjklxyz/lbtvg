@@ -87,6 +87,7 @@ struct NuPostFilterGen {
   virtual void reset();
   virtual void resetAll();
   virtual bool isEnabled();
+  void releaseAllResources();
 
   bool enabled; // 0x04
   i32 program;  // 0x08
@@ -117,6 +118,12 @@ struct NuMainFilterGen : NuPostFilterGen {
 struct NuPostFilter : NuPostFilterGen {
   NuPostFilter();
 };
+
+// FUNCTION: LEGOBATMAN 0x006fdc90
+void NuPostFilterGen::releaseAllResources() {
+  destroyTextureResources();
+  destroyResources();
+}
 
 // FUNCTION: LEGOBATMAN 0x006fe5d0
 NuPostFilter::NuPostFilter() {}

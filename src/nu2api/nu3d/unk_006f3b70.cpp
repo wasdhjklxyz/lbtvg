@@ -332,6 +332,14 @@ void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
 
 void NuMtxGetTranslation(numtx_s *m, nuvec_s *t);
 
+// FUNCTION: LEGOBATMAN 0x006f1600
+void NuDisplayListAddMaterialState(void *state, u32 value) {
+  u8 *ptr = (u8 *)state;
+  ptr[0] = 0x80;
+  *(u32 *)(ptr + 4) = value;
+  ptr[1] = 3;
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 // FUNCTION: LEGOBATMAN 0x006f1db0

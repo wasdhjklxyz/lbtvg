@@ -417,6 +417,12 @@ i32 edpartLookupObject(char *name) {
 
 extern i32 part_emits_used;
 
+// FUNCTION: LEGOBATMAN 0x00585e00
+void edpartStopPage(char page) {
+  extern i32 edpart_page_stop[];
+  edpart_page_stop[page] = 0;
+}
+
 // from saga-pc gameapi/objectsall.cpp
 // FUNCTION: LEGOBATMAN 0x00586770
 void edpartDestroy(i32 index) {
