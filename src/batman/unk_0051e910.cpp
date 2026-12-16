@@ -1,3 +1,4 @@
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -364,4 +365,115 @@ extern "C" i32 NuPadGetDeadzoneByPortPS(i32 port) {
 extern "C" i32 PcInputPlayerOnPadPort(i32 player) {
   i32 port = NuPadGetPort(player);
   return port >= 0 && port <= 3;
+}
+
+// FUNCTION: LEGOBATMAN 0x0051f900
+extern "C" void PcInput_DisableAllKeyboards(void) {
+  u8 *keyboard = (u8 *)g_inputRemap + 0x5d34;
+  for (i32 i = 4; i != 0; i--) {
+    *keyboard = 0;
+    keyboard += 0x17c;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0051f920
+extern "C" void PcInputSetBlockedKeys(const char *keys) {
+  char *blocked = (char *)g_inputRemap + 0x4e13;
+  *blocked = 0;
+  if (keys != NULL) {
+    NuStrCpy(blocked, keys);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0051f9f0
+extern "C" i32 PcInputMixConfigurationHash(i32 a, i32 b) {
+  return ((a & 0x80000000 ? a * 2 + 1 : a * 2) ^ b) ^ 0x12345678;
+}
+
+// FUNCTION: LEGOBATMAN 0x00522580
+extern "C" i32 PcInputAlternateDeadzone(i32 port) {
+  if ((u32)(port - 10) > 3) {
+    return 0;
+  }
+  return ((u8 *)g_inputRemap)[(u32)port * 0x17c + 0x4e51];
+}
+
+// GLOBAL: LEGOBATMAN 0x009cff60
+extern i32 g_unk009cff60;
+
+// STUB: LEGOBATMAN 0x0051f370
+extern "C" void TextInputSetKeyboardOverride(i32 value) {
+  i8 *slot = (i8 *)g_inputRemap + 0x67e0;
+  i32 previous = *slot;
+  *slot = (i8)value;
+  if (value != previous) {
+    g_unk009cff60 = 6;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x005226f0
+extern "C" i32 PcInput_RemapVirtualKeyboard(i32 port, i32 slot) {
+  if (port < 10) {
+    return port;
+  }
+  if (port >= 14) {
+    return port;
+  }
+  if (slot != *(i32 *)((u8 *)g_inputRemap + 0x6608)) {
+    port++;
+  }
+  if (slot >= 0) {
+    port += slot * 2;
+  }
+  return port;
+}
+
+struct PC_INPUT_DEVICE { // size 0x17c
+  u8 pad[0x1c];
+  u8 deadzone;
+  u8 alternate_deadzone;
+  u8 pad2[0x17c - 0x1e];
+};
+
+static inline PC_INPUT_DEVICE *PcInputDevice(i32 port) {
+  return (PC_INPUT_DEVICE *)((u8 *)g_inputRemap + 0x4e34) + port;
+}
+
+// STUB: LEGOBATMAN 0x005225b0
+extern "C" void PcInputSetDeadzone(i32 port, i32 value) {
+  PC_INPUT_DEVICE *device = PcInputDevice(port);
+  device->deadzone = (u32)(port - 10) > 3 ? value : 0;
+}
+
+// STUB: LEGOBATMAN 0x005225e0
+extern "C" void PcInputSetAlternateDeadzone(i32 port, i32 value) {
+  PC_INPUT_DEVICE *device = PcInputDevice(port);
+  device->alternate_deadzone = (u32)(port - 10) <= 3 ? 0 : value;
+}
+
+struct PC_INPUT_RECORD { // size 0x6
+  u8 state;
+  i8 key_a;
+  i8 key_b;
+  u8 pad;
+  u16 value;
+};
+
+struct PC_INPUT_RUNTIME {
+  u8 pad[0x67e4];
+  i32 record_count;
+  u8 pad2[8];
+  PC_INPUT_RECORD records[32];
+  void ResetInputRecords();
+};
+
+// FUNCTION: LEGOBATMAN 0x0051df90
+void PC_INPUT_RUNTIME::ResetInputRecords() {
+  for (i32 i = 0; i < 32; i++) {
+    records[i].state = 0;
+    records[i].key_b = -1;
+    records[i].key_a = -1;
+    records[i].value = 0;
+  }
+  record_count = 0;
 }
