@@ -270,8 +270,12 @@ void NuShaderManagerReleaseShader(Unk00693010Shader *shader) {
 }
 
 struct PC_SHADER_MATERIAL_DESC {
-  u8 pad0[0x13c];
+  u8 pad0[0x44];
+  u8 layer_index[3]; // 0x44, 0xff = layer absent
+  u8 pad47[0x13c - 0x47];
   u32 flags; // 0x13c
+  u8 pad140[0x1b8 - 0x140];
+  u32 layer_flags; // 0x1b8, bit 0x40 << layer - 1
 };
 
 class PC_SHADER_MATERIAL_FILTER {
@@ -280,6 +284,7 @@ public:
 
   bool HasVertexSkin();
   bool HasVertexSkinAlt();
+  bool UnfilteredHasLayer(i32 layer);
 };
 
 // FUNCTION: LEGOBATMAN 0x00693250
@@ -292,4 +297,21 @@ bool PC_SHADER_MATERIAL_FILTER::HasVertexSkin() {
 bool PC_SHADER_MATERIAL_FILTER::HasVertexSkinAlt() {
   u32 f = desc->flags;
   return (f & 0x30000) != 0 && (f & 0x400000) != 0;
+}
+
+// from saga-pc nu2api/nushadermanager_gen.cpp
+// FUNCTION: LEGOBATMAN 0x006934a0
+bool PC_SHADER_MATERIAL_FILTER::UnfilteredHasLayer(i32 layer) {
+  switch (layer) {
+  case 0:
+    return true;
+  case 1:
+    return (desc->layer_flags & 0x40) != 0 && desc->layer_index[0] != 0xff;
+  case 2:
+    return (desc->layer_flags & 0x80) != 0 && desc->layer_index[1] != 0xff;
+  case 3:
+    return (desc->layer_flags & 0x100) != 0 && desc->layer_index[2] != 0xff;
+  default:
+    return false;
+  }
 }
