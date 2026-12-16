@@ -14,14 +14,14 @@
 # Needs: curl, 7z (p7zip), msiextract (msitools), cabextract, sha1sum,
 # sha256sum. All in the nix devshell.
 #
-# Result (default: <repo>/toolchain, gitignored; override with LBTVG_TOOLCHAIN):
+# Result (default: <repo>/toolchain, gitignored; override with LB1_TOOLCHAIN):
 #   $PREFIX/dist/     the ISO, kept so re-runs do not re-download
 #   $PREFIX/vc8/      Bin/ INCLUDE/ LIB/   (VC compiler, CRT headers + libs)
 #   $PREFIX/winsdk6/  Include/ Lib/        (Win32 headers + import libs)
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
-PREFIX=${LBTVG_TOOLCHAIN:-$(cd "$HERE/.." && pwd)/toolchain}
+PREFIX=${LB1_TOOLCHAIN:-$(cd "$HERE/.." && pwd)/toolchain}
 ISO_NAME=6.1.6000.16384.10.WindowsSDK_Vista_Feb2007Update_rtm.DVD.Rel.iso
 ISO_URL="https://download.microsoft.com/download/4/2/6/42684501-9ec5-43dd-9dfe-c8c9dfa6a66f/$ISO_NAME"
 ISO_SHA1=5d28463daaa755450d697c850dd622d1f8b580ae
@@ -79,6 +79,6 @@ if command -v wibo > /dev/null; then
 fi
 if command -v python3 >/dev/null; then
   echo ">> case-alias links for clangd (Windows.h vs windows.h)"
-  LBTVG_TOOLCHAIN="$PREFIX" python3 "$HERE/casefold.py"
+  LB1_TOOLCHAIN="$PREFIX" python3 "$HERE/casefold.py"
 fi
 echo ">> done: $PREFIX/vc8 and $PREFIX/winsdk6"

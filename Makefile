@@ -1,4 +1,4 @@
-# lbtvg — see docs/setup.md for what each tool is and where it comes from.
+# LB1 — see docs/setup.md for what each tool is and where it comes from.
 
 # --- inputs ------------------------------------------------------------------
 ORIG        ?= orig
@@ -9,7 +9,7 @@ SHA1SUM     ?= sha1sum
 # Manual installs: set GHIDRA_INSTALL_DIR to the dir containing ghidraRun and
 # support/. nix develop exports ANALYZE_HEADLESS and GHIDRA_RUN directly.
 GHIDRA_PROJ      ?= ghidra
-GHIDRA_NAME      ?= lbtvg
+GHIDRA_NAME      ?= lb1
 ANALYZE_HEADLESS ?= $(GHIDRA_INSTALL_DIR)/support/analyzeHeadless
 GHIDRA_RUN       ?= $(GHIDRA_INSTALL_DIR)/ghidraRun
 SCRIPTS          := tools/ghidra
@@ -35,7 +35,7 @@ verify:
 
 # fetch + verify the August 2007 DirectX SDK (headers + x86 libs) into $(TOOLCHAIN)/dxsdk
 dxsdk:
-	LBTVG_TOOLCHAIN=$(abspath $(TOOLCHAIN)) tools/dxsdk.sh
+	LB1_TOOLCHAIN=$(abspath $(TOOLCHAIN)) tools/dxsdk.sh
 
 # compile every annotated function in src/ and diff it against orig/ (FUNC=0x... for one)
 match:
@@ -83,9 +83,9 @@ play-setup: verify
 linkmap:
 	tools/linkmap.py > docs/linkmap.md
 
-# fetch + verify the VC8 SP1 compiler into $(TOOLCHAIN)/ (override: LBTVG_TOOLCHAIN)
+# fetch + verify the VC8 SP1 compiler into $(TOOLCHAIN)/ (override: LB1_TOOLCHAIN)
 vc8:
-	LBTVG_TOOLCHAIN=$(abspath $(TOOLCHAIN)) tools/vc8.sh
+	LB1_TOOLCHAIN=$(abspath $(TOOLCHAIN)) tools/vc8.sh
 
 # --- ghidra ------------------------------------------------------------------
 # import + auto-analyze $(EXE) into the project (read-only on the exe).
@@ -113,8 +113,8 @@ names: ghidra-check
 		-preScript ApplyNames.java $(abspath tools/symbols/pc-names.csv)
 
 # print progress, refresh tools/symbols/{sizes,fuzzy}.tsv (maintainer: commit
-# them to main now and then; PRs don't) and build the map + todo.md into
-# build/site/, as CI publishes them
+# them to main now and then; PRs don't) and build the site + todo.md into
+# build/site/, as CI publishes them (python3 -m http.server -d build/site)
 progress:
 	tools/progress.py --write
 

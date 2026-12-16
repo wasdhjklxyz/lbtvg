@@ -4,14 +4,17 @@
     tools/progress.py            print the summary (and refresh sizes.tsv if
                                  orig/ has the exe; only this entry point writes
                                  it: load() in make next/brief/new only reads)
-    tools/progress.py --write [DIR]   also build the progress map into DIR
-                                 (default build/site): site/ plus data.json
-                                 and todo.md. CI publishes it to GitHub Pages
-                                 (.github/workflows/progress.yml); nothing
-                                 generated is committed.
+    tools/progress.py --write [DIR]   also build the progress site into DIR
+                                 (default build/site): site/ plus data.json,
+                                 badge.json and todo.md. CI publishes it to
+                                 GitHub Pages (.github/workflows/progress.yml);
+                                 nothing generated is committed.
         [--claims FILE]          open claims from a `gh issue list --json
                                  number,author,title,body` dump (default: ask
                                  gh, if it's installed and logged in)
+        [--contributors FILE]    a `gh api repos/OWNER/REPO/contributors` dump,
+                                 for the site's contributor wall (default: ask
+                                 gh the same way)
 
 Inputs (all tracked, so this works on a fresh clone, without the exe):
   tools/symbols/functions.tsv   every function ghidra found in game code
@@ -22,6 +25,8 @@ Inputs (all tracked, so this works on a fresh clone, without the exe):
                                 (tools/sagapc_match.py --names); a Mac name wins
   docs/linkmap.md               leaked source-file anchors
   src/**                        // FUNCTION: / // STUB: annotations
+  brain/fn/*.md                 what each stub waits on (the site's stub board)
+  git history of src/           the site's progress chart, and who co-wrote it
   ref/saga/src (optional)       marks todo items that already have a saga body
   ref/saga-pc/matching.json     (optional) the same for saga-pc, with its match status
 
@@ -33,7 +38,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TEXT_LO, TEXT_HI = 0x00401000, 0x0073C8FB  # game region of .text (docs/recon.md)
-REPO = "wasdhjklxyz/lbtvg"  # claims live here, also for forks
+REPO = "wasdhjklxyz/lb1"  # claims live here, also for forks
+SITE = "https://lb1.dev"
 ANNOT = re.compile(r"//\s*(FUNCTION|STUB|SYNTHETIC):\s*LEGOBATMAN\s+0x([0-9a-fA-F]+)")
 EXE = Path(os.environ.get("EXE", ROOT / "orig/LEGOBatman.exe"))
 SIZES = ROOT / "tools/symbols/sizes.tsv"
@@ -344,7 +350,10 @@ def refresh_fuzzy(funcs):
                      "when it has the exe and VC8)\n" + "".join(rows))
 
 
-def fuzzy_scores():
+def fuzzy_scores(stale=False):
+    """{addr: %} for stubs whose source file is as it was when they were
+    scored. stale=True: {addr: (%, fresh)}, also the scores whose file has
+    changed since (another function in it, usually: still a fair guess)."""
     import hashlib
     if not FUZZY.exists():
         return {}
@@ -358,7 +367,10 @@ def fuzzy_scores():
             continue
         if f not in sha:
             sha[f] = hashlib.sha1((ROOT / f).read_bytes()).hexdigest()
-        if sha[f] == h:
+        if stale:
+            if a not in out or sha[f] == h:
+                out[a] = (float(p), sha[f] == h)
+        elif sha[f] == h:
             out[a] = float(p)
     return out
 
@@ -413,41 +425,198 @@ def claimed(funcs, claims):
     return out
 
 
-# --- data.json: everything the GitHub Pages map needs -------------------------
-def write_site(out, funcs, lib, names, state, saga, total, by, pct, claims):
+# --- stubs: what each one waits on --------------------------------------------
+# From the last finding in brain/fn/<addr>.md, by keyword; the first group that
+# fits wins. The site counts them, so the habit that would free the most stubs
+# is the one to work out and write up in brain/vc8/ next.
+BLOCKERS = (  # code, label, brain/vc8 card, what the note says
+    ("caller", "needs its caller", "calling-conventions.md",
+     r"needs? (a |its |the )?caller|calling[ -]convention|reg(ister)?[ -]arg|"
+     r"(arrives?|args?|passed|takes \w+( \w+)?) in (e[a-ds][xi]|st0|registers?)"),
+    ("x87", "x87 order", "x87.md", r"x87|\bfpu\b|\bst\(?[0-7]\)?|\bf(ld|stp|xch)\b"),
+    ("flow", "loop and branch layout", "loops-and-switch.md",
+     r"loop|unroll|block (layout|order)|branch|jump table|switch|tail (call|merge)"),
+    ("regs", "register allocation", "reloads-and-addressing.md",
+     r"reg(ister)?[ -]?alloc|regalloc|schedul|\bsched\b|(instruction|operand) order|reload"),
+    ("frame", "stack frame", "locals-and-frame.md", r"frame|stack slot|spill|locals? order|align"),
+    ("inline", "inlining", "inlining-and-tu.md", r"inlin|needs callee"),
+    ("other", "something else", "README.md", None),
+    ("none", "no note yet", "README.md", None),
+)
+
+
+def stub_notes(state):
+    """{addr: (blocker code, the finding)} for every stub."""
+    out = {}
+    for a, st in state.items():
+        if st != STUB:
+            continue
+        p = ROOT / f"brain/fn/{a:08x}.md"
+        finds = [l[2:].strip() for l in p.read_text(errors="ignore").splitlines()
+                 if l.startswith("- ") and "tried by" not in l] if p.exists() else []
+        text = re.sub(r"^\[\w+\]\s*", "", finds[-1]) if finds else ""
+        code = next((c for c, _, _, pat in BLOCKERS if pat and re.search(pat, text, re.I)), "other" if text else "none")
+        out[a] = (code, text[:220] or None)
+    return out
+
+
+def homes(funcs, where):
+    """{addr: path} for functions nobody has annotated: the file both annotated
+    neighbours are in (a .cpp is one contiguous run of the exe), else the
+    directory the two share; nothing when they share none."""
+    placed, out = sorted(where), {}
+    for a in funcs:
+        if a in where:
+            continue
+        i = bisect.bisect_left(placed, a)
+        if 0 < i < len(placed):
+            fp, fn = where[placed[i - 1]], where[placed[i]]
+            common = fp if fp == fn else os.path.commonpath([fp, fn]) + "/"
+            if common not in ("/", "src/"):
+                out[a] = common
+    return out
+
+
+# --- history: main's past, from git ---------------------------------------------
+def history(funcs, lib, samples=90):
+    """[[unix time, sha, functions matched, bytes matched, stubs]], oldest
+    first: the annotations main had at the last commit of each day and at
+    `samples` commits spread over its history, sized as known today. Empty
+    without git, one entry in a shallow clone."""
+    def git(*a):
+        return subprocess.run(["git", "-C", str(ROOT), *a], capture_output=True, text=True, check=True).stdout
+    try:
+        commits = [l.split() for l in git("log", "--first-parent", "--format=%H %at %as", "HEAD").splitlines()]
+    except (OSError, subprocess.SubprocessError):
+        return []
+    keep, day = set(range(0, len(commits), max(1, len(commits) // samples))) | {len(commits) - 1}, None
+    for i, (_, _, d) in enumerate(commits):  # newest first: the first of a day is its last commit
+        if d != day:
+            keep.add(i)
+            day = d
+    out = []
+    for i in sorted(keep, reverse=True):
+        sha, t, _ = commits[i]
+        try:
+            hits = git("grep", "-hoE", r"(FUNCTION|SYNTHETIC|STUB):[[:space:]]*LEGOBATMAN[[:space:]]+0x[0-9a-fA-F]+",
+                       sha, "--", "src")
+        except subprocess.SubprocessError:  # nothing annotated yet
+            hits = ""
+        kind = {}
+        for line in hits.splitlines():
+            a = int(line.rsplit("0x", 1)[1], 16)
+            if a in funcs and a not in lib and kind.get(a) != MATCHED:
+                kind[a] = STUB if line.startswith("STUB") else MATCHED
+        done = [a for a, k in kind.items() if k == MATCHED]
+        out.append([int(t), sha, len(done), sum(funcs[a][0] for a in done), len(kind) - len(done)])
+    return out
+
+
+def crew(path=None):
+    """([[login, id, commits]], [[name, commits]]): the people GitHub counts as
+    contributors (a `gh api repos/OWNER/REPO/contributors` dump, or gh itself;
+    nobody when neither is there) and the models named in Co-Authored-By
+    trailers. Most commits first."""
+    try:
+        raw = Path(path).read_text() if path else subprocess.run(
+            ["gh", "api", f"repos/{REPO}/contributors?per_page=100"], capture_output=True, text=True, check=True,
+            timeout=30).stdout
+        people = [[c["login"], c["id"], c["contributions"]] for c in json.loads(raw) if c.get("type") == "User"]
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError, AttributeError):  # or GitHub's error object
+        people = []
+    try:
+        out = subprocess.run(["git", "-C", str(ROOT), "log", "--first-parent",
+                              "--format=%(trailers:key=Co-authored-by,valueonly,unfold)", "HEAD"],
+                             capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.SubprocessError):
+        out = ""
+    known, count = {p[0].lower() for p in people}, {}
+    for line in out.splitlines():
+        name = line.split("<")[0].strip()
+        if name and name.lower() not in known:
+            count[name] = count.get(name, 0) + 1
+    return people, sorted(([n, c] for n, c in count.items()), key=lambda r: -r[1])
+
+
+def ready(claims, n=12):
+    """[[addr, effort, why]]: what `make next` would hand out, for the site."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    import brief
+    w = brief.World(claims)
+    order, fuzzy = brief.ranked(w)
+    return [[a, w.effort(a), "; ".join(brief.why(w, a, fuzzy))] for a in order[:n]]
+
+
+# --- data.json: everything the GitHub Pages site needs ------------------------
+def write_site(out, funcs, lib, names, state, saga, total, by, pct, claims, hist, who):
     import datetime
     where, src_name = {}, {}
-    decl = re.compile(r"//\s*(?:FUNCTION|STUB):\s*LEGOBATMAN\s+0x([0-9a-fA-F]+)\n(?:\s*//.*\n)*\s*([^\n{;]*?)\s*(?:\{|;|$)", re.M)
+    # the declarator after the annotation: past comments, #if 0 and externs, up to its { or ;
+    decl = re.compile(r"//\s*(?:FUNCTION|STUB):\s*LEGOBATMAN\s+0x([0-9a-fA-F]+)\n"
+                      r"(?:\s*(?://|#).*\n|\s*extern\b[^(\n]*;.*\n)*\s*([^{;#]{0,400}?)\s*[{;]")
     for f in list(ROOT.glob("src/**/*.c")) + list(ROOT.glob("src/**/*.cpp")):
         text = f.read_text(errors="ignore")
         for m in decl.finditer(text):
             a = int(m.group(1), 16)
             where.setdefault(a, f.relative_to(ROOT).as_posix())
-            src_name.setdefault(a, m.group(2).strip())
+            src_name.setdefault(a, " ".join(m.group(2).split()))
     code = {MATCHED: "m", STUB: "s", NAMED: "n", UNKNOWN: "u"}
-    fuzzy = fuzzy_scores()
+    fuzzy = fuzzy_scores(stale=True)
+    notes = stub_notes(state)
+    home = homes({a: f for a, f in funcs.items() if a not in lib}, where)
+    units = sorted(set(where.values()) | set(home.values()))
+    unit = {u: i for i, u in enumerate(units)}
     rows = []
     for a in sorted(funcs):
         s, gname = funcs[a]
         st = code[state[a]] if state[a] in (MATCHED, STUB) else "l" if a in lib else code[state[a]]
         name = src_name.get(a) or names.get(a) or (None if gname.startswith(("FUN_", "thunk_")) else gname)
         short = (name or "").split("(")[0].split(" ")[-1].lstrip("_")
-        rows.append([a, s, st, name, where.get(a), saga.get(short) if name else None,
-                     "confirmed" if METHOD.get(a) == "confirmed" else
-                     None if a in src_name else METHOD.get(a),
-                     fuzzy.get(a) if state[a] == STUB else None,
-                     claims[a][0] if a in claims else None])
+        stub = state[a] == STUB
+        row = [a, s, st, name,
+               unit[where[a]] if a in where else None,
+               saga.get(short) if name else None,
+               "confirmed" if METHOD.get(a) == "confirmed" else
+               None if a in src_name else METHOD.get(a),
+               fuzzy[a][0] if stub and a in fuzzy else None,
+               claims[a][0] if a in claims else None,
+               notes[a][0] if stub else None,
+               unit[home[a]] if a in home else None,
+               1 if stub and a in fuzzy and not fuzzy[a][1] else None]
+        while row[-1] is None:
+            row.pop()
+        rows.append(row)
+    try:
+        sha = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True,
+                             check=True).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        sha = None
     data = {
-        "generated": datetime.date.today().isoformat(),
+        "generated": datetime.date.today().isoformat(), "sha": sha, "repo": REPO,
         "text": [TEXT_LO, TEXT_HI], "total": total, "pct": round(pct, 3),
         "counts": {k: by[k][0] for k in (MATCHED, STUB, NAMED, UNKNOWN)},
         "bytes": {k: by[k][1] for k in (MATCHED, STUB, NAMED, UNKNOWN)},
         "anchors": anchors(),
         "claims": {n: who for n, who in set(claims.values())},
+        # a function row: addr, size, state (m s n u l), name, unit it is
+        # annotated in, saga body, how its name was paired, stub's fuzzy %,
+        # claim issue, stub's blocker, unit it probably belongs to, 1 when the
+        # fuzzy % is from before its file last changed; trailing nulls dropped
+        "units": units,
         "functions": rows,
+        "blockers": [list(b[:3]) for b in BLOCKERS],
+        "notes": {a: n for a, (_, n) in notes.items() if n},
+        "history": hist,
+        "people": who[0],
+        "machines": who[1],
+        "next": ready(claims),
     }
     shutil.copytree(ROOT / "site", out, dirs_exist_ok=True)
     (out / "data.json").write_text(json.dumps(data, separators=(",", ":")))
+    # https://shields.io/badges/endpoint-badge, for the README
+    (out / "badge.json").write_text(json.dumps({
+        "schemaVersion": 1, "label": "matched", "message": f"{pct:.2f}%",
+        "color": "ffd500", "labelColor": "0b0d12"}))
 
 
 def main(argv):
@@ -464,9 +633,10 @@ def main(argv):
         pc = saga_pc()
         path = argv[argv.index("--claims") + 1] if "--claims" in argv else None
         claims = claimed(funcs, fetch_claims(path))
-        write_site(out, funcs, lib, names, state, saga, total, by, pct, claims)
+        who = crew(argv[argv.index("--contributors") + 1] if "--contributors" in argv else None)
+        write_site(out, funcs, lib, names, state, saga, total, by, pct, claims, history(funcs, lib), who)
         write_todo(out, funcs, state, names, saga, by, claims, pc)
-        print(f"map: {out}/index.html, todo: {out}/todo.md")
+        print(f"site: {out}/index.html, todo: {out}/todo.md")
 
 
 if __name__ == "__main__":

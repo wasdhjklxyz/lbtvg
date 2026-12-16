@@ -346,7 +346,7 @@ FORBIDDEN = re.compile(r"\b(?:__asm|_asm|_emit|naked|code_seg|alloc_text|allocat
 # content: an edit to one of these files is checked like any other file.
 ALLOWED = {
     "src/lib/libvorbis/lib/os.h":  # libvorbis 1.2.0 vorbis_ftoi (x87 fistp)
-        "93cfa34ab6436f035846df127c6d228ba7b5dfc5994fb99d0403cebbe0a2cb6c",
+        "1b83550e5e4f2f5ebe0cf5e2c2fa8a163b4b56710a59194bbb4f70e29422fafd",
 }
 
 

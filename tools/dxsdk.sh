@@ -10,14 +10,14 @@
 # on Windows would.
 #
 # Needs: curl, cabextract, unzip, sha1sum (all in the nix devshell).
-# Result (default <repo>/toolchain, override with LBTVG_TOOLCHAIN):
+# Result (default <repo>/toolchain, override with LB1_TOOLCHAIN):
 #   $PREFIX/dist/dxsdk_aug2007.exe   kept so re-runs do not re-download
 #   $PREFIX/dxsdk/Include            d3d9.h, d3dx9*.h, dsound.h, dinput.h, xinput.h, dxerr9.h ...
 #   $PREFIX/dxsdk/Lib                x86 import/static libs (d3dx9.lib, dxerr9.lib, dxguid.lib ...)
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
-PREFIX=${LBTVG_TOOLCHAIN:-$(cd "$HERE/.." && pwd)/toolchain}
+PREFIX=${LB1_TOOLCHAIN:-$(cd "$HERE/.." && pwd)/toolchain}
 NAME=dxsdk_aug2007.exe
 URL=https://archive.org/download/dxsdk_aug2007/$NAME
 SHA1=c812c18e2972bdb1d9cbb544be9ced9370a4656f   # Microsoft's published hash
@@ -42,6 +42,6 @@ mv "$work/sdk/Include" "$PREFIX/dxsdk/Include"
 mv "$work/sdk/Lib/x86" "$PREFIX/dxsdk/Lib"
 
 if command -v python3 >/dev/null; then
-  LBTVG_TOOLCHAIN="$PREFIX" python3 "$HERE/casefold.py" "$PREFIX/dxsdk/Include"
+  LB1_TOOLCHAIN="$PREFIX" python3 "$HERE/casefold.py" "$PREFIX/dxsdk/Include"
 fi
 echo ">> done: $PREFIX/dxsdk ($(ls "$PREFIX/dxsdk/Include" | wc -l) headers, $(ls "$PREFIX/dxsdk/Lib" | wc -l) libs)"

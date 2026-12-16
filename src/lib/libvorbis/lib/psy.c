@@ -1,4 +1,4 @@
-/* lbtvg: from libvorbis 1.2.0 (Xiph.Org, BSD licence below), verbatim but for
+/* LB1: from libvorbis 1.2.0 (Xiph.Org, BSD licence below), verbatim but for
  * include paths. */
 // clang-format off
 /********************************************************************

@@ -99,9 +99,11 @@ global, callee, struct offset or float constant would otherwise pass). The
 caches CI can't compute (`tools/symbols/fuzzy.tsv`, `sizes.tsv`) are
 refreshed on main by the maintainer with `make progress`, not in PRs, so
 src-only PRs stay src-only. The progress map and
-todo list at https://lbtvg.wasdhjkl.xyz/ are built by CI on every
+todo list at https://lb1.dev/ are built by CI on every
 push to main and never committed; `make progress` builds the same into
-`build/site/`.
+`build/site/` (serve it to look: `python3 -m http.server -d build/site`).
+The site also counts the stubs by what their `brain/fn/` note says is in the
+way and lists the functions `make next` ranks first.
 
 ## 6. pick the next one
 

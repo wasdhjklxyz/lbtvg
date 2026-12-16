@@ -1,212 +1,159 @@
 <!doctype html>
-<html lang="en">
+<!-- LB1 progress site: tools/progress.py --write copies site/ and adds
+     data.json next to this file; app.js draws everything from it. Published
+     by .github/workflows/progress.yml. To look at it locally:
+       make progress && python3 -m http.server -d build/site -->
+<html lang="en" class="nojs">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>lbtvg progress</title>
-<meta name="description" content="Matching decompilation of LEGO® Batman™: The Videogame (PC, 2008): progress map.">
-<style>
-  :root {
-    --bg: #0d1117; --panel: #161b22; --fg: #e6edf3; --muted: #8b949e; --line: #30363d;
-    --m: #2da44e; --s: #d4a72c; --n: #5b8bd6; --u: #3a3f47; --l: #21262d; --gap: #161b22;
-    --hl: #f0f6fc;
-  }
-  @media (prefers-color-scheme: light) {
-    :root:not([data-theme="dark"]) {
-      --bg: #ffffff; --panel: #f6f8fa; --fg: #1f2328; --muted: #59636e; --line: #d1d9e0;
-      --u: #c9d1d9; --l: #e6eaef; --gap: #f6f8fa; --hl: #1f2328;
-    }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--fg);
-         font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-  main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 48px; }
-  h1 { font-size: 20px; margin: 0; }
-  .sub { color: var(--muted); margin: 2px 0 20px; }
-  a { color: var(--n); }
-  .stats { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: baseline; margin-bottom: 10px; }
-  .pct { font-size: 36px; font-weight: 600; }
-  .stat b { font-weight: 600; }
-  .bar { height: 10px; background: var(--u); border-radius: 5px; overflow: hidden; display: flex; margin-bottom: 22px; }
-  .bar span { display: block; height: 100%; }
-  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
-  input[type=search] { flex: 1 1 220px; min-width: 0; padding: 7px 10px; border-radius: 6px;
-         border: 1px solid var(--line); background: var(--panel); color: var(--fg); font: inherit; }
-  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
-          border: 1px solid var(--line); background: var(--panel); color: var(--fg); font: inherit;
-          font-size: 12px; cursor: pointer; user-select: none; }
-  .chip[aria-pressed="false"] { opacity: .45; }
-  .dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
-  #wrap { position: relative; }
-  canvas { display: block; width: 100%; border-radius: 6px; cursor: crosshair; }
-  #tip { position: fixed; pointer-events: none; background: var(--panel); border: 1px solid var(--line);
-         border-radius: 6px; padding: 8px 10px; font-size: 12px; max-width: 420px; display: none;
-         box-shadow: 0 6px 20px rgba(0,0,0,.35); z-index: 2; }
-  #tip .name { font-weight: 600; word-break: break-all; }
-  #tip .k { color: var(--muted); }
-  .note { color: var(--muted); font-size: 12px; margin-top: 10px; }
-  footer { color: var(--muted); font-size: 12px; margin-top: 28px; border-top: 1px solid var(--line); padding-top: 12px; }
-</style>
+<title>LB1 · LEGO Batman: The Videogame decompilation</title>
+<meta name="description" content="Progress of LB1, an unofficial byte-matching decompilation of LEGO Batman: The Videogame (2008, Windows): every function, how close it is, and what to match next.">
+<meta property="og:title" content="LB1 · LEGO Batman: The Videogame decompilation">
+<meta property="og:description" content="An unofficial fan project: C and C++ that compiles to the exact bytes of the 2008 Windows game. See every function on the map.">
+<meta name="theme-color" content="#05070d">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.remove("nojs");</script>
 </head>
 <body>
+
+<header class="top">
+  <a class="mark" href="#top" aria-label="LB1, top of page">LB1</a>
+  <nav aria-label="Sections">
+    <a href="#map">Map</a>
+    <a href="#progress">Progress</a>
+    <a href="#stubs">Stubs</a>
+    <a href="#start">Start here</a>
+    <a href="#credits">Credits</a>
+  </nav>
+  <a class="gh" href="https://github.com/wasdhjklxyz/lb1">GitHub ↗</a>
+</header>
+
+<section class="hero" id="top">
+  <div class="scene" aria-hidden="true">
+    <svg id="sky" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMin slice"></svg>
+    <div class="beam"></div>
+    <div class="beam b2"></div>
+    <svg id="skyline" viewBox="0 0 1600 360" preserveAspectRatio="xMidYMax slice"></svg>
+  </div>
+  <div class="wrap hero-in">
+    <p class="kicker">unofficial fan project</p>
+    <h1><em>LEGO Batman: <i>The Videogame</i></em><small>byte-matching decompilation</small></h1>
+
+    <div class="meter">
+      <div class="pct"><span class="num"><span id="pct">0.00</span><i id="pctw" aria-hidden="true">0.00</i></span><small>%</small></div>
+      <div class="meter-r">
+        <p class="pct-what"><b id="bytes">…</b> bytes of game code are byte-identical. <span id="lit"></span></p>
+        <div class="bar reveal" id="bar" role="img" aria-label="Progress"></div>
+        <div class="key"><span><i class="k-m"></i>matched</span><span><i class="k-s"></i>written, not exact yet</span><span><i></i>to do</span><span id="gen"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <main>
-  <h1>lbtvg</h1>
-  <p class="sub">Matching decompilation of LEGO® Batman™: The Videogame (PC, 2008).
-    <a href="https://github.com/wasdhjklxyz/lbtvg">source</a></p>
+<div class="wrap"><dl class="stats" id="stats"></dl></div>
 
-  <div class="stats">
-    <div class="pct" id="pct">…</div>
-    <div class="stat" id="s-m"></div>
-    <div class="stat" id="s-s"></div>
-    <div class="stat" id="s-t"></div>
+<section class="block wrap" id="map">
+  <h2 class="reveal">The <i>map</i></h2>
+  <p class="sub reveal">Every function in the game's code. <span class="by-mouse">Scroll to zoom, drag to pan, click one to pin it.</span><span class="by-touch">Pinch to zoom, then drag to pan. Tap one to pin it.</span></p>
+  <div class="mapbar reveal">
+    <div class="seg" id="view" role="tablist">
+      <span class="pill"></span>
+      <button type="button" data-v="addr" class="on" role="tab">Address map</button>
+      <button type="button" data-v="tree" role="tab">Function sizes</button>
+    </div>
+    <div class="seg" id="mode">
+      <span class="pill"></span>
+      <button type="button" data-v="match" class="on">Match %</button>
+      <button type="button" data-v="status">Status</button>
+    </div>
+    <label class="find"><span class="sr">Find</span><input id="q" type="search" placeholder="Find a function, a file or 0x address" autocomplete="off" spellcheck="false"><output id="qn"></output></label>
+    <label class="chk"><input type="checkbox" id="labels" checked> Labels</label>
+    <div class="zoom"><button type="button" id="zo" aria-label="Zoom out">−</button><button type="button" id="zi" aria-label="Zoom in">+</button><button type="button" id="zr">Reset</button></div>
   </div>
-  <div class="bar" id="bar"></div>
-
-  <div class="controls">
-    <input type="search" id="q" placeholder="function name, address, @claimant or #claim…" autocomplete="off">
-    <button class="chip" data-k="m" aria-pressed="true"><span class="dot" style="background:var(--m)"></span>matched</button>
-    <button class="chip" data-k="s" aria-pressed="true"><span class="dot" style="background:var(--s)"></span>stub</button>
-    <button class="chip" data-k="n" aria-pressed="true"><span class="dot" style="background:var(--n)"></span>named todo</button>
-    <button class="chip" data-k="u" aria-pressed="true"><span class="dot" style="background:var(--u)"></span>unnamed todo</button>
+  <div class="mapwrap reveal">
+    <div>
+      <div class="stage" id="stage">
+        <canvas id="cv"></canvas>
+        <div class="chip-filter" id="chip"><span></span><button type="button" aria-label="Clear filter">×</button></div>
+        <div class="hint" id="hint"></div>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <aside class="tree" aria-label="Source files">
+      <header>
+        <div><h3>Source files</h3><button type="button" class="mini" id="all">All</button><button type="button" class="mini" id="none">None</button></div>
+        <input id="fq" type="search" placeholder="Filter files" autocomplete="off" spellcheck="false">
+      </header>
+      <div id="files"></div>
+    </aside>
   </div>
+  <div id="detail" aria-live="polite"></div>
+</section>
 
-  <div id="wrap"><canvas id="map"></canvas></div>
-  <div id="tip"></div>
-  <p class="note">All game code in <code>LEGOBatman.exe</code>, in address order, one row per 16 KB; each block is a
-    function, width proportional to its size. Dark gaps are code not yet recovered as functions. Hover for details,
-    click to copy the address. New claims show here after the next change to the code; the
-    <a href="https://github.com/wasdhjklxyz/lbtvg/issues?q=is%3Aissue+is%3Aopen+label%3Aclaim">open claims</a>
-    on GitHub are always current.</p>
+<section class="block wrap" id="progress">
+  <h2 class="reveal">The <i>climb</i></h2>
+  <p class="sub reveal">Share of the game's code matched over time, and where it lives. Click a library to see it on the map.</p>
+  <div class="two">
+    <div class="panel reveal"><h3>Matched, % of bytes, commit by commit</h3><svg id="chart"></svg></div>
+    <div class="panel reveal"><h3>By library</h3><div id="libs"></div></div>
+  </div>
+</section>
 
-  <footer>
-    <span id="gen"></span> ·
-    names from the macOS 1.0.1 build · built on <a href="https://github.com/opensagadev/saga">saga</a> ·
-    not affiliated with TT Games, Warner Bros., DC or the LEGO Group
-  </footer>
+<section class="block wrap" id="stubs">
+  <h2 class="reveal">The <i>stubs</i></h2>
+  <p class="sub reveal" id="stubsub"></p>
+  <div class="panel reveal" id="blks"></div>
+</section>
+
+<section class="block wrap" id="start">
+  <h2 class="reveal">Start <i>here</i></h2>
+  <p class="sub reveal">The functions most ready to match right now: everything they call is already matched.</p>
+  <div class="start">
+    <div class="panel how reveal">
+      <h3>Four steps</h3>
+      <ol class="steps">
+        <li><b>Set up</b><p>Bring your own copy of the game, then follow <a href="https://github.com/wasdhjklxyz/lb1/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p></li>
+        <li><b>Pick a function</b><p>See what is ready, then everything known about one.</p><pre>make next
+make brief FUNC=0x…</pre></li>
+        <li><b>Match it</b><p>Put it in its file, write it, and check until it says matched.</p><pre>make new FUNC=0x…
+make match FUNC=0x…</pre></li>
+        <li><b>Open a pull request</b><p>If it only touches <code>src/</code> and CI is green, it merges itself.</p></li>
+      </ol>
+      <div class="btns">
+        <a class="btn" href="https://github.com/wasdhjklxyz/lb1/issues/new?template=claim.yml">Claim something</a>
+        <a class="btn ghost" href="todo.md">Full todo list</a>
+        <a class="btn ghost" href="https://github.com/wasdhjklxyz/lb1/blob/main/AGENTS.md">For AI agents</a>
+      </div>
+    </div>
+    <div class="panel reveal"><h3>Most ready</h3><div id="next"></div></div>
+  </div>
+</section>
+
+<section class="block wrap" id="credits">
+  <h2 class="reveal">Thank <i>you</i></h2>
+  <p class="sub reveal">This project stands on other people's work.</p>
+  <div class="saga reveal">
+    <div class="tk">saga</div>
+    <p><b>Huge thanks to <a href="https://github.com/opensagadev/saga">saga</a></b>, the LEGO® Star Wars™: The Complete Saga decompilation. It turns out to be built from the same code tree as this game, and a lot of what is here stands on their work. Its PC sibling <a href="https://github.com/opensagadev/saga-pc">saga-pc</a> uses our exact compiler and flags, so its matched engine code is the first place we look. This page borrows the idea of their <a href="https://opensaga.dev/progress/">progress map</a> too. Everyone else is in <a href="https://github.com/wasdhjklxyz/lb1/blob/main/docs/credits.md">docs/credits.md</a>.</p>
+  </div>
+  <div class="crew reveal" id="crew"></div>
+  <div class="fine reveal">
+    <div><b>Not affiliated</b>Not affiliated with, endorsed by, or sponsored by TT Games, Warner Bros., DC, or the LEGO Group. LEGO® is a trademark of the LEGO Group; BATMAN™ and related names are trademarks of DC. They are named here only to say which game this is.</div>
+    <div><b>No game files</b>No game code, assets or binaries are distributed here or in the repository. The original game remains the property of its owners; to build or check anything you need your own copy.</div>
+    <div><b>What is on this page</b>Function names, addresses and sizes, and nothing from the game's art, music or text. The night sky, the city and the two figures on its roofs are SVG drawn for this page. Charts by <a href="https://d3js.org">D3</a> (ISC), motion by <a href="https://motion.dev">Motion</a> (MIT), lettering in <a href="https://fonts.google.com/specimen/Anton">Anton</a> (OFL). Contributors' pictures come from GitHub.</div>
+  </div>
+</section>
 </main>
-<script>
-(async () => {
-  const d = await (await fetch("data.json")).json();
-  const F = d.functions;                  // [addr, size, state, name, file, saga, name method, fuzzy %, claim issue]
-  const [LO, HI] = d.text, ROW = 16384;
-  const rows = Math.ceil((HI - LO) / ROW);
-  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  const hex = a => a.toString(16).padStart(8, "0");
-  const fmt = n => n.toLocaleString("en-US");
 
-  // header
-  const c = d.counts, b = d.bytes;
-  document.getElementById("pct").textContent = d.pct.toFixed(2) + "%";
-  document.getElementById("s-m").innerHTML = `<b>${fmt(c.matched)}</b> functions matched (${fmt(b.matched)} B)`;
-  document.getElementById("s-s").innerHTML = `<b>${fmt(c.stub)}</b> stubs`;
-  document.getElementById("s-t").innerHTML = `<b>${fmt(c.named + c.unknown)}</b> to go of ${fmt(d.total)} B`;
-  document.getElementById("bar").innerHTML =
-    `<span style="width:${100 * b.matched / d.total}%;background:var(--m)"></span>` +
-    `<span style="width:${100 * b.stub / d.total}%;background:var(--s)"></span>`;
-  document.getElementById("gen").textContent = `updated ${d.generated}`;
+<footer><div class="wrap"><span id="foot">LB1</span><span>An independent, educational preservation project. <a href="https://github.com/wasdhjklxyz/lb1/blob/main/LICENSE">GPL-3.0</a> for the code we wrote.</span></div></footer>
 
-  const cv = document.getElementById("map"), ctx = cv.getContext("2d");
-  const tip = document.getElementById("tip"), q = document.getElementById("q");
-  const show = { m: true, s: true, n: true, u: true };
-  const LABEL = { m: "matched", s: "stub", n: "todo (name known)", u: "todo", l: "library (excluded)" };
-  let W = 0, RH = 0, LEFT = 0, query = "";
-
-  const hit = r => {
-    if (!query) return true;
-    if (query[0] === "#") return r[8] === +query.slice(1);
-    if (query[0] === "@") return r[8] != null && (d.claims[r[8]] || "").toLowerCase() === query.slice(1);
-    if (/^(0x)?[0-9a-f]{3,8}$/i.test(query) && hex(r[0]).includes(query.replace(/^0x/i, "").toLowerCase())) return true;
-    return (r[3] || "").toLowerCase().includes(query);
-  };
-
-  function draw() {
-    const dpr = window.devicePixelRatio || 1;
-    const cw = cv.parentElement.clientWidth;
-    LEFT = cw > 640 ? 108 : 0;
-    W = cw - LEFT;
-    RH = Math.max(3, Math.min(6, Math.floor(cw / 220)));
-    const h = rows * (RH + 1);
-    cv.style.height = h + "px";
-    cv.width = Math.round(cw * dpr); cv.height = Math.round(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = css("--bg"); ctx.fillRect(0, 0, cw, h);
-    ctx.fillStyle = css("--gap");
-    for (let r = 0; r < rows; r++) ctx.fillRect(LEFT, r * (RH + 1), W, RH);
-    const col = { m: css("--m"), s: css("--s"), n: css("--n"), u: css("--u"), l: css("--l") };
-    for (const pass of [0, 1]) {            // done work drawn last so it is never hidden
-      for (const f of F) {
-        const st = f[2], done = st === "m" || st === "s";
-        if ((pass === 1) !== done) continue;
-        let color = col[st];
-        if (st !== "l" && !show[st]) color = col.l;
-        if (query && !hit(f)) color = col.l;
-        ctx.fillStyle = color;
-        let lo = f[0], hi = f[0] + f[1];
-        while (lo < hi) {
-          const r = Math.floor((lo - LO) / ROW), end = Math.min(hi, LO + (r + 1) * ROW);
-          const x = LEFT + (lo - LO - r * ROW) * W / ROW;
-          ctx.fillRect(x, r * (RH + 1), Math.max((end - lo) * W / ROW, done || query ? 1.5 : 0.5), RH);
-          lo = end;
-        }
-      }
-    }
-    if (LEFT) {
-      ctx.fillStyle = css("--muted"); ctx.font = "9px ui-monospace, monospace"; ctx.textAlign = "right";
-      let last = -99;
-      for (const [a, name] of d.anchors) {
-        const r = Math.floor((a - LO) / ROW);
-        if (r - last < Math.ceil(12 / (RH + 1))) continue;
-        ctx.fillText(name, LEFT - 6, r * (RH + 1) + RH + 2); last = r;
-      }
-    }
-  }
-
-  function at(ev) {
-    const box = cv.getBoundingClientRect();
-    const x = ev.clientX - box.left - LEFT, y = ev.clientY - box.top;
-    if (x < 0 || x >= W) return null;
-    const r = Math.floor(y / (RH + 1));
-    const a = LO + r * ROW + Math.floor(x * ROW / W);
-    let lo = 0, hi = F.length - 1;            // binary search for the function containing a
-    while (lo <= hi) {
-      const mid = (lo + hi) >> 1, f = F[mid];
-      if (a < f[0]) hi = mid - 1; else if (a >= f[0] + f[1]) lo = mid + 1; else return f;
-    }
-    return null;
-  }
-
-  cv.addEventListener("mousemove", ev => {
-    const f = at(ev);
-    if (!f) { tip.style.display = "none"; return; }
-    const esc = s => String(s).replace(/[&<>]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[ch]));
-    tip.innerHTML =
-      `<div class="name">${f[3] ? esc(f[3]) : "FUN_" + hex(f[0])}</div>` +
-      `<div><span class="k">0x</span>${hex(f[0])} · ${fmt(f[1])} B · ${LABEL[f[2]]}</div>` +
-      (f[4] ? `<div><span class="k">src</span> ${esc(f[4])}</div>` : "") +
-      (f[8] ? `<div><span class="k">claim</span> #${f[8]} by @${esc(d.claims[f[8]])}</div>` : "") +
-      (f[5] ? `<div><span class="k">saga</span> ${esc(f[5])}</div>` : "") +
-      (f[6] ? `<div><span class="k">name</span> ${["order", "gapfill", "saga-pc-guess"].includes(f[6]) ? "hint (" + f[6] + "), verify" : f[6]}</div>` : "");
-    tip.style.display = "block";
-    const tw = tip.offsetWidth, th = tip.offsetHeight;
-    tip.style.left = Math.min(ev.clientX + 14, innerWidth - tw - 8) + "px";
-    tip.style.top = (ev.clientY + 14 + th > innerHeight ? ev.clientY - th - 10 : ev.clientY + 14) + "px";
-  });
-  cv.addEventListener("mouseleave", () => { tip.style.display = "none"; });
-  cv.addEventListener("click", ev => {
-    const f = at(ev);
-    if (f && navigator.clipboard) navigator.clipboard.writeText("0x" + hex(f[0])).catch(() => {});
-  });
-  for (const chip of document.querySelectorAll(".chip")) {
-    chip.addEventListener("click", () => {
-      const k = chip.dataset.k; show[k] = !show[k];
-      chip.setAttribute("aria-pressed", String(show[k])); draw();
-    });
-  }
-  let t;
-  q.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { query = q.value.trim().toLowerCase(); draw(); }, 120); });
-  addEventListener("resize", () => { clearTimeout(t); t = setTimeout(draw, 100); });
-  draw();
-})();
-</script>
+<div id="tip"></div>
+<noscript><p class="err">This page draws itself with JavaScript. The plain list is in <a href="todo.md">todo.md</a>.</p></noscript>
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/motion.min.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

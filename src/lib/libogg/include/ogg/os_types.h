@@ -1,4 +1,4 @@
-/* lbtvg: from libogg 1.1.3 (Xiph.Org, BSD licence below), verbatim but for
+/* LB1: from libogg 1.1.3 (Xiph.Org, BSD licence below), verbatim but for
  * include paths. */
 // clang-format off
 /********************************************************************

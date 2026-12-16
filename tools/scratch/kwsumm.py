@@ -1,7 +1,7 @@
 # kwsumm.py [N]: after kwall.py (writes /tmp/kwmap.txt), rank keyword tables by
 # callbacks with no FUNCTION/STUB and not in skip.txt; includes ghidra-missed ones.
-import pefile,struct,re,glob,collections,sys
-ROOT='/home/uiop/Workspace/lbtvg'
+import pefile,struct,re,glob,collections,sys,os
+ROOT=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 pe=pefile.PE(ROOT+'/orig/LEGOBatman.exe');img=pe.get_memory_mapped_image()
 done={}
 for f in glob.glob(ROOT+'/src/**/*.c*',recursive=True):
