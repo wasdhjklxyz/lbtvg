@@ -21,6 +21,14 @@ void RndrStateSetReflection(i32 reflection) {
   g_rndr_state_reflection_state = NULL;
 }
 
+// STUB: LEGOBATMAN 0x006ee680
+extern "C" i32 CreateDmaPartEffectList(i32 size, i32 *out_size) {
+  i32 *out = out_size;
+  i32 aligned = (size + 15) & ~15;
+  *out = 0xa4c;
+  return aligned;
+}
+
 // FUNCTION: LEGOBATMAN 0x006ef4b0
 extern "C" void Initialise_PS(void *state) {
   *(u32 *)((u8 *)state + 0x13c) = 0x2993f80;

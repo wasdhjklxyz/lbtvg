@@ -20,6 +20,7 @@ struct Unk0051e910 {
   int ic;
 
   void Reset();
+  void Set(float a, int b);
 };
 
 #include <stddef.h>
@@ -68,6 +69,13 @@ struct Unk0051ee50MouseRuntime {
   f32 position_y;
 };
 
+// FUNCTION: LEGOBATMAN 0x0051eb50
+void Unk0051e910::Set(float a, int b) {
+  f0 = a;
+  i4 = b;
+  f8 = a;
+}
+
 // FUNCTION: LEGOBATMAN 0x0051ee50
 extern "C" f32 PcInputMouseX(void) {
   return ((Unk0051ee50MouseRuntime *)g_inputRemap)->position_x;
@@ -84,6 +92,11 @@ extern "C" f32 PcInputMouseY(void) {
 extern "C" i32 PcInputPlayerOnKeyboardPort(i32 player) {
   i32 port = NuPadGetPort(player);
   return port >= 10 && port <= 13;
+}
+
+// FUNCTION: LEGOBATMAN 0x0051f4f0
+extern "C" char *PcInputDeviceName(i32 port) {
+  return (char *)g_inputRemap + port * 0x17c + 0x4e62;
 }
 
 // FUNCTION: LEGOBATMAN 0x0051f510
@@ -248,6 +261,16 @@ extern "C" void PcInputSetCapturedPort(i32 port) {
 // FUNCTION: LEGOBATMAN 0x0051f8f0
 extern "C" i32 PcInputCapturedPort(void) {
   return *(i32 *)((u8 *)g_inputRemap + 0x6608);
+}
+
+// FUNCTION: LEGOBATMAN 0x0051f980
+extern "C" i32 PcInput_PortIsKeyboard(i32 port) {
+  return (u32)(port - 10) <= 3;
+}
+
+// FUNCTION: LEGOBATMAN 0x0051f9a0
+extern "C" i32 PcInputIsMouseDevice(i32 port) {
+  return port == 10 || port == 12;
 }
 
 // FUNCTION: LEGOBATMAN 0x0051f9c0

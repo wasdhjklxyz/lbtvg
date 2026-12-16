@@ -157,3 +157,10 @@ void PC_WINDOW_OPTIONS::SetWindowX(i32 value) { window_x = value; }
 // from saga-pc nu2api/pc_options.cpp
 // FUNCTION: LEGOBATMAN 0x00526360
 void PC_WINDOW_OPTIONS::SetWindowY(i32 value) { window_y = value; }
+
+// FUNCTION: LEGOBATMAN 0x00526ad0
+const char *SkipArgumentSpaces(const char *p) {
+  while (*p == ' ')
+    p++;
+  return p;
+}

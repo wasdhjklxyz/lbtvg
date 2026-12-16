@@ -117,6 +117,24 @@ struct ShaderCompilerBufferAllocator { // size 0x10
   }
 };
 
+struct ShaderCompilerParser {
+  char dirs[1];
+
+  void SetIncludeDirectories(const char *src);
+};
+
+// FUNCTION: LEGOBATMAN 0x0069d6e0
+void ShaderCompilerParser::SetIncludeDirectories(const char *src) {
+  char *dst = dirs;
+  const char *s = src;
+  char c;
+  do {
+    c = *s;
+    dst[s - src] = c;
+    s++;
+  } while (c != 0);
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shader_parser.cpp
 // FUNCTION: LEGOBATMAN 0x0069d760
