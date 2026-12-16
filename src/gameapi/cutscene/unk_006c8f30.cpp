@@ -80,3 +80,46 @@ void instNuGCutSceneEndButNotSystems(Unk006c93b0CutScene *cs) {
   if (cs->aux && cs->aux->b9 >= 0)
     g_Unk00ad7555 = 0;
 }
+
+struct Unk006c9c40Bounds {
+  f32 min[3];
+  f32 max[3];
+};
+
+struct Unk006c9c40Model {
+  u8 pad0[0x20];
+  Unk006c9c40Bounds *bounds; // 0x20
+};
+
+struct Unk006c9c40CutScene {
+  u8 pad0[0x58];
+  Unk006c9c40Model *model; // 0x58
+  u8 pad1[0x60 - 0x5c];
+  f32 center[3]; // 0x60
+};
+
+void NuVecMtxTransform(f32 *out, f32 *v, f32 *m);
+
+// FUNCTION: LEGOBATMAN 0x006c9c40
+static void NuGCutSceneUpdateMtx(Unk006c9c40CutScene *cs, f32 *mtx) {
+  if (cs->model->bounds != 0) {
+    cs->center[0] =
+        (f32)((cs->model->bounds->max[0] + cs->model->bounds->min[0]) * 0.5);
+    cs->center[1] =
+        (f32)((cs->model->bounds->max[1] + cs->model->bounds->min[1]) * 0.5);
+    cs->center[2] =
+        (f32)((cs->model->bounds->max[2] + cs->model->bounds->min[2]) * 0.5);
+  } else {
+    cs->center[0] = 0.0f;
+    cs->center[1] = 0.0f;
+    cs->center[2] = 0.0f;
+  }
+  if (mtx != 0)
+    NuVecMtxTransform(cs->center, cs->center, mtx);
+}
+
+// Keeps the register-convention static above alive until its real callers
+// are matched.
+void Unk_InlineUser_006c9c40(Unk006c9c40CutScene *cs, f32 *mtx) {
+  NuGCutSceneUpdateMtx(cs, mtx);
+}
