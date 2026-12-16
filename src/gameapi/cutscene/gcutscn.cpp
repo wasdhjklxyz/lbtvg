@@ -121,6 +121,49 @@ struct Unk006ca380 {
 
 void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
+struct Unk006ca670Row {
+  unsigned char pad[4];
+  unsigned char flags;
+  unsigned char pad2[7];
+};
+
+struct Unk006ca670Item {
+  unsigned char pad[0x59];
+  unsigned char rowIndex;
+  unsigned char pad2[0x64 - 0x5a];
+};
+
+struct Unk006ca670 {
+  unsigned char (*items2)[0x64];
+  Unk006ca670Row *rows;
+  unsigned char count;
+};
+
+struct Unk006ca670Entry {
+  float value;
+  int mark;
+};
+
+struct Unk006ca670Out {
+  Unk006ca670Entry *entries;
+};
+
+// STUB: LEGOBATMAN 0x006ca670
+static void CutSceneLocatorSysStart(Unk006ca670 *sys, Unk006ca670Out *out) {
+  unsigned int i;
+  for (i = 0; i < sys->count; i++) {
+    Unk006ca670Entry *e = &out->entries[i];
+    e->value = 0.0f;
+    if (sys->rows[sys->items2[i][0x59]].flags & 0x10) {
+      e->mark = -1;
+    }
+  }
+}
+
+void Unk006ca670User(Unk006ca670 *sys, Unk006ca670Out *out) {
+  CutSceneLocatorSysStart(sys, out);
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/cutscene_include.cpp
 // FUNCTION: LEGOBATMAN 0x006ca9a0
