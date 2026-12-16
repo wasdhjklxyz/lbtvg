@@ -356,6 +356,13 @@ i32 NuTexGetHeight(i32 tex_id) {
   return tex->height;
 }
 
+// FUNCTION: LEGOBATMAN 0x007282c0
+NUNATIVETEX *NuTextureGetDimensions(i32 tex_id) {
+  if (tex_id <= 0)
+    return 0;
+  return g_unk029f1884[tex_id - 1];
+}
+
 // FUNCTION: LEGOBATMAN 0x007282e0
 void NuTexAddReference(i32 tex_id, NUGSCN *scene) {
   if (tex_id <= 0)

@@ -276,3 +276,9 @@ extern "C" i32 PCDeviceTestCooperativeLevel() {
   IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
   return device->TestCooperativeLevel();
 }
+
+// FUNCTION: LEGOBATMAN 0x00531620
+extern "C" void PCDeviceSetGammaRamp(const D3DGAMMARAMP *ramp) {
+  IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
+  device->SetGammaRamp(0, D3DSGR_CALIBRATE, ramp);
+}

@@ -61,6 +61,18 @@ GameObject_s *g_unk009c9154;
 // GLOBAL: LEGOBATMAN 0x009c9158
 extern nuhspecial_s g_unk009c9158;
 
+struct NUVEC4 {
+  f32 x;
+  f32 y;
+  f32 z;
+  f32 w;
+
+  void NormaliseXYZ();
+};
+
+// FUNCTION: LEGOBATMAN 0x00492b50
+void NUVEC4::NormaliseXYZ() { NuVec4NormInline(&x, &x); }
+
 // STUB: LEGOBATMAN 0x004931b0
 // 8 bytes short: the conditional name select is laid out differently around the
 // push of g_unk00960894
