@@ -232,3 +232,23 @@ extern "C" void NuHwCallParameter33(void) {
     ((void (*)(void))NuHwParameter33)();
   }
 }
+
+// GLOBAL: LEGOBATMAN 0x0094d3a8
+extern i32 g_unk0094d3a8;
+// GLOBAL: LEGOBATMAN 0x0094d3ac
+extern i32 g_unk0094d3ac;
+// GLOBAL: LEGOBATMAN 0x0094d3a4
+extern i32 g_unk0094d3a4;
+// GLOBAL: LEGOBATMAN 0x0094d3b0
+extern i32 g_unk0094d3b0;
+// GLOBAL: LEGOBATMAN 0x009d1350
+extern i32 g_unk009d1350;
+
+// FUNCTION: LEGOBATMAN 0x00527b10
+extern "C" void PcRegisterSaveFolder(i32 a, i32 b, i32 c, i32 d) {
+  g_unk0094d3a8 = a;
+  g_unk0094d3ac = b;
+  g_unk0094d3a4 = c;
+  g_unk0094d3b0 = d;
+  g_unk009d1350 = 1;
+}

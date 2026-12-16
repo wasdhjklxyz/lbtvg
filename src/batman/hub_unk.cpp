@@ -320,3 +320,47 @@ extern "C" i32 Hub_PanelBusy(void) {
   return HubArea != -1 || HubLastArea != -1 || HubMiniKitArea != -1 ||
          HubEpisode != -1;
 }
+
+// GLOBAL: LEGOBATMAN 0x0094c070
+extern u32 g_unk0094c070;
+
+// TCS layout, from saga-pc nu2api/nuwin32/d3dCore.h; only the custom aspect is
+// kept.
+struct PC_DEVICE_BACKEND { // size 0x700
+  u8 pad00[0x630];         // 0x000
+  f32 custom_aspect;       // 0x630
+
+  f32 GetActiveAspect();
+};
+
+// 0: 4:3, 1: 16:9, 2: 16:10, 3: custom.
+// FUNCTION: LEGOBATMAN 0x00492c30
+f32 PC_DEVICE_BACKEND::GetActiveAspect() {
+  switch (g_unk0094c070) {
+  case 0:
+    return 4.0f / 3.0f;
+  case 1:
+    return 16.0f / 9.0f;
+  case 2:
+    return 1.6f;
+  case 3:
+    return custom_aspect;
+  default:
+    return 4.0f / 3.0f;
+  }
+}
+
+i32 qrand(void);
+
+// GLOBAL: LEGOBATMAN 0x009c9734
+extern u16 g_unk009c9734[4];
+// GLOBAL: LEGOBATMAN 0x009c973c
+extern f32 g_unk009c973c[4];
+
+// FUNCTION: LEGOBATMAN 0x00494dd0
+void fun_00476b70() {
+  for (i32 i = 0; i < 4; i++) {
+    g_unk009c9734[i] = qrand();
+    g_unk009c973c[i] = 0.0f;
+  }
+}

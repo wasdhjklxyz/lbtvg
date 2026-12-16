@@ -53,6 +53,14 @@ extern "C" void NetPlay_Unpack16x2(u32 value, u16 *high, u16 *low) {
   *low = value;
 }
 
+// FUNCTION: LEGOBATMAN 0x004dba30
+extern "C" void NetPlay_Unpack8x4(i32 value, u8 *a, u8 *b, u8 *c, u8 *d) {
+  *a = ((u32)value >> 26) & 0x3f;
+  *b = value >> 16;
+  *c = value >> 8;
+  *d = value;
+}
+
 // TCS layout, from saga-pc gamelib/util/gamelib_util_types.h
 class NETMESSAGE {
 public:

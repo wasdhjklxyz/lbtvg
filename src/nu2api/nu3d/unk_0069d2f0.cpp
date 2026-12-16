@@ -19,6 +19,7 @@ extern "C" u32 ShaderDeclarationFlags(u8 shared, u8 vertex, u8 pixel) {
          (pixel ? 0x1000u : 0u) | 0x20u;
 }
 
+#include <stddef.h>
 #include <string.h>
 
 #define SHADER_CHAR_OPERATOR 0x4 /* | & ( > < = ! - + and 0x80 */
@@ -191,4 +192,35 @@ i32 ShaderConditionPrecedence(const char *token) {
     return 10;
   }
   return 1000;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+struct ShaderConditionNode {
+  ShaderConditionNode *left;  // 0x0
+  ShaderConditionNode *right; // 0x4
+
+  ShaderConditionNode *AppendOperand(ShaderConditionNode *operand);
+};
+
+// FUNCTION: LEGOBATMAN 0x0069d530
+ShaderConditionNode *
+ShaderConditionNode::AppendOperand(ShaderConditionNode *operand) {
+  if (left != NULL) {
+    if (right != NULL) {
+      return NULL;
+    }
+    right = operand;
+  } else {
+    left = operand;
+  }
+  return operand;
+}
+
+#include <new>
+
+// SYNTHETIC: LEGOBATMAN 0x0069d3e0 std::bad_alloc::`scalar deleting destructor'
+
+void Unk_BadAllocUser_unk_0069d2f0() {
+  std::bad_alloc *p = new std::bad_alloc();
+  delete p;
 }

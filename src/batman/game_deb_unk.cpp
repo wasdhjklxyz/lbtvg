@@ -472,3 +472,18 @@ void edanimParticleCreate(NUVEC *position) {
 
 // FUNCTION: LEGOBATMAN 0x00560c30
 extern "C" void edanimStopPage(i32 page) { ((i32 *)0x9f7a10)[page] = 0; }
+
+// GLOBAL: LEGOBATMAN 0x00a28ab8
+extern i32 g_unk00a28ab8[8];
+// GLOBAL: LEGOBATMAN 0x00a0f8cc
+extern i32 g_unk00a0f8cc[8];
+// GLOBAL: LEGOBATMAN 0x009f7a10
+extern i32 g_unk009f7a10[8];
+
+// FUNCTION: LEGOBATMAN 0x00561500
+extern "C" void edanimStartPage(i32 page) {
+  if (g_unk00a28ab8[page] != 0 && g_unk00a0f8cc[page] != 0 &&
+      g_unk009f7a10[page] == 0) {
+    g_unk009f7a10[page] = 1;
+  }
+}

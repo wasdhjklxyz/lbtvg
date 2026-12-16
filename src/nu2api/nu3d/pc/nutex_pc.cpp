@@ -665,3 +665,17 @@ int NuQFntMapCompare(const void *a, const void *b) {
   }
   return left != right;
 }
+
+struct PcEffectTextureInfo {
+  u8 pad00[4];
+  u16 width;  // 0x4
+  u16 height; // 0x6
+};
+
+// FUNCTION: LEGOBATMAN 0x006e4920
+extern "C" void PCGraphicsEffectTextureDimensions(PcEffectTextureInfo *info,
+                                                  u16 shift, i32 *width,
+                                                  i32 *height) {
+  *width = (info->width >> shift) & ~1;
+  *height = (info->height >> shift) & ~1;
+}

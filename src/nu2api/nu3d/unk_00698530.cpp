@@ -16,10 +16,12 @@ void Unk_InlineUser_00698530(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 class ShaderCompilerBufferAllocator {
 public:
+  ShaderCompilerBufferAllocator(i32 size, bool owns);
   ~ShaderCompilerBufferAllocator();
 
-  void *buffer; // 0x0
-  u8 pad4[8];
+  void *buffer;   // 0x0
+  i32 length;     // 0x4
+  i32 capacity;   // 0x8
   u8 owns_buffer; // 0xc
 };
 
@@ -29,4 +31,13 @@ ShaderCompilerBufferAllocator::~ShaderCompilerBufferAllocator() {
     free(buffer);
     buffer = NULL;
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x00699c90
+ShaderCompilerBufferAllocator::ShaderCompilerBufferAllocator(i32 size,
+                                                             bool owns) {
+  buffer = malloc(size);
+  capacity = size;
+  owns_buffer = owns;
+  length = 0;
 }

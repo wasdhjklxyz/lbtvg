@@ -431,3 +431,30 @@ void NuAnimInit(i32 max_joints, VARIPTR *buffer, VARIPTR end) {
   header->joint_count = 0;
   globalbuffer = header;
 }
+
+#include <stddef.h>
+
+// GLOBAL: LEGOBATMAN 0x029ee878
+extern i32 g_unk029ee878;
+
+// FUNCTION: LEGOBATMAN 0x00728430
+i32 NuTexRegisterDimensions(NUNATIVETEX *tex) {
+  for (i32 i = 0; i < g_unk029ee878; i++) {
+    if (g_unk029f1884[i] == NULL) {
+      g_unk029f1884[i] = tex;
+      return i + 1;
+    }
+  }
+  return 0;
+}
+
+// GLOBAL: LEGOBATMAN 0x029f4644
+extern struct nulst_s *g_unk029f4644;
+
+struct nulst_s *NuLstCreateBuff(int count, int size, VARIPTR *buffer,
+                                VARIPTR end, int alignment);
+
+// FUNCTION: LEGOBATMAN 0x00727f50
+void NuMtlInitOverride(int count, VARIPTR *buffer, VARIPTR *end) {
+  g_unk029f4644 = NuLstCreateBuff(count, 0xc, buffer, *end, 0x10);
+}
