@@ -26,6 +26,25 @@ extern i32 g_nuWindCount;
 // GLOBAL: LEGOBATMAN 0x00ad3990
 extern u8 *g_nuWindBuf;
 
+// GLOBAL: LEGOBATMAN 0x00ad397c
+extern i32 g_nuWindState0;
+// GLOBAL: LEGOBATMAN 0x00ad3980
+extern i32 g_nuWindState1;
+// GLOBAL: LEGOBATMAN 0x00ad3984
+extern i32 g_nuWindState2;
+
+// FUNCTION: LEGOBATMAN 0x0067c140
+void NuWindInit(void) {
+  i32 n = g_nuWindCount;
+  i32 i;
+  g_nuWindState2 = 0;
+  g_nuWindState1 = 0;
+  g_nuWindState0 = 0;
+  for (i = 0; i < n; i++) {
+    *(u16 *)(g_nuWindBuf + i * 0x4c) = 0;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0067d2a0
 void NuWindSetup(u8 **mem, i32 unused, i32 arg, i32 count) {
   g_nuWindCount = count;
