@@ -1,5 +1,7 @@
 // batman/cnuconsole_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "../nu2api/nu2api_types.h"
+#include "../nu2api/nu3d/pc/pc_types.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include <d3d9.h>
@@ -14,38 +16,6 @@
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0052e510
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-class CNuConsole {
-public:
-  void SendError(char *fmt, ...);
-  void SendDebugText(char *fmt, ...);
-  void ExitNow(char *fmt, ...);
-  void SendWarning(char *fmt, ...);
-  void SendD3DWarning(long hr, char *fmt, ...);
-  void ResetFontUnk0052e580();
-  void Unk0052e8e0();
-  void Initialize();
-  void CloseOutputUnk0052e540();
-  void CloseOutputUnk0052fcf0();
-
-  u8 active;        // 0x000
-  u8 debug_enabled; // 0x001
-  u8 pad_002[0x10 - 2];
-  i32 i10;         // 0x010
-  i32 i14;         // 0x014
-  i32 i18;         // 0x018
-  i32 font_size;   // 0x01c
-  char font[0x80]; // 0x020
-  u32 colours[5];  // 0x0a0
-  i32 *pb4;        // 0x0b4
-  f32 fb8;         // 0x0b8
-  f32 fbc;         // 0x0bc
-  f32 fc0;         // 0x0c0
-  f32 fc4;         // 0x0c4
-  u8 pad_0c8[0x500 - 0xc8];
-  void *output;      // 0x500
-  u8 output_enabled; // 0x504
-};
 
 // GLOBAL: LEGOBATMAN 0x00ad31c4
 extern HWND g_hwnd_0ad31c4;
@@ -349,12 +319,6 @@ i32 GetUnk009d08d0() { return g_unk009d08d0; }
 // FUNCTION: LEGOBATMAN 0x0052fee0
 bool FUN_0052fee0() { return g_unk009d08d8 == 0; }
 
-class CD3DCoreGrab {
-public:
-  void FUN_0052afb0();
-  void FUN_0052b750(const void *vp);
-  void FUN_0052af60();
-};
 extern CD3DCoreGrab g_d3dCoreGrab;
 extern PC_DEVICE_STATE_CACHE g_unk009d6978_cache;
 

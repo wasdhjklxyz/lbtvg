@@ -4,6 +4,7 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gameapi_types.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0062ddd0
@@ -84,7 +85,6 @@ typedef struct GCDATA_s {
   u8 pad22c[0x240 - 0x22c];
 } GCDATA;
 
-extern i32 CHARCOUNT;
 extern GCDATA *GCDataList;
 i32 NuFParGetWord(NUFPAR *parser);
 i32 NuStrICmp(const char *a, const char *b);
@@ -248,7 +248,6 @@ struct SMShortView_s {
   char pad2[0x9c - 2];
 };
 
-extern i32 g_unk0096052c;
 struct SMObj0062f070 {
   char pad0[0x42];
   u16 w42;
@@ -366,8 +365,6 @@ f32 FUN_0062f170(i32 idx) {
 // GLOBAL: LEGOBATMAN 0x00960528
 extern i32 g_unk00960528;
 
-extern i32 g_unk0096052c;
-
 // FUNCTION: LEGOBATMAN 0x0062f230
 f32 FUN_0062f230(char *obj) {
   if (obj != 0 && (u8)obj[0x9de] != 0xff) {
@@ -478,7 +475,6 @@ void FUN_0062f420(i32 idx, char *obj, f32 *out) {
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 extern u32 g_unk009623b4;
-extern u32 g_unk00aca1f0;
 f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 i32 NewRayCastScaleYMask(nuvec_s *, nuvec_s *, f32, f32, i32, u32);
 

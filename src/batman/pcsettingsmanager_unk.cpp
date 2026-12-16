@@ -3,6 +3,7 @@
 
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "batman_types.h"
 
 struct PadAutoCfgDevice {
   char pad0[0x4e34];
@@ -161,15 +162,6 @@ struct PCSettingsManager {
 
 // GLOBAL: LEGOBATMAN 0x0094bc40
 extern PCSettingsManager g_PCSettings;
-
-class InputRemapClass {
-public:
-  i32 MakeCtrlStringEx(int pad, int ctrl, char *out, int a4, int a5, int a6,
-                       int a7, char *brackets);
-  void FUN_00522d00();
-  i32 FUN_00523c30(i32 port, u8 *lx, u8 *ly, u8 *rx, u8 *ry, u8 *l1, u8 *l2,
-                   u8 *r1, u8 *r2, u32 *buttons, u8 *unknown, i32 *flags);
-};
 
 // GLOBAL: LEGOBATMAN 0x009cfaf4
 extern InputRemapClass *g_inputRemap;

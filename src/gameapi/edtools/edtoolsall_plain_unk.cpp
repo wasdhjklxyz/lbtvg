@@ -2,6 +2,7 @@
 // terrain.c: the edbits registration setters.
 
 #include "../../nu2api/nucore/common.h"
+#include "../gameapi_types.h"
 
 struct nugscn_s;
 
@@ -156,15 +157,8 @@ struct PC_EDGRACLUMP { // size 0x50
   u8 pad8[0x50 - 8];
 };
 
-extern i32 EdgraMaxClumps;           // 0x00a2951c
 extern i32 EdgraMaxIndividualClumps; // 0x00a29520
 extern PC_EDGRACLUMP *GrassClumps;   // 0x00a29528
-extern i32 *IndGrassClumpsUsed;      // 0x00a29530
-extern i32 edgra_ind_clumps_used;    // 0x00a29534
-extern i32 edgra_clumps_used;        // 0x00a2953c
-extern i32 edgra_page_used[8];       // 0x009e8198
-extern void *edgra_page_scene[8];    // 0x00a28a90
-extern i32 edgra_page_on[8];         // 0x009e8984
 
 void NuWindSetup(u8 **mem, i32 unused, i32 arg, i32 count);
 void NuFadeObjSetup(VARIPTR *buffer, VARIPTR *buffer_end, i32 max_data,
@@ -217,10 +211,6 @@ struct Unk00562be0Entry {
 };
 extern Unk00562be0Entry g_unk009eaf08[512];
 extern i32 edpp_page_used[8];
-extern i32 g_unk00a0fa1c[8];
-extern i32 g_unk009e8954[8];
-extern i32 g_unk00a29550;
-extern i32 g_unk009e89a8;
 
 // FUNCTION: LEGOBATMAN 0x00562be0
 void FUN_00562be0(void) {

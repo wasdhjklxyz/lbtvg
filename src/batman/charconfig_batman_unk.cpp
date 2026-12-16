@@ -2,6 +2,7 @@
 // keyword parsers (keyword table 0x00936288); between pcbatman.cpp and
 // pcapi.cpp by link order, file name unproven.
 
+#include "../gameapi/gameapi_types.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -68,7 +69,6 @@ extern i32 g_unk00936e38;
 extern i32 g_unk00936e34;
 // GLOBAL: LEGOBATMAN 0x009c5a04
 extern i32 g_unk009c5a04;
-extern i32 g_unk009c5a00;
 
 // Name from the Mac order (after CC_security_access); same shape there.
 // FUNCTION: LEGOBATMAN 0x0041d190

@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gameapi_types.h"
 
 // FUNCTION: LEGOBATMAN 0x0065d8a0
 static f32 NuFabs(f32 f);
@@ -301,7 +302,6 @@ void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 
 extern NUVEC v000;
-extern f32 default_path_heighttol;
 extern "C" f32 NuFsqrt(f32 f);
 void GameAntinode_FindGridPosition(void *world, NUVEC *pos, f32 w, f32 h,
                                    u8 *min_x, u8 *min_z, u8 *max_x, u8 *max_z);

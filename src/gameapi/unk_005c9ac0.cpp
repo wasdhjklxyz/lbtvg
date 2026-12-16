@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gameapi_types.h"
 #include "gizmo_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x005c9ac0
@@ -43,12 +44,6 @@ typedef struct SHARD_s {
   GameObject_s *collector; // 0x44
   nuvec_s velocity;        // 0x48
 } SHARD;
-
-typedef struct SHARDSYS_s {
-  i16 *list; // 0x00, -1 terminated
-  u8 pad4[4];
-  i32 count; // 0x08
-} SHARDSYS;
 
 typedef struct SHARDPROGRESS_s {
   u32 collected[4]; // 0x00

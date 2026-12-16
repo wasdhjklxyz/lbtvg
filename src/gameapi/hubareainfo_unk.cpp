@@ -4,6 +4,7 @@
 
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "gameapi_types.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -307,11 +308,6 @@ void Hub_ActivateDoorMenu(WORLDINFO_s *world, DOOR_s *door,
   NewMenuBatte(menu, -1, -1);
 }
 
-struct TERRSURFACE_s {
-  f32 f0;
-  u32 flags; // 0x04
-  u32 pad8[5];
-};
 extern TERRSURFACE_s TerSurface[32];
 i32 Unk005cfd10(GameObject_s *obj);
 // GLOBAL: LEGOBATMAN 0x0096057c

@@ -6,17 +6,15 @@
 #include <stddef.h>
 #include <windows.h>
 
+#include "../../nu2api/nu2api_types.h"
+#include "../../nu2api/nu3d/nu3d_types.h"
 #include "../../nu2api/numath/nuinline_unk.h"
 #include "../../nu2api/numath/numtx_inline_unk.h"
 #include "../../nu2api/numath/nutrig_unk.h"
+#include "../batman_types.h"
 #include <d3d9.h>
 
 extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
-extern void *g_unk009d58fc;
-extern int g_unk009d5900;
-struct CD3DCoreGrabView {
-  int Unk0052bbf0(int width, int height, void **bitmap);
-};
 extern CD3DCoreGrabView g_d3dCoreGrab;
 
 // FUNCTION: LEGOBATMAN 0x00529d40
@@ -52,11 +50,6 @@ static void NuVec4Copy(f32 *dst, f32 *src);
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // FUNCTION: LEGOBATMAN 0x00529ee0
 static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
-
-class CNuConsole {
-public:
-  void ExitNow(char *fmt, ...);
-};
 
 class CD3DCore {
 public:

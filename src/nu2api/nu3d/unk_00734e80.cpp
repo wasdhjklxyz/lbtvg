@@ -1,7 +1,9 @@
 // nu2api/nu3d, file unknown: NuMotionFilterGen::initResources (RTTI vtable
 // 0x89842c slot 1; Mac binds four shader parameters by name).
 
+#include "../nu2api_types.h"
 #include "../nucore/common.h"
+#include "nu3d_types.h"
 #include <stdarg.h>
 #include <stdio.h>
 
@@ -9,19 +11,8 @@ struct NuFramebuffer;
 struct NuProxyAttachment;
 
 // 12-byte port entry; only the reference count is evidenced.
-struct NuDataPortEntry {
-  u32 u00;
-  u32 u04;
-  i32 refs; // 0x08
-};
 
 // Entries first.
-class NuDataPortManager {
-public:
-  i32 registerPort(char const *name, void *data);
-
-  NuDataPortEntry ports[1];
-};
 
 // Mac NuDataPort<T>: {index, manager}; the Mac assert in unregister is
 // compiled out here.
@@ -406,15 +397,6 @@ typedef struct vufnt_s VUFNT;
 
 void NuQFntPrintCharW(VUFNT *font, u16 *text, u32 flags);
 
-extern u32 NuQFntMode;
-
-extern VUFNT *system_qfont;
-
-extern OcclusionManager g_OcclusionManager;
-
-extern NUMTX vmtx;
-extern NUMTX g_unk009a6fd0;
-
 // FUNCTION: LEGOBATMAN 0x00735020
 bool OcclusionManager::IsOccludedSphere(const NUVEC *center, f32 radius) {
   if (!initialized || !enabled) {
@@ -600,16 +582,6 @@ typedef void (*ANI3_ROOT_CALLBACK)(NUMTX *, void *, NUVEC *, NUVEC *, NUVEC *,
                                    f32);
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NUHGOBJ_JOINT_OVERRIDE { // size 0x34
-  NUVEC rotation;                       // 0x00
-  NUVEC translation;                    // 0x0c
-  NUVEC scale;                          // 0x18
-  i16 rotation_max[3];                  // 0x24
-  i16 rotation_min[3];                  // 0x2a
-  u8 joint_index;                       // 0x30
-  u8 flags;                             // 0x31
-  u8 unknown_32[2];                     // 0x32
-} NUHGOBJ_JOINT_OVERRIDE;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 typedef struct NUHGOBJ_RENDER_PART { // size 0x14
@@ -621,39 +593,12 @@ typedef struct NUHGOBJ_RENDER_PART { // size 0x14
 } NUHGOBJ_RENDER_PART;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NUHGOBJ_POI { // size 0x50
-  NUMTX matrix;              // 0x00
-  u8 unknown_40[4];          // 0x40
-  u8 joint_index;            // 0x44
-  u8 unknown_45[11];         // 0x45
-} NUHGOBJ_POI;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NUHGOBJ_EVAL_JOINT { // size 0x60
-  NUMTX bind_matrix;                // 0x00
-  NUVEC pivot;                      // 0x40
-  u8 unknown_4c_4f[4];              // 0x4c
-  u8 parent_index;                  // 0x50
-  u8 flags;                         // 0x51
-  u8 unknown_52_5f[14];             // 0x52
-} NUHGOBJ_EVAL_JOINT;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NUHGOBJ_TEXTURE_ANIM { // size 0x20
-  char *name;                         // 0x00
-  u32 unknown_04;                     // 0x04
-  i16 *frames;                        // 0x08
-  i16 frame_count;                    // 0x0c
-  i16 unknown_0e;                     // 0x0e
-  struct numtl_s *material;           // 0x10
-  u8 unknown_14[12];                  // 0x14
-} NUHGOBJ_TEXTURE_ANIM;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct ANI3_SCALEMIN { // size 0x8
-  f32 scale;                   // 0x0
-  f32 minimum;                 // 0x4
-} ANI3_SCALEMIN;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 typedef struct ANI3_HEADER { // size 0x3c
@@ -717,8 +662,6 @@ void NuHGobjEvalAnim2Root(NUHGOBJ_EVAL *, ANI3_HEADER *, f32, i32,
                           ANI3_ROOT_CALLBACK, void *);
 
 extern i32 g_unk029f3f38;
-extern i32 g_unk029f3f40;
-extern i32 g_unk029edb20[16];
 
 // FUNCTION: LEGOBATMAN 0x007379f0
 void NuQFntPrintVU(VUFNT *font, const char *fmt, va_list args) {
@@ -875,7 +818,6 @@ struct Unk7380a0Obj {
 };
 extern i32 g_unk009a6eb8;
 extern i32 g_unk009a7210;
-extern i32 g_unk009a7214;
 extern void *g_unk029f3fac;
 extern i32 g_unk029f3fb8;
 extern i32 g_unk029f3d90;

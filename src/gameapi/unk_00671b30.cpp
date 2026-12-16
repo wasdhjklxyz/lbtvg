@@ -4,6 +4,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gameapi_types.h"
 
 // STUB: LEGOBATMAN 0x00671d10
 static void MtxCopy_00671d10(f32 *dst, f32 *src) {
@@ -405,7 +406,6 @@ void *AddGameMessage(char *text, nuvec_s *position, float scale,
                      unsigned char red, unsigned char green, unsigned char blue,
                      u32 flags, float duration);
 extern char *g_unk00936e6c;
-extern char *g_unk00936e70;
 
 // STUB: LEGOBATMAN 0x00672980
 void __stdcall FUN_00672980(Unk672870Vec *pos, f32 value, i32 count) {
@@ -560,9 +560,7 @@ struct Cls00672ed0 {
 };
 Ent00672ed0 *FUN_0060ff90(i32 x, i32 y);
 extern Cd00672ed0 *CDataList;
-extern i32 g_unk009631b8;
 
-extern i32 g_unk009c5a00;
 i16 FUN_005ee0f0(char *name);
 void *PlayerItemType_FindFromIx(i32 ix);
 
@@ -706,7 +704,6 @@ i32 Cls00672ed0::Fn(i32 x) {
 
 #include <stdlib.h>
 extern f32 g_unk009686c0;
-extern f32 g_unk00a95ff0;
 extern f32 g_unk00ad2a20[];
 extern f32 g_unk0086ede8[];
 struct Vec00674140 {

@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gameapi_types.h"
 
 // FUNCTION: LEGOBATMAN 0x00636e70
 static f32 NuSinApprox(i32 angle);
@@ -19,7 +20,6 @@ void Unk_InlineUser_00636e70(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-extern i16 g_unk009618d0;
 extern i16 g_unk00961a64;
 extern i16 g_unk00961a68;
 
@@ -72,7 +72,6 @@ struct Unk636f40World {
 };
 extern i32 g_unk00acde90;
 extern Unk006370f0Ent g_unk00acda50[];
-extern f32 g_unk00a96060;
 Unk636f40World *WorldInfo_CurrentlyActive(void);
 void *FUN_006663a0(void *o, void *src, f32 r);
 

@@ -5,6 +5,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numusic/numusic_unk.h"
+#include "gameapi_types.h"
 #include <string.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -1386,16 +1387,12 @@ i32 GamePad_InputAllowed(i32 player, i32 check_active) {
   return 0;
 }
 
-extern i32 Paused;
 extern i32 g_unk00963088;
 extern i32 g_unk00963094;
-extern i32 NewMode;
 extern i32 g_unk00aca89c;
 extern f32 g_unk00a97d70;
 extern i32 (*g_unk00a97bb4)(void *);
 extern i32 MiniCutCam;
-extern i32 CUTSTOPGAME;
-extern i32 g_unk00acb788;
 
 struct PlrA {
   char pad0[0x7c];
@@ -1476,9 +1473,7 @@ i32 Unk_00522300(u32 mask, u8 flags, i32 *out1, i32 *out2, i32 check);
 void Unk_0051fd20(void);
 i32 NuKeyboard_db(i32 key);
 extern i32 g_unk00ab0950;
-extern i32 g_unk0095f750;
 extern i32 g_unk00a9638c;
-extern i32 g_unk00a96390;
 extern i32 g_unk00a963ec;
 extern i32 g_unk00a963f0;
 extern i32 g_unk00a97ba8;

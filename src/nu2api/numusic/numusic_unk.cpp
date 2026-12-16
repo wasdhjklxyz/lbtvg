@@ -3,9 +3,11 @@
 // order, file name unproven.
 
 #include "numusic_unk.h"
+#include "../nu2api_types.h"
 #include "../nucore/common.h"
 #include "../nucore/nustring.h"
 #include "../numath/nuinline_unk.h"
+#include "numusic_types.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -736,7 +738,6 @@ void NuMusic::SetClassVolume(u32 class_mask, f32 volume) {
 }
 
 typedef struct vufnt_s VUFNT;
-extern VUFNT *system_qfont;
 extern "C" void NuSound3GetStreamInfo(i32 stream_index, void *info);
 void NuQFntPushPrintMode(u32 mode);
 void NuQFntPushCoordinateSystem(i32 mode);
@@ -839,17 +840,9 @@ extern "C" f32 numusicGetDuckVolume() {
 }
 
 // TCS layout, from saga-pc legoapi/render/core/gameliball.h
-typedef struct sfx_file_info_s { // size 0x1c
-  const char *filename;          // 0x00
-  i32 pitch;                     // 0x04
-  i32 static_sample;             // 0x08
-  i32 index;                     // 0x0c
-  u32 unknown_10[3];             // 0x10
-} SFX_FILE_INFO;
 
 i32 NuSound3InitV(VARIPTR *, VARIPTR, i32, i32, ...);
 
-extern int g_nuSoundInitialised;
 extern "C" int _NuSoundInitPS(int *params);
 extern float g_nuSoundListenerPos[3];
 extern float g_nuSoundUnk009e7be4[12];
@@ -938,7 +931,6 @@ extern "C" i32 NuSound3InitDefault(SFX_FILE_INFO *samples) {
 f32 NuExp10(f32 x);
 
 #include <stdarg.h>
-extern int g_nuSoundInitialised;
 struct UnkNuSoundRequest;
 void NuSoundUnk00535780(UnkNuSoundRequest *req);
 

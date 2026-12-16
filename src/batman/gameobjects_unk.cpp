@@ -1,5 +1,6 @@
 // batman/gameobjects_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "../gameapi/gameapi_types.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -461,7 +462,6 @@ struct Obj_004a3fc0 {
 };
 
 extern struct GameObject_s *g_unk00ab3960[8];
-extern f32 g_unk00851400;
 extern "C" i32 FUN_00401c12(char *a, char *b, i32 c, i32 d, i32 e);
 void SetPlayerControl(struct GameObject_s *object, i32 on);
 

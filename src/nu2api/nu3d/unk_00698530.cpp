@@ -3,6 +3,7 @@
 
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
+#include "nu3d_types.h"
 
 // FUNCTION: LEGOBATMAN 0x00698530
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -58,12 +59,6 @@ struct ShaderMacroDefinition {
 
 int NuAToI(const char *s);
 
-struct ShaderCompilerDictionary {
-  bool EvaluateCondition(ShaderConditionNode *node, i32 *result);
-  ShaderMacroDefinition *FindDefinition(const char *name);
-  bool IsNumericToken(const char *s);
-};
-
 struct VirtualStackAllocator;
 struct NuPadUnk006d7400 {
   char pad[0x10];
@@ -74,7 +69,6 @@ extern "C" void ShaderLexicalClassesInit(void);
 extern const char g_str0086fb90[];
 extern const char g_str0086fb08[];
 extern const char g_str0086fb88[];
-extern const char g_str00851479[];
 
 struct PreInterpretorEntry {
   u8 flag;
@@ -275,9 +269,6 @@ public:
   Unk699740Var *vars[0x104];
   i32 count;
 };
-extern const char g_str0086fb18[];
-extern const char g_str0086fb14[];
-extern const char g_str00859b14[];
 extern const char g_str0086fbc8[];
 extern const char *g_unk0099ac20[];
 extern const char g_str0085cd2c[];

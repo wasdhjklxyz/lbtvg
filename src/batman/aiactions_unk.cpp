@@ -1,11 +1,14 @@
 // batman/, file unknown: AI script Action_* handlers
 // (0x004556b0..0x004717b0).
 
+#include "../gameapi/ai/ai_types.h"
 #include "../gameapi/ai/aisys_unk.h"
+#include "../gameapi/gameapi_types.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../nu2api/nucore/nulist.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numusic/numusic_unk.h"
+#include "batman_types.h"
 #include "worldinfo_unk.h"
 #include <string.h>
 
@@ -42,16 +45,6 @@ f32 NuVecMagSqr(nuvec_s *v);
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 // 0xa8-byte creature origins at AISYS_s +0x224 (GameObject_s::b3c8 indexes).
-struct AICREATURE_s {
-  u8 pad0[0x20];
-  nuvec_s pos; // 0x20
-  u16 y_rot;   // 0x2c
-  u8 pad2e[0x30 - 0x2e];
-  AIPATHINFO path_info; // 0x30
-  u8 pad4c[0x50 - 0x4c];
-  i16 type; // 0x50, apicharsys character index
-  u8 pad52[0xa8 - 0x52];
-};
 
 struct Unk_GameObject4 {
   u8 pad0[0x120];
@@ -858,11 +851,6 @@ i32 Action_SetOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-typedef struct CHARCONTEXTINFO_s {
-  u8 pad0[8];
-  unsigned __int64 flags; // 0x08
-} CHARCONTEXTINFO;
-
 // GLOBAL: LEGOBATMAN 0x0094176c
 extern CHARCONTEXTINFO *CInfo;
 // GLOBAL: LEGOBATMAN 0x009c5fec
@@ -1035,9 +1023,6 @@ extern f32 engagefiretime;
 extern f32 idealgoalrange;
 // GLOBAL: LEGOBATMAN 0x009c5a08
 extern i32 LSW1;
-extern i32 g_unk009c5a04;
-extern i32 g_unk009c5a00;
-extern i32 g_unk00962144;
 extern u32 g_unk0095f730;
 i32 PartyMemberInWay(GameObject_s *object, GameObject_s *opponent);
 unsigned __int64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *obj);
@@ -2485,15 +2470,6 @@ AIAREA_s *AISysFindArea(AISYS_s *sys, char *name);
 
 // 0x40-byte trigger areas; the owner (AISYS_s) holds the array at +0x244.
 struct AIAreaOwner_s;
-struct AIAREA_s {
-  u8 pad0[0x38];
-  struct AIAreaOwner_s *owner; // 0x38
-  u8 pad3c[0x40 - 0x3c];
-};
-struct AIAreaOwner_s {
-  u8 pad0[0x244];
-  AIAREA_s *areas; // 0x244
-};
 
 i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
 void KillParts(GameObject_s *obj, i32 a, i32 b, i32 terrain, f32 c, i32 d,
@@ -2858,14 +2834,6 @@ i32 Action_SetForceBack(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 
 struct AILOCATOR_s {
   u8 pad0[0x44];
-};
-
-struct AILOCATORSET_s {
-  u8 pad0[0x10];
-  i8 locator_count; // 0x10
-  u8 pad11[3];
-  u8 *locator_entries; // 0x14
-  u8 *assigned;        // 0x18
 };
 
 struct AISysPathSys_s {
@@ -5847,17 +5815,10 @@ struct GAMESAVE_s;
 struct SUPERCOUNTER;
 struct SUPERCOUNTERSAVE;
 
-struct GIZMOPICKUPTYPE_s {
-  u8 pad0[0x12];
-  u16 score; // 0x12
-  u8 pad14[0x3c - 0x14];
-};
-
 struct GIZMOPICKUPSYS_s {
   GIZMOPICKUPTYPE_s *types; // 0x00
 };
 
-extern GIZMOPICKUPSYS_s *GizmoPickupSys;
 extern GAMESAVE_s *g_unk009c59cc;
 // GLOBAL: LEGOBATMAN 0x00ab096c
 extern SUPERCOUNTER *g_unk00ab096c;
@@ -6600,7 +6561,6 @@ void SpecialMove_Start(GameObject_s *obj, GameObject_s *opponent, i32 move,
 extern f32 g_unk0093b110;
 // GLOBAL: LEGOBATMAN 0x0093b114
 extern f32 g_unk0093b114;
-extern i32 g_unk0096052c;
 
 f32 NuRandFloat(void);
 
@@ -7185,13 +7145,6 @@ i32 Action_GizmoSetVisibility(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 struct PLAYERITEMTYPE_s {
   u8 pad0[0x40];
   f32 f40; // 0x40
-};
-
-struct PLAYERITEM_s {
-  NULISTLNK link;         // 0x00
-  PLAYERITEMTYPE_s *type; // 0x08
-  u8 padc[0x25 - 0xc];
-  u8 flags25; // 0x25
 };
 
 i32 PlayerItemType_FindIXFromName(char *name);
@@ -7781,17 +7734,6 @@ i32 Action_SetCapability(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   }
   return 1;
 }
-
-struct APIDEBRISENTRY_s {
-  i32 effect;      // 0x00
-  char name[0x10]; // 0x04
-};
-
-struct APIDEBRISSYS_s {
-  i32 named_count;           // 0x00
-  i32 capacity;              // 0x04
-  APIDEBRISENTRY_s *entries; // 0x08
-};
 
 // GLOBAL: LEGOBATMAN 0x00ab057c
 extern APIDEBRISSYS_s *perm_debrissys;

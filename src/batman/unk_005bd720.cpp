@@ -2,9 +2,11 @@
 // legoapi/menus/screens/gamestructure.cpp (Mac: PauseGame .. Game_Configure).
 
 #include "../gameapi/area_unk.h"
+#include "../gameapi/gameapi_types.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/numusic_unk.h"
+#include "batman_types.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
 #include <string.h>
@@ -131,10 +133,6 @@ void NetworkSyncPause() {
   if (PauseGame_ExtraCodeFn != NULL)
     PauseGame_ExtraCodeFn();
 }
-
-struct GAMEMENU_s {
-  u8 pad0[0xe0];
-};
 
 // GLOBAL: LEGOBATMAN 0x00ad69d0
 extern GAMEMENU_s GameMenu[10];
@@ -289,13 +287,6 @@ i32 Game_Exit(i32 last_area) {
   return 0;
 }
 
-typedef struct AREASAVE_s {
-  u8 done[2]; // indexed by FreePlay (TrueHeroBarActive)
-  u8 pad2;
-  u8 area_complete; // 0x03
-  u8 pad4[0xc - 4];
-} AREASAVE_s;
-
 // GLOBAL: LEGOBATMAN 0x00ab0950
 extern i32 GAMEDEMO;
 // GLOBAL: LEGOBATMAN 0x00aca594
@@ -318,12 +309,6 @@ LEVELDATA_s *CanSaveAndExit(WORLDINFO_s *world) {
     return Area_FindStatusLevel(world->area, NULL);
   return NULL;
 }
-
-typedef struct STATUSCOLLECT_s {
-  u16 completion_points; // 0x00
-  u8 gold_bricks;        // 0x02
-  u8 flags;              // 0x03, 1: 100%, 2: all gold bricks
-} STATUSCOLLECT_s;
 
 // GLOBAL: LEGOBATMAN 0x00ab08ac
 extern STATUSCOLLECT_s *Game_CompletionSave;

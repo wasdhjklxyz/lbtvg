@@ -4,6 +4,7 @@
 // (nuonline_pc), NuSet*MsgHandler, NuErrorProlog, NuSevereWarningProlog,
 // NuWarningProlog, NuDebugMsgProlog, NuDebugMsgPrologTTY.
 
+#include "../nu2api_types.h"
 #include "../numath/nuinline_unk.h"
 #include "common.h"
 #include <stdarg.h>
@@ -12,13 +13,6 @@
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x006e25f0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-class CNuConsole {
-public:
-  void SendError(char *fmt, ...);
-  void SendDebugText(char *fmt, ...);
-  void SendWarning(char *fmt, ...);
-};
 
 extern CNuConsole g_nuConsole;
 

@@ -4,6 +4,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "area_unk.h"
+#include "gameapi_types.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -393,12 +394,6 @@ void SetMoveAndAnimateFunctions(u32 model_flag_mask, u32 model_flag_value,
     }
   }
 }
-
-struct APICHARACTERMODELLIST_s {
-  i16 model_id; // 0x00, -1 ends the list
-  u8 load;      // 0x02, 2 = always
-  u8 pad03;
-};
 
 // GLOBAL: LEGOBATMAN 0x00aca554
 extern AREADATA *ADataList;

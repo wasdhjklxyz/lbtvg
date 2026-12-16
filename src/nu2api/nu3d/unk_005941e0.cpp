@@ -1,6 +1,7 @@
 // nu2api/nu3d, file unknown: NuFmvStreamPCBink (RTTI vtable 0x86873c; Mac
 // NuFmvStreamPCBink::*). Bink is called through function pointers.
 
+#include "../nu2api_types.h"
 #include "../nucore/common.h"
 #include "../numath/nuinline_unk.h"
 #include <d3d9.h>
@@ -114,10 +115,6 @@ extern void *g_nutex_029dcbec;
 // GLOBAL: LEGOBATMAN 0x029dcbf0
 extern void *g_nutex_029dcbf0;
 
-class CNuConsole {
-public:
-  void SendD3DWarning(long hr, char *fmt, ...);
-};
 // GLOBAL: LEGOBATMAN 0x009d0380
 extern CNuConsole g_nuConsole;
 

@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gameapi_types.h"
 
 // FUNCTION: LEGOBATMAN 0x0065c4a0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -122,12 +123,10 @@ extern "C" f32 *AnimPlaying(void *packet, i32 animation, i32 target,
                             i32 source);
 extern f32 FRAMETIME;
 extern i16 ClimbDefault;
-extern i16 g_unk009618d0;
 extern i16 g_unk00961a94;
 extern i16 g_unk00961a98;
 extern i16 g_unk00961aa0;
 extern i16 (*g_unk00ad1dc4)(void *);
-extern f32 g_unk00851124;
 extern f32 g_unk00851af4;
 struct Obj65c720Tab {
   char pad0[0xc];

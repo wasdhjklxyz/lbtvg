@@ -3,6 +3,7 @@
 
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
+#include "nu3d_types.h"
 
 // FUNCTION: LEGOBATMAN 0x00696180
 static f32 NuSinApprox(i32 angle);
@@ -293,10 +294,6 @@ struct ShaderConditionNode {
   const char *text;           // 0x08
 };
 
-struct ShaderCompilerDictionary {
-  void AppendConditionText(ShaderConditionNode *node, char *buffer);
-};
-
 struct ShaderCompilerState {
   char pad0[0xa64];
   i32 type;
@@ -407,11 +404,6 @@ i32 UnkNameList::FUN_00697f40(const char *name) {
   return 0;
 }
 
-struct Unk_00699f20 {
-  char pad0[0x10];
-  void FUN_00699f20(const char *s);
-};
-
 struct Unk00697fb0Entry {
   const char *name;
   const char *value;
@@ -423,11 +415,6 @@ struct Unk00697fb0List {
   i32 count;
   void FUN_00697fb0(Unk_00699f20 *out);
 };
-
-extern const char g_str00851479[];
-extern const char g_str0086fb18[];
-extern const char g_str00859b14[];
-extern const char g_str0086fb14[];
 
 // STUB: LEGOBATMAN 0x00697fb0
 void Unk00697fb0List::FUN_00697fb0(Unk_00699f20 *out) {

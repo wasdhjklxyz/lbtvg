@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gameapi_types.h"
 
 // FUNCTION: LEGOBATMAN 0x005f7790
 static f32 NuSinApprox(i32 angle);
@@ -41,17 +42,8 @@ void InitPartTable(char **names) {
 }
 
 // TCS layout, from saga-pc legoapi/items/objects/objectsall.h
-typedef struct partdebrisentry_s { // size 0x14
-  i32 id;                          // 0x00
-  char name[16];                   // 0x04
-} PARTDEBRISENTRY;
 
 // TCS layout, from saga-pc legoapi/items/objects/objectsall.h
-typedef struct partdebrissys_s { // size 0xc
-  i32 named_count;               // 0x0
-  i32 capacity;                  // 0x4
-  PARTDEBRISENTRY *entries;      // 0x8
-} PARTDEBRISSYS;
 
 int NuStrICmp(const char *a, const char *b);
 

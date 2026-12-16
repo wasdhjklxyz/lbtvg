@@ -6,6 +6,8 @@
 #include "../../nu2api/numath/nuinline_unk.h"
 #include "../../nu2api/numath/numtx_inline_unk.h"
 #include "../../nu2api/numath/nutrig_unk.h"
+#include "../gameapi_types.h"
+#include "ai_types.h"
 #include "aisys_unk.h"
 #include <stddef.h>
 #include <string.h>
@@ -254,7 +256,6 @@ AISTATE *AIStateFind(char *name, AISCRIPT *script) {
   return NULL;
 }
 
-extern u8 (*g_unk00ad68ec)(char *name);
 static void *g_ad68f0;
 
 // FUNCTION: LEGOBATMAN 0x006a6130
@@ -395,16 +396,6 @@ struct AIPATHSYS_s {
 struct AILOCATOR_s {
   char name[0x10]; // 0x00
   u8 pad10[0x44 - 0x10];
-};
-
-struct AILOCATORSET_s {
-  char name[0x10]; // 0x00
-  u8 pad10[0x1c - 0x10];
-};
-
-struct AIAREA_s {
-  char name[0x10]; // 0x00
-  u8 pad10[0x40 - 0x10];
 };
 
 struct AISYS_s {
@@ -656,8 +647,6 @@ typedef struct AIANTINODE {    // size 0x58
     u32 excluded_character_types[2]; /* one bit per object id */
   }; // 0x50
 } AIANTINODE;
-
-extern f32 default_path_heighttol;
 
 extern AIANTINODE dynamic_antinodes[64];
 

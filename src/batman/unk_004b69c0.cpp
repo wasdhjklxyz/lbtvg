@@ -1,6 +1,7 @@
 // batman/unk_004b69c0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/gameapi_types.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -34,7 +35,6 @@ struct TIMER;
 struct MENU;
 extern u8 LevLock[];
 extern f32 LevTime[];
-extern i32 g_unk0099e384;
 struct GAMEMENU_e0 {
   char pad[0xe0];
 };
@@ -96,11 +96,9 @@ struct MS_SYS {
   u8 state;
 };
 extern MS_SYS *MissionSys;
-extern i32 MenuStopDraw;
 extern i32 menu_flash;
 extern f32 g_unk00a96020;
 extern f32 g_unk00a95fd0;
-extern f32 STATSPOSY;
 extern char **TTab;
 extern i16 g_unk009cd70c;
 f32 NuFmod(f32 a, f32 b);
@@ -156,9 +154,6 @@ void SetBonusWinner(i32 player);
 extern "C" void NewMenuBatte(i32 a, i32 b, i32 c);
 void ClearUnk5d31f0Slots(void);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
-extern i32 netclient;
-extern i32 BonusWinFlag;
-extern i32 BonusWinner;
 extern Unk4b7890Player *Player[];
 
 // FUNCTION: LEGOBATMAN 0x004b7890
@@ -193,7 +188,6 @@ struct Unk4b7950Obj {
   u8 b1fc;
 };
 i32 GetMenuID();
-extern f32 g_unk00851400;
 extern i32 HIGHGAMEOBJECT;
 extern char *Obj;
 extern "C" Unk4b7950Obj *FindGameObject(i32 id, u32 a, u32 b, u32 c, u32 d);

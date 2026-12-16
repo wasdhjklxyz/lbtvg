@@ -1,5 +1,6 @@
 // batman/, per-level files unknown: small level Init/Reset functions.
 
+#include "../nu2api/nu3d/nu3d_types.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
@@ -18,9 +19,6 @@ struct TRENCHRUN_s {
 // GLOBAL: LEGOBATMAN 0x009ceacc
 TRENCHRUN_s trenchrun;
 
-struct NuDynamicLight {
-  static void destroy(NuDynamicLight *light);
-};
 // GLOBAL: LEGOBATMAN 0x009cecf4
 extern NuDynamicLight *g_unk_009cecf4;
 

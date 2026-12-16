@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gameapi_types.h"
 
 // FUNCTION: LEGOBATMAN 0x00648950
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -189,7 +190,6 @@ struct EpLevelEntry {
   char pad19[0x20 - 0x19];
 };
 extern EpLevelEntry *EDataList;
-extern i32 EPISODECOUNT;
 
 // FUNCTION: LEGOBATMAN 0x00648d00
 i32 FindEpisodeOfLevel(i32 level, i32 *level_index_out) {

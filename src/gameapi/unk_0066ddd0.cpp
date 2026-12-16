@@ -1,6 +1,7 @@
 // gameapi/unk_0066ddd0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nu2api_types.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -83,8 +84,6 @@ typedef struct vufnt_s VUFNT;
 
 void NuQFntPrintEx(VUFNT *font, i32 x, i32 y, i32 alignment, const char *format,
                    ...);
-
-extern VUFNT *system_qfont;
 
 // from saga-pc legoapi/edbobs.cpp
 // FUNCTION: LEGOBATMAN 0x0066e250

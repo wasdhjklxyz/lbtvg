@@ -1,6 +1,7 @@
 #include "../../nu2api/numath/nuinline_unk.h"
 #include "../../nu2api/numath/numtx_inline_unk.h"
 #include "../../nu2api/numath/nutrig_unk.h"
+#include "cutscene_types.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x006c8ed0
@@ -2056,7 +2057,6 @@ struct Unk6cf0c0 {
   i32 fb0;
   i32 fb4;
 };
-extern u8 g_Unk00ad7555;
 
 // FUNCTION: LEGOBATMAN 0x006cf0c0
 void Unk_006cf0c0(Unk6cf0c0 *p) {

@@ -1,16 +1,8 @@
 // nu2api/nuvp_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "nu2api_types.h"
 #include "nucore/common.h"
 #include <stddef.h>
-
-typedef struct PC_VIEWPORT { // size 0x18
-  u32 x;                     // 0x00
-  u32 y;                     // 0x04
-  u32 width;                 // 0x08
-  u32 height;                // 0x0c
-  f32 min_z;                 // 0x10
-  f32 max_z;                 // 0x14
-} PC_VIEWPORT;
 
 typedef struct PC_SPECIAL_PROJECTION_ADJUST { // size 0x10
   f32 x_scale;                                // 0x0
@@ -34,33 +26,6 @@ typedef struct render_post_viewport_prefix_s {    // size 0x40
   f32 y_offset;                                   // 0x2c
   PC_SPECIAL_PROJECTION_ADJUST projection_adjust; // 0x30
 } RENDER_POST_VIEWPORT_PREFIX;
-
-typedef struct nuvpcurrent_s { // size 0x40
-
-  union { // size 0x18
-    PC_VIEWPORT viewport;
-
-    struct {      // size 0x18
-      i32 x;      // 0x00
-      i32 y;      // 0x04
-      i32 width;  // 0x08
-      i32 height; // 0x0c
-      f32 min_z;  // 0x10
-      f32 max_z;  // 0x14
-    };
-  }; // 0x00
-
-  f32 center_x;           // 0x18
-  f32 center_y;           // 0x1c
-  f32 clip_min_x;         // 0x20
-  f32 clip_min_y;         // 0x24
-  f32 clip_max_x;         // 0x28
-  f32 clip_max_y;         // 0x2c
-  f32 projection_scale_x; // 0x30
-  f32 projection_scale_y; // 0x34
-  f32 scissor_scale_x;    // 0x38
-  f32 scissor_scale_y;    // 0x3c
-} NUVPCURRENT;
 
 extern i32 vport_inval;
 

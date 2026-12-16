@@ -1,8 +1,10 @@
 // batman/unk_0048a7c0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/gameapi_types.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "batman_types.h"
 
 // FUNCTION: LEGOBATMAN 0x0048a7c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -27,8 +29,6 @@ void FUN_005d4480();
 extern char *WORLD;
 extern f32 AreaPickupScale;
 extern const f32 g_unk00960c94;
-extern f32 g_unk00a96078;
-extern char *g_unk00936e70;
 extern i8 g_unk009ce749;
 
 // STUB: LEGOBATMAN 0x0048af80

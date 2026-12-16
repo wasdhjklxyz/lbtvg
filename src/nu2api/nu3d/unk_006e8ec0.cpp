@@ -2,6 +2,7 @@
 // texture resources (RTTI vtable 0x898334, slots 3 and 4).
 
 #include "../nucore/common.h"
+#include "nu3d_types.h"
 
 struct nueffecttex_s;
 
@@ -90,15 +91,7 @@ struct PC_EFFECT_SURFACE {
   static void ReleaseResources();
   static void RestoreResources();
 };
-extern PC_EFFECT_SURFACE *PcSurfaceRegistry[256];
 
-struct CD3DCoreGrabView {
-  void FUN_0052b470(i32 a, f32 x, f32 y, f32 z, f32 w, i32 b);
-  void FUN_0052b200();
-  void FUN_0052b2a0();
-  void FUN_0052b2f0(char flag);
-  void FUN_0052b3f0(char flag);
-};
 extern CD3DCoreGrabView g_d3dCoreGrab;
 
 struct Unk6e4dd0Tex;
@@ -106,7 +99,6 @@ extern void PCGraphicsResizeEffectTexture(Unk6e4dd0Tex *texture, i32 width,
                                           i32 height, i32 levels);
 extern u32 g_unk009a18e8;
 extern u32 g_unk009a18ec;
-extern u32 g_unk009d091c;
 extern Unk6e4dd0Tex *g_unk029f3e5c;
 extern nueffecttex_s *g_unk029dcc0c;
 

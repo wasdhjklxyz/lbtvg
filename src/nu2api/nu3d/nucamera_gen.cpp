@@ -1,8 +1,10 @@
 // nu2api/nu3d/nucamera_gen.cpp: __FILE__ anchor at 0x007151e0
 // (NuCameraDestroy).
 
+#include "../nu2api_types.h"
 #include "../numath/numtx.h"
 #include "../numath/nuvec.h"
+#include "nu3d_types.h"
 
 typedef struct nucamera_s {
   NUMTX mtx;      // 0x00
@@ -160,11 +162,7 @@ typedef struct nuvisiboxtree_s { // size 0x1c
 
 i32 NuCameraClipTestExtents(NUVEC *, NUVEC *, NUMTX *, f32, i32);
 
-extern NUMTX NuMtxSetIdentityTemplate;
-
 f32 NuAtan2DAF(f32 dx, f32 dy);
-
-extern const f64 PCAtan2RadianScale;
 
 #include <stddef.h>
 
@@ -284,10 +282,6 @@ void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
 extern NUCAMERA global_camera;
 
-extern f32 zy;
-
-extern f32 zx;
-
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00716470
 extern "C" void NuCameraRayCast(NUVEC *point, f32 x, f32 y) {
@@ -300,8 +294,6 @@ extern "C" void NuCameraRayCast(NUVEC *point, f32 x, f32 y) {
 void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
 void NuMtxMul(numtx_s *m, numtx_s *m0, numtx_s *m1);
-
-extern NUMTX vmtx;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -345,7 +337,6 @@ void NuCameraTransformScreenClip(NUVEC *screen, NUVEC *world, i32 count,
   }
 }
 
-extern f32 g_unk029f3d6c;
 extern f32 g_unk029f3d70;
 extern NUMTX g_unk009a7150;
 void NuVec4MtxTransform(NUVEC4 *out, const NUVEC *v, const NUMTX *m);

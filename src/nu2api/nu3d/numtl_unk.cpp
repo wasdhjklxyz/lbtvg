@@ -2,6 +2,7 @@
 
 #include "../nucore/common.h"
 #include "../numath/nutrig_unk.h"
+#include "nu3d_types.h"
 #include <string.h>
 
 typedef struct numtl_s {
@@ -505,8 +506,6 @@ void fun_00601630(NUMTL *material, NUMTL *source) {
 // FUNCTION: LEGOBATMAN 0x006f01e0
 void Unk_006f01e0(void) {}
 
-extern i32 g_rndr_state_global_id;
-extern u16 DAT_00b102e2;
 extern i32 DAT_00b10514;
 extern i32 DAT_00b10518;
 extern f32 DAT_00b1051c;
@@ -644,12 +643,6 @@ void NuMtlUpdate(NUMTL *mtl) {
   NuMtlUpdatePS(mtl);
   mtl->version++;
 }
-
-struct NuDynamicLight {
-  unsigned int data[0x12f0 / 4];
-
-  static void destroy(NuDynamicLight *light);
-};
 
 // GLOBAL: LEGOBATMAN 0x029f8ef0
 extern NuDynamicLight g_dynamicLights[20];
@@ -1114,19 +1107,6 @@ typedef struct ANI3_JOINT { // size 0x30
 } ANI3_JOINT;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct ANI3_BUFFER { // size 0x10
-  i32 joint_count;           // 0x0
-  i16 max_joints;            // 0x4
-  u8 use_quaternions;        // 0x6
-  u8 pad_07;                 // 0x7
-
-  union { // size 0x4
-    ANI3_JOINT *joints;
-    f32 *animation_values;
-  }; // 0x8
-
-  u8 *joint_flags; // 0xc
-} ANI3_BUFFER;
 
 extern ANI3_BUFFER *globalbuffer;
 
@@ -1158,7 +1138,6 @@ struct Unk72b080 {
   void Init(u32 *mem, u32 end);
 };
 
-extern f32 g_unk008675bc;
 extern f32 g_unk00868414;
 
 // STUB: LEGOBATMAN 0x0072b080

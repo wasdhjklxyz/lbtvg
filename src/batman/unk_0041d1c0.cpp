@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/area_unk.h"
+#include "../gameapi/gameapi_types.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
@@ -566,7 +567,6 @@ extern struct {
   u32 flags;
   char pad[24];
 } ClimbTypes[];
-extern i32 BonusWinner;
 extern f32 g_unk00852224;
 extern f32 DAT_00851120;
 i32 FUN_006370f0(void *a, void *b);

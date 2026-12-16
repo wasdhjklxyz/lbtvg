@@ -4,6 +4,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "gameapi_types.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -480,7 +481,6 @@ f32 NuFmod(f32 a, f32 b);
 int FUN_0073c990(float v);
 void FUN_006c2fd0(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
                   i32 alignment, i32 red, i32 green, i32 blue, i32 alpha);
-extern f32 g_unk00a96028;
 extern char *g_unk00a95800;
 
 // STUB: LEGOBATMAN 0x005d4480
@@ -548,10 +548,6 @@ void Detonators_Reset() {
 }
 
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-
-struct CHEAT_s {
-  u32 pad0[4];
-};
 
 // GLOBAL: LEGOBATMAN 0x00936f10
 extern CHEAT_s g_unk00936f10[];
@@ -683,7 +679,6 @@ struct Unk5d5f70Obj {
 void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
 i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius,
                          f32 scale_y, i32 scan_flags, u32 terrain_mask);
-extern i32 IgnoreWallSplines;
 
 // STUB: LEGOBATMAN 0x005d5f70
 i32 Unk5d5f70Obj::FUN_005d5f70() {

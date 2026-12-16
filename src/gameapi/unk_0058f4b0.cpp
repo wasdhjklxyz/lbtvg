@@ -1,6 +1,7 @@
 // gameapi/unk_0058f4b0.cpp: placed by tools/new.py; file name unproven.
 
 #include "../nu2api/nucore/common.h"
+#include "gameapi_types.h"
 #include <stddef.h>
 
 struct RTL_LIGHT;
@@ -21,7 +22,6 @@ struct Unk58f350ChainOwner {
 };
 extern Unk58f350ChainOwner *g_unk02a125cc;
 extern signed char g_unk02a125bf;
-extern f32 g_unk0095e22c;
 extern f32 g_unk0095e228;
 extern f32 g_unk008510a4;
 extern f32 g_unk008514cc;

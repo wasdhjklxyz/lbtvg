@@ -3,6 +3,7 @@
 
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
+#include "nu3d_types.h"
 
 // FUNCTION: LEGOBATMAN 0x00699f00
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -27,11 +28,6 @@ struct Unk_0069a060 {
   u8 flag;
   char pad2[5];
   u8 flag2;
-};
-
-struct Unk_00699f20 {
-  void AppendBytes(const char *, i32);
-  void FUN_00699f20(const char *s);
 };
 
 // FUNCTION: LEGOBATMAN 0x00699f20

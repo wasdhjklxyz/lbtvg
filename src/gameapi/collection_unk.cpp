@@ -1,16 +1,8 @@
 // gameapi/collection_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../nu2api/nucore/common.h"
+#include "gameapi_types.h"
 #include "gameobject_unk.h"
-
-typedef struct COINPACKET_s {
-  u32 coins;              // 0x00
-  f32 scale;              // 0x04
-  u16 lastcoin;           // 0x08
-  u8 active;              // 0x0a
-  u8 field_0xb;           // 0x0b
-  f32 double_score_timer; // 0x0c
-} COINPACKET;
 
 // GLOBAL: LEGOBATMAN 0x00aca578
 extern i32 BonusArea;

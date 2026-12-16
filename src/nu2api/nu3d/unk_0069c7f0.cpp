@@ -1,6 +1,7 @@
 // nu2api/nu3d, file unknown: HLSLShaderBuilder (RTTI vtable 0x86f85c; Mac
 // HLSLShaderBuilder::*), buildHeader overloads.
 
+#include "../nu2api_types.h"
 #include "../nucore/common.h"
 #include "../numath/nuinline_unk.h"
 
@@ -14,14 +15,6 @@ struct numtl_s;
 class PreInterpretor {
 public:
   void addSymbol(char const *name, char const *value, bool constant);
-};
-
-class ShaderMtlDescFilter {
-public:
-  ShaderMtlDescFilter(nushadermtldesc_s const *desc, numtl_s const *mtl, i32 a,
-                      i32 b);
-
-  u32 pad[0x20 / 4];
 };
 
 class ShaderBuilderGen {

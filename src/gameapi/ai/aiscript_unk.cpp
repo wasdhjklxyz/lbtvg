@@ -7,6 +7,7 @@
 #include <stddef.h>
 #include <string.h>
 
+#include "ai_types.h"
 #include "aisys_unk.h"
 
 struct AICHARMODEL_s {
@@ -14,16 +15,6 @@ struct AICHARMODEL_s {
 };
 
 // Per-creature defaults (0xa8 bytes), indexed by AIPACKET_s::origin_index.
-struct AICREATURE_s {
-  u8 pad0[0x20];
-  nuvec_s pos; // 0x20
-  u8 pad2c[0x94 - 0x2c];
-  f32 view_distance;   // 0x94
-  f32 hear_distance;   // 0x98
-  f32 max_view_height; // 0x9c
-  f32 min_view_height; // 0xa0
-  u8 popa4[0xa8 - 0xa4];
-};
 
 struct AISYS_s {
   u8 pad0[0x224];
@@ -197,8 +188,6 @@ struct Unk6a1c90Script {
   char pad0[8];
   i32 f8;
 };
-extern i32 condition_has_no_goto;
-extern i32 g_unk00ad4524;
 extern Unk6a1c90Cur *g_unk00ad44fc;
 void FUN_006a10a0(i32 a, char *b, i32 c);
 void FUN_006a10b0(i32 a, char *b, i32 c);

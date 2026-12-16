@@ -1,7 +1,9 @@
+#include "../nu2api/nu3d/nu3d_types.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "edtools/edref_unk.h"
+#include "gameapi_types.h"
 #include <stdio.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -61,29 +63,6 @@ typedef struct BURN_OUT { // size 0x24
 } BURN_OUT;
 
 // TCS layout, from saga-pc legoapi/render/fx/game_deb.h
-typedef struct BURN_PARAMETERS { // size 0x54
-  i32 enabled;                   // 0x00
-  f32 start_angle;               // 0x04
-  f32 min_intensity;             // 0x08
-  f32 end_angle;                 // 0x0c
-  f32 max_intensity;             // 0x10
-  f32 intensity;                 // 0x14
-  i32 intensity_mode;            // 0x18
-  f32 dispersion;                // 0x1c
-  f32 fragment_glow;             // 0x20
-  f32 threshold;                 // 0x24
-  i32 source_available;          // 0x28
-  f32 source_direction_x;        // 0x2c
-  f32 source_direction_y;        // 0x30
-  f32 source_direction_z;        // 0x34
-  f32 source_inner_radius;       // 0x38
-  f32 source_inner_intensity;    // 0x3c
-  f32 source_outer_radius;       // 0x40
-  f32 source_outer_intensity;    // 0x44
-  f32 source_falloff_power;      // 0x48
-  f32 source_fade_start;         // 0x4c
-  f32 source_fade_end;           // 0x50
-} BURN_PARAMETERS;
 
 // TCS layout, from saga-pc legoapi/render/core/rtl.h
 typedef struct BURN_SET {          // size 0x564
@@ -221,21 +200,6 @@ char *Flag254View::Unk589130Pad(int n, unsigned align, int clear) {
 
 struct ChainNodeB {
   ChainNodeB *next;
-};
-struct ChainOwnerB {
-  i32 count;
-  i32 peak;
-  i32 flag8;
-  char *Alloc(i32 size, i32 clear, i32 a3, i32 a4);
-  char *Fn590df0(i32 size);
-  void Fn591f90(i32 n);
-  void Link(char *arg, u32 mask, i32 val, i32 set);
-  i32 bucket_count[0x8b];
-  char pad238[0x20];
-  ChainNodeB *bucket[0x8b];
-  void Unlink(char *arg, i32 unused);
-  i32 Fn590ca0(ChainNodeB *node, i32 size);
-  void Release(ChainNodeB *node, i32 size, char keep);
 };
 
 struct ChainOwner2;
@@ -715,8 +679,6 @@ void EdRefFog::SetMemberData(void *object, i32 requested_type, void *data, i32,
 
 // FUNCTION: LEGOBATMAN 0x0058adb0
 void Unk_0058adb0(void) {}
-
-extern char *g_unk0095e39c[32];
 
 // FUNCTION: LEGOBATMAN 0x0058adc0
 i32 FUN_0058adc0(void) {

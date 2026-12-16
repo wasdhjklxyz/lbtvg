@@ -1,6 +1,9 @@
 // batman/, file unknown (between LoadPerm2 and Text_LoadStrings).
 
+#include "../gameapi/gameapi_types.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/nusound/nusound_types.h"
+#include "batman_types.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -167,7 +170,6 @@ extern i32 *g_unk00a96384;
 extern i32 g_unk00a97b88[];
 extern char g_unk008511c0[];
 extern i32 g_unk009be48c;
-extern i32 g_unk00a28b4c;
 extern i32 g_unk00a96070;
 extern i32 g_unk009be594;
 extern i32 g_unk0093546c;
@@ -183,7 +185,6 @@ extern char g_unk0094c088;
 extern u8 g_unk0094c08c;
 extern char *g_unk00940ef4;
 extern char g_unk00940ef8[];
-extern char g_unk009cabdc[];
 extern NUCAMERA *g_unk00a96128;
 extern i32 g_unk00a95fe8;
 extern i32 g_unk00a95fb4;
@@ -283,12 +284,10 @@ i32 Text_ExpandButtonString(char *input, char *output) {
 // FUNCTION: LEGOBATMAN 0x004090b0
 void TextNoOp(void) {}
 
-extern i32 Text_Language;
 extern i32 g_unk0095f728;
 extern i32 g_unk0095f72c;
 extern i32 g_unk0095f730;
 extern i32 g_unk0095f734;
-extern i32 g_unk0095f750;
 extern i32 g_unk0095f778;
 extern i32 g_unk0095f77c;
 
@@ -347,7 +346,6 @@ VUFNT *LoadButtonFont(char *path, char *name, variptr_u *buf,
                       variptr_u *buf_end, i32 render_plane);
 
 void TextRegisterButtonMapFn(void (*fn)(char *, char *));
-extern i32 Text_Language;
 char *Text_GetLanguagePath(i32 language);
 void Text_LoadAndFixUpStrings(unsigned char *filename, unsigned char **buffer,
                               char **table, i32 count);
@@ -514,8 +512,6 @@ void Text3DStringEncode(char *source, u16 *destination);
 
 void NuQFntSetSpaceWidth(VUFNT *, f32);
 
-extern struct vufnt_s *QFont2D;
-
 void SetQFont2D(void);
 
 extern i32 INTROTEXT_ID;
@@ -581,8 +577,6 @@ static NUMTX TextCrawlMatrix = {0};
 extern i32 AREACOUNT;
 
 static TEXTCRAWL *TextCrawlCurrent = 0;
-
-extern struct vufnt_s *QFont3DZ;
 
 // from saga-pc legoapi/text.cpp
 // FUNCTION: LEGOBATMAN 0x0059e180

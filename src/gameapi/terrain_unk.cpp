@@ -3,6 +3,7 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gameapi_types.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -217,7 +218,6 @@ f32 NuFmod(f32 a, f32 b);
 extern i32 g_unk009cac28;
 extern i32 g_unk00ab39d0;
 extern char *LDataList;
-extern f32 STATSPOSY;
 extern f64 g_unk0086a218, g_unk0086a208, g_unk0085c9d8;
 
 // FUNCTION: LEGOBATMAN 0x005c8670

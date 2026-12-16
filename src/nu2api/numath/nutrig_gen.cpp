@@ -1,6 +1,7 @@
 // nu2api/numath/nutrig_gen.cpp: functions ahead of the nutrig_gen.cpp
 // __FILE__ anchor (0x0068fed0).
 
+#include "../nu2api_types.h"
 #include "../nucore/common.h"
 #include "./nutrig_unk.h"
 #include <float.h>
@@ -80,8 +81,6 @@ i32 NuAtani(i32 dx, i32 dy) {
   }
   return NuAngAtanQuadrantI((u32)dx, (u32)dy);
 }
-
-extern const f64 PCAtan2RadianScale;
 
 // FUNCTION: LEGOBATMAN 0x0068f650
 static f32 NuAngAtanQuadrantRadI(u32 dx, u32 dy) {

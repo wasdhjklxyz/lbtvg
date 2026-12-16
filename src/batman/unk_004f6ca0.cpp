@@ -1,10 +1,12 @@
 // batman/, file unknown: inline virtuals of the level-object classes,
 // emitted between 0x4f6c80 and 0x4f7530 (before LoadPerm2).
 
+#include "../gameapi/cutscene/cutscene_types.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "batman_types.h"
 #include <string.h>
 
 struct SpecialSlot {
@@ -279,7 +281,6 @@ extern u8 g_unk009cd098, g_unk009cd099;
 extern f32 g_unk009ccf68, g_unk009ccf64, g_unk009ccf60;
 extern f32 g_unk00a95fe4;
 extern i32 g_unk009cd0a0;
-extern u8 g_unk00ad7555;
 extern f32 g_unk009cd0bc;
 extern void *g_unk009ccef8;
 void *FUN_006ce9a0(const char *name, u32 *p, void **end, int flag);
@@ -421,7 +422,6 @@ static int FindSpecialMtx_004f6180(SpecialSlot *out, SpecialMtx *mtx) {
 
 struct nugscn_s;
 nugscn_s *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);
-extern i32 g_unk009c5a04;
 extern variptr_u things_buffer;
 extern variptr_u things_buffer_end;
 extern nugscn_s *g_unk00a958b4;

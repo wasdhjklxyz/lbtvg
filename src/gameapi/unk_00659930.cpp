@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gameapi_types.h"
 #include <stdlib.h>
 
 // FUNCTION: LEGOBATMAN 0x00659930
@@ -113,7 +114,6 @@ struct Unk659a20Climb {
 };
 extern i32 g_unk009604bc;
 extern i32 g_unk009604b8;
-extern i32 g_unk0096049c;
 extern i32 g_unk00961928;
 extern i32 g_unk0096192c;
 extern Unk659a20Climb ClimbTypes[];
@@ -236,7 +236,6 @@ struct Unk659fb0Obj {
 };
 extern Unk659fb0Info *CInfo;
 extern i32 g_unk009604bc;
-extern i32 g_unk009604a4;
 void GameCam_Blend(void *camera, f32 duration, f32 curve, i32 mode);
 void FUN_00659c90(Unk659fb0Obj *obj);
 

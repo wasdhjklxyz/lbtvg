@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gameapi_types.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x006375b0
@@ -60,9 +61,6 @@ void SetUnk00637680(i32 mode, f32 a, i32 b) {
 
 // FUNCTION: LEGOBATMAN 0x006376b0
 i32 GetUnk00ace070() { return g_unk00ace070; }
-
-extern i32 g_unk009c9f50;
-extern i32 g_unk009c9f54;
 
 // FUNCTION: LEGOBATMAN 0x006376c0
 void Unk006376c0(char *obj) {
@@ -239,7 +237,6 @@ void FUN_00637c00(char *obj) {
   }
 }
 
-extern i32 netclient;
 extern u64 g_unk0095fd48;
 extern i32 g_unk009604c0;
 struct Unk00637cf0Area {
@@ -469,7 +466,6 @@ extern "C" f32 *AnimPlaying(void *packet, i32 animation, i32 target,
                             i32 source);
 extern "C" f32 AnimListFrame(void *model, i32 animation, i32 frame);
 extern f32 FRAMETIME;
-extern i32 g_unk0096049c;
 extern i32 g_unk00960e4c;
 extern char *Player[];
 void FUN_0040215d(char *obj, i32 a);

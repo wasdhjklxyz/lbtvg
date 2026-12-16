@@ -1,6 +1,8 @@
 // batman/, file unknown: level config "BL" (before-load) keyword parsers
 // (0x004aa400..0x004aac20), reached through the keyword table at 0x0093faa8
 
+#include "../gameapi/gameapi_types.h"
+#include "batman_types.h"
 #include "leveldata_unk.h"
 
 typedef struct nufpar_s NUFPAR;
@@ -299,8 +301,6 @@ void LC_BL_max_gizmoblowups(NUFPAR *parser) {
     levelconfig_ldata->max_gizmoblowups = 0x200;
 }
 
-extern i32 Text_Language;
-extern i32 g_a96070;
 char *NuStrCpy(char *dst, const char *src);
 char *NuStrCat(char *dst, const char *src);
 char *Text_GetLanguagePath(i32 language);

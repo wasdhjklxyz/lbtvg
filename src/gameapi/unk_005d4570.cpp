@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gameapi_types.h"
 
 // FUNCTION: LEGOBATMAN 0x005d4570
 static f32 NuSinApprox(i32 angle);
@@ -19,51 +20,8 @@ void Unk_InlineUser_005d4570(f32 *v, f32 a, i32 i) {
 #include <stddef.h>
 
 // TCS layout, from saga-pc legoapi/menus/core/hint.h
-typedef struct HINT { // size 0x1c
-
-  union { // size 0xc
-
-    struct {                // size 0xc
-      i16 id;               // 0x00
-      u8 flags;             // 0x02
-      i8 colour_index;      // 0x03
-      u32 price;            // 0x04
-      f32 display_duration; // 0x08
-    };
-  }; // 0x00
-
-  f32 repeat_delay; // 0x0c
-
-  union { // size 0x4
-    i32 (*update_fn)(struct HINT *);
-    u8 unknown_10[4];
-  }; // 0x10
-
-  u8 completed;     // 0x14
-  u8 unknown_15[3]; // 0x15
-  f32 cooldown;     // 0x18
-} HINT;
 
 // TCS layout, from saga-pc legoapi/menus/core/hint.h
-typedef struct HINTSYS { // size 0x20
-
-  union { // size 0x4
-    u8 unknown_0[4];
-    void (*draw_fn)(HINT *, i32);
-  }; // 0x00
-
-  HINT *hints;         // 0x04
-  HINT *active_hint;   // 0x08
-  u8 unknownc;         // 0x0c
-  u8 state;            // 0x0d
-  u8 unknowne[2];      // 0x0e
-  u32 *save_bits;      // 0x10
-  i32 save_word_count; // 0x14
-  f32 display_elapsed; // 0x18
-  f32 alpha;           // 0x1c
-} HINTSYS;
-
-extern HINTSYS hintsys;
 
 // from saga-pc legoapi/hint.cpp
 // FUNCTION: LEGOBATMAN 0x005d4750
@@ -188,8 +146,6 @@ struct HintEnt005d4ee0 {
   u8 f16;
   char pad17[5];
 };
-extern i32 g_unk009c9f50;
-extern i32 g_unk009c9f54;
 // FUNCTION: LEGOBATMAN 0x005d4ee0
 void Unk_005d4ee0() {
   HintEnt005d4ee0 *e = (HintEnt005d4ee0 *)g_unk00ac6f20;

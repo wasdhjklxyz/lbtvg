@@ -4,6 +4,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
+#include "../gameapi/gameapi_types.h"
 #include "../nu2api/numath/numtx.h"
 
 // TCS layout, from saga-pc legoapi/props/system/socksys.h
@@ -137,8 +138,6 @@ struct EPISODESAVE_s {         // size 0xc
 };
 
 void ReCalculateCompletionPoints(void);
-
-extern i32 EPISODECOUNT;
 
 extern struct EPISODESAVE_s *EpisodeSave;
 
@@ -527,7 +526,6 @@ struct ShadowEd00439fd0 {
 };
 extern CutStop00439fd0 *g_unk00acb71c;
 extern f32 FRAMETIME;
-extern i32 netclient;
 extern Light00439fd0 *PCShadowCurrentLight;
 extern char g_unk029f3d50[];
 void edrtlCalculateBurnoutEx(void *set, BurnParams00439fd0 *parameters,

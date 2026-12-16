@@ -3,6 +3,8 @@
 #include "../../numath/nuinline_unk.h"
 #include "../../numath/numtx_inline_unk.h"
 #include "../../numath/nutrig_unk.h"
+#include "../nu3d_types.h"
+#include "pc_types.h"
 #include <d3d9.h>
 #include <string.h>
 
@@ -115,9 +117,7 @@ void PCSpecialTransposeMatrix(NUMTX *out, NUMTX *matrix) {
   out->m33 = matrix->m33;
 }
 
-extern i32 g_unk009d1014;
 extern i32 g_unk009d1018;
-extern i32 g_unk009d101c;
 
 // STUB: LEGOBATMAN 0x006e45b0
 static i32 PCGraphicsFormatToD3d(i32 format) {
@@ -197,9 +197,7 @@ struct Unk6e47f0Tex {
   char pad30[0x38 - 0x30];
 };
 extern Unk6e47f0Tex g_unk00b10ad8_v[32];
-extern u8 g_unk0299656c[32];
 extern i32 g_unk029dcbb8;
-extern const f32 g_unk008510f4;
 
 // STUB: LEGOBATMAN 0x006e47f0
 void FUN_006e47f0(Unk6e47f0Tex *t) {
@@ -344,7 +342,6 @@ struct Unk6e4dd0Tex {
 };
 extern char g_unk012449d0[];
 extern i32 g_unk029dcbb8;
-extern const f32 g_unk008510f4;
 
 // STUB: LEGOBATMAN 0x006e4dd0
 void FUN_006e4dd0(Unk6e4dd0Tex *t) {
@@ -589,7 +586,6 @@ struct Unk6e5300Entry {
   char pad30[0x38 - 0x30];
 };
 extern Unk6e5300Entry g_unk00b10ad8[32];
-extern u8 g_unk0299656c[32];
 extern i32 g_unk029dcbb8;
 
 // STUB: LEGOBATMAN 0x006e5300
@@ -1283,17 +1279,8 @@ extern i32 NuQFntScanY;
 extern i32 NuQFntScanX;
 
 // TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
-typedef struct vucharidx_s { // size 0x4
-  u16 unicode;               // 0x0
-  u16 index;                 // 0x2
-} VUCHARIDX;
 
 // TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
-typedef struct vufntchar_s { // size 0xc
-  f32 x;                     // 0x0
-  f32 y;                     // 0x4
-  f32 width;                 // 0x8
-} VUFNTCHAR;
 
 // TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
 struct vufnt_s {                              // size 0x4c

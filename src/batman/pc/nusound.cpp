@@ -1,6 +1,7 @@
 // batman/pc/nusound.cpp (anchors 0x00535110 and 0x00535970).
 #include "../../nu2api/numath/numtx.h"
 #include "../../nu2api/numath/nuvec.h"
+#include "../../nu2api/numusic/numusic_types.h"
 
 // Sound object whose methods live past this file; only the ones called from
 // here are declared.
@@ -25,7 +26,6 @@ extern int g_nuSoundUnk009e7b48;
 extern void *g_unk009e6e20;
 extern char g_unk029f3d20[];
 
-extern int g_nuSoundInitialised;
 struct UnkNuSoundObjResume {
   void FUN_00539a60();
 };
@@ -586,7 +586,6 @@ extern UnkNuSoundChannel *g_nuSoundChannels;
 extern int g_nuSoundUnk009e6de4;
 extern HANDLE g_nuSoundThreadEvent;
 extern int g_nuSoundThreadRunning;
-extern int g_nuSoundInitialised;
 
 void FUN_00533c40(void);
 void FUN_00533c60(void);

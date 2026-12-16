@@ -2,6 +2,7 @@
 // unproven.
 
 #include "../batman/worldinfo_unk.h"
+#include "../nu2api/nu3d/pc/pc_types.h"
 #include "../nu2api/nucore/common.h"
 
 struct SCOREMULTIPLIER_s {
@@ -29,7 +30,6 @@ void ScoreMultiplier_IncrementMultiplier(GameObject_s *object, i32 amount,
   }
 }
 
-extern const f32 g_unk008510f4;
 extern const f32 g_unk00851af4;
 extern const f32 g_unk0086e040;
 

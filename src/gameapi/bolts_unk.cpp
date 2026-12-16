@@ -11,6 +11,7 @@
 #include <string.h>
 
 #include "../nu2api/numath/numtx.h"
+#include "gameapi_types.h"
 
 void FUN_006921e0(NUMTX *m, i32 *a);
 
@@ -241,7 +242,6 @@ i32 TerrainPlatId(void);
 i32 NewRayCastGetImpactTerrainType(void);
 void NewRayCastGetImpactNormal(NUVEC *normal);
 extern "C" void PlatOnOff(i32 index, i32 enabled);
-extern i32 IgnoreWallSplines;
 
 extern char g_unk00ac75c0[0x2700];
 extern i32 g_unk00ac9cc0;

@@ -1,9 +1,11 @@
 // gameapi/, file unknown: saga legoapi/render/core/screen.cpp
 // (NeedScreenGrab, DrawStillScreen), 0x5a5990..
 
+#include "../nu2api/nu2api_types.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "gameapi_types.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x005a3aa0
@@ -689,11 +691,8 @@ struct Unk5a5280Cam {
 };
 extern Unk5a5280Cam *GameCam;
 extern i32 g_unk00acb7e8;
-extern i32 CUTSTOPGAME;
 extern i32 g_unk0095f628;
 extern i32 g_unk0095f62c;
-extern i32 g_unk00acb110;
-extern f32 g_unk00a97d4c;
 
 // FUNCTION: LEGOBATMAN 0x005a5280
 void FUN_005a5280(void) {
@@ -953,8 +952,6 @@ extern "C" f32 pause_fade;
 
 extern i32 NetPaused;
 
-extern i32 Paused;
-
 extern i32 screendump;
 
 extern i32 editor_active;
@@ -1000,8 +997,6 @@ void NuRndrGradClear(i32 clear_flags, i32 top_colour, i32 bottom_colour,
 extern i32 back_rgba[2];
 
 void NuCameraSet(NUCAMERA *camera);
-
-extern NUMTX NuMtxSetIdentityTemplate;
 
 extern struct nucamera_s *pNuCam;
 
@@ -1145,7 +1140,6 @@ extern "C" void NoRender(void) {
   NuRndrEndScene();
 }
 
-extern i32 g_unk0095f834;
 extern i32 g_unk00a97d3c;
 extern i32 g_unk00a97d9c;
 extern NUMTX numtx_identity;

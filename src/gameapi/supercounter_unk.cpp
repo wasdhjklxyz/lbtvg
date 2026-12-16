@@ -3,6 +3,7 @@
 
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "gameapi_types.h"
 #include <string.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -56,7 +57,6 @@ struct SC_LEVELSAVE {
   u8 minikit_count;
   u8 pad51[3];
 };
-extern i32 g_unk00aca428;
 extern SC_MINI g_unk00ad10e0[];
 extern SC_LEVELSAVE *g_unk00aca8fc;
 int NuStrICmp(const char *a, const char *b);

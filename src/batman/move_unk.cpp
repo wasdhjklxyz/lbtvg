@@ -4,6 +4,7 @@
 #include <stddef.h>
 
 #include "../gameapi/gameobject_unk.h"
+#include "batman_types.h"
 
 // GLOBAL: LEGOBATMAN 0x009cb09c
 static GameObject_s *ForceBackObj = NULL;
@@ -298,7 +299,6 @@ struct Unk4cb620World {
   i32 f12c;
 };
 extern Unk4cb620World *WORLD;
-extern i32 g_unk009ca868;
 extern u16 g_unk00936490;
 f32 Bolt_ObjTargetPosYAdjust(void *object);
 
@@ -384,10 +384,6 @@ static i32 FUN_004cb870(char *obj, char *other, i32 a, i32 b) {
 extern const f64 g_unk00851048;
 extern const f32 g_unk008510d4;
 extern const f64 g_unk00851338;
-
-struct MoveUnk4cc9f0Obj {
-  void Update();
-};
 
 extern f32 g_unk00942e90;
 extern const f32 g_unk0085425c;

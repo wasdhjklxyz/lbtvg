@@ -5,6 +5,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "gameapi_types.h"
 #include <stdio.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -229,17 +230,8 @@ void LoadPartFile(WORLDINFO_s *world) {
 }
 
 // TCS layout, from saga-pc legoapi/items/objects/objectsall.h
-typedef struct partdebrisentry_s { // size 0x14
-  i32 id;                          // 0x00
-  char name[16];                   // 0x04
-} PARTDEBRISENTRY;
 
 // TCS layout, from saga-pc legoapi/items/objects/objectsall.h
-typedef struct partdebrissys_s { // size 0xc
-  i32 named_count;               // 0x0
-  i32 capacity;                  // 0x4
-  PARTDEBRISENTRY *entries;      // 0x8
-} PARTDEBRISSYS;
 
 i32 AddFiniteShotPART(i32 effect, nuvec_s *position, i32 count);
 

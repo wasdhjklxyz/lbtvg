@@ -1,7 +1,9 @@
 // nu2api/numath/numaths_unk.cpp: the TU after the nutrig_gen.cpp anchor
 // (0x006900c0); NuVecMag is inlined into NuVecDist, so they share it.
 
+#include "../nu2api_types.h"
 #include "numath.h"
+#include "numath_types.h"
 
 extern "C" f32 NuFsqrt(f32 f);
 
@@ -275,13 +277,6 @@ void NuMtxGetEulerXYZ(NUMTX *matrix, NUANG *x, NUANG *y, NUANG *z) {
   NuMtxVecToEulerXYZ(&x_vector, &z_vector, x, y, z);
 }
 
-typedef struct nuquat_s { // size 0x10
-  f32 x;                  // 0x0
-  f32 y;                  // 0x4
-  f32 z;                  // 0x8
-  f32 w;                  // 0xc
-} NUQUAT;
-
 i32 NuAtan2D(f32 dx, f32 dy);
 
 i16 NuASin(f32);
@@ -363,8 +358,6 @@ i32 NuPtInPoly(NUVEC *pnt, NUVEC *t0, NUVEC *t1, NUVEC *t2, NUPLANE *plane) {
   }
   return NuPtInPolyYX(pnt, t0, t1, t2);
 }
-
-extern const f64 PCAtan2RadianScale;
 
 void NuVecCross(NUVEC *dst, const NUVEC *a, const NUVEC *b);
 

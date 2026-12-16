@@ -4,6 +4,7 @@
 #include "../../nu2api/numath/nuinline_unk.h"
 #include "../../nu2api/numath/numtx_inline_unk.h"
 #include "../../nu2api/numath/nutrig_unk.h"
+#include "cutscene_types.h"
 
 // FUNCTION: LEGOBATMAN 0x006c8f30
 static void NuMtxCopyInline(f32 *dst, f32 *src);
@@ -163,8 +164,6 @@ struct Unk006c9390CutScene {
 void instNuGCutScenePause(Unk006c9390CutScene *cutscene, i32 pause) {
   cutscene->paused = pause;
 }
-
-extern u8 g_Unk00ad7555;
 
 struct Unk006c93b0Sub {
   u8 pad0[8];

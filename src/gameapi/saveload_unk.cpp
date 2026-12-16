@@ -2,6 +2,7 @@
 // gameapi/gui/gamemenu/apisave.c (C linkage below to match).
 
 #include "../nu2api/nucore/common.h"
+#include "gameapi_types.h"
 #include <stddef.h>
 
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
@@ -55,10 +56,6 @@ i32 ChecksumSaveData(void *buffer, i32 size) {
 
 // TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
 typedef struct vufnt_s VUFNT;
-
-extern struct vufnt_s *QFont2D;
-
-extern struct vufnt_s *QFont3DZ;
 
 extern struct vufnt_s *QFont3D;
 
@@ -527,7 +524,6 @@ extern "C" void NuQFntSetICGap(void *font, f32 gap);
 extern "C" void NuQFntMove(void *font, f32 x, f32 y, f32 z);
 extern "C" void NuQFntPrintW(void *font, u16 *text);
 extern "C" NumtxMT *NuCameraGetAxes2(void);
-extern i32 MenuStopDraw;
 extern void *g_unk00ad7444;
 extern f32 g_unk0099eff8;
 
@@ -747,9 +743,7 @@ void DrawMenuButtonPrompts(i32 confirm, i32 cancel, i32 enabled, u32 red,
 void saveloadASCallEachFrame(void);
 void FUN_006c16e0(void);
 extern i32 saveload_cardchanged;
-extern i32 memcard_cardchanged;
 extern i32 memcard_slotsused;
-extern i32 saveload_savepresent;
 extern i32 saveload_slotused[];
 
 // FUNCTION: LEGOBATMAN 0x006c5350
@@ -1070,10 +1064,6 @@ static void MenuDrawFormattedMessage(void) {
                   NULL, 0, MenuA);
 }
 
-extern f32 MenuAlpha;
-
-extern i32 memcard_formatfailed;
-
 static void MenuDrawFormattingMessage(void) {
   f32 scale = MenuTextScale;
   MenuSmartTextEx(apitxt_FORMATTING, 0.0f, 0.2f, 1.0f, scale, scale, scale, 0,
@@ -1082,12 +1072,6 @@ static void MenuDrawFormattingMessage(void) {
 }
 
 static i32 MenuFormattingResultShown = 0;
-
-extern f32 memcard_formatmessage_delay;
-
-extern i32 memcard_formatme;
-
-extern i32 memcard_formatting;
 
 // from saga-pc gameapi/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x006c7400
@@ -1125,8 +1109,6 @@ static void MenuDrawDeletedMessage(void) {
                   MenuA);
 }
 
-extern i32 memcard_deletefailed;
-
 static void MenuDrawDeletingMessage(void) {
   f32 scale = MenuTextScale;
   MenuSmartTextEx(apitxt_DELETING, 0.0f, 0.2f, 1.0f, scale, scale, scale, 0,
@@ -1136,11 +1118,7 @@ static void MenuDrawDeletingMessage(void) {
 
 static i32 MenuDeleteResultShown = 0;
 
-extern f32 memcard_deletemessage_delay;
-
 extern i32 memcard_deletestarted;
-
-extern i32 memcard_deleteneeded;
 
 static u8 MENUHEADERB = 0xff;
 
@@ -1205,8 +1183,6 @@ extern char *apitxt_FAILEDTOSAVE;
 
 extern char *apitxt_FAILEDTOOVERWRITE;
 
-extern i32 Menu_Overwriteflag;
-
 extern char *apitxt_GAMESAVED;
 
 static void MenuDrawSavedMessage(void) {
@@ -1229,8 +1205,6 @@ static void MenuDrawSaveFailedMessage(void) {
   }
 }
 
-extern i32 memcard_savefailed;
-
 static void MenuDrawSavingMessage(void) {
   f32 scale = MenuTextScale;
   MenuSmartTextEx(apitxt_GAMESAVING, 0.0f, -0.2f, 1.0f, scale, scale, scale, 0,
@@ -1241,10 +1215,6 @@ static void MenuDrawSavingMessage(void) {
 static i32 MenuSaveResultShown = 0;
 
 extern f32 memcard_savemessage_delay;
-
-extern i32 memcard_savestarted;
-
-extern i32 memcard_saveneeded;
 
 extern char *apitxt_SAVEGAME;
 

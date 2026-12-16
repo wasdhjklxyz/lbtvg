@@ -1,6 +1,7 @@
 // nu2api/nu3d/unk_00528e10.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api_types.h"
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
 
@@ -27,8 +28,6 @@ f32 NuQFntGetHeightScale(void);
 f32 NuQFntGetLengthScale(void);
 
 f32 NuQFntPrintLenV(VUFNT *font, const char *format, char *arguments);
-
-extern VUFNT *system_qfont;
 
 extern u32 pc_aspect_mode;
 extern f32 pc_aspect_0;

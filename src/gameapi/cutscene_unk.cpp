@@ -6,6 +6,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numusic/numusic_unk.h"
 #include "area_unk.h"
+#include "gameapi_types.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00618710
@@ -97,7 +98,6 @@ extern f32 g_unk0096397c;
 
 extern void *g_unk00acb71c;
 extern f32 g_unk00963988;
-extern f32 g_unk00851124;
 extern double g_unk00851460;
 // FUNCTION: LEGOBATMAN 0x00618760
 f32 CS_fade_factor(f32 a) {
@@ -1036,7 +1036,6 @@ struct CutsceneHolder_unk {
   struct instnugcutscene_s *inst;
 };
 
-extern i32 CUTSTOPGAME;
 extern i32 g_unk00acb798;
 extern i32 g_unk00acb728;
 extern f32 g_unk00aca83c;
@@ -1174,9 +1173,7 @@ i32 FUN_00648e40(u8 mask, i32 *total);
 
 extern char *g_unk00aca8a8;
 extern f32 g_unk00a97d70;
-extern i32 NewMode;
 extern i32 g_unk00aca89c;
-extern i32 g_unk00acb788;
 extern i32 g_unk00acb75c;
 
 // FUNCTION: LEGOBATMAN 0x0061b620
@@ -1210,7 +1207,6 @@ extern f32 g_unk00acb780;
 extern f32 g_unk00acb7a0;
 extern f32 g_unk00acb734;
 extern f32 g_unk00acb730;
-extern i32 Paused;
 void SetLevelLights(void *set, f32 scale);
 void NuGCutSceneSysRender(i32 paused);
 void FUN_006f04f0(void *scene);
@@ -1609,9 +1605,6 @@ f32 NuSpecialGetAnimEndFrame(nuhspecial_s *special);
 
 extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
 
-struct FADETYPE {
-  i32 type;
-};
 struct FadeSystem {
   i32 SetFade(FADETYPE const &type, u32 frames);
 };
@@ -1646,7 +1639,6 @@ extern Unk61d770Save *Game_AreaSave;
 extern "C" i32 Game_100PercentComplete();
 i32 Episode_CountOpenAreas(void *list, i32 *num_done);
 extern char *EDataList;
-extern i32 EPISODECOUNT;
 
 // STUB: LEGOBATMAN 0x0061d770
 i32 FUN_0061d770(i32 index) {

@@ -6,6 +6,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "gameapi_types.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00648080
@@ -198,16 +199,12 @@ extern ArcMsg AddGameMsg_Default;
 extern ArcCData *CDataList;
 extern ArcGCData *GCDataList;
 extern ArcWorld *WORLD;
-extern i32 BonusWinner;
 extern i32 g_unk00ad1168[2];
 extern i32 g_unk00ad1170[2];
 extern i32 g_unk0093f4dc[];
 extern signed char g_unk0093f558;
 extern i32 g_unk009630a4;
-extern i32 BonusWinFlag;
-extern f32 STATSPOSY;
 extern f32 g_unk00966918;
-extern i32 g_unk009631b8;
 extern i32 g_unk009631b0;
 extern i32 g_unk009631ac;
 extern void *GameCam;

@@ -1,8 +1,10 @@
 // batman/unk_0040d270.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/gameapi_types.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "batman_types.h"
 
 // FUNCTION: LEGOBATMAN 0x0040d270
 static f32 NuFabs(f32 f);
@@ -402,7 +404,6 @@ void NuMtxPreRotateY(void *m, i32 a);
 void NuMtxTranslate(void *m, void *v);
 i32 NuSpecialDrawAt(void *sp, void *mtx);
 i32 NuSpecialDrawAtAlpha(void *sp, void *mtx, f32 alpha);
-extern f32 g_unk00a96028;
 extern const f32 g_unk008510a4;
 
 struct Unk40f070Rec {
@@ -475,7 +476,6 @@ void SelectModeValues(i32 mode, i16 *a, i16 *b) {
 
 extern "C" i32 NuStrCpy(char *dst, const char *src);
 extern char g_unk00851574[];
-extern char g_unk00851578[];
 
 // FUNCTION: LEGOBATMAN 0x0040f3a0
 void Unk0040f3a0(i32 mode, i32 *a, i32 *b, i32 *c, char *name) {
@@ -660,7 +660,6 @@ struct Unk40fa30Msg {
   char pad1c[0x34];
 };
 extern Unk40fa30Msg AddGameMsg_Default;
-extern f32 g_unk00a96078;
 f32 FUN_0068fd60(f32 base, f32 exponent);
 void AddGameMsg(Unk40fa30Msg *m);
 f32 NuVecDistSqr(void *a, void *b, void *d);
