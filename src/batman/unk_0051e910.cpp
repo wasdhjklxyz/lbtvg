@@ -251,24 +251,10 @@ extern "C" i32 PcInputCapturedPort(void) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0051f9c0
-extern "C" i32 PcInputIsJoystickDevice(i32 port) {
-  __asm {
-    mov eax, 9
-    cmp eax, [esp + 4]
-    sbb eax, eax
-    add eax, 1
-  }
-}
+extern "C" i32 PcInputIsJoystickDevice(i32 port) { return (u32)port <= 9; }
 
 // FUNCTION: LEGOBATMAN 0x0051f9d0
-extern "C" i32 PcInput_PortIsUC(i32 port) {
-  __asm {
-    mov eax, 3
-    cmp eax, [esp + 4]
-    sbb eax, eax
-    add eax, 1
-  }
-}
+extern "C" i32 PcInput_PortIsUC(i32 port) { return (u32)port <= 3; }
 
 // from saga-pc nu2api/PCInput.cpp
 // FUNCTION: LEGOBATMAN 0x0051fb20
