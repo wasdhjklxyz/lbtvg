@@ -459,6 +459,89 @@ void FUN_005f0420(void) {
   }
 }
 
+struct Unk5f04d0Inner {
+  u8 pad0[0x30];
+  i32 f30;
+  u8 pad34[0xe8 - 0x34];
+  u16 fe8;
+};
+struct Unk5f04d0Obj {
+  u8 pad0[0xcc];
+  i32 fcc;
+  u8 pad0d0[0x104 - 0xd0];
+  i32 f104;
+  u8 pad108[0x1ac - 0x108];
+  i32 f1ac;
+  u8 pad1b0[0x20c - 0x1b0];
+  u16 f20c;
+  u8 pad20e[0x220 - 0x20e];
+  i32 f220;
+  u8 pad224[0x230 - 0x224];
+  i32 f230;
+  i32 f234;
+  i32 f238;
+  u8 pad23c[0x244 - 0x23c];
+  Unk5f04d0Inner *f244;
+};
+
+extern i32 (*g_unk00ac9ff4)(Unk5f04d0Obj *, i32);
+extern const f64 g_unk008513a0;
+extern "C" void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags,
+                                      i32 b);
+extern "C" void PartRandomizeSeedsUnk(char *p);
+extern "C" i32 FUN_005ae160(void);
+extern "C" i32 Unk_ObjAction00402685(void *a, void *obj, i32 b, i32 c, i32 d,
+                                     i32 e);
+extern "C" NUANG NuAngSub(NUANG a, NUANG b);
+extern "C" i32 qrand(void);
+extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+
+// STUB: LEGOBATMAN 0x005f04d0
+bool FUN_005f04d0(Unk5f04d0Obj *p, i32 v) {
+  if (p->f238 == v)
+    return true;
+  Unk5f04d0Inner *inner = p->f244;
+  i32 f30 = inner->f30;
+  if (f30 < 0) {
+    if (g_unk00ac9ff4) {
+      g_unk00ac9ff4(p, v);
+      return true;
+    }
+    return false;
+  }
+  if (!(f30 & 0x8100)) {
+    i32 result = Unk_ObjAction00402685((void *)p->fcc, p, v, p->f220, 1,
+                                       (i32)(short)p->f20c);
+    if (result == 2) {
+      if ((inner->f30 & 0x2020000) != 0) {
+        p->f1ac = 0;
+        return true;
+      }
+    }
+  }
+  if (inner->fe8 != 0xffff) {
+    nuvec_s *pos = (nuvec_s *)((u8 *)p + 0x30);
+    GameAudio_PlaySfxById((i32)(short)inner->fe8, pos, 0, 0);
+  }
+  if ((inner->f30 & 0x2020000) == 0) {
+    p->f104 |= 0x80;
+    PartRandomizeSeedsUnk((char *)p);
+  }
+  i32 r = qrand();
+  i32 r2 = r + (r & 3);
+  r2 >>= 2;
+  NUANG ang = NuAngSub(0xa000, r2);
+  nuvec_s *pos = (nuvec_s *)((u8 *)p + 0x80);
+  NuVecRotateY(pos, pos, ang);
+  pos->x = pos->x * (f32)g_unk008513a0;
+  *(f32 *)((u8 *)p + 0x1c0) = 0.0f;
+  pos->y = pos->y * *(f32 *)((u8 *)p + 0x88);
+  f32 z = *(f32 *)((u8 *)p + 0x84);
+  *(f32 *)((u8 *)p + 0x84) = z < 0.0f ? -z : z;
+  p->f1ac = 0;
+  return true;
+}
+
 // FUNCTION: LEGOBATMAN 0x005f06a0
 void SetUnk5f06a0Field238(Unk5f06a0View *p, i32 v) {
   if (p != 0)
@@ -1115,7 +1198,7 @@ struct Unk5f1Tgt {
 extern "C" f32 NuVecNorm(Unk5f1Vec *out, Unk5f1Vec *v);
 extern "C" i32 AnimSpeedXZ(void *model, i32 animation, f32 *x, f32 *z);
 extern "C" f32 AnimSpeedZ(void *model, i32 animation);
-extern "C" void NuVecRotateY(Unk5f1Vec *v, Unk5f1Vec *v0, i32 a);
+extern "C" void NuVecRotateY2(Unk5f1Vec *v, Unk5f1Vec *v0, i32 a);
 static f32 NuSinApprox(i32 angle);
 
 // FUNCTION: LEGOBATMAN 0x005f1ff0
@@ -1147,7 +1230,7 @@ i32 FUN_005f1ff0(char *o) {
     } else {
       Unk5f1Vec v;
       if (AnimSpeedXZ(*(void **)(o + 0x50), *(i16 *)(o + 0x9d0), &v.x, &v.z)) {
-        NuVecRotateY(vel, &v, *(u16 *)(o + 0x5a));
+        NuVecRotateY((nuvec_s *)vel, (nuvec_s *)&v, *(u16 *)(o + 0x5a));
       }
     }
   } else if (*(u8 *)(o + 0x9d9) == 1) {
