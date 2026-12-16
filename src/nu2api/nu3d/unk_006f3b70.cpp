@@ -351,6 +351,40 @@ struct NuDisplayScene {
   NuDisplaySceneEntry *ent; // 0x08
 };
 
+struct Unk006f16d0Cmd {
+  u8 pad0[4];
+  u8 *next; // 0x04
+};
+
+struct Unk006f16d0Item {
+  u8 pad0[0x14];
+  Unk006f16d0Cmd *first; // 0x14
+  u8 *tail_next;         // 0x18
+  u8 pad1[0x24 - 0x1c];
+  u8 *start; // 0x24
+};
+
+struct Unk006f16d0Cursor {
+  u8 *p;
+};
+
+// GLOBAL: LEGOBATMAN 0x029f3d18
+extern Unk006f16d0Cursor *g_unk029f3d18;
+
+// FUNCTION: LEGOBATMAN 0x006f16d0
+void NuDisplayListLinkItems(Unk006f16d0Item *item, i32 count) {
+  g_unk029f3d18->p = (u8 *)(((u32)g_unk029f3d18->p + 15) & ~15);
+  Unk006f16d0Cursor *c = g_unk029f3d18;
+  item->first->next = c->p;
+  item->start = c->p;
+  c->p += count << 4;
+  c->p[0] = 0x8d;
+  c->p[1] = 1;
+  *(u8 **)(c->p + 4) = item->tail_next + 0x10;
+  item->first = (Unk006f16d0Cmd *)c->p;
+  c->p += 0x10;
+}
+
 // FUNCTION: LEGOBATMAN 0x006f1b20
 void NuDisplaySceneAddPS(NuDisplayScene *scene) {
   for (i32 i = 0; i < scene->count; i++) {

@@ -160,6 +160,17 @@ static BOLTSYS BoltSys_Default = {
 BOLTTYPE_s GlobalBoltType_Default = {"null", 4.0f, 2.0f, 0.0f, 0.125f, 1.0f, 0.1f, -1,   -1,   -1,   0, -1, 0,  1,
                                      255,    0,    0,    NULL, NULL,   NULL, NULL, NULL, NULL, NULL, 0, -1, -1, {}};
 
+#endif
+
+// FUNCTION: LEGOBATMAN 0x005e81c0
+void Bolt_Reflect(nuvec_s *normal, nuvec_s *dir, nuvec_s *out) {
+  f32 d = 2.0f * (normal->x * dir->x + normal->y * dir->y + normal->z * dir->z);
+  out->x = dir->x - normal->x * d;
+  out->y = dir->y - d * normal->y;
+  out->z = dir->z - normal->z * d;
+}
+
+#if 0
 // from saga legoapi/items/collect/bolts.cpp
 // STUB: LEGOBATMAN 0x005e9790
 // two-pass bolttype parser with default fn pointers to same-TU statics; not

@@ -673,6 +673,30 @@ void NuGCutSceneDestroy(void *);
 
 void instNuGCutSceneDestroy(struct instnugcutscene_s *);
 
+extern void *g_unk00acb71c;
+extern void *g_unk00acb73c[];
+extern i32 g_unk00acb7b4;
+
+// STUB: LEGOBATMAN 0x0061b410
+i32 CutScene_PlayingOrRequested(void *cutscene) {
+  i32 i;
+  if (cutscene != NULL) {
+    if (cutscene == g_unk00acb71c) {
+      return 1;
+    }
+    for (i = 0; i < g_unk00acb7b4; i++) {
+      if (cutscene == g_unk00acb73c[i]) {
+        return 1;
+      }
+    }
+    return 0;
+  }
+  if (g_unk00acb71c == NULL && g_unk00acb7b4 == 0) {
+    return 0;
+  }
+  return 1;
+}
+
 // from saga-pc legoapi/cutscenes.cpp
 // FUNCTION: LEGOBATMAN 0x0061b5b0
 void CutScenes_Destroy(CUTSYS *system) {

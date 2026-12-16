@@ -164,3 +164,25 @@ const char *SkipArgumentSpaces(const char *p) {
     p++;
   return p;
 }
+
+// FUNCTION: LEGOBATMAN 0x00526af0
+char *ParseArgumentToken(char *p, char delim, char **out) {
+  int n = 0;
+  if (*p == delim)
+    p++;
+  *out = p;
+  if (*p) {
+    do {
+      if (*p == delim) {
+        *p = 0;
+        p++;
+        break;
+      }
+      p++;
+      n++;
+    } while (*p);
+  }
+  if (!n)
+    *out = 0;
+  return p;
+}

@@ -72,6 +72,62 @@ typedef struct AIACTIONENTRY_s {
 extern AIACTIONENTRY *ai_script_actions;
 extern AIACTIONENTRY ai_builtin_actions[];
 
+typedef struct AICONDITIONENTRY_s {
+  char *name; // 0x0
+  u8 pad[8];  // 0x4
+} AICONDITIONENTRY;
+
+// GLOBAL: LEGOBATMAN 0x00ad4500
+extern AICONDITIONENTRY *ai_script_conditions;
+// GLOBAL: LEGOBATMAN 0x0099dd28
+extern AICONDITIONENTRY ai_builtin_conditions[];
+
+// FUNCTION: LEGOBATMAN 0x006a1830
+static AICONDITIONENTRY *AIConditionFind(char *name) {
+  AICONDITIONENTRY *c;
+
+  c = ai_script_conditions;
+  if (c != NULL && c->name != NULL) {
+    do {
+      if (NuStrICmp(name, c->name) == 0)
+        return c;
+      c++;
+    } while (c->name != NULL);
+  }
+  for (c = ai_builtin_conditions; c->name != NULL; c++) {
+    if (NuStrICmp(name, c->name) == 0)
+      return c;
+  }
+  return NULL;
+}
+
+// FUNCTION: LEGOBATMAN 0x006a1890
+static AIACTIONENTRY *AIActionFind(char *name) {
+  AIACTIONENTRY *a;
+
+  a = ai_script_actions;
+  if (a != NULL) {
+    char *n;
+    while ((n = (char *)a->func) != NULL) {
+      if (NuStrICmp(name, n) == 0)
+        return a;
+      a++;
+    }
+  }
+  for (a = ai_builtin_actions; a->func != NULL; a++) {
+    if (NuStrICmp(name, (char *)a->func) == 0)
+      return a;
+  }
+  return NULL;
+}
+
+// Keeps the register-convention statics above alive until their real callers
+// are matched.
+void Unk_InlineUser_006a1830(char *name, void **out) {
+  out[0] = AIConditionFind(name);
+  out[1] = AIActionFind(name);
+}
+
 // FUNCTION: LEGOBATMAN 0x006a18f0
 void RegisterAIScriptActions(AIACTIONENTRY *actions) {
   i32 i;
@@ -417,6 +473,27 @@ void AIAntinodeMove(AIANTINODE *antinode, NUVEC *position, f32 radius,
     antinode->min_y = antinode->position.y - below;
     antinode->max_y = antinode->position.y + above;
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x006a9610
+static void AISysResetPathSearchConnectionChecks(AIPATH *path) {
+  if (path == NULL || path->nodes == NULL || path->node_count == 0)
+    return;
+  path->search_checksum++;
+  if (path->search_checksum == 0)
+    path->search_checksum = 1;
+  path->search_reset_node++;
+  if (path->search_reset_node >= path->node_count)
+    path->search_reset_node = 0;
+  AIPATHNODE *node = &path->nodes[path->search_reset_node];
+  for (i32 i = 0; i < node->connection_count; i++)
+    node->connections[i]->last_search_checksum = 0;
+}
+
+// Keeps the register-convention static above alive until its real callers
+// are matched.
+void Unk_InlineUser_006a9610(AIPATH *path) {
+  AISysResetPathSearchConnectionChecks(path);
 }
 
 // FUNCTION: LEGOBATMAN 0x006a9ac0

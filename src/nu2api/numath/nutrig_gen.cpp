@@ -81,6 +81,7 @@ i32 NuAtani(i32 dx, i32 dy) {
 
 extern const f64 PCAtan2RadianScale;
 
+// FUNCTION: LEGOBATMAN 0x0068f650
 static f32 NuAngAtanQuadrantRadI(u32 dx, u32 dy) {
   if (dx > dy) {
     return (f32)((0x4000 - ang[(dy << 9) / dx]) * PCAtan2RadianScale);

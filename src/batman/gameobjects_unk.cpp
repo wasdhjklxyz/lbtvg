@@ -26,12 +26,14 @@ struct __declspec(align(16)) NUVEC4 {
   nuvec_s operator-(const NUVEC4 &o) const;
 };
 
-// STUB: LEGOBATMAN 0x004a35f0
+// FUNCTION: LEGOBATMAN 0x004a35f0
 nuvec_s NUVEC4::operator-(const NUVEC4 &o) const {
+  NUVEC4 a;
   nuvec_s out;
   out.x = x - o.x;
   out.y = y - o.y;
   out.z = z - o.z;
+  a.x = out.x;
   return out;
 }
 

@@ -153,6 +153,30 @@ extern VARIPTR *load_endbuff;
 // GLOBAL: LEGOBATMAN 0x00ad44f8
 extern AISCRIPT *load_aiscript;
 
+typedef i32 nurdpgetvarfn(char *expr, f32 *float_out, i32 *int_out);
+f32 NuRDPFVar(char *input, nurdpgetvarfn *get_var_fn);
+i32 AiParseExpressionVarLookup(char *expr, f32 *float_out, i32 *int_out);
+
+// GLOBAL: LEGOBATMAN 0x00ad4528
+extern i32 g_unk00ad4528;
+// GLOBAL: LEGOBATMAN 0x00ad452c
+extern i32 g_unk00ad452c;
+// GLOBAL: LEGOBATMAN 0x00ad4530
+extern i32 g_unk00ad4530;
+
+// FUNCTION: LEGOBATMAN 0x006a1c40
+f32 AiParseExpression(char *expr) {
+  f32 result;
+  g_unk00ad4528 = 0;
+  g_unk00ad452c = 0;
+  g_unk00ad4530 = 0;
+  result = NuRDPFVar(expr, AiParseExpressionVarLookup);
+  if (g_unk00ad452c != 0) {
+    g_unk00ad4530 = 1;
+  }
+  return result;
+}
+
 // keyword "PARAM" in table 0x0099dce0
 // FUNCTION: LEGOBATMAN 0x006a2460
 void xParam(NUFPAR *parser) {

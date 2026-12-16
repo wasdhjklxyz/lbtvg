@@ -28,3 +28,34 @@ void Unk_InlineUser_00418d80(f32 *v, f32 a, i32 i) {
 void Unk_InlineUser_Hs_00418da0(f32 *v, i32 i) {
   v[1] = (f32)NuAngSubInline(i, (i32)v[0]);
 }
+
+struct Unk00419830Vec {
+  f32 x, y, z;
+};
+
+struct Unk00419830Player {
+  u8 pad0[0x80];
+  Unk00419830Vec pos;
+};
+
+// GLOBAL: LEGOBATMAN 0x00ab3980
+extern Unk00419830Player *g_unk00ab3980;
+// GLOBAL: LEGOBATMAN 0x00936168
+extern void *g_unk00936168;
+// GLOBAL: LEGOBATMAN 0x0093616c
+extern Unk00419830Vec g_unk0093616c;
+// GLOBAL: LEGOBATMAN 0x0093618c
+extern i32 g_unk0093618c;
+
+// FUNCTION: LEGOBATMAN 0x00419830
+void ViewCamSetActive(void *cam, i32 flag) {
+  if (g_unk00ab3980 == 0)
+    return;
+  g_unk00936168 = cam;
+  if (cam != 0) {
+    g_unk0093618c = flag;
+    g_unk0093616c = g_unk00ab3980->pos;
+  } else {
+    g_unk0093618c = 0;
+  }
+}
