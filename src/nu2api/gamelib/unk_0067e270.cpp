@@ -167,6 +167,16 @@ void SockParMidRangeOuter(NUFPAR *parser, void *) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x006802d0
+void SockParCamLockRatioY(NUFPAR *parser, void *) {
+  f32 ratio = NuFParGetFloat(parser);
+  if (ratio < 0.0f) {
+    ratio = 0.0f;
+  }
+  *(f32 *)((u8 *)sockpar_sock + 0x84) = ratio;
+  *(f32 *)((u8 *)sockpar_sock + 0x8c) = ratio;
+}
+
 // from saga-pc nu2api/socksysall.c
 // FUNCTION: LEGOBATMAN 0x00680320
 void SockParCamPosSeek(NUFPAR *parser, void *) {
@@ -202,6 +212,15 @@ void SockParOffsetBlendRatio(NUFPAR *parser, void *) {
   sockpar_sock->camera_arena_blend[2] = ratio;
   sockpar_sock->camera_arena_blend[1] = ratio;
   sockpar_sock->camera_arena_blend[0] = ratio;
+}
+
+// FUNCTION: LEGOBATMAN 0x00680670
+void SockParCamBehind(NUFPAR *parser, void *) {
+  const f32 ratio = NuFParGetFloat(parser);
+  *(u16 *)((u8 *)sockpar_sock + 0x68) |= 0x80;
+  sockpar_sock->camera_local_x_ratio = ratio;
+  sockpar_sock->camera_vertical_ratio = ratio;
+  sockpar_sock->camera_lateral_ratio = ratio;
 }
 
 // from saga-pc nu2api/socksysall.c
