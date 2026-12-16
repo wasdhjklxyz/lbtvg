@@ -6,6 +6,7 @@
 #include "gameobject_unk.h"
 #include "gizmo_unk.h"
 #include <stdio.h>
+#include <stdlib.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x005a8e00
@@ -576,3 +577,23 @@ void Unk_InlineUser_AddSub_005a8d80(f32 *v) {
 
 // Keeps the vector wrapper copies above alive.
 void Unk_InlineUser_VecWrap_005a8de0(f32 *v) { NuVec4NormInline(v, v + 4); }
+
+struct GrappleAngleObj {
+  u8 pad[0x20];
+  u16 angle; // 0x20
+};
+
+i32 RotDiff(u16 current, u16 target);
+
+// FUNCTION: LEGOBATMAN 0x005abae0
+static u16 Grapple_QuantizeAngle(GrappleAngleObj *obj, u16 angle) {
+  if (abs(RotDiff(angle, (u16)(obj->angle + 0x4000))) <= 0x4000) {
+    return obj->angle + 0x4000;
+  }
+  return obj->angle - 0x4000;
+}
+
+void Unk_InlineUser_Grapple_005abae0(GrappleAngleObj *obj, u16 angle,
+                                     u16 *out) {
+  out[0] = Grapple_QuantizeAngle(obj, angle);
+}
