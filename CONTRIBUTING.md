@@ -10,8 +10,8 @@ in this repo and nothing ever will be. Full details are in `docs/setup.md`;
 the minimum to match functions is:
 
 ```
-git clone --recurse-submodules https://github.com/wasdhjklxyz/lbtvg
-cd lbtvg
+git clone --recurse-submodules https://github.com/wasdhjklxyz/lb1
+cd lb1
 nix develop          # or the manual path in docs/setup.md
 make hooks           # once per clone
 # copy LEGOBatman.exe from your install into orig/
@@ -30,16 +30,16 @@ Ghidra (`make ghidra-import`, 30-60 min) is optional: `make new` and
 ## 2. claim something
 
 For anything bigger than a quick function, open a
-[claim](https://github.com/wasdhjklxyz/lbtvg/issues/new?template=claim.yml):
+[claim](https://github.com/wasdhjklxyz/lb1/issues/new?template=claim.yml):
 functions, an address range, or a source file. `make next`, the
-[progress map](https://lbtvg.wasdhjkl.xyz/) and its
-[todo list](https://lbtvg.wasdhjkl.xyz/todo.md) skip or mark what's claimed.
+[progress map](https://lb1.dev/) and its
+[todo list](https://lb1.dev/todo.md) skip or mark what's claimed.
 
 - Your PR says `Closes #<claim>`; merging it closes the claim.
 - 14 quiet days marks it stale, 3 more frees it. Any comment keeps it.
 - `make next` sees claims live. The map and todo list pick up new ones only
   when main changes, so check the
-  [open claims](https://github.com/wasdhjklxyz/lbtvg/issues?q=is%3Aissue+is%3Aopen+label%3Aclaim)
+  [open claims](https://github.com/wasdhjklxyz/lb1/issues?q=is%3Aissue+is%3Aopen+label%3Aclaim)
   before starting on something you found there.
 
 ## 3. match

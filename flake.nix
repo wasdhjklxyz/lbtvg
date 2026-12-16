@@ -52,7 +52,7 @@
         {
           # make play: wine is a big download, so it lives in its own shell
           play = pkgs.mkShell {
-            name = "lbtvg-play";
+            name = "lb1-play";
             packages = with pkgs; [
               wineWow64Packages.stable # 32-bit games on 64-bit wine, no multilib
               winetricks
@@ -63,7 +63,7 @@
           # what make check, make fmt-check and the toolchain scripts need, and
           # nothing else: CI uses this one (.github/workflows/check.yml)
           ci = pkgs.mkShell {
-            name = "lbtvg-ci";
+            name = "lb1-ci";
 
             packages = [
               python
@@ -81,17 +81,17 @@
             ]);
 
             # where tools/vc8.sh puts the compiler (repo-local, gitignored);
-            # export LBTVG_TOOLCHAIN before nix develop to keep it elsewhere
+            # export LB1_TOOLCHAIN before nix develop to keep it elsewhere
             shellHook = ''
-              export LBTVG_TOOLCHAIN="''${LBTVG_TOOLCHAIN:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)/toolchain}"
-              export VC8="$LBTVG_TOOLCHAIN/vc8"
-              export WINSDK6="$LBTVG_TOOLCHAIN/winsdk6"
-              export DXSDK="$LBTVG_TOOLCHAIN/dxsdk"
+              export LB1_TOOLCHAIN="''${LB1_TOOLCHAIN:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)/toolchain}"
+              export VC8="$LB1_TOOLCHAIN/vc8"
+              export WINSDK6="$LB1_TOOLCHAIN/winsdk6"
+              export DXSDK="$LB1_TOOLCHAIN/dxsdk"
             '';
           };
 
           default = pkgs.mkShell {
-            name = "lbtvg";
+            name = "lb1";
             inputsFrom = [ self.devShells.${system}.ci ];
 
             packages = [

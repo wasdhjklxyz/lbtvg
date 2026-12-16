@@ -5,13 +5,13 @@ cl.exe under wibo does not care about case; clangd on Linux does (the SDK has
 `Windows.h`, code says `<windows.h>`). For each include dir: link every
 header's all-lowercase name, plus every spelling any header or src/ file
 actually #includes. Idempotent. Run by tools/vc8.sh; usage:
-    tools/casefold.py [DIR ...]      default: $LBTVG_TOOLCHAIN/{vc8/INCLUDE,dxsdk/Include,winsdk6/Include}
+    tools/casefold.py [DIR ...]      default: $LB1_TOOLCHAIN/{vc8/INCLUDE,dxsdk/Include,winsdk6/Include}
 """
 import os, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TC = Path(os.environ.get("LBTVG_TOOLCHAIN", ROOT / "toolchain"))
+TC = Path(os.environ.get("LB1_TOOLCHAIN", ROOT / "toolchain"))
 INC = re.compile(rb'^\s*#\s*include\s*[<"]([^>"]+)[>"]', re.M)
 
 

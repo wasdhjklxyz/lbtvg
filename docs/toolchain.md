@@ -20,7 +20,7 @@ same ISO carries the SP1 CRT DLLs and the Win32 headers/import libs.
 make vc8            # tools/vc8.sh: download (1.2 GB), verify, extract, verify, smoke-test
 ```
 
-It produces, in `toolchain/` (gitignored; `LBTVG_TOOLCHAIN=/elsewhere` to move it):
+It produces, in `toolchain/` (gitignored; `LB1_TOOLCHAIN=/elsewhere` to move it):
 
 ```
 toolchain/vc8/      Bin/ (cl, c1, c1xx, c2, link, lib, ml, mspdb80 ...)

@@ -5,7 +5,7 @@
 // C++ methods in their class namespace; adds the full Mac signature and the
 // pairing method as a plate comment. Arg 0 (headless) or a file prompt (GUI):
 // path to the csv. Re-runnable.
-//@category lbtvg
+//@category LB1
 import ghidra.app.script.GhidraScript;
 import ghidra.program.model.listing.*;
 import ghidra.program.model.symbol.*;

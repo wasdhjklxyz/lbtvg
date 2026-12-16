@@ -1,6 +1,6 @@
 # AGENTS.md
 
-For AI agents (and the people running them). lbtvg is a byte-matching
+For AI agents (and the people running them). LB1 is a byte-matching
 decompilation of LEGO Batman (PC): C/C++ that VC8 compiles to the exact bytes
 of the original. Set up as in `CONTRIBUTING.md` and work inside `nix develop`.
 
@@ -63,7 +63,7 @@ files").
 ## a prompt to start one
 
 ```
-You're contributing to lbtvg. Read AGENTS.md. Run `make next`, take the top
+You're contributing to LB1. Read AGENTS.md. Run `make next`, take the top
 function, and match it. Stop after 5 functions or when stuck; leave a
 brain/fn/ note for anything unfinished. Open one PR.
 ```

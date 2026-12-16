@@ -60,7 +60,7 @@ make match                    # every annotated function vs orig/: should say 0 
 ```
 
 The devshell also exports `ANALYZE_HEADLESS`/`GHIDRA_RUN` (nix wraps ghidra
-in exec shims, so there is no stock install dir) and `LBTVG_TOOLCHAIN`,
+in exec shims, so there is no stock install dir) and `LB1_TOOLCHAIN`,
 `VC8`, `WINSDK6`, `DXSDK`. Wine lives in a separate shell
 (`nix develop .#play`) that `make play` enters by itself, so nobody else
 downloads it.
@@ -108,7 +108,7 @@ It needs `make vc8` and `make dxsdk` first, and:
 
 clang is stricter than 2005 MSVC, so an occasional red squiggle in code that
 `make match` accepts is expected. If you moved the toolchain with
-`LBTVG_TOOLCHAIN`, edit the three `-imsvc` lines locally.
+`LB1_TOOLCHAIN`, edit the three `-imsvc` lines locally.
 
 ## playing the game: `make play`
 

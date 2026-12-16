@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# lbtvg pre-commit, for commits that touch src/ or the name lists
+# LB1 pre-commit, for commits that touch src/ or the name lists
 # (tools/symbols/confirmed.txt, rejected.txt):
 #   0. name lists changed: re-run tools/macnames.py (needs the Mac binary in
 #      orig/donors/) and stage tools/symbols/pc-names.csv

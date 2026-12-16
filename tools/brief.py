@@ -45,7 +45,8 @@ def manifest():
 
 
 class World:
-    def __init__(self):
+    def __init__(self, claims=None):
+        """claims: {addr: (issue, login)} if the caller already has them."""
         self.funcs, self.lib, self.names, self.state = progress.load()
         self.man = manifest()
         self.saga = progress.saga_bodies()
@@ -60,8 +61,10 @@ class World:
             for a, decl in GLOBAL.findall(text):
                 self.globals.setdefault(int(a, 16), decl.split()[-1].lstrip("*&"))
         self.matched = sorted(a for a, s in self.state.items() if s == progress.MATCHED and a in self.where)
-        c = progress.fetch_claims()  # None: couldn't ask GitHub (no gh, offline)
-        self.claims = None if c is None else progress.claimed(self.funcs, c)
+        if claims is None:
+            c = progress.fetch_claims()  # None: couldn't ask GitHub (no gh, offline)
+            claims = None if c is None else progress.claimed(self.funcs, c)
+        self.claims = claims
         self.callers = {}
         for a in self.man:
             for c in self.callees(a):
@@ -192,24 +195,29 @@ def ranked(w):
     return sorted(todo, key=key), fuzzy
 
 
+def why(w, a, fuzzy):
+    """Why this one is ready, or what it waits on: a list of short reasons."""
+    out = []
+    b = w.blockers(a)
+    out.append(f"waits on {len(b)} unmatched callee{'s' if len(b) > 1 else ''} ({', '.join(f'{c:#x}' for c in b[:3])})"
+               if b else "calls nothing unmatched")
+    r = w.pc_rank(a)
+    if r < 3:
+        out.append(("saga-pc exact, same size", "saga-pc exact", "in saga-pc, not exact")[r])
+    elif w.names[a].split("(")[0].lstrip("_") in w.saga:
+        out.append("saga has a body")
+    if a in fuzzy:
+        out.append(f"stub at {fuzzy[a]:.0f}%")
+    return out
+
+
 def next_up(w, n):
     order, fuzzy = ranked(w)
     taken = "claims unknown without gh: check the claim issues" if w.claims is None else f"{len(w.claims)} claimed, skipped"
     out = [f"{len(order)} named todo functions ({taken}); the {min(n, len(order))} most ready "
            "(make brief FUNC=0x... for one):"]
     for a in order[:n]:
-        why = []
-        b = w.blockers(a)
-        why.append(f"waits on {len(b)} unmatched callee{'s' if len(b) > 1 else ''} ({', '.join(f'{c:#x}' for c in b[:3])})"
-                   if b else "calls nothing unmatched")
-        r = w.pc_rank(a)
-        if r < 3:
-            why.append(("saga-pc exact, same size", "saga-pc exact", "in saga-pc, not exact")[r])
-        elif w.names[a].split("(")[0].lstrip("_") in w.saga:
-            why.append("saga has a body")
-        if a in fuzzy:
-            why.append(f"stub at {fuzzy[a]:.0f}%")
-        out.append(f"  {a:08x} {w.size(a):5} B [{w.effort(a):6}] {w.names[a][:60]}  ({'; '.join(why)})")
+        out.append(f"  {a:08x} {w.size(a):5} B [{w.effort(a):6}] {w.names[a][:60]}  ({'; '.join(why(w, a, fuzzy))})")
     return "\n".join(out)
 
 

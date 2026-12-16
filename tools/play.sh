@@ -96,16 +96,16 @@ config() {   # pcconfig.txt: the game writes it on first run; pin our sizes in i
 
 run() {
   [ -f "$PLAY/game/LEGOBatman.exe" ] || setup
-  [ -f "$PLAY/.dxvk" ] && mv -f "$PLAY/.dxvk" "$WINEPREFIX/.lbtvg-dxvk"   # older marker location
-  if [ "${DXVK:-1}" = 1 ] && [ ! -f "$WINEPREFIX/.lbtvg-dxvk" ]; then
+  [ -f "$PLAY/.dxvk" ] && mv -f "$PLAY/.dxvk" "$WINEPREFIX/.lb1-dxvk"   # older marker location
+  if [ "${DXVK:-1}" = 1 ] && [ ! -f "$WINEPREFIX/.lb1-dxvk" ]; then
     command -v "$WINETRICKS" >/dev/null || { echo "play: need winetricks for DXVK (or DXVK=0)" >&2; exit 1; }
-    WINE="$WINE" "$WINETRICKS" -q dxvk && touch "$WINEPREFIX/.lbtvg-dxvk"
+    WINE="$WINE" "$WINETRICKS" -q dxvk && touch "$WINEPREFIX/.lb1-dxvk"
   fi
   cd "$PLAY/game"
   if [ "${FULLSCREEN:-0}" = 1 ]; then
     res=${RES:-1920x1080}
     config ScreenWidth "${res%x*}"; config ScreenHeight "${res#*x}"
-    exec "$WINE" explorer "/desktop=lbtvg,$res" LEGOBatman.exe -Fullscreen "$@"
+    exec "$WINE" explorer "/desktop=lb1,$res" LEGOBatman.exe -Fullscreen "$@"
   fi
   size=${WINDOW:-1280x720}   # not SIZE: stdenv exports SIZE=size
   config WindowWidth "${size%x*}"; config WindowHeight "${size#*x}"
