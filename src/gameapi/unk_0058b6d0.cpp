@@ -210,6 +210,20 @@ typedef struct RTL_LIGHT { // size 0x8c
   u8 unknown_82[10];                                         // 0x82
 } RTL_LIGHT;
 
+// FUNCTION: LEGOBATMAN 0x0058b320
+i32 rtlDynamicSetPos(i32 id, NUVEC *position) {
+  RTL_LIGHT *light;
+  if (rtl_dynamic_pool == NULL || id < 0 || id >= rtl_dynamic_max) {
+    return 0;
+  }
+  light = (RTL_LIGHT *)NuLstGetByIdx(rtl_dynamic_pool, id);
+  if (light != NULL && position != NULL) {
+    light->position = *position;
+    return 1;
+  }
+  return 0;
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/rtl.cpp
 // FUNCTION: LEGOBATMAN 0x0058b4f0
