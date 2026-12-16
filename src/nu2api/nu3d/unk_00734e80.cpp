@@ -381,6 +381,22 @@ void NuHGobjEvalAnim2Root(NUHGOBJ_EVAL *, ANI3_HEADER *, f32, i32,
                           NUHGOBJ_JOINT_OVERRIDE *, struct numtx_s *,
                           ANI3_ROOT_CALLBACK, void *);
 
+extern i32 g_unk029f3f38;
+extern i32 g_unk029f3f40;
+extern i32 g_unk029edb20[16];
+
+// FUNCTION: LEGOBATMAN 0x00737c00
+void NuQFntPrint2dU(VUFNT *font, char *text) {
+  if (g_unk029f3f40 < 16) {
+    g_unk029edb20[g_unk029f3f40++] = g_unk029f3f38;
+  }
+  g_unk029f3f38 = 2;
+  NuQFntPrintU(font, text);
+  if (g_unk029f3f40 > 0) {
+    g_unk029f3f38 = g_unk029edb20[--g_unk029f3f40];
+  }
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00737d30
