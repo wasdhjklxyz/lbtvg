@@ -35,3 +35,14 @@ i32 instNuGCutSceneIsFinished(void *cutscene) {
   i32 bit = (flags << 19) >> 31;
   return bit;
 }
+
+struct Unk006c9390CutScene {
+  u8 pad0[0x88];
+  u32 flags0 : 2;
+  u32 paused : 1;
+};
+
+// FUNCTION: LEGOBATMAN 0x006c9390
+void instNuGCutScenePause(Unk006c9390CutScene *cutscene, i32 pause) {
+  cutscene->paused = pause;
+}

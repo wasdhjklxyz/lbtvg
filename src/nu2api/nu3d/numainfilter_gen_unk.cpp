@@ -11,6 +11,11 @@
 // FUNCTION: LEGOBATMAN 0x006fd1d0
 static void NuVecZeroInline(f32 *v);
 
+// FUNCTION: LEGOBATMAN 0x006fd500
+void AnimQuatNegate(f32 *q) {
+  _mm_store_ps(q, _mm_sub_ps(_mm_setzero_ps(), _mm_load_ps(q)));
+}
+
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x006fd700
 static f32 NuVecMagInline(f32 *v);

@@ -173,6 +173,19 @@ typedef struct PC_WINDOW_OPTIONS { // size 0x460
 #endif
 } PC_WINDOW_OPTIONS;
 
+struct NUVEC4 {
+  f32 x, y, z, w;
+  void SetXYZW(f32 nx, f32 ny, f32 nz, f32 nw);
+};
+
+// FUNCTION: LEGOBATMAN 0x00529f70
+void NUVEC4::SetXYZW(f32 nx, f32 ny, f32 nz, f32 nw) {
+  x = nx;
+  y = ny;
+  z = nz;
+  w = nw;
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/hardware_dispatch.cpp
 // FUNCTION: LEGOBATMAN 0x00529fd0

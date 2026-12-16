@@ -3,6 +3,7 @@
 
 #include "../nucore/common.h"
 #include "../numath/nuinline_unk.h"
+#include <string.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00694350
@@ -57,7 +58,11 @@ public:
   virtual void buildHeader(nushadermtldesc_s const *desc,
                            PreInterpretor &interp);
 
-  u8 pad4[0x208 - 4];
+  void SetIncludeDirectories(char const *dirs);
+  void SetSaveDirectory(char const *dir);
+
+  char save_dir[0x100];     // 0x4
+  char include_dirs[0x104]; // 0x104
   i32 f208;                 // 0x208
   ShaderBuilderUnk20c m20c; // 0x20c
   ShaderBuilderUnkca0 mca0; // 0xca0
@@ -68,6 +73,16 @@ public:
 ShaderBuilderGen::~ShaderBuilderGen() { f208 = 0; }
 
 // SYNTHETIC: LEGOBATMAN 0x00694950 ShaderBuilderGen::`scalar deleting destructor'
+
+// FUNCTION: LEGOBATMAN 0x00694970
+void ShaderBuilderGen::SetIncludeDirectories(char const *dirs) {
+  strcpy(include_dirs, dirs);
+}
+
+// FUNCTION: LEGOBATMAN 0x00694990
+void ShaderBuilderGen::SetSaveDirectory(char const *dir) {
+  strcpy(save_dir, dir);
+}
 
 // FUNCTION: LEGOBATMAN 0x00694a00
 void ShaderBuilderGen::buildHeader(nushadermtldesc_s const *desc,

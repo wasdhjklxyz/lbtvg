@@ -277,6 +277,16 @@ extern struct debris_key_s *debkeydata;
 
 extern i32 maxdebkeys;
 
+extern nuvec_s *g_cameraEmitterPos;
+f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
+
+// FUNCTION: LEGOBATMAN 0x0055fe70
+f32 CameraEmitterDistance(nuvec_s *pos) {
+  if (g_cameraEmitterPos == NULL)
+    return 0.0f;
+  return NuVecDist(pos, g_cameraEmitterPos, NULL);
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x0055fe90
