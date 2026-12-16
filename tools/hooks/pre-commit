@@ -6,8 +6,11 @@
 #   1. clang-format the staged sources (re-staged; files with unstaged edits
 #      are only checked, so nothing you didn't stage sneaks in)
 #   2. re-run the match harness on them (whole tree if a header changed);
-#      refuse the commit if a // FUNCTION: no longer matches, or if
-#      tools/reloccheck.py finds a relocation that points elsewhere
+#      refuse the commit if a // FUNCTION: no longer matches, if
+#      tools/reloccheck.py finds a relocation that points elsewhere, or if
+#      tools/manifest.py (what CI runs) disagrees: tools/match.py takes a
+#      function that is only the first bytes of the original's, and an
+#      address that is no function start; the manifest takes neither
 # The caches CI can't compute (tools/symbols/fuzzy.tsv, sizes.tsv) are NOT
 # committed here: they'd make every PR touch tools/ and lose src-only
 # auto-merge. The maintainer refreshes them on main with `make progress`.
@@ -68,6 +71,13 @@ if [ -n "$code" ] && [ -f "$VC8/Bin/cl.exe" ]; then
     exit 1
   fi
   echo "pre-commit: $(grep -E 'relocations checked' build/pre-commit-reloc.log)"
+  # same judge as CI, so a commit that passes here passes there
+  if ! NO_COLOR=1 tools/manifest.py verify -s $srcs > build/pre-commit-manifest.log 2>&1; then
+    grep -E '^(DIFF|LINT)' build/pre-commit-manifest.log || tail -20 build/pre-commit-manifest.log
+    echo "pre-commit: the manifest (make check, what CI runs) rejects the above; fix them or mark them // STUB:" >&2
+    exit 1
+  fi
+  echo "pre-commit: $(grep -E 'match the manifest' build/pre-commit-manifest.log)"
 elif [ -n "$code" ]; then
   echo "pre-commit: no VC8 toolchain (make vc8); skipping the match check" >&2
 fi
