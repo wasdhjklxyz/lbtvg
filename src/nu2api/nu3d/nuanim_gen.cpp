@@ -764,3 +764,28 @@ void NuSpecialUpdate(nuhspecial_s *special) {
   special->display_special->flags |= 0x400;
   NuDisplayListUpdateSpecial(special);
 }
+
+struct vufnt_s;
+typedef struct vufnt_s VUFNT;
+
+extern VUFNT *system_qfont;
+extern u32 NuQFntMode;
+
+void NuQFntMoveRS(void *stream, VUFNT *font, f32 x, f32 y, f32 z);
+
+// FUNCTION: LEGOBATMAN 0x0072dd90
+void NuQFntMove(VUFNT *font, f32 x, f32 y, f32 z) {
+  void *stream;
+  if (font == NULL) {
+    font = system_qfont;
+    if (font == NULL) {
+      return;
+    }
+  }
+  if (NuQFntMode & 2) {
+    stream = NULL;
+  } else {
+    stream = (char *)*(void **)((char *)font + 0x40) + 4;
+  }
+  NuQFntMoveRS(stream, font, x, y, z);
+}
