@@ -70,6 +70,14 @@ NUMTL *NuMtlCreate(i32 count);
 void NuMtlUpdate(NUMTL *mtl);
 void FUN_0051fd10(i32 unk);
 
+extern i32 g_shadowMethod;
+extern i32 g_menuShadowsLocked;
+
+// FUNCTION: LEGOBATMAN 0x006bf1a0
+i32 MenuCanChangeShadows(void) {
+  return g_menuShadowsLocked == 0 || g_shadowMethod == 1;
+}
+
 // FUNCTION: LEGOBATMAN 0x006bf2a0
 void MenuInitialiseEx(MENUFNINFO *menu_info, i32 menu_id_count,
                       i32 language_count,

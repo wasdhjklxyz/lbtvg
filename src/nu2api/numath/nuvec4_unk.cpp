@@ -268,3 +268,28 @@ struct Unk00693010Shader {
 void NuShaderManagerReleaseShader(Unk00693010Shader *shader) {
   --shader->ref_count;
 }
+
+struct PC_SHADER_MATERIAL_DESC {
+  u8 pad0[0x13c];
+  u32 flags; // 0x13c
+};
+
+class PC_SHADER_MATERIAL_FILTER {
+public:
+  PC_SHADER_MATERIAL_DESC *desc;
+
+  bool HasVertexSkin();
+  bool HasVertexSkinAlt();
+};
+
+// FUNCTION: LEGOBATMAN 0x00693250
+bool PC_SHADER_MATERIAL_FILTER::HasVertexSkin() {
+  u32 f = desc->flags;
+  return (f & 0x30000) != 0 && (f & 0x400000) == 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x00693270
+bool PC_SHADER_MATERIAL_FILTER::HasVertexSkinAlt() {
+  u32 f = desc->flags;
+  return (f & 0x30000) != 0 && (f & 0x400000) != 0;
+}
