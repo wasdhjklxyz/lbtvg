@@ -62,6 +62,34 @@ static f32 NuVecDotInline(f32 *a, f32 *b);
 // FUNCTION: LEGOBATMAN 0x006a1470
 static f32 NuVecMagSqrInline(f32 *v);
 
+typedef struct AIACTIONENTRY_s {
+  void *func;    // 0x0
+  u8 pad[5];     // 0x4
+  u8 registered; // 0x9
+  u16 id;        // 0xa
+} AIACTIONENTRY;
+
+extern AIACTIONENTRY *ai_script_actions;
+extern AIACTIONENTRY ai_builtin_actions[];
+
+// FUNCTION: LEGOBATMAN 0x006a18f0
+void RegisterAIScriptActions(AIACTIONENTRY *actions) {
+  i32 i;
+  AIACTIONENTRY *a;
+
+  i = 0;
+  ai_script_actions = actions;
+  for (a = actions; a->func != NULL; a++, i++) {
+    a->registered = 1;
+    a->id = (u16)i;
+  }
+  i = 0;
+  for (a = ai_builtin_actions; a->func != NULL; a++, i++) {
+    a->registered = 0;
+    a->id = (u16)i;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x006a1950
 AISTATE *AIStateFind(char *name, AISCRIPT *script) {
   AISTATE *state;
