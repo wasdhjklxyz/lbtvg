@@ -109,14 +109,19 @@ void SeekVec(NUVEC *result, NUVEC *current, NUVEC *target, f32 rate) {
   result->z = current->z + (target->z - current->z) * rate;
 }
 
+// GLOBAL: LEGOBATMAN 0x00ab0568
 i16 temp_yrot;
 
 i32 NuAtan2D(f32 dx, f32 dy);
 
+// GLOBAL: LEGOBATMAN 0x00aa0558
 i32 i_temp_xrot;
 
 extern "C" f32 NuFsqrt(f32 f);
 
+// Batman keeps these as i_temp_xrot, temp_zrot, temp_xrot; saga-pc's TCS order
+// is x then z, so pairing its names by address is off by a slot.
+// GLOBAL: LEGOBATMAN 0x00aa0560
 i16 temp_xrot;
 
 void NuVecRotateX(NUVEC *v, NUVEC *v0, i32 a);
@@ -565,10 +570,8 @@ f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
   return shadow_height;
 }
 
-// Only the matrix is known; the camera position is its row 3 (+0x30).
-typedef struct nucamera_s {
-  NUMTX mtx;
-} NUCAMERA;
+// The camera position is its matrix row 3 (+0x30).
+#include "../nu2api/nu3d/nucamera.h"
 
 // GLOBAL: LEGOBATMAN 0x00a96128
 extern NUCAMERA *pNuCam;

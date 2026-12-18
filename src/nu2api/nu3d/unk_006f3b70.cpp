@@ -942,22 +942,7 @@ extern "C" void NuCameraLookAt(NUMTX *camera, NUVEC *target) {
   }
 }
 
-// TCS layout, from saga-pc nu2api/nu3d/nucamera.h
-typedef struct nucamera_s { // size 0x78
-  NUMTX mtx;                // 0x00
-  f32 fov;                  // 0x40
-  f32 unk44;                // 0x44
-  f32 aspect;               // 0x48
-  f32 near_clip;            // 0x4c
-  f32 far_clip;             // 0x50
-  f32 projection_offset_x;  // 0x54
-  f32 projection_offset_y;  // 0x58
-  f32 portal_nearclip;      // 0x5c
-  f32 near_clip_override;   // 0x60
-  f32 far_clip_override;    // 0x64
-  f32 unk60;
-  NUVEC scale; // 0x6c
-} NUCAMERA;
+#include "nucamera.h"
 
 extern NUCAMERA global_camera;
 
