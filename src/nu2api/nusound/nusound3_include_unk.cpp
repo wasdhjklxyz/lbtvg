@@ -105,10 +105,7 @@ struct LEVELDATA_s {
   u8 camera_judder_distance;
 };
 
-struct WORLDINFO_s {
-  u8 pad0[0x12c];
-  LEVELDATA_s *current_level;
-};
+#include "../../batman/worldinfo_unk.h"
 
 // GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
