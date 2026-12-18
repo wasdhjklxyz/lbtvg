@@ -120,14 +120,19 @@ i32 FUN_004e5a30(void) {
   return 1;
 }
 
-// STUB: LEGOBATMAN 0x004e5ae0
+// FUNCTION: LEGOBATMAN 0x004e5ae0
 i32 FUN_004e5ae0(ShopArg *a) {
   ShopSub *s = (ShopSub *)a->p;
-  if (s != 0) {
-    if (s->mode != 3 && s->mode != 4)
-      return IsDisplayOfClassInteractiveMode("ShopComputer") == 0;
+  if (s == 0) {
+    return 0;
   }
-  return 0;
+  if (s->mode == 3) {
+    return 0;
+  }
+  if (s->mode == 4) {
+    return 0;
+  }
+  return IsDisplayOfClassInteractiveMode("ShopComputer") == 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x004e5b30

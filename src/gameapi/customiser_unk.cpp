@@ -159,13 +159,12 @@ void Unk0060ff40(u32 *buf, u32 buf_end) {
 
 // STUB: LEGOBATMAN 0x0060ff90
 u8 *Unk_0060ff90(i32 idx, i32 saved) {
-  u32 *base = (u32 *)g_unk00acad30;
-  i32 off = idx * 15;
-  u32 *p = base;
+  u8 *base = g_unk00acad30;
+  u8 *p = base + idx * 60;
   if (saved == 0) {
-    p = (u32 *)g_unk009c59d0;
+    p = (u8 *)g_unk009c59d0;
   }
-  return (u8 *)(p + off);
+  return p;
 }
 
 // STUB: LEGOBATMAN 0x0060ffc0

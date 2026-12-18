@@ -1308,17 +1308,17 @@ extern "C" void PcInputStageAuxiliaryConfig(i32 port, i32 bank, i32 key) {
   runtime->PromoteConfig(runtime->primary, 64, &config);
 }
 
-// STUB: LEGOBATMAN 0x0051fac0
+// FUNCTION: LEGOBATMAN 0x0051fac0
 extern "C" i32 PcInputBindingPresent(i32 port, i32 action, i32 auxiliary,
                                      i32 bank) {
-  PcInputView *s = (PcInputView *)g_inputRemap;
-  PcBindView *b;
   if (auxiliary) {
-    b = &((PcBindView *)((u8 *)s + 0x6358))[bank * 32 + action];
-  } else {
-    b = &s->dev[port * 0x5f + action];
+    if (*(u8 *)((u8 *)g_inputRemap + (bank * 32 + action) * 4 + 0x6358))
+      return 1;
+    return 0;
   }
-  return b->kind != 0;
+  if (*(u8 *)((u8 *)g_inputRemap + (port * 0x5f + action) * 4 + 0x4ea2))
+    return 1;
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x0051fb00
@@ -2017,8 +2017,8 @@ extern i32 g_unk009cff60;
 extern "C" void TextInputSetKeyboardOverride(i32 value) {
   i8 *slot = (i8 *)g_inputRemap + 0x67e0;
   i32 previous = *slot;
-  *slot = (i8)value;
   if (value != previous) {
+    *slot = (i8)value;
     g_unk009cff60 = 6;
   }
 }
