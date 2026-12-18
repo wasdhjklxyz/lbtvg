@@ -813,8 +813,6 @@ extern LEVELDATA_s *GothamStreetsIntroLevel;
 extern LEVELDATA_s *LDataList;
 extern i32 LEVELCOUNT;
 extern i32 TitleSeqTracks[6];
-extern NuMusic music_man;
-
 void Titles_Init(void);
 void Titles_Draw(void);
 void UpdateStatusScreen(void);

@@ -5,6 +5,7 @@
 #include "../nucore/common.h"
 
 #include "../numath/nuinline_unk.h"
+#include "nufpar.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -21,20 +22,6 @@ typedef struct nufparpos_s {
   i32 buf_start; // 0x0c
   i32 buf_end;   // 0x10
 } NUFPARPOS;
-
-typedef struct nufpar_s {
-  char *file_buf; // 0x00, NULL = free slot
-  u32 pad4[(0x91c - 4) / 4];
-  i32 line_num;    // 0x91c
-  i32 line_pos;    // 0x920
-  i32 char_pos;    // 0x924
-  i32 buf_start;   // 0x928
-  i32 buf_end;     // 0x92c
-  void *jump[8];   // 0x930
-  void *jump2[8];  // 0x950
-  i32 command_pos; // 0x970
-  u32 pad974[4];
-} NUFPAR;
 
 // FUNCTION: LEGOBATMAN 0x006d3e40
 void NuFParGetPos(NUFPAR *parser, NUFPARPOS *position) {

@@ -4,6 +4,7 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numusic/numusic_unk.h"
 #include "area_unk.h"
@@ -85,11 +86,6 @@ struct CUTINFO_s {
 
 // GLOBAL: LEGOBATMAN 0x00acb77c
 static CUTINFO_s *CS_CutInfo;
-
-struct nufpar_s {
-  unsigned char pad0[0x910];
-  char *word_buf; // 0x910
-};
 
 i32 NuFParGetWord(NUFPAR *parser);
 f32 NuAToF(char *string);
@@ -406,8 +402,6 @@ void CS_go_through_door(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 0x10)
     NuStrCpy(CS_CutInfo->door_name, parser->word_buf);
 }
-
-extern NuMusic music_man;
 
 // FUNCTION: LEGOBATMAN 0x00619200
 void CS_sfx(NUFPAR *parser) {

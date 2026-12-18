@@ -4,14 +4,7 @@
 // separate TUs in the original.
 
 #include "../nu2api/nucore/nustring.h"
-
-typedef struct nufpar_s {
-  u32 pad0[0x910 / 4];
-  char *word_buf; // 0x910
-  u32 pad914[(0x978 - 0x914) / 4];
-  char is_utf16; // 0x978
-  char is_utf8;  // 0x979
-} NUFPAR;
+#include "../nu2api/nufile/nufpar.h"
 
 NUFPAR *NuFParCreate(char *filename);
 i32 NuFParGetLine(NUFPAR *parser);

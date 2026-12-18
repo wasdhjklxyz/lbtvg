@@ -6,6 +6,7 @@
 #include "../nu2api_types.h"
 #include "../nucore/common.h"
 #include "../nucore/nustring.h"
+#include "../nufile/nufpar.h"
 #include "../numath/nuinline_unk.h"
 #include "numusic_types.h"
 #include <stddef.h>
@@ -14,15 +15,6 @@
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00536270
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-typedef struct nufpar_s {
-  u8 pad0[8];
-  char name[0x100]; // 0x08
-  u8 pad108[0x910 - 0x108];
-  char *word_buf; // 0x910
-  u8 pad914[0x91c - 0x914];
-  i32 line_num; // 0x91c
-} NUFPAR;
 
 i32 NuFParGetWord(NUFPAR *parser);
 f32 NuFParGetFloatRDP(NUFPAR *parser);
@@ -488,12 +480,12 @@ i32 NuMusic::GetStatus(u32 class_mask, i32 *per_class_status) {
 
 // FUNCTION: LEGOBATMAN 0x00536cd0
 void NuMusic::GlobalParseErrorFn(NUFPAR *parser) {
-  Unk00536250(parser->word_buf, parser->line_num, parser->name);
+  Unk00536250(parser->word_buf, parser->line_num, parser->file_name);
 }
 
 // FUNCTION: LEGOBATMAN 0x00536cf0
 void NuMusic::TrackParseErrorFn(NUFPAR *parser) {
-  Unk00536250(parser->word_buf, parser->line_num, parser->name);
+  Unk00536250(parser->word_buf, parser->line_num, parser->file_name);
 }
 
 // from saga-pc nu2api/nusound_music.cpp

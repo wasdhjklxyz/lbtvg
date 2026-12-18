@@ -3,6 +3,7 @@
 
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -18,11 +19,6 @@ struct nuhspecial_s {
   void *scene;
   void *special;
   void *display_special;
-};
-
-struct nufpar_s {
-  u8 pad0[0x910];
-  char *word_buf; // 0x910
 };
 
 i32 NuFParGetWord(NUFPAR *parser);

@@ -179,6 +179,7 @@ BOLTTYPE_s GlobalBoltType_Default = {"null", 4.0f, 2.0f, 0.0f, 0.125f, 1.0f, 0.1
 
 #endif
 
+#include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/numtx.h"
 
 typedef struct bolt_s {       // size 0x138
@@ -613,10 +614,6 @@ typedef struct nufpar_s NUFPAR;
 f32 NuFParGetFloat(NUFPAR *parser);
 i32 NuFParGetInt(NUFPAR *parser);
 
-struct nufpar_s {
-  unsigned char pad0[0x910];
-  char *word_buf; // 0x910
-};
 struct nugscn_s;
 struct nuhspecial_s {
   void *scene;

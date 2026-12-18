@@ -4,6 +4,7 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/nuvec.h"
 #include <stddef.h>
@@ -17,11 +18,6 @@ struct RIPPLEEFFECT_s {
   char texture_name[0x10]; // 0x14
   void *material;          // 0x24
 };
-
-typedef struct nufpar_s {
-  u32 pad0[0x910 / 4];
-  char *word_buf; // 0x910
-} NUFPAR;
 
 NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
 void NuFParPushCom(NUFPAR *parser, void *commands);

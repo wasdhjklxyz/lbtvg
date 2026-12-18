@@ -7,6 +7,7 @@
 #include <stddef.h>
 #include <string.h>
 
+#include "../../nu2api/nufile/nufpar.h"
 #include "../../nu2api/numath/nufloat.h"
 #include "../../nu2api/numath/nurand.h"
 #include "../../nu2api/numath/nutrig.h"
@@ -119,11 +120,6 @@ static char *AIScriptCopyString(char *str, VARIPTR *buf, VARIPTR *buf_end) {
   }
   return dst;
 }
-
-typedef struct nufpar_s {
-  u8 pad0[0x910];
-  char *word_buf; // 0x910
-} NUFPAR;
 
 i32 NuFParGetWord(NUFPAR *parser);
 f32 NuFParGetFloat(NUFPAR *parser);

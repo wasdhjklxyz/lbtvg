@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
@@ -58,11 +59,6 @@ i32 Collection_FindIndex(i32 id, CollectEntry_s *list, i32 count) {
     return -1;
   return GCDataList[id].s1c8;
 }
-
-typedef struct nufpar_s {
-  u8 pad0[0x910];
-  char *word_buf; // 0x910
-} NUFPAR;
 
 struct CollectCfg_s {
   i16 id;        // 0x00

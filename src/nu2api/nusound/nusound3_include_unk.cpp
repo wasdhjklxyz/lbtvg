@@ -10,8 +10,6 @@
 
 typedef struct nusound_filename_info_s nusound_filename_info_s;
 
-// GLOBAL: LEGOBATMAN 0x00a95dc0
-extern NuMusic music_man;
 // GLOBAL: LEGOBATMAN 0x0095d910
 extern char *audio_ps2_music_ext;
 // GLOBAL: LEGOBATMAN 0x00a958f0
@@ -107,10 +105,7 @@ struct LEVELDATA_s {
   u8 camera_judder_distance;
 };
 
-struct WORLDINFO_s {
-  u8 pad0[0x12c];
-  LEVELDATA_s *current_level;
-};
+#include "../../batman/worldinfo_unk.h"
 
 // GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;

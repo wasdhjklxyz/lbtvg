@@ -2087,6 +2087,7 @@ i32 CoinsGoToMainTotal() {
 }
 
 #include "../nu2api/nu3d/nuspecial.h"
+#include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include <stddef.h>
@@ -2104,11 +2105,6 @@ static f32 NuCosApprox(i32 angle);
 static void NuVec4Copy(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x005edae0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-typedef struct nufpar_s {
-  u8 pad0[0x910];
-  char *word_buf; // 0x910
-} NUFPAR;
 
 struct CHARPLATFORM_s {
   nuhspecial_s special; // 0x00

@@ -1672,6 +1672,7 @@ void AIBugPitBufferB::Free() {
 }
 
 #include "../../../nu2api/nucore/common.h"
+#include "../../../nu2api/nufile/nufpar.h"
 #include <stdio.h>
 
 struct AISYS_s;
@@ -1684,11 +1685,6 @@ void *NuFilePakLoad(char *filepath, VARIPTR *buf, VARIPTR buf_end,
                     i32 alignment);
 void AIScriptLoadAllPakFile(void *pak, char *path, VARIPTR *buf,
                             VARIPTR *buf_end, AISYS_s *sys);
-
-struct nufpar_s {
-  u8 pad0[0x910];
-  char *word_buf; // 0x910
-};
 
 i32 NuFParGetWord(struct nufpar_s *parser);
 void NuFParSuspend(struct nufpar_s *parser);

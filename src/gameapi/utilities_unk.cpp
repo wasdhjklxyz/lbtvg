@@ -571,6 +571,7 @@ f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
 
 // The camera position is its matrix row 3 (+0x30).
 #include "../nu2api/nu3d/nucamera.h"
+#include "../nu2api/nufile/nufpar.h"
 
 // GLOBAL: LEGOBATMAN 0x00a96128
 extern NUCAMERA *pNuCam;
@@ -1343,11 +1344,6 @@ extern "C" void NuMtxMulVU0(numtx_s *out, numtx_s *a, numtx_s *b);
 // Names after saga (0x7163a0, 0x6edd70).
 numtx_s *NuCameraGetMtx(void);
 void NuSpecialDrawAtAlpha(nuhspecial_s *special, numtx_s *matrix, f32 alpha);
-
-typedef struct nufpar_s {
-  u32 pad0[0x910 / 4];
-  char *word_buf; // 0x910
-} NUFPAR;
 
 NUFPAR *NuFParCreate(char *filename);
 i32 NuFParGetLine(NUFPAR *parser);

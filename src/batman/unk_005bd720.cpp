@@ -4,6 +4,7 @@
 #include "../gameapi/area_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nurand.h"
@@ -30,9 +31,6 @@ void Cheats_TurnOff(i32 cheat);
 extern i32 Paused;
 // GLOBAL: LEGOBATMAN 0x00ab0940
 extern i32 NetPaused;
-
-// GLOBAL: LEGOBATMAN 0x00a95dc0
-extern NuMusic music_man;
 
 class InteractiveDisplay;
 class InteractiveDisplayManager {
@@ -516,12 +514,6 @@ void MenuDrawEndChallenge(MENU_s *menu) {
   }
   DrawMiniKitCount(minikittime, MiniKitScale, g_unk00aca438, 10);
 }
-
-typedef struct nufpar_s {
-  u32 pad0[0x90c / 4];
-  char *line_buf; // 0x90c
-  char *word_buf; // 0x910
-} NUFPAR;
 
 NUFPAR *NuFParCreate(char *filename);
 i32 NuFParGetLine(NUFPAR *parser);
