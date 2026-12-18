@@ -44,7 +44,7 @@
     <div class="meter">
       <div class="pct"><span class="num"><span id="pct">0.00</span><i id="pctw" aria-hidden="true">0.00</i></span><small>%</small></div>
       <div class="meter-r">
-        <p class="pct-what"><b id="bytes">…</b> bytes of game code are byte-identical. <span id="lit"></span></p>
+        <p class="pct-what"><b id="bytes">…</b> bytes of game code are byte-identical. <span id="lit"></span> <span id="trend"></span></p>
         <div class="bar reveal" id="bar" role="img" aria-label="Progress"></div>
         <div class="key"><span><i class="k-m"></i>matched</span><span><i class="k-s"></i>written, not exact yet</span><span><i></i>to do</span><span id="gen"></span></div>
       </div>
@@ -100,6 +100,10 @@
     <div class="panel reveal"><h3>Matched, % of bytes, commit by commit</h3><svg id="chart"></svg></div>
     <div class="panel reveal"><h3>By library</h3><div id="libs"></div></div>
   </div>
+  <div class="two">
+    <div class="panel reveal"><h3>By what the code does</h3><div id="areas"></div></div>
+    <div class="panel reveal"><h3>Recently matched</h3><div id="recent"></div></div>
+  </div>
 </section>
 
 <section class="block wrap" id="stubs">
@@ -122,6 +126,8 @@ make brief FUNC=0x…</pre></li>
 make match FUNC=0x…</pre></li>
         <li><b>Open a pull request</b><p>If it only touches <code>src/</code> and CI is green, it merges itself.</p></li>
       </ol>
+      <h3 class="claim-h">What is a claim?</h3>
+      <p class="claim">A claim is a short issue that says "I'm working on this", so two people don't match the same function. It names the function, file or address range you are taking and lists here on the map until it closes. Not sure where to begin? Claim something small, or just open a pull request.</p>
       <div class="btns">
         <a class="btn" href="https://github.com/wasdhjklxyz/lb1/issues/new?template=claim.yml">Claim something</a>
         <a class="btn ghost" href="todo.md">Full todo list</a>
@@ -139,6 +145,7 @@ make match FUNC=0x…</pre></li>
     <div class="tk">saga</div>
     <p><b>Huge thanks to <a href="https://github.com/opensagadev/saga">saga</a></b>, the LEGO® Star Wars™: The Complete Saga decompilation. It turns out to be built from the same code tree as this game, and a lot of what is here stands on their work. Its PC sibling <a href="https://github.com/opensagadev/saga-pc">saga-pc</a> uses our exact compiler and flags, so its matched engine code is the first place we look. This page borrows the idea of their <a href="https://opensaga.dev/progress/">progress map</a> too. Everyone else is in <a href="https://github.com/wasdhjklxyz/lb1/blob/main/docs/credits.md">docs/credits.md</a>.</p>
   </div>
+  <div class="panel reveal" id="board"></div>
   <div class="crew reveal" id="crew"></div>
   <div class="fine reveal">
     <div><b>Not affiliated</b>Not affiliated with, endorsed by, or sponsored by TT Games, Warner Bros., DC, or the LEGO Group. LEGO® is a trademark of the LEGO Group; BATMAN™ and related names are trademarks of DC. They are named here only to say which game this is.</div>
