@@ -181,10 +181,8 @@ Elem8_006fb5d0 *CopyBackward8(Elem8_006fb5d0 *first, Elem8_006fb5d0 *last,
                               Elem8_006fb5d0 *dest_end) {
   Elem8_006fb5d0 *dest = dest_end - (last - first);
   if (first != last) {
-    u32 d = (char *)dest_end - (char *)last;
     do {
-      --last;
-      *(Elem8_006fb5d0 *)(d + (u32)last) = *last;
+      *--dest_end = *--last;
     } while (last != first);
   }
   return dest;

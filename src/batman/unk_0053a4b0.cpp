@@ -404,15 +404,15 @@ int Unk539930::SetValue(i32 v) {
   return 1;
 }
 
-// STUB: LEGOBATMAN 0x00539990
+// FUNCTION: LEGOBATMAN 0x00539990
 int Unk539990::Check() {
   if (this == NULL)
     return 1;
   if (f1b8 == 0) {
-    i32 m = mode;
-    if (m == 0)
+    volatile i32 *pm = &mode;
+    if (*pm == 0)
       return 1;
-    if (mode == 3)
+    if (*pm == 3)
       return 1;
   }
   return 0;

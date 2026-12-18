@@ -921,9 +921,11 @@ void FUN_006ffa60(UnkGraphicsRenderTexture *texture, f32 x, f32 y) {
   PCDeviceSetRenderState(0xa8, -1);
 }
 
-// STUB: LEGOBATMAN 0x006ffb10
+// FUNCTION: LEGOBATMAN 0x006ffb10
 void Unk_006ffb10(void) {
-  g_unk029f3e5c = NuEffectTexCreate2D(g_unk009a18e8, g_unk009a18ec, 1, 0x11, 2);
+  i32 w = g_unk009a18e8;
+  i32 h = g_unk009a18ec;
+  g_unk029f3e5c = NuEffectTexCreate2D(w, h, 1, 0x11, 2);
 }
 
 // FUNCTION: LEGOBATMAN 0x006ffb40

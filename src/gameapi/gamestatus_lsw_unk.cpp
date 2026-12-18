@@ -32,10 +32,9 @@ extern i32 g_unk00ad12bc;
 void Unk_0064c5a0(char *o) {
   i32 i = *(signed char *)(o + 0xc6);
   if (*(char *)(o + i + 0xfe) != 0) {
-    i32 *p = *(i32 **)(o + 0x138);
     g_unk00ad12b8 = i;
-    i32 v = p[8];
-    g_unk00ad12bc = v;
+    i32 *p = *(i32 **)(o + 0x138);
+    g_unk00ad12bc = p[8];
   }
 }
 
