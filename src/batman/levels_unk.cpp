@@ -2454,8 +2454,6 @@ void LC_AL_flat_terrain(NUFPAR *parser) {
 
 i32 GetSfxId(char *name);
 
-extern NuMusic music_man;
-
 // FUNCTION: LEGOBATMAN 0x0060daf0
 void LC_AL_farclip_hack(NUFPAR *parser) {
   f32 v = NuFParGetFloat(parser);

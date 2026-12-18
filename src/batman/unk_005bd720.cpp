@@ -31,9 +31,6 @@ extern i32 Paused;
 // GLOBAL: LEGOBATMAN 0x00ab0940
 extern i32 NetPaused;
 
-// GLOBAL: LEGOBATMAN 0x00a95dc0
-extern NuMusic music_man;
-
 class InteractiveDisplay;
 class InteractiveDisplayManager {
 public:

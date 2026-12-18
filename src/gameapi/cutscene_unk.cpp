@@ -407,8 +407,6 @@ void CS_go_through_door(NUFPAR *parser) {
     NuStrCpy(CS_CutInfo->door_name, parser->word_buf);
 }
 
-extern NuMusic music_man;
-
 // FUNCTION: LEGOBATMAN 0x00619200
 void CS_sfx(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0)

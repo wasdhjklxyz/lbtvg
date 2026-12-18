@@ -4900,8 +4900,6 @@ i32 Action_SetLoopingSfx(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-extern NuMusic music_man;
-
 // FUNCTION: LEGOBATMAN 0x004687f0
 i32 Action_PlayOverlay(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                        AIPACKET_s *packet, char **args, int argc, int flags,

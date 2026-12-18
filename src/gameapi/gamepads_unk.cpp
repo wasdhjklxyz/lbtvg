@@ -405,9 +405,6 @@ void GameAudio_SetActionMusicTimes(f32 initial_delay, f32 hold_time) {
   sticky_attack_timeout[1] = hold_time;
 }
 
-// GLOBAL: LEGOBATMAN 0x00a95dc0
-extern NuMusic music_man;
-
 // FUNCTION: LEGOBATMAN 0x0059f340
 void legoSetMusicVolume(float v) { music_man.SetClassVolume(0x23, v); }
 
