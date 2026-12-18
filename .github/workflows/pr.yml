@@ -6,6 +6,8 @@
 #    else waits for a maintainer (CODEOWNERS).
 #  - agent label: a commit or the description says an AI wrote part of it
 #    (.github/agent-trailers.txt). Never removed automatically.
+#  - first-time contributor label: the author has no merged PR here yet. Set
+#    on every run, so it drops off once an earlier PR of theirs has merged.
 #  - title check: it becomes the squash commit's subject, "area: what".
 # GitHub blocks pull_request_target by default (2026-12-02): this file is
 # allowed under Settings > Actions > Policies.
@@ -36,6 +38,8 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       PR: ${{ github.event.pull_request.html_url }}
       TITLE: ${{ github.event.pull_request.title }}
+      AUTHOR: ${{ github.event.pull_request.user.login }}
+      AUTHOR_TYPE: ${{ github.event.pull_request.user.type }}
       BASE: ${{ github.event.pull_request.base.sha }}
     steps:
       - id: app
@@ -63,6 +67,18 @@ jobs:
             gh pr edit "$PR" --add-label ai
           elif gh pr view "$PR" --json labels --jq '.labels[].name' | grep -qx ai; then
             echo "::warning::Labelled ai, but no commit names the AI: add a Co-Authored-By trailer (CONTRIBUTING.md, AI agents)."
+          fi
+
+      - name: first-time contributor label
+        if: ${{ env.AUTHOR_TYPE == 'User' }}
+        run: |
+          merged=$(gh pr list -R "$GITHUB_REPOSITORY" --author "$AUTHOR" --state merged --limit 1 \
+            --json number --jq length)
+          has=$(gh pr view "$PR" --json labels --jq '[.labels[].name] | index("first-time contributor") != null')
+          if [ "$merged" = 0 ] && [ "$has" = false ]; then
+            gh pr edit "$PR" --add-label "first-time contributor"
+          elif [ "$merged" != 0 ] && [ "$has" = true ]; then
+            gh pr edit "$PR" --remove-label "first-time contributor"
           fi
 
       - name: title
