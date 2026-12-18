@@ -288,46 +288,56 @@ SCPNode *Unk69a6b0Obj::Run(const char *src, i32 len, SCPAlloc *buf, i32 off,
   return parser.Parse(buf, off, 1, mem);
 }
 
-// STUB: LEGOBATMAN 0x0069a800
+// FUNCTION: LEGOBATMAN 0x0069a800
 void BSGObj::buildShaderCode(const void *filter, BSGBuf *vs, BSGBuf *ps) {
+  BSGSym *temp;
+  BSGBuf *ps2 = ps;
+  i32 temp4;
   BSGInterp *in = &interp;
+  BSGBuf *vs2 = vs;
+  const void *filter_local = filter;
   for (i32 i = 0; i < in->count; i++) {
-    in->syms[i]->f20 = 0;
+    BSGSym *temp2 = in->syms[i];
+
+    temp = temp2;
+    temp->f20 = 0;
   }
   in->fa38 = in->fa40;
   in->f578 = 0;
-  v6(filter, in);
+  v6(filter_local, in);
   in->FUN_006999b0(f208, 0);
-  in->FUN_006999b0(f208, 0);
+  temp4 = f208;
+  in->FUN_006999b0(temp4, 0);
   in->addSymbol(s_ShaderBuilderDebug, 0, false);
-  if (vs != 0) {
-    vs->len = 0;
+  if (vs2 != 0) {
+    vs2->len = 0;
     fc78 = 0;
-    in->FUN_00697fb0(vs);
-    in->FUN_006999b0(f208, vs);
-    if (vs->len > 0 && vs->data[vs->len - 1] != 0) {
-      if (vs->len + 1 > vs->cap) {
-        vs->Resize((vs->len * 3 + 3) / 2);
+    in->FUN_00697fb0(vs2);
+    in->FUN_006999b0(f208, vs2);
+    if (vs2->len > 0 && vs2->data[vs2->len - 1] != 0) {
+      if (vs2->len + 1 > vs2->cap) {
+        vs2->Resize((3 + (vs2->len * 3)) / 2);
       }
-      i32 n = vs->len;
-      char *d = vs->data;
-      d[n] = 0;
-      vs->len++;
+      i32 n = vs2->len;
+      vs2->data[n] = 0;
+      vs2->len++;
     }
   }
-  if (ps != 0) {
-    ps->len = 0;
+  if (ps2 != 0) {
+    ps2->len = 0;
     fc78 = 1;
-    in->FUN_00697fb0(ps);
-    in->FUN_006999b0(f208, ps);
-    if (ps->len > 0 && ps->data[ps->len - 1] != 0) {
-      if (ps->len + 1 > ps->cap) {
-        ps->Resize((ps->len * 3 + 3) / 2);
+    in->FUN_00697fb0(ps2);
+    in->FUN_006999b0(f208, ps2);
+    if (ps2->len > 0 && ps2->data[ps2->len - 1] != 0) {
+      if (ps2->len + 1 > ps2->cap) {
+        int temp22 = ps2->len * 3 + 3;
+
+        ps2->Resize((temp22) / 2);
       }
-      i32 n = ps->len;
-      char *d = ps->data;
+      i32 n = ps2->len;
+      char *d = ps2->data;
       d[n] = 0;
-      ps->len++;
+      ps2->len = ps2->len++;
     }
   }
 }

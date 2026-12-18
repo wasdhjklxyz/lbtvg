@@ -525,15 +525,15 @@ struct AnimHdrView {
   u16 frames;
 };
 
-// STUB: LEGOBATMAN 0x0070b060
+// FUNCTION: LEGOBATMAN 0x0070b060
 void NuAnimDataCalcTimeV2(AnimHdrView *animation, f32 frame,
                           NUANIM_TIME2 *time) {
   i32 chunk_frame;
   u32 shift;
   if (((*(u32 *)animation) & 0xffffff00) == 0x414e4900) {
-    if (!(frame >= 1.0f)) {
+    if (frame < 1.0f) {
       time->time = 1.0f;
-    } else if (!((f32)animation->frames > frame)) {
+    } else if ((f32)animation->frames <= frame) {
       time->time = (f32)animation->frames - (f64)0.01f;
     } else {
       time->time = frame;

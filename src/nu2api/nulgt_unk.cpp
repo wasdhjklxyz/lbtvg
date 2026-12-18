@@ -337,7 +337,7 @@ struct DLMtl71ff40 {
 
 extern char **g_unk029f3d18;
 
-// STUB: LEGOBATMAN 0x0071ff40
+// FUNCTION: LEGOBATMAN 0x0071ff40
 void FUN_0071ff40(DLCtx71ff40 *ctx, DLMtl71ff40 *mtl) {
   if (mtl == ctx->st->cur) {
     return;
@@ -375,7 +375,6 @@ void FUN_0071ff40(DLCtx71ff40 *ctx, DLMtl71ff40 *mtl) {
   p->op = 0x87;
   p->arg = 0;
   p->b = 0;
-  p++;
   p++;
   p->op = 0x8d;
   p->arg = 0;
@@ -458,7 +457,7 @@ struct Unk720810Scene {
   Unk720810Tail *f8c;
 };
 
-// STUB: LEGOBATMAN 0x00720810
+// FUNCTION: LEGOBATMAN 0x00720810
 void FUN_00720810(NUDISPLAY_LIST_VIEW *sc, u32 *p) {
   Unk720810Scene *scene = (Unk720810Scene *)sc;
   Unk720810Obj *o;
@@ -467,9 +466,9 @@ void FUN_00720810(NUDISPLAY_LIST_VIEW *sc, u32 *p) {
   i32 n = g_unk029f4018;
   if (n >= 0x100)
     n = Unk_006fceb0();
-  g_unk029f401c[n] = sc;
-  g_unk029f4018 += 1;
-  ResetSceneBeforeFramePC(sc, 1);
+  g_unk029f401c[n] = (NUDISPLAY_LIST_VIEW *)scene;
+  *(volatile i32 *)&g_unk029f4018 += 1;
+  ResetSceneBeforeFramePC((NUDISPLAY_LIST_VIEW *)scene, 1);
   for (i32 i = 0; i < scene->node_count; i++) {
     if (g_unk029f4640 != 0)
       scene->nodes[i].key += g_unk029f4640 << 17;

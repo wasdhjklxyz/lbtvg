@@ -1128,7 +1128,7 @@ void FUN_005835b0(void) {
     i32 i = g_unk0095e060;
     Unk5835b0Eff *e0 = DT[i];
     g_unk00a2958c = 0;
-    if (e0 != 0 && DT[i]->slot != 0) {
+    if (DT[i] != 0 && DT[i]->slot != 0) {
       f32 lim = DT[i]->kind == 4 ? g_unk00a28c7c : g_unk00a28c78;
       if (lim > DT[i]->age + 5.0) {
         g_unk009eaeec--;

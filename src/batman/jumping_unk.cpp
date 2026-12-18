@@ -1653,7 +1653,7 @@ void Jump_CalcLaunchVel(f32 *out, f32 *p, f32 *q, f32 *r, f32 spd, f32 grav) {
   }
   raw = NuVecXZDist((f32 *)&cur, p, 0);
   dist = raw / spd;
-  dy = cur.y - p[1];
+  v = cur.y - p[1];
   v = dy / (dist + FRAMETIME) - dist * (grav * 0.5);
   a = (u16)NuAtan2D(cur.x - p[0], cur.z - p[2]);
   out[0] = NuSinApprox((u16)a) * spd;
