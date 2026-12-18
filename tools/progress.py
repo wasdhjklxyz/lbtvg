@@ -574,14 +574,17 @@ def credits(funcs, lib, people):
     model. Only functions matched at HEAD count. table: [[name, login or
     None, functions, bytes, [models]]], most bytes first. recent: newest
     first [[unix time, sha, PR number or None, who, [models], functions, bytes,
-    [first addresses]]], at most 12 entries."""
+    [first addresses]]], at most 12 entries. sources: [[name, url, functions,
+    bytes]], whose code it was before we matched it: functions whose matching PR
+    says it ported them from saga / saga-pc, and the Xiph libraries built from
+    upstream source."""
     try:
         out = subprocess.run(
             ["git", "-C", str(ROOT), "log", "--first-parent", "-p", "-U0", "--no-renames", "--reverse",
              "--format=%x01%H%x1f%at%x1f%an%x1f%ae%x1f%s%x1f%(trailers:key=Co-authored-by,valueonly,unfold)%x1f",
              "HEAD", "--", "src"], capture_output=True, text=True, check=True).stdout
     except (OSError, subprocess.SubprocessError):
-        return [], []
+        return [], [], []
     agent = [re.compile(l, re.I) for l in AGENTS.read_text().splitlines() if l.strip() and not l.startswith("#")]
     logins = {p[0].lower(): p[0] for p in people}
     line = re.compile(r"^([+-])\s*//\s*(FUNCTION|STUB|SYNTHETIC):\s*LEGOBATMAN\s+0x([0-9a-fA-F]+)")
@@ -603,19 +606,27 @@ def credits(funcs, lib, people):
         models = sorted({t.split("<")[0].strip() for t in trailers.splitlines()
                          if any(r.search("co-authored-by: " + t) for r in agent)})
         pr = re.search(r"\(#(\d+)\)$", subject)
-        commits.append([int(t), sha, int(pr.group(1)) if pr else None, login or name, bool(login), models, won])
+        commits.append([int(t), sha, int(pr.group(1)) if pr else None, login or name, bool(login), models, won,
+                        "saga" if re.search(r"\bsaga", subject, re.I) else
+                        "xiph" if re.search(r"libvorbis|libogg", subject, re.I) else None])
         for a in won:
             owner[a] = len(commits) - 1
     by, per = {}, defaultdict(list)
     for a, i in owner.items():
         per[i].append(a)
     for i, addrs in per.items():
-        _, _, _, who, linked, models, _ = commits[i]
+        _, _, _, who, linked, models, _, _ = commits[i]
         r = by.setdefault(who.lower(), [who, who if linked else None, 0, 0, set()])
         r[2] += len(addrs)
         r[3] += sum(funcs[a][0] for a in addrs)
         r[4].update(models)
     table = sorted(([w, lg, n, b, sorted(ms)] for w, lg, n, b, ms in by.values()), key=lambda r: (-r[3], r[0].lower()))
+    sources = []
+    for key, name, url in (("saga", "opensaga.dev: saga and saga-pc", "https://github.com/opensagadev"),
+                           ("xiph", "Xiph: libogg 1.1.3 and libvorbis 1.2.0", "https://xiph.org")):
+        got = [a for i, addrs in per.items() if commits[i][7] == key for a in addrs]
+        if got:
+            sources.append([name, url, len(got), sum(funcs[a][0] for a in got)])
     recent = []
     for c in reversed(commits):
         addrs = sorted((a for a in c[6] if a in owner and commits[owner[a]] is c), key=lambda a: -funcs[a][0])
@@ -623,7 +634,7 @@ def credits(funcs, lib, people):
             recent.append([c[0], c[1], c[2], c[3], c[5], len(addrs), sum(funcs[a][0] for a in addrs), addrs[:3]])
         if len(recent) == 12:
             break
-    return table, recent
+    return table, recent, sources
 
 
 def ready(claims, n=12):
@@ -715,6 +726,8 @@ def write_site(out, funcs, lib, names, state, saga, total, by, pct, claims, hist
         "credits": paid[0],
         # [time, sha, PR, who, models, functions, bytes, biggest addresses], newest first
         "recent": paid[1],
+        # [name, url, functions, bytes]: code that was someone else's before we matched it
+        "sources": paid[2],
         "next": ready(claims),
     }
     shutil.copytree(ROOT / "site", out, dirs_exist_ok=True)
