@@ -4,6 +4,8 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
+#include "../nu2api/numath/nurand.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
 #include "worldinfo_unk.h"
@@ -388,7 +390,6 @@ extern const f64 g_unk00858a78;
 void GameAudio_PlaySfxAndSetVolume(i32 sfx, nuvec_s *position, f32 volume);
 void NewBuzzFrames(u32 *pad, i32 frames, i32 unused);
 f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
-i32 qrand(void);
 
 // STUB: LEGOBATMAN 0x004b9d10
 static void FUN_004b9d10(Obj4b9d10 *p) {
@@ -790,7 +791,6 @@ void Jump_TurnCheck(TurnView *o, i32 *out, i32 flag) {
 }
 
 f32 SeekValF(f32 current, f32 target, f32 rate);
-i32 qrand(void);
 
 struct Unk4be500Obj {
   char pad0[0x9db];
@@ -1627,7 +1627,6 @@ void Jump_GetSpeeds(f32 *pa, f32 *pc, SpdView *o) {
 extern "C" {
 void NuVecSub(f32 *out, f32 *a, f32 *b);
 void NuVecAddScale(f32 *v, f32 *v0, f32 *v1, f32 k);
-i32 NuAtan2D(f32 dx, f32 dy);
 f32 NuVecXZDist(f32 *v0, f32 *v1, f32 *d);
 }
 extern f32 FRAMETIME;

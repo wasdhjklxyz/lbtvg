@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../nu2api_types.h"
+#include "../nucore/nuthread.h"
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
 
@@ -54,7 +55,6 @@ extern i32 g_unk_009d58f4;
 extern Unk00528e60Console g_nuConsole;
 extern Unk00528e60Core g_d3dCoreGrab;
 extern Unk00528e60Obj g_unk_009d0888;
-i32 NuThreadCreateCriticalSection(void);
 void FUN_006ef490(void);
 
 // FUNCTION: LEGOBATMAN 0x00528e60
@@ -156,15 +156,12 @@ f32 PcInputAspectRatio(void) {
 
 extern u8 pc_flag_009d58f8;
 
-void NuThreadCriticalSectionBegin(i32 cs);
 extern i32 g_unk009d58f4;
 
 // FUNCTION: LEGOBATMAN 0x005290c0
 void BeginUnk009d58f4Section(void) {
   NuThreadCriticalSectionBegin(g_unk009d58f4);
 }
-
-void NuThreadCriticalSectionEnd(i32 cs);
 
 // FUNCTION: LEGOBATMAN 0x005290d0
 void EndUnk009d58f4Section(void) { NuThreadCriticalSectionEnd(g_unk009d58f4); }
@@ -378,8 +375,6 @@ struct GammaRampView {
   unsigned short blue[256];
 };
 extern "C" void PCDeviceSetGammaRamp(const GammaRampView *ramp);
-void NuThreadCriticalSectionBegin(i32 cs);
-void NuThreadCriticalSectionEnd(i32 cs);
 extern i32 g_unk009d58f4;
 
 // FUNCTION: LEGOBATMAN 0x005299b0

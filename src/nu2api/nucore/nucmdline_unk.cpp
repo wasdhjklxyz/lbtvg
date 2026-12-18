@@ -4,6 +4,7 @@
 
 #include "../nu3d/nu3d_types.h"
 #include "nuapi_unk.h"
+#include "nustring.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
@@ -165,7 +166,6 @@ void NuAPISetCurrentGScene(void *gsc) { nuapi.current_gscene = gsc; }
 // FUNCTION: LEGOBATMAN 0x006d55a0
 void NuPadUseCorrectDeadZoning(int state) { UseCorrectDeadZoning = state; }
 
-int NuStrICmp(const char *a, const char *b);
 void Unk006d24b0(...);
 
 // Scans the command line for PADRECORD/PADPLAY <file> (name unknown). The

@@ -2,6 +2,7 @@
 
 #include "../gameapi/gameapi_types.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/nusound/nusound_types.h"
 #include "batman_types.h"
 #include <stdio.h>
@@ -658,8 +659,6 @@ struct TIMER_s {
 };
 typedef struct TIMER_s TIMER;
 
-f32 NuFmod(f32 a, f32 b);
-
 void Text_InsertCommasIntoNumber(char *number, char *text, i32 length);
 
 // GLOBAL: LEGOBATMAN 0x0095eb8c
@@ -739,8 +738,6 @@ void Text_MakeScore(u32 score, char *text) {
 
   Text_InsertCommasIntoNumber(first, text, static_cast<i32>(end - first));
 }
-
-f32 NuFmod(f32 a, f32 b);
 
 // FUNCTION: LEGOBATMAN 0x0059dd10
 void Text_MakeTime(float time, i32 show_hours, i32 show_minutes,

@@ -2,6 +2,7 @@
 // unproven.
 
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/nufile.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -24,9 +25,6 @@ extern char **DefinedLocatorNames;
 
 // GLOBAL: LEGOBATMAN 0x00acd76c
 extern i32 DefinedLocatorCount;
-
-i32 NuStrLen(const char *s);
-i32 NuStrCmp(const char *a, const char *b);
 
 struct GCDataView {
   u8 pad0[0xc];
@@ -56,8 +54,6 @@ struct DLFPar {
   char pad0[0x910];
   char *word_buf;
 };
-int NuFileOpen(char *path, int mode);
-void NuFileClose(int file);
 DLFPar *NuFParOpen(int file_handle);
 i32 NuFParGetLine(DLFPar *parser);
 i32 NuFParGetWord(DLFPar *parser);

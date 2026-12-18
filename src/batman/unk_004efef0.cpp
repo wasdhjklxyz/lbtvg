@@ -2,6 +2,8 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/gizmo_unk.h"
+#include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -62,7 +64,6 @@ typedef struct SIGNALPROGRESS_s {
   u32 visible_mask;      // 0x24
 } SIGNALPROGRESS;
 
-i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
@@ -144,7 +145,6 @@ i32 Signals_Load(void *world_ptr, void *unused) {
   return 0;
 }
 
-i32 NuStrICmp(const char *a, const char *b);
 struct PickupHolder_s {
   char pad0[0x51d4];
   char *items;
@@ -231,7 +231,6 @@ struct Unk4f0c80Sig {
 };
 extern Unk4f0c80Cam *GameCam;
 extern u32 PickupFlickerFrame;
-extern "C" f32 NuFsqrt(f32 f);
 extern const f32 g_unk0085d324;
 extern const f32 g_unk0085d328;
 

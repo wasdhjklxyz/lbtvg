@@ -2,7 +2,9 @@
 
 #include "area_unk.h"
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "gameapi_types.h"
@@ -88,7 +90,6 @@ extern EXPLOSION Explosion[8];
 // GLOBAL: LEGOBATMAN 0x00aca1d8
 extern i32 i_explosion;
 
-i32 qrand(void);
 i32 ObjHitObj_Flags(GameObject_s *object);
 
 #include <string.h>
@@ -318,8 +319,6 @@ void PartStop_Flickerer(PART_s *part) {
   else if ((part->b21a & 2) != 0)
     part->f100 = 10.0f;
 }
-
-i32 NuStrICmp(const char *a, const char *b);
 
 struct nuhspecial_s;
 i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);

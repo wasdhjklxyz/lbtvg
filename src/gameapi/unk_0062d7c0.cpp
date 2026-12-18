@@ -1,6 +1,8 @@
 // gameapi/unk_0062d7c0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/numem.h"
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -68,11 +70,9 @@ NUFPAR *NuFParCreate(char *filename);
 i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParGetInt(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
-i32 NuStrICmp(const char *a, const char *b);
 i32 CharIDFromName(char *name);
 struct LEVELDATA_s;
 LEVELDATA_s *Level_FindByName(char *name, i32 *idx_out);
-void NuMemCpy(void *destination, const void *source, u32 count);
 void Unk_0062d7b0(char *file);
 // FUNCTION: LEGOBATMAN 0x0062d7e0
 MISSIONSYS *Missions_Configure(char *file, VARIPTR *buffer_start,

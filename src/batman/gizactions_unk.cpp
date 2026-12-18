@@ -5,6 +5,7 @@
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nutrig.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
 
@@ -988,8 +989,6 @@ nuvec_s *GizmoForce_GetPos(GIZMO_s *gizmo) {
     return &((GIZFORCE_s *)gizmo->object)->position;
   return NULL;
 }
-
-i32 NuAtan2D(f32 dx, f32 dy);
 
 struct UnkIdData {
   u8 pad0[2];

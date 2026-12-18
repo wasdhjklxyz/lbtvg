@@ -1,7 +1,9 @@
 // gameapi/unk_00605640.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
 
@@ -73,7 +75,6 @@ extern i32 g_unk00960534; // the whip special move
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *g_unk00ab3960[8];
 
-i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 i16 Unk00573e30(numtx_s *mtx, i32 sfx);
@@ -542,7 +543,6 @@ extern i16 *g_unk00962eb8;
 extern i16 *g_unk00962ebc;
 extern i16 *g_unk00962ec0;
 extern i16 *g_unk00962ec4;
-i32 qrand(void);
 struct PickSub00606430 {
   char pad0[0xc];
   i32 *tbl;

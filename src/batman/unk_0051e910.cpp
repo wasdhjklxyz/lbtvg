@@ -1,5 +1,7 @@
 #include "../nu2api/nu3d/nu3d_types.h"
+#include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
@@ -115,8 +117,6 @@ struct XIRecordView {
 struct XIRuntimeView {
   void InitXInputCaps(const XICapsView *caps, XIRecordView *record);
 };
-
-extern "C" void NuMemCpy(void *destination, const void *source, u32 count);
 
 struct Rec9c {
   char pad0[0x40];
@@ -264,7 +264,6 @@ struct Unk0051ddb0View {
   void CopyCapture(i32 idx, i32 flag, i32 slot);
 };
 
-extern "C" f32 NuFsqrt(f32 f);
 i32 FUN_0073c990(f32 v);
 
 // STUB: LEGOBATMAN 0x0051da90
@@ -682,7 +681,6 @@ extern "C" void ConfigureJoystickRanges(void *device) {
   input->SetProperty(*(const CjrGuid *)4, &range.header);
 }
 
-extern "C" void *memset(void *, int, unsigned int);
 extern u8 g_nuKeyboardPages[0x200];
 extern i8 g_nuKeyboardPageIndex;
 
@@ -1482,7 +1480,6 @@ struct KNOWNJOYPADMAPPINGS;
 extern "C" int sprintf(char *, const char *, ...);
 extern "C" void *PcOpenPlatformFile(const char *name, const char *prefix,
                                     i32 use_user_folder, const char *mode);
-i32 NuStrLen(const char *s);
 extern "C" u32 fwrite(const void *, u32, u32, void *);
 extern "C" int fclose(void *);
 struct KNOWNJOYPADMAPPINGS {

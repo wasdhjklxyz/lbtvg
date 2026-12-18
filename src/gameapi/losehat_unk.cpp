@@ -3,6 +3,7 @@
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
 
@@ -49,7 +50,6 @@ void KillPart(void *part, i32 reason);
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 i32 NuAngSub(i32 a, i32 b);
 void PartRandomizeSeedsUnk(char *p);
-i32 qrand(void);
 
 // STUB: LEGOBATMAN 0x0065bac0
 void FUN_0065bac0(char *p) {

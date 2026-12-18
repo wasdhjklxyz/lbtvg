@@ -1,6 +1,7 @@
 // gameapi/unk_0066e490.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
@@ -52,7 +53,6 @@ typedef struct PLUGPROGRESS_s {
   u8 b48[0x80];     // 0x48
 } PLUGPROGRESS;
 
-i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 

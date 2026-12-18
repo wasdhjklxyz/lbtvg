@@ -2,8 +2,10 @@
 
 #include "../gameapi/gameapi_types.h"
 #include "../nu2api/nu3d/nuspecial.h"
+#include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/numusic_unk.h"
 #include "batman_types.h"
@@ -54,8 +56,6 @@ extern EDATA_s *EDataList;
 extern i32 EPISODECOUNT;
 // GLOBAL: LEGOBATMAN 0x00aca558
 extern Unk_LastAData *LastAData;
-
-i32 qrand(void);
 
 // GLOBAL: LEGOBATMAN 0x009ca3f0
 extern nuhspecial_s Credits_Specials[];
@@ -149,9 +149,6 @@ extern f32 FRAMETIME;
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 i32 GetMenuID();
 i32 NuSpecialExistsFn(nuhspecial_s *special);
-
-i32 NuStrCpy(char *dst, const char *src);
-void NuStrCat(char *dst, const char *src);
 
 // STUB: LEGOBATMAN 0x004a6f40
 static void Credits_TitlePath_004a6f40(char *dst) {
@@ -270,8 +267,6 @@ struct Unk4a7890A {
   char pad0[0x134];
   char *p134;
 };
-i32 NuStrLen(const char *s);
-i32 NuStrICmp(const char *a, const char *b);
 
 extern const f32 g_unk00852224;
 void GizmoSysClearLevelProgress(void *world, i32 progress_index);
@@ -1840,7 +1835,6 @@ void FUN_00644650(CreditsObj_s *obj);
 void Unk00401c35(CreditsObj_s *obj, void *p, i32 a);
 void FUN_005edce0(CreditsObj_s *obj);
 
-extern "C" void NuMemCpy(void *destination, const void *source, u32 count);
 void FUN_0041e450(char *out);
 void Unk00601f70(char *a, char *b);
 void GizmoSysStoreProgress(GIZMOSYS_s *gizmo_sys, void *world,

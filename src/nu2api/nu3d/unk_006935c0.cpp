@@ -1,6 +1,7 @@
 // nu2api/nu3d/unk_006935c0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nucore/numem.h"
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
 
@@ -97,7 +98,6 @@ public:
   static u32 hash(const unsigned char *, i32);
   static u32 hashInverse(const unsigned char *, i32);
 };
-void NuMemCpy(void *destination, const void *source, u32 count);
 extern u32 g_unk0099a98c;
 extern u32 g_unk0099a990;
 

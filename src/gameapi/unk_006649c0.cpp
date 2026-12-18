@@ -1,6 +1,7 @@
 // gameapi/unk_006649c0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/numem.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -64,7 +65,6 @@ struct Unk00664d00Vec {
 };
 extern "C" void NuSpecialGetBounds(void *special, Unk00664d00Vec *min,
                                    Unk00664d00Vec *max);
-void NuMemCpy(void *destination, const void *source, u32 count);
 i32 FUN_0073c990(f32 v);
 void NuMtxPreRotateX(void *m, i32 a);
 void NuMtxPreRotateY(void *m, i32 a);

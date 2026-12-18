@@ -1,6 +1,7 @@
 // gameapi/unk_0065e670.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -80,7 +81,6 @@ static void SpecialTransformVerts_0065e720(SpecialObj0065e720 *o) {
 
 extern "C" void *NuSpecialGetInstAnim(void *sp);
 
-extern "C" int NuStrICmp(const char *a, const char *b);
 extern "C" void *NuSplineFind(void *scene, char *name);
 
 struct Unk0065ecb0Item {

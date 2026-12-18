@@ -2,7 +2,10 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/gizmo_unk.h"
+#include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x005b9e30
@@ -85,7 +88,6 @@ typedef struct LEVERPROGRESS_s {
 // GLOBAL: LEGOBATMAN 0x00960050
 extern char *Lever_OutputName;
 
-i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 extern "C" void PlatOnOff(i32 index, i32 enabled);
@@ -320,7 +322,6 @@ extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x009cabf4
 extern i32 g_unk009cabf4;
 
-f32 NuFmod(f32 a, f32 b);
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering(void);
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
@@ -334,7 +335,6 @@ void NuMtxSetRotationY(numtx_s *m, i32 a);
 void NuMtxRotateY(numtx_s *m, i32 a);
 void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
-i32 qrand(void);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
 void Unk_005b2480(WORLDINFO_s *world, nuvec_s *pos, i32 rx, i32 rz, f32 scale,

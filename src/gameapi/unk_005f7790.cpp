@@ -1,6 +1,8 @@
 // gameapi/unk_005f7790.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/numem.h"
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
@@ -45,8 +47,6 @@ void InitPartTable(char **names) {
 
 // TCS layout, from saga-pc legoapi/items/objects/objectsall.h
 
-int NuStrICmp(const char *a, const char *b);
-
 #include "../nu2api/nucore/common.h"
 
 struct Unk005f78a0PartType_s {
@@ -55,8 +55,6 @@ struct Unk005f78a0PartType_s {
   u8 pad[0x198 - 0xb1];
 };
 extern Unk005f78a0PartType_s part_types[128];
-extern "C" void *memset(void *dst, int c, unsigned int n);
-i32 NuStrCpy(char *dst, const char *src);
 i32 PARTLookupTypePageOnly(char *name, i32 page);
 
 // STUB: LEGOBATMAN 0x005f78a0

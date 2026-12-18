@@ -3,6 +3,7 @@
 // HubEpisodeInfo_Set, _Get, _Init, _FindFromEpisodeIndex).
 
 #include "../batman/worldinfo_unk.h"
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "gameapi_types.h"
 #include <stddef.h>
@@ -68,7 +69,6 @@ GIZMO_s *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name);
 nugspline_s *NuSplineFind(nugscn_s *scene, char *name);
 HIAREADATA_s *Area_FindByName(char *name, i32 *index);
 i32 Unk005bc700(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo, i32 a, i32 b);
-extern "C" int NuSPrintf(char *buf, char *fmt, ...);
 
 // GLOBAL: LEGOBATMAN 0x00acb6e4
 HUBAREAINFO *g_unk00acb6e4;

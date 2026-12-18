@@ -2,10 +2,10 @@
 // (0x006900c0); NuVecMag is inlined into NuVecDist, so they share it.
 
 #include "../nu2api_types.h"
+#include "nufloat.h"
 #include "numath.h"
 #include "numath_types.h"
-
-extern "C" f32 NuFsqrt(f32 f);
+#include "nutrig.h"
 
 // Same-TU copy: NuVecDist only matches with this inlined, not hand-expanded.
 static void NuVecSub(nuvec_s *v, nuvec_s *v0, nuvec_s *v1) {
@@ -234,8 +234,6 @@ void NuMtxVecToEulerXYZ(NUVEC *, NUVEC *, NUANG *, NUANG *, NUANG *);
 
 #include "./nutrig_unk.h"
 
-i32 NuAtan2D(f32 dx, f32 dy);
-
 // STUB: LEGOBATMAN 0x00690dc0
 void NuMtxVecToEulerXYZ(NUVEC *XVec, NUVEC *ZVec, NUANG *x, NUANG *y,
                         NUANG *z) {
@@ -276,8 +274,6 @@ void NuMtxGetEulerXYZ(NUMTX *matrix, NUANG *x, NUANG *y, NUANG *z) {
   z_vector.z = matrix->m22;
   NuMtxVecToEulerXYZ(&x_vector, &z_vector, x, y, z);
 }
-
-i32 NuAtan2D(f32 dx, f32 dy);
 
 i16 NuASin(f32);
 
@@ -364,7 +360,6 @@ void NuVecCross(NUVEC *dst, const NUVEC *a, const NUVEC *b);
 f32 NuVecDot(NUVEC *a, NUVEC *b);
 
 // from saga-pc nu2api/numath_includes.cpp
-extern "C" f32 NuFsqrt(f32 f);
 
 void NuVecScale(NUVEC *dst, NUVEC *src, f32 scale);
 

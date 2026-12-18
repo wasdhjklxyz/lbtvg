@@ -8,6 +8,7 @@
 // float pointers so this header does not pull in the vector types.
 
 #include "../nucore/common.h"
+#include "nufloat.h"
 
 static f32 NuFabs(f32 f) {
   u32 bits = *(u32 *)&f & 0x7fffffff;
@@ -62,13 +63,7 @@ static void NuVecScaleInline(f32 *dst, f32 *src, f32 s) {
   dst[2] = src[2] * s;
 }
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-f32 NuFsqrt(f32 f);
-#ifdef __cplusplus
-}
-#endif
+// NuFsqrt is declared in nufloat.h.
 
 // 46 bytes, v in eax; name unproven.
 static f32 NuVecMagInline(f32 *v) {

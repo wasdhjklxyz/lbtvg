@@ -1,7 +1,9 @@
 // gameapi/unk_00649780.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
 
@@ -73,7 +75,6 @@ extern i32 g_unk009604f4;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
-i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 void PlaySfx(char *name, nuvec_s *position);
@@ -134,7 +135,6 @@ void *TightRopes_ReserveBufferSpace(void *world_ptr) {
 }
 
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-i32 NuAtan2D(f32 dx, f32 dy);
 f32 NuVecMag(nuvec_s *v);
 void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 

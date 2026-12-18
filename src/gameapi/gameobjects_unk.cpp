@@ -3,6 +3,7 @@
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include <string.h>
@@ -212,7 +213,6 @@ NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
 i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParGetWord(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
-i32 NuStrICmp(const char *a, const char *b);
 i32 NuFParGetInt(NUFPAR *parser);
 
 typedef struct PORTALDOOR_s {

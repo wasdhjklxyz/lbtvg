@@ -2,6 +2,8 @@
 // legoapi/items/objects/traffic.cpp); file name unproven.
 
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/numem.h"
+#include "../nu2api/numath/nurand.h"
 #ifndef NULL
 #define NULL 0
 #endif
@@ -197,7 +199,6 @@ void *GameBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 void EvalAnim(nuhspecial_s *special, f32 frame, TMtx *m, i32 flag);
 u16 NuPortalWhichRoom(nugscn_s *scene, f32 *pos);
 extern "C" float NuAnimEndFrame_0070b990(void *animation_data);
-extern "C" void *memset(void *, int, unsigned int);
 
 // STUB: LEGOBATMAN 0x00659110
 void TrafficAnimSys_Configure(TWorldView *world, char *config) {
@@ -300,8 +301,6 @@ TrafficLink *NuListGetHead(NULISTHDR *list);
 TrafficLink *NuListGetNext(NULISTHDR *list, TrafficLink *node);
 void NuListRemove(NULISTHDR *list, TrafficLink *node);
 void NuListAppend(NULISTHDR *list, TrafficLink *node);
-i32 qrand(void);
-f32 NuRandFloat(void);
 extern f32 FRAMETIME;
 
 struct Unk659480Anim {
@@ -326,7 +325,6 @@ struct Unk659480Sys {
   char pad0[0x10];
   Unk659480Anim anims[1];
 };
-extern "C" void *memset(void *, int, unsigned int);
 
 // STUB: LEGOBATMAN 0x00659480
 void FUN_00659480(char *sys) {

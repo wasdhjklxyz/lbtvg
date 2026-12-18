@@ -1,7 +1,9 @@
 // gameapi/unk_005dfcf0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
 
@@ -79,7 +81,6 @@ extern i32 g_unk0096048c;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *g_unk00ab3960[8];
 
-i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
@@ -90,7 +91,6 @@ int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 void NuMtxMul(numtx_s *m, numtx_s *m0, numtx_s *m1);
 void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
-i32 NuAtan2D(f32 dx, f32 dy);
 i32 RotDiff(u16 current, u16 target);
 float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
@@ -103,8 +103,6 @@ struct Unk_GameObject1144 {
 extern nuvec_s v001;
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-i32 NuStrCpy(char *dst, const char *src);
-void NuStrCat(char *dst, const char *src);
 extern "C" void NuMemCpy(void *dst, void *src, i32 n);
 
 // GLOBAL: LEGOBATMAN 0x00a958c8

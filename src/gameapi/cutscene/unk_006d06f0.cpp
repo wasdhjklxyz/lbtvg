@@ -2,11 +2,11 @@
 // (cutscene event dispatch by name; "Fn" names go to a global table).
 
 #include "../../nu2api/nucore/common.h"
+#include "../../nu2api/nucore/nustring.h"
 #include "cutscene_types.h"
 #include <stddef.h>
 #include <stdio.h>
 
-int NuStrICmp(const char *a, const char *b);
 int NuStrNICmp(const char *a, const char *b, int n);
 
 // Empty debug prints. The linker folds every empty function into 0x006c8d40

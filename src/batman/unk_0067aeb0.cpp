@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/gameapi_types.h"
+#include "../nu2api/nucore/numem.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
@@ -151,7 +152,6 @@ struct PC_SAVE_HEADER {
   char pad28[0x2028 - 0x28];
 };
 
-extern "C" void NuMemCpy(void *destination, const void *source, u32 count);
 extern "C++" i32 FUN_00529c10(void);
 extern "C++" i32 FUN_00529c20(void);
 

@@ -3,7 +3,10 @@
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/sfx_unk.h"
+#include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
 
@@ -23,7 +26,6 @@ extern f32 AreaPickupScale;
 extern struct nuvec_s g_unk009c59e4;
 void NuVecAdd(struct nuvec_s *out, struct nuvec_s *a, struct nuvec_s *b);
 
-i32 qrand(void);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
 extern f32 FRAMETIME;
@@ -238,7 +240,6 @@ extern CoinPickupType g_unk0093e358[];
 extern u32 g_unk009cca68;
 extern i32 g_unk009c5a04, g_unk009c5a00, g_unk00960b0c;
 extern char g_unk00936f10[];
-extern "C" int NuSPrintf(char *buf, char *fmt, ...);
 void NewBuzz(void *pad, f32 duration, i32 mode);
 void NewBuzzFrames(void *pad, i32 frames, i32 flags);
 i32 Cheat_IsOn(CHEAT_s *cheat);
@@ -632,8 +633,6 @@ void Unk_InlineUser_powerup_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-i32 qrand(void);
-
 extern u8 CoinTab[4];
 
 struct Unk0048dd90Obj {
@@ -661,7 +660,6 @@ extern Unk0048d800World *WORLD;
 i32 FUN_005f7d00(Unk0048d800Mtx *m);
 i32 NuSpecialDrawAt(void *sp, Unk0048d800Mtx *mtx);
 
-f32 NuFmod(f32 a, f32 b);
 void NuMtxSetRotationY(void *m, i32 a);
 void NuMtxTranslate(void *m, nuvec_s *v);
 void *WorldInfo_CurrentlyActive(void);

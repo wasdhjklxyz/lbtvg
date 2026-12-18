@@ -1,7 +1,9 @@
 // gameapi/unk_0066fe30.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
 
@@ -30,10 +32,7 @@ typedef struct GIZTIMER_s {
   char name[0x10]; // 0x0c
 } GIZTIMER;
 
-i32 NuStrLen(const char *s);
-void NuStrNCpy(char *dst, const char *src, i32 n);
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
-i32 qrand();
 i32 EdFileReadInt();
 f32 EdFileReadFloat();
 u16 EdFileReadUnsignedShort();

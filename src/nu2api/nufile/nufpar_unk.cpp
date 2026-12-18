@@ -1,5 +1,6 @@
 // nu2api/nufile/nufpar_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "../nucore/nufile.h"
 #include "../nucore/nustring.h"
 
 typedef u16 NUWCHAR16;
@@ -123,7 +124,6 @@ struct numemfile_s {
 extern numemfile_s memfiles[20];
 
 NUFPAR *NuFParOpen(NUFILE file_handle);
-void NuFileClose(NUFILE file);
 
 static inline NUFILE NuMemFileOpen(void *buf, i32 buf_size, i32 mode) {
   i32 i;

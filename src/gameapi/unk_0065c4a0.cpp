@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
 
@@ -282,7 +283,6 @@ struct Vec0065cad0 {
 };
 extern Vec0065cad0 v000;
 extern i32 (*g_unk00967808)(char *obj, Vec0065cad0 *v);
-i32 NuAtan2D(f32 dx, f32 dy);
 
 // STUB: LEGOBATMAN 0x0065cad0
 i32 FUN_0065cad0(char *obj) {

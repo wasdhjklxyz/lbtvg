@@ -1,7 +1,10 @@
 // gameapi/unk_005f8a40.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/numem.h"
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 
@@ -184,7 +187,6 @@ i32 Obj_CheckSurfaceHeight(Obj005f8fb0 *obj) {
 
 extern char g_unk009623b8[], g_unk00962738[];
 extern u8 *g_unk00aca200, *g_unk00aca204;
-void NuMemCpy(void *destination, const void *source, u32 count);
 
 struct Unk5f9060View {
   char pad0[0x60];
@@ -227,8 +229,6 @@ i32 FUN_005f9060(Unk5f9060View *o) {
     return 1;
   return 0;
 }
-
-i32 NuStrICmp(const char *a, const char *b);
 
 struct Unk5f9090View {
   char pad0[0x80];
@@ -345,7 +345,6 @@ extern u64 Cheats_CheckFlags(u64 flags);
 
 struct GameObject_s;
 i32 GameObjectNearFloor(GameObject_s *object, f32 height, f32 *distance);
-i32 NuAtan2D(f32 dx, f32 dy);
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 
 struct Obj005f9ce0 {

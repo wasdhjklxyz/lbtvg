@@ -3,6 +3,7 @@
 // header-static copy. The oa* SDK client after it (openautomate_unk.cpp) is a
 // separate TU: it passes an argument in ebx, impossible with common.h.
 
+#include "../../nu2api/nucore/numem.h"
 #include "../../nu2api/numath/nuinline_unk.h"
 
 extern u8 PCDeviceStateCacheEnabled;
@@ -45,7 +46,6 @@ i32 FUN_00531ff0(void) {
 i32 FUN_00532160(u32 *out);
 i32 FUN_00532210(u32 *out);
 
-extern "C" void *memset(void *, int, unsigned int);
 typedef void *(__stdcall *Unk532160CreateDCFn)(const char *, void *, void *,
                                                void *);
 typedef i32(__stdcall *Unk532160ExtEscapeFn)(void *, i32, i32, void *, i32,

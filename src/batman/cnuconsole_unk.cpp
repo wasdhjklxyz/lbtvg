@@ -3,6 +3,7 @@
 #include "../nu2api/nu2api_types.h"
 #include "../nu2api/nu3d/pc/pc_types.h"
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/nufile.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include <d3d9.h>
 #include <signal.h>
@@ -30,8 +31,6 @@ void FUN_0052e500(char *msg);
 void FUN_006d3520(void *output, char *msg);
 extern "C" const char *WINAPI DXGetErrorString9A(HRESULT hr);
 extern "C" const char *WINAPI DXGetErrorDescription9A(HRESULT hr);
-
-void NuFileClose(int file);
 
 // FUNCTION: LEGOBATMAN 0x0052e540
 void CNuConsole::CloseOutputUnk0052e540() {

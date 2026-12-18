@@ -3,6 +3,7 @@
 #include "../nu2api/nucore/common.h"
 #include <stddef.h>
 
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nuvec.h"
 
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
@@ -69,7 +70,6 @@ extern CharSysView2 *apicharsys;
 extern GCDataView2 *GCDataList;
 i32 NuHGobjGetLayerIndex(const char *name, void *object);
 
-i32 qrand(void);
 extern u8 g_unk00936b4c[];
 extern u8 g_unk00936b50[];
 extern u8 g_unk00936b54[];

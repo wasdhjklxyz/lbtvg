@@ -2,6 +2,8 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/gameapi_types.h"
+#include "../nu2api/nucore/numem.h"
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
@@ -113,7 +115,6 @@ void PC_WINDOW_OPTIONS::SetDesiredBloomMethod(i32 value) {
   desiredbloommethod = value;
 }
 
-extern "C" void *memset(void *, int, unsigned int);
 i32 GetMenuID();
 i32 NuKeyboard_db(i32 key);
 extern i32 g_unk009cadf0[15];
@@ -160,9 +161,6 @@ void DrawSaveSlotsImpl(MENU *menu, f32 y) {
 }
 #endif
 
-extern "C" int NuSPrintf(char *buf, char *fmt, ...);
-extern "C" int NuStrCpy(char *dst, const char *src);
-extern "C" void NuStrCat(char *dst, const char *src);
 extern "C" int memcmp(const void *a, const void *b, unsigned int n);
 void GameDrawMenuEntry(MENU *menu, char *text);
 void _PCInitStrings(void);

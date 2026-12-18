@@ -1,6 +1,7 @@
 // nu2api/nu3d/unk_00593480.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nucore/nuthread.h"
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
 
@@ -10,10 +11,6 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // Keeps the header-static copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_00593480(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
-
-i32 NuThreadCreateCriticalSection(void);
-void NuThreadCriticalSectionBegin(i32 cs);
-void NuThreadCriticalSectionEnd(i32 cs);
 
 // GLOBAL: LEGOBATMAN 0x0095e610
 static i32 g_unk0095e610[3] = {-1, -1, -1};

@@ -6,6 +6,7 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
 #include "worldinfo_unk.h"
@@ -153,7 +154,6 @@ extern nuvec_s v001;
 u16 GamePad_InputAngle(GameObject_s *object, void *pad);
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-i32 NuAtan2D(f32 dx, f32 dy);
 i32 RotDiff(u16 current, u16 target);
 
 struct CHEAT_s;

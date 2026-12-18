@@ -1,6 +1,7 @@
 // gameapi/unk_00648950.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
@@ -36,7 +37,6 @@ i32 NuFParGetLine(EpNufpar *parser);
 i32 NuFParGetWord(EpNufpar *parser);
 i32 NuFParGetInt(EpNufpar *parser);
 void NuFParDestroy(EpNufpar *parser);
-i32 NuStrICmp(const char *a, const char *b);
 EpArea *Area_FindByName(char *name, i32 *indexDest);
 }
 void Unk_00648940(char *);

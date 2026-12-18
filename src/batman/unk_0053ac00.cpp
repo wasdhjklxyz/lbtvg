@@ -3,6 +3,8 @@
 // decodes through vorbisfile when the 0x40 flag is set, 0x53ab10..0x53b340.
 
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/numem.h"
+#include "../nu2api/nucore/nuthread.h"
 // windows.h
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -51,9 +53,6 @@ __int64 ov_pcm_tell(OggVorbis_File *vf);
 i32 ov_read(OggVorbis_File *vf, char *buffer, i32 length, i32 bigendianp,
             i32 word, i32 sgned, i32 *bitstream);
 extern "C" unsigned int NuTimeGetTime(void);
-void NuMemCpy(void *dst, const void *src, u32 size);
-extern "C" i32 NuThreadCreateCriticalSection(void);
-extern "C" void NuThreadDestroyCriticalSection(i32 cs);
 
 // GLOBAL: LEGOBATMAN 0x009e8178
 extern i32 g_unk009e8178; // OggReader critical section
@@ -249,8 +248,6 @@ struct ov_callbacks_s {
 };
 int ov_open_callbacks(void *f, OggVorbis_File *vf, char *initial, long ibytes,
                       ov_callbacks_s callbacks);
-extern "C" void NuThreadCriticalSectionBegin(i32 cs);
-extern "C" void NuThreadCriticalSectionEnd(i32 cs);
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 extern "C" void NuMemFreeFn(void *p, const char *file, int line);
 struct vorbis_info_s {

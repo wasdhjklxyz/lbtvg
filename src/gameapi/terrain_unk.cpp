@@ -1,6 +1,8 @@
 // gameapi/terrain_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
@@ -210,11 +212,9 @@ static i32 FUN_005c8350(World005c8350 *world, nuvec_s *in_pos, f32 *out, f32 a,
 }
 
 extern "C" void *bgGetProcActive(void);
-extern "C" int NuSPrintf(char *buf, char *fmt, ...);
 extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                        f32 y_scale, f32 z_scale, u32 alignment, u32 red,
                        u32 green, u32 blue);
-f32 NuFmod(f32 a, f32 b);
 extern i32 g_unk009cac28;
 extern i32 g_unk00ab39d0;
 extern char *LDataList;

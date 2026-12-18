@@ -1,6 +1,7 @@
 // gameapi/unk_005fa140.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include <stdlib.h>
@@ -59,9 +60,6 @@ i32 NuFParGetWord(NUFPAR *parser);
 i32 NuFParGetInt(NUFPAR *parser);
 f32 NuFParGetFloat(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
-i32 NuStrICmp(const char *a, const char *b);
-i32 NuStrLen(const char *s);
-i32 NuStrCpy(char *dst, const char *src);
 i32 NuAToI(const char *s);
 i32 CharIDFromName(char *name);
 void *Level_FindByName(char *name, i32 *idx_out);

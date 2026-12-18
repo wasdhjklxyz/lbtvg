@@ -1,8 +1,10 @@
 // gameapi/unk_005b2ce0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
 
@@ -117,9 +119,6 @@ typedef struct SPINNERPROGRESS_s {
 // GLOBAL: LEGOBATMAN 0x0095fe64
 extern char Spinner_OutputNameBuf[];
 
-i32 NuStrLen(const char *s);
-i32 NuStrCpy(char *dst, const char *src);
-void NuStrCat(char *dst, const char *src);
 char *NuIToA(i32 value, char *buffer, i32 radix);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
@@ -270,7 +269,6 @@ void GizSpinners_InitTerrain(WORLDINFO_s *world) {
 }
 
 char *NuSpecialGetName(nuhspecial_s *sp);
-i32 NuStrCmp(const char *a, const char *b);
 
 // FUNCTION: LEGOBATMAN 0x005b3ce0
 SPINNER *GizSpinner_FindBySpecialName(void *world_ptr, char *name) {
@@ -377,7 +375,6 @@ i32 GizSpinner_LookAtPos(GameObject_s *object, nuvec_s *position) {
 }
 
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 flags);
-i32 qrand(void);
 void AddGameDebris(void *page, i32 id, nuvec_s *pos);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 

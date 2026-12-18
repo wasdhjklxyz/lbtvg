@@ -1,6 +1,8 @@
 // batman/unk_004dbbc0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -110,8 +112,6 @@ i32 OutSideSplineArea(NUVEC *position, NUGSPLINE *spline, NUVEC *edge_end,
 extern f32 g_unk00965308;
 extern f32 g_unk0094385c;
 extern double g_unk00851110;
-extern "C" int NuStrCpy(char *dst, const char *src);
-extern "C" void NuStrCat(char *dst, const char *src);
 void Text_MakeTime(float time, i32 show_hours, i32 show_minutes,
                    i32 show_centiseconds, char *text);
 void FUN_006c2fd0(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
@@ -163,7 +163,6 @@ i32 FUN_004de700(char *obj) {
   return 0;
 }
 
-f32 NuFmod(f32 a, f32 b);
 i32 FUN_0073c990(f32 v);
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             f32 y_scale, f32 z_scale, u32 alignment, u8 red,
@@ -222,7 +221,6 @@ extern f32 g_unk0094389c;
 extern f32 PANEL3DMULX;
 extern f32 PANEL3DMULY;
 
-extern "C" int NuSPrintf(char *buf, char *fmt, ...);
 void FUN_006c2fd0(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
                   u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 f32 SeekLinearF(f32 current, f32 target, f32 step);

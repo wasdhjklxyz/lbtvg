@@ -1,6 +1,7 @@
 // nu2api/nu3d/unk_006951b0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nucore/numem.h"
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
 #include <stddef.h>
@@ -141,7 +142,6 @@ extern "C" void PCDeviceSetVertexShaderConstantsF(u32 reg, const f32 *data,
                                                   u32 count);
 extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data,
                                                  u32 count);
-void *memcpy(void *, const void *, size_t);
 
 // STUB: LEGOBATMAN 0x006954e0
 void Unk695430Mgr::FUN_006954e0(u32 idx, f32 *data) {

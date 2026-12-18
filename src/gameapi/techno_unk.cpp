@@ -1,7 +1,10 @@
 // gameapi/techno_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../nu2api/nu3d/nuspecial.h"
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nurand.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
 #include "gameobject_unk.h"
@@ -469,7 +472,6 @@ typedef struct GRAPPLEPROGRESS_s {
   u32 visible[1]; // 0x04
 } GRAPPLEPROGRESS;
 
-i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 i32 Grapple_OccupiedUnk005a9640(GRAPPLE *grapple, i32 a, i32 b);
@@ -652,8 +654,6 @@ static void Grapple_Reset(GRAPPLE *grapple, nuvec_s *offset) {
   }
 }
 
-extern "C" int NuSPrintf(char *buf, char *fmt, ...);
-
 // GLOBAL: LEGOBATMAN 0x0095fc14
 extern nuvec_s GrapplePointOffset;
 // GLOBAL: LEGOBATMAN 0x00a97e48
@@ -679,8 +679,6 @@ GRAPPLE *DynamicGrapple_FindNearest(nuvec_s *pos) {
   } while (--n != 0);
   return result;
 }
-
-i32 NuStrICmp(const char *a, const char *b);
 
 // FUNCTION: LEGOBATMAN 0x005a9cb0
 GRAPPLE *DynamicGrapple_FindByName(char *name) {
@@ -1124,7 +1122,6 @@ struct Unk5abb10 {
   Unk5abb10Inner *p112c;
 };
 extern i32 g_unk0095fc20;
-i32 NuAtan2D(f32 dx, f32 dy);
 
 // STUB: LEGOBATMAN 0x005abb10
 void Unk_005abb10(Unk5abb10 *obj) {
@@ -1378,7 +1375,6 @@ void FUN_005adb60(char *self, nuvec_s *out) {
 
 extern u16 g_unk00961974;
 extern i32 g_unk009604e0;
-i32 qrand(void);
 
 // STUB: LEGOBATMAN 0x005adc70
 i32 FUN_005adc70(char *self) {

@@ -19,7 +19,6 @@ typedef struct nufpar_s {
 i32 NuFParGetWord(NUFPAR *parser);
 i32 NuFParGetInt(NUFPAR *parser);
 f32 NuFParGetFloat(NUFPAR *parser);
-void NuStrNCpy(char *dst, const char *src, i32 n);
 
 struct GIZMOSYS_s;
 i32 GizmoGetTypeIDByName(GIZMOSYS_s *gizmo_sys, char *name);
@@ -544,7 +543,6 @@ void xConditionType(NUFPAR *parser) {
 void xMonitorInputs(NUFPAR *parser) { load_flowbox->state_flags |= 0x200; }
 
 struct FLOWBOXACTION_s;
-int NuStrCmp(const char *a, const char *b);
 
 struct GIZACTIONDEFN_s {
   char *name; // 0x0

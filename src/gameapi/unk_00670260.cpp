@@ -1,6 +1,7 @@
 // gameapi/unk_00670260.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
@@ -156,7 +157,6 @@ struct World006704c0 {
   char pad5264[4];
   i32 item_count;
 };
-int NuStrICmp(const char *a, const char *b);
 GIZMO *GizmoFindByName(void *gizmo_sys, i32 type_id, void *name);
 
 // FUNCTION: LEGOBATMAN 0x006704c0

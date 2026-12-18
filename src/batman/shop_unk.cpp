@@ -1,6 +1,8 @@
 // batman/shop_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -172,7 +174,6 @@ void FUN_004e5d80(ShopObj *o) {
     o->dst[i].b = b;
   }
 }
-extern "C" int NuSPrintf(char *buf, char *fmt, ...);
 int NuSpecialFind(void *scene, void *out, char *name, int flag);
 void NuSpecialSetVisibility(void *special, int vis);
 struct ShopWorld140 {
@@ -543,7 +544,6 @@ extern "C" void *WorldInfo_CurrentlyActive(void);
 extern "C" i32 CheatUnlocked(i32 cheat);
 extern "C" void NuMtxSetRotationY(void *m, i32 a);
 extern "C" void NuMtxTranslate(void *m, void *v);
-extern "C" f32 NuFmod(f32 a, f32 b);
 extern f32 g_unk00a96020;
 
 // STUB: LEGOBATMAN 0x004ec4d0

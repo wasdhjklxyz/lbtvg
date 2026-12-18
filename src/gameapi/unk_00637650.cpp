@@ -1,7 +1,11 @@
 // gameapi/unk_00637650.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/numem.h"
+#include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
 
@@ -97,9 +101,6 @@ struct TagWorld00637c00 {
 extern TagEntry00637c00 g_unk00acde98[8];
 extern i32 g_unk00ace068;
 extern TagWorld00637c00 *WORLD;
-int NuStrNCpy(char *dst, const char *src, int n);
-
-extern "C" void *memset(void *, int, unsigned int);
 
 i32 Collection_Got(i32 id);
 f32 NuVecDistSqr(NUVEC *a, NUVEC *b, NUVEC *d);
@@ -331,7 +332,6 @@ extern i16 g_unk009619e8;
 extern i32 HIGHGAMEOBJECT;
 extern char *dat_00ab364c;
 
-i32 qrand(void);
 struct Unk006380a0Entry {
   void *src;
   nuvec_s pts[3];
@@ -375,7 +375,6 @@ void FUN_006380a0(Unk006380a0Src *s, Unk006380a0Player *p) {
 }
 
 extern f32 g_unk0096549c;
-extern "C" f32 NuFsqrt(f32 f);
 struct Unk00638420Inner {
   char padb8[0xb8];
   f32 fb8;

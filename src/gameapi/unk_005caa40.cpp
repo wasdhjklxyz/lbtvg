@@ -1,7 +1,9 @@
 // gameapi/unk_005caa40.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "area_unk.h"
 #include "gameapi_types.h"
@@ -107,7 +109,6 @@ extern i32 g_unk009604c8; // the build-it special move
 // GLOBAL: LEGOBATMAN 0x00abe218
 extern void (*GizBuildIt_FinishFn)(GIZBUILDIT *buildit);
 
-i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
@@ -142,7 +143,6 @@ struct Unk005cab70Obj {
   char pad0[0x47b8];
   Unk005cab70Table *table;
 };
-int NuStrICmp(const char *a, const char *b);
 
 // FUNCTION: LEGOBATMAN 0x005cab70
 char *FUN_005cab70(Unk005cab70Obj *obj, const char *name) {
@@ -377,7 +377,6 @@ extern KPAddPart Default_ADDPART;
 extern nuvec_s v000;
 extern f32 FRAMETIME;
 KPPart *AddPart(KPAddPart *part);
-i32 qrand(void);
 extern "C" void PartStop_Flickerer(void);
 extern "C" void PartDraw_Flickerer(void);
 extern "C" void PartImpact_Brick(void);
@@ -547,7 +546,6 @@ void EdFileReadNuVec(nuvec_s *v);
 void GizmoFileReadGameAnimSet(void *set, void *world, void *fn, u8 version,
                               char *type_name, char *name);
 i32 GizmoBlowupGetNameTableId(char *name);
-int NuStrICmp(const char *a, const char *b);
 void Unk_GizBuildIt005cc3e0(GIZBUILDIT *buildit, WORLDINFO_s *world);
 
 typedef struct BUILDITANIMOBJ_s {

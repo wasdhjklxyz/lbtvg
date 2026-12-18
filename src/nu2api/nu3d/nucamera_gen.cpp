@@ -2,6 +2,7 @@
 // (NuCameraDestroy).
 
 #include "../nu2api_types.h"
+#include "../numath/nufloat.h"
 #include "../numath/numtx.h"
 #include "../numath/nuvec.h"
 #include "nu3d_types.h"
@@ -467,8 +468,6 @@ extern "C" f32 NuCameraCalcAperture(f32 focal_length, f32 root_fstop) {
   }
   return aperture;
 }
-
-extern "C" f32 NuFsqrt(f32 f);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp

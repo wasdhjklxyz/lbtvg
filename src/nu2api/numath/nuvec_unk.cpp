@@ -6,6 +6,7 @@
 
 #include "../nu2api_types.h"
 #include "./nuinline_unk.h"
+#include "nufloat.h"
 #include "numath.h"
 #include "numath_types.h"
 #include "nuplane.h"
@@ -49,8 +50,6 @@ f32 FUN_00684240(f32 x) {
 
 // FUNCTION: LEGOBATMAN 0x00684330
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-extern "C" float NuFsqrt(float f);
 
 static f32 NumathIncludesFdiv(f32 a, f32 b) {
   if (a == 0.0f || b == 0.0f) {
@@ -2173,8 +2172,6 @@ void NuMtxToQuat(NUMTX *m, NUQUAT *out) {
     out->w = q[3];
   }
 }
-
-extern "C" f32 NuFsqrt(f32 f);
 
 // FUNCTION: LEGOBATMAN 0x006895e0
 void NuMtxToQuatRaw(f32 *m, f32 *q) {

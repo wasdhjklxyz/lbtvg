@@ -1,7 +1,9 @@
 // gameapi/unk_005c9ac0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
 #include "gizmo_unk.h"
@@ -63,10 +65,8 @@ extern SHARDSYS *ShardSys;
 // GLOBAL: LEGOBATMAN 0x0096096c
 extern char *Shard_OutputName;
 
-i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
-i32 qrand(void);
 i32 EdFileReadInt();
 i16 EdFileReadShort();
 void EdFileRead(void *buf, i32 len);

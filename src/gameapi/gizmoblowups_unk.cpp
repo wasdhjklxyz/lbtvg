@@ -4,7 +4,9 @@
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
 #include <string.h>
@@ -936,7 +938,6 @@ i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
 extern "C" void NuSpecialGetBounds(nuhspecial_s *special, nuvec_s *min,
                                    nuvec_s *max);
 void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
-extern "C" f32 NuFsqrt(f32 f);
 
 // FUNCTION: LEGOBATMAN 0x005da440
 void UpdateMidPos(GIZMOBLOWUP_s *blowup) {
@@ -1249,7 +1250,6 @@ i32 Transform_TargettedByObj(GIZMOBLOWUP_s *blowup);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 u64 Cheats_CheckFlags(u64 flags);
 void MiniKitDetector(nuvec_s *position);
-i32 qrand(void);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
@@ -2224,8 +2224,6 @@ void GizmoBlowUpTypeBlowUp(WORLDINFO_s *world, i32 type_index,
   }
 }
 
-void NuStrNCpy(char *dst, const char *src, i32 n);
-
 // GLOBAL: LEGOBATMAN 0x00ac6f70
 static i32 gizmoblowupnametable_numids;
 // GLOBAL: LEGOBATMAN 0x00ac6f80
@@ -2449,7 +2447,6 @@ void SetLevelLights(void *rtl_set, f32 scale);
 void NuCameraTransformScreenClip(nuvec_s *out, nuvec_s *in, i32 n, void *clip);
 void ResetShadowMapRendering(void);
 void EnableShadowMapRendering(i32 enable);
-f32 NuFmod(f32 a, f32 b);
 void NuMtxSetRotationZ(numtx_s *m, i32 a);
 void NuMtxMulR(numtx_s *m, numtx_s *m0, numtx_s *m1);
 void NuMtxPreScale(numtx_s *m, nuvec_s *s);

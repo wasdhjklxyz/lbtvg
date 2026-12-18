@@ -6,6 +6,7 @@
 
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
 
@@ -59,7 +60,6 @@ void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void NeedScreenGrab(i32 a);
 void DrawSpinScreen(i32 a, f32 t);
 
-i32 qrand(void);
 void DrawFadeScreenWipe();
 void DrawStillScreen(i32 a);
 void DrawPauseScreenWipe();

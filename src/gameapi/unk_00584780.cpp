@@ -3,6 +3,7 @@
 // instead of inlining it. File name unproven.
 
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nuvec.h"
@@ -354,7 +355,6 @@ extern u32 partseed;
 i32 AddPARTEffect(i32 effect, nuvec_s *position);
 f32 NuRandFloatSeeded(u32 *seed);
 
-i32 NuStrNCpy(char *dst, const char *src, i32 n);
 void FUN_00584940(i32 index, f32 offset);
 
 // STUB: LEGOBATMAN 0x00584cb0

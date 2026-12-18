@@ -3,6 +3,7 @@
 
 #include "../nu2api_types.h"
 #include "../nucore/common.h"
+#include "../nucore/numem.h"
 #include "../numath/nuinline_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -93,7 +94,6 @@ struct ShaderCompiler {
   ShaderCompilerVtbl *vtbl;
 };
 
-void NuMemCpy(void *destination, const void *source, u32 count);
 i32 __stdcall ShaderCreateBlob(i32 size, ShaderBlob **out);
 i32 __stdcall ShaderAssemble(const char *src, i32 len, i32 a, i32 b, i32 c,
                              ShaderCompiler **out, i32 d);

@@ -5,8 +5,10 @@
 #include "../gameapi/area_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gizmo_unk.h"
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
 #include "worldinfo_unk.h"
@@ -18,8 +20,6 @@
 typedef i32 NUANG;
 
 void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
-
-i32 qrand(void);
 
 void NuVecRotateZ(NUVEC *out, NUVEC *input, NUANG angle);
 
@@ -370,10 +370,6 @@ ADDGIZMOTYPE Default_ADDGIZMOTYPE = {
     {NULL, NULL, NULL, NULL, NULL, NULL, NULL, DefaultGizmo_GetOutput,
      DefaultGizmo_GetOutputName, DefaultGizmo_GetNumOutputs}};
 
-i32 NuStrCpy(char *dst, const char *src);
-int NuStrNCpy(char *dst, const char *src, int n);
-int NuStrICmp(const char *a, const char *b);
-
 // from saga legoapi/gizmo/base/gizmo.cpp
 // FUNCTION: LEGOBATMAN 0x005bbb40
 void RegisterGizmoTypes(variptr_u *buffer, variptr_u *buffer_end,
@@ -644,8 +640,6 @@ void GizmoSysPanelDraw(GIZMOSYS_s *gizmo_sys, void *world, f32 delta_time) {
   }
 }
 
-i32 NuStrCmp(const char *a, const char *b);
-
 // FUNCTION: LEGOBATMAN 0x005bc370
 i32 GizmoGetTypeIDByName(GIZMOSYS_s *gizmo_sys, char *name) {
   if (gizmotypes != 0 && gizmo_sys != 0 && name != 0) {
@@ -727,8 +721,6 @@ GIZMO *GizmoFindByData(GIZMOSYS_s *gizmo_sys, i32 type_id, void *data) {
   }
   return NULL;
 }
-
-int NuStrICmp(const char *a, const char *b);
 
 // FUNCTION: LEGOBATMAN 0x005bc570
 GIZMO *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name) {
@@ -916,8 +908,6 @@ i32 GizmoNameUsesPrefix(char *name, char *prefix) {
   }
   return 1;
 }
-
-i32 NuStrLen(const char *s);
 
 // from saga legoapi/gizmo/base/gizmo.cpp
 // FUNCTION: LEGOBATMAN 0x005bcfc0
@@ -1265,7 +1255,6 @@ void Player_ClearContext(GameObject_s *object, i32 mode) {
 // GLOBAL: LEGOBATMAN 0x009604c0
 extern i32 g_unk009604c0;
 
-i32 qrand(void);
 void ReleaseTakeOver(GameObject_s *object, i32 unk);
 
 // FUNCTION: LEGOBATMAN 0x005c1b80
@@ -2055,7 +2044,6 @@ void InteractiveDisplay::DumpLevel(WORLDINFO_s *world) {
 
 extern WORLDINFO_s *WORLD;
 
-float NuRandFloat(void);
 unsigned int NuRandInt(void);
 
 void __stdcall FUN_005c40b0(f32 *out, f32 *in);

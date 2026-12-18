@@ -1438,7 +1438,6 @@ extern i32 g_unk00acb85c;
 
 i32 LevelObject_FindIndexFromName(char *name);
 i32 LevelObject_AddExtra(char *name, i32 kind);
-void NuStrCat(char *dst, const char *src);
 
 // FUNCTION: LEGOBATMAN 0x00625250
 void CC_icon(NUFPAR *parser) {

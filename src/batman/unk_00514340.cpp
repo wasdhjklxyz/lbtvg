@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -100,7 +101,6 @@ Vec3At514820 Vec3At514820::Add(const Vec3At514820 &o) {
 }
 
 extern f32 SeekValF(f32 current, f32 target, f32 rate);
-extern f32 NuRandFloat(void);
 extern f32 g_c85caec;
 
 struct SeekSixAt514880 {

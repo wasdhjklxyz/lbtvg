@@ -1,6 +1,7 @@
 // batman/nuwin32_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/numem.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
@@ -369,7 +370,6 @@ void SetSaveFolderParam(i32 v) { g_unk0094d3a4 = v; }
 
 extern i32 g_unk009d136c;
 
-extern "C" void NuMemCpy(void *dst, const void *src, u32 n);
 // FUNCTION: LEGOBATMAN 0x00527b50
 void FUN_00527b50(void *src) {
   if (src)

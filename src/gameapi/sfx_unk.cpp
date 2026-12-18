@@ -1,6 +1,8 @@
 // gameapi/sfx_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numusic/numusic_types.h"
 #include "gameapi_types.h"
 #include <stdio.h>
@@ -99,7 +101,6 @@ struct SpEff {
   char pad411[3];
   f32 trail_time;
 };
-extern "C" f32 NuFsqrt(f32);
 float NuRandFloatSeeded(unsigned int *seed);
 void NuVecRotateZ(NUVEC *out, NUVEC *v, i32 a);
 void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
@@ -867,7 +868,6 @@ i32 NuFParGetWord(NUFPAR *parser);
 i32 NuFParGetInt(NUFPAR *parser);
 f32 NuFParGetFloat(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
-i32 NuStrICmp(const char *a, const char *b);
 i32 CharIDFromName(char *name);
 i32 ActionFromName(char *name);
 

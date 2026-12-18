@@ -3,6 +3,12 @@
 // 16-bit opcodes in a program block.
 
 #include "../nucore/common.h"
+#include "../nucore/nufile.h"
+#include "../nucore/nustring.h"
+#include "../nucore/nuthread.h"
+#include "../numath/nufloat.h"
+#include "../numath/nurand.h"
+#include "../numath/nutrig.h"
 #include "nu3d_types.h"
 #include <string.h>
 
@@ -505,9 +511,6 @@ static u32 nta_sig_on = 0;
 
 static u32 nta_sig_old = 0;
 
-extern int NuFileOpen(char *path, int mode);
-extern void NuFileClose(int file);
-
 // FUNCTION: LEGOBATMAN 0x007121a0
 NuTexAnmProg *NuTexAnimProgReadScript(char *path, VARIPTR *buffer, VARIPTR end,
                                       i32 fps) {
@@ -618,8 +621,6 @@ void NuTexAnimResetList(TEXTURE_ANIMATION *animation) {
 
 // TCS layout, from saga-pc nu2api/nu3d/nutexanm.h
 
-void NuThreadCriticalSectionEnd(i32 cs);
-
 void NuTexAnimEnvProc(PC_TEXTURE_ANIM_ENV *environment);
 
 extern u16 script_mask;
@@ -627,8 +628,6 @@ extern u16 script_mask;
 static u16 nta_script_mask = 0;
 
 static i32 nta_iframetime = 0;
-
-void NuThreadCriticalSectionBegin(i32 cs);
 
 static i32 nutexanm_critical_section = -1;
 
@@ -785,8 +784,6 @@ void NuTexAnimRestart(void) {
     NuTexAnimResetList((TEXTURE_ANIMATION *)list->first);
   }
 }
-
-int NuStrICmp(const char *a, const char *b);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -1248,15 +1245,11 @@ void WindShear(NUMTX *output, NUMTX *input, i32 wind_scale, i32 wind_speed) {
 
 void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
 
-i32 NuAtan2D(f32 dx, f32 dy);
-
 extern i32 g_unk029f3f84;
 
 // FUNCTION: LEGOBATMAN 0x007141b0
 void SetUnk029f3f84(i32 v) { g_unk029f3f84 = v; }
 
-i32 qrand(void);
-extern "C" f32 NuFsqrt(f32 f);
 extern "C" void NuVec4MtxTransformVU0(void *out, void *in, void *m);
 
 struct Unk7142e0Mtx {

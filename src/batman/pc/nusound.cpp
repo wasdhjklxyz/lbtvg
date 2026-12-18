@@ -1,4 +1,7 @@
 // batman/pc/nusound.cpp (anchors 0x00535110 and 0x00535970).
+#include "../../nu2api/nucore/numem.h"
+#include "../../nu2api/nucore/nustring.h"
+#include "../../nu2api/numath/nufloat.h"
 #include "../../nu2api/numath/numtx.h"
 #include "../../nu2api/numath/nuvec.h"
 #include "../../nu2api/numusic/numusic_types.h"
@@ -165,10 +168,6 @@ struct Unk5340f0Obj {
   Unk5340f0Slot *slots;
   void FUN_005340f0(const char *name, int i);
 };
-extern "C" int NuStrCpy(char *dst, const char *src);
-extern "C" void NuStrLwr(char *dst, const char *src);
-extern "C" int NuStrLen(const char *s);
-extern "C" void NuStrCat(char *dst, const char *src);
 extern char *g_unk0094eaa0;
 
 // FUNCTION: LEGOBATMAN 0x005340f0
@@ -318,7 +317,6 @@ struct Unk5348d0Obj {
   int count;
   void FUN_005348d0(int i);
 };
-extern "C" void *memset(void *, int, unsigned int);
 
 struct Unk5347c0Vt {
   char pad0[0x24];
@@ -426,7 +424,6 @@ extern float g_unk0094eaa8;
 extern float g_unk0094eaac;
 void NuVecInvMtxRotateTranslate(NUVEC *out, NUVEC *v, NUMTX *m);
 extern "C" float NuVecMagSqr(NUVEC *v);
-extern "C" float NuFsqrt(float f);
 int FUN_0073c990(float v);
 // STUB: LEGOBATMAN 0x005349f0
 static int FUN_005349f0(NUVEC *out, NUVEC *v, int n) {
@@ -735,7 +732,6 @@ void NuSoundUnk005356c0(int which, int vol) {
 
 void *Unk006e1d50(int size, const char *file, int line);
 void Unk00533c40();
-extern "C" void *memset(void *, int, unsigned int);
 
 // GLOBAL: LEGOBATMAN 0x009e6dd0
 int g_nuSoundUnk009e6dd0;

@@ -1,6 +1,7 @@
 // gameapi/unk_00662a10.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
@@ -41,8 +42,6 @@ typedef struct GIZSPECIALPROGRESS_s {
   u32 reversed[8]; // 0x20
 } GIZSPECIALPROGRESS;
 
-i32 NuStrLen(const char *s);
-i32 NuStrICmp(const char *a, const char *b);
 GIZMO_s *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 void GameAnimSet_JumpToStart(void *anim_set);
@@ -76,7 +75,6 @@ void GizSpecial_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
 
 WORLDINFO_s *WorldInfo_CurrentlyLoading(void);
 i32 NuStrNCat(char *dst, const char *src, i32 n);
-i32 NuStrCpy(char *dst, const char *src);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 extern f32 g_unk00851344;
 void Unk00603f10(void *anim_set, nuhspecial_s *special, f32 a, f32 b, i32 c,

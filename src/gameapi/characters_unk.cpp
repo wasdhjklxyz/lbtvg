@@ -3,6 +3,7 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "area_unk.h"
 #include "gameapi_types.h"
 #include <stddef.h>
@@ -661,8 +662,6 @@ char *FUN_00620440(u32 mask) {
   }
   return NULL;
 }
-
-i32 qrand(void);
 
 // FUNCTION: LEGOBATMAN 0x006204d0
 i32 FUN_006204d0(u32 mask, u8 *list, i32 flag) {

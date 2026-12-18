@@ -2,6 +2,7 @@
 // (0x004aa400..0x004aac20), reached through the keyword table at 0x0093faa8
 
 #include "../gameapi/gameapi_types.h"
+#include "../nu2api/nucore/nustring.h"
 #include "batman_types.h"
 #include "leveldata_unk.h"
 
@@ -301,8 +302,6 @@ void LC_BL_max_gizmoblowups(NUFPAR *parser) {
     levelconfig_ldata->max_gizmoblowups = 0x200;
 }
 
-char *NuStrCpy(char *dst, const char *src);
-char *NuStrCat(char *dst, const char *src);
 char *Text_GetLanguagePath(i32 language);
 
 // STUB: LEGOBATMAN 0x004aac20

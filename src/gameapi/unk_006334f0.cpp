@@ -1,8 +1,10 @@
 // gameapi/unk_006334f0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "area_unk.h"
 #include "gameapi_types.h"
@@ -419,10 +421,8 @@ extern PICKUPLEVELLIST_s *g_unk00aca8fc;
 extern u8 *g_unk00aca594;
 
 extern "C" void NewTerrPlatformsOff(void);
-i32 NuStrICmp(const char *a, const char *b);
 f32 GameShadow(void *object, nuvec_s *position, f32 probe_height, i32 a);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
-i32 qrand(void);
 i16 NuPortalWhichRoom(nugscn_s *scene, nuvec_s *pos);
 void *SuperCounter_FindFromNameAndLevel(char *name, WORLDINFO_s *world,
                                         void **pickup);

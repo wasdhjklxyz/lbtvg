@@ -4,6 +4,7 @@
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nu3d/pc/pc_types.h"
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/nustring.h"
 
 struct SCOREMULTIPLIER_s {
   u8 pad00[0xa];
@@ -53,7 +54,6 @@ void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
-extern "C" int NuSPrintf(char *buf, char *fmt, ...);
 
 // FUNCTION: LEGOBATMAN 0x00635b70
 void ScoreMultiplier_DrawGameMessage(GameObject_s *object,

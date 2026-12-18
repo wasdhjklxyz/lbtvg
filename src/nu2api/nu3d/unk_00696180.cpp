@@ -1,6 +1,8 @@
 // nu2api/nu3d/unk_00696180.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nucore/numem.h"
+#include "../nucore/nustring.h"
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
 #include "nu3d_types.h"
@@ -372,9 +374,6 @@ void ShaderCompilerState::SetTypeArgs(i32 new_type, i32 a, i32 b) {
     }
   }
 }
-
-void NuMemCpy(void *dst, const void *src, u32 size);
-i32 NuStrLen(const char *str);
 
 struct UnkNameList {
   char pad0[0x990];

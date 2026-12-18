@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/gizmo_unk.h"
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -270,7 +271,6 @@ i32 GizTorp_GetMaxGizmos(void *world_ptr) {
 }
 
 typedef struct GIZMOSYS_s GIZMOSYS;
-i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS *gizmo_sys, i32 type_id, void *a, void *object);
 
 // Batman's form of saga giztorpedo.cpp's GizTorp_AddGizmos

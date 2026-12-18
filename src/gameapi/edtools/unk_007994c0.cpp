@@ -6,6 +6,7 @@
 
 #include <string.h>
 
+#include "../../nu2api/numath/nufloat.h"
 #include "edtools_types.h"
 #include <stddef.h>
 
@@ -118,8 +119,6 @@ struct VuVec { // size 0x10
   f32 Dot(const VuVec &other) const;
 #endif
 };
-
-extern "C" f32 NuFsqrt(f32 f);
 
 // from saga-pc editor/edlevelall.cpp
 // FUNCTION: LEGOBATMAN 0x0079b3f0

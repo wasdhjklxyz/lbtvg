@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
 
@@ -114,7 +115,6 @@ extern const f64 g_unk00851338;
 extern const f64 g_unk00851370;
 extern f32 g_unk00968a78;
 extern u8 g_unk00ad2a70;
-i32 qrand(void);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 extern "C" void NewTerrPlatformsOff(void);
 f32 GameShadow(struct GameObject_s *object, nuvec_s *position, f32 probe_height,

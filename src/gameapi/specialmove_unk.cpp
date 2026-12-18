@@ -2,6 +2,7 @@
 
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
@@ -87,7 +88,6 @@ typedef struct GCDATA_s {
 
 extern GCDATA *GCDataList;
 i32 NuFParGetWord(NUFPAR *parser);
-i32 NuStrICmp(const char *a, const char *b);
 i32 CharIDFromName(char *name);
 i32 CharVariant_Find(char *name);
 i32 ActionFromName(char *name);

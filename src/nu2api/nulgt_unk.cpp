@@ -3,6 +3,9 @@
 #include "nucore/common.h"
 #include <stddef.h>
 
+#include "nucore/numem.h"
+#include "nucore/nuthread.h"
+#include "numath/nufloat.h"
 #include "numath/nuvec.h"
 
 #define NU_LGT_RAND() ((i32)(NuLgtSeed = (NuLgtSeed * 0x24cd + 1) & 0xffff))
@@ -65,8 +68,6 @@ typedef struct nudisplaylist_s {       // size 0x44
 } NUDISPLAYLIST;
 
 extern i32 g_unk029f45f4;
-void NuThreadCriticalSectionBegin(i32 cs);
-void NuThreadCriticalSectionEnd(i32 cs);
 
 typedef struct nudisplaysortnode_s {
   i32 key;
@@ -87,8 +88,6 @@ typedef struct nuwind_s { // size 0x38
 } NUWIND;
 
 const f64 nu_wind_phase_scale = 1.0 / 256.0;
-
-f32 NuFmod(f32 a, f32 b);
 
 // from saga-pc nu2api/nu3d_includes.cpp
 // STUB: LEGOBATMAN 0x0071f370
@@ -408,8 +407,6 @@ NuDisplayListRecalculateMaterialStartsPC(struct nudisplay_list_s *scene) {
     }
   }
 }
-
-extern "C" f32 NuFsqrt(f32 f);
 
 struct Unk720790Entry {
   char pad0[8];
@@ -1273,7 +1270,6 @@ extern "C" void RenderPostClearScreen(void) {
 extern u32 g_unk029f4638;
 extern u32 g_unk029e3c58;
 extern void *g_unk029ee870;
-extern "C" void *memset(void *, int, unsigned int);
 
 // FUNCTION: LEGOBATMAN 0x00725880
 void FUN_00725880(u32 *cursor) {

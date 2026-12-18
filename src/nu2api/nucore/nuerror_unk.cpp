@@ -7,6 +7,7 @@
 #include "../nu2api_types.h"
 #include "../numath/nuinline_unk.h"
 #include "common.h"
+#include "nustring.h"
 #include <stdarg.h>
 #include <stdio.h>
 
@@ -15,8 +16,6 @@
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 extern CNuConsole g_nuConsole;
-
-void NuStrCat(char *dst, const char *src);
 
 typedef void (*NuErrorFunctionPtr)(char *, ...);
 typedef void (*NuDebugTTYFunctionPtr)(i32, char *, ...);

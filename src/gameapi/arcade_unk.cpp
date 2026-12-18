@@ -3,7 +3,10 @@
 #include "../nu2api/nucore/common.h"
 #include <stddef.h>
 
+#include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "gameapi_types.h"
@@ -132,7 +135,6 @@ void Arcade_AwardPoint(i32 player_index, i32 a, i32 extra);
 extern i32 Arcade_PlayerKills[2];
 
 #if 0
-f32 NuFmod(f32 a, f32 b);
 
 f32 NuTrigTable[NUTRIGTABLE_COUNT];
 
@@ -208,14 +210,12 @@ extern f32 g_unk00966918;
 extern i32 g_unk009631b0;
 extern i32 g_unk009631ac;
 extern void *GameCam;
-i32 qrand(void);
 void SetBonusWinner(i32 player);
 void NewMenuBatte(i32, i32, i32);
 void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 flag);
 void GameCam_Judder(void *camera, f32 amount, i32 axis, NUVEC *source);
 void GameCam_NewShake(void *camera, f32 amount, f32 duration, f32 extra);
 void *AddGameMsg(ArcMsg *message);
-extern "C" int NuSPrintf(char *buf, char *fmt, ...);
 
 // FUNCTION: LEGOBATMAN 0x00648390
 void Arcade_AwardPoint(i32 player_index, i32 reset_score, i32 unused) {

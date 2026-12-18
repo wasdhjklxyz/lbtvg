@@ -10,7 +10,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "../nu2api/nucore/numem.h"
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/nurand.h"
 #include "gameapi_types.h"
 
 void FUN_006921e0(NUMTX *m, i32 *a);
@@ -776,9 +779,6 @@ struct BoltFlagName_s {
 };
 
 i32 NuFParGetWord(NUFPAR *parser);
-i32 NuStrLen(const char *s);
-i32 NuStrCpy(char *dst, const char *src);
-int NuStrICmp(const char *a, const char *b);
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
 i32 GetSfxId(char *name);
 i32 PARTLookupType(char *name);
@@ -1046,8 +1046,6 @@ struct BTObject_s {
   f32 collision_height; // 0xb0
 };
 
-i32 qrand();
-
 // FUNCTION: LEGOBATMAN 0x005e90e0
 BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world) {
   if (id >= 0 && id < BoltSys->count)
@@ -1148,7 +1146,6 @@ f32 Bolt_ObjTargetPosYAdjust(BTObject_s *object) {
   return (f32)(random * ((height * 2.0f) / 65535.0) - height);
 }
 
-void *NuMemCpy(void *dst, const void *src, u32 size);
 extern "C" void EdFileSwapEndianess16(void *data);
 
 struct Unk5e9a60Reader {
@@ -1297,7 +1294,6 @@ void BoltTypes_Configure(BTWorld_s *world, char *config) {
   NuFParDestroy(parser);
 }
 
-void *NuMemCpy(void *dst, const void *src, u32 size);
 void Unk0059cb90(void *p); // swaps 2 bytes in place
 void Unk0059cba0(void *p); // swaps 4 bytes in place
 

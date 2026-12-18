@@ -3,7 +3,10 @@
 
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gizmo_unk.h"
+#include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x0040a860
@@ -65,7 +68,6 @@ typedef struct ATTRACTOPROGRESS_s {
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 typedef struct GIZMOSYS_s GIZMOSYS;
-i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS *gizmo_sys, i32 type_id, void *a, void *object);
 
 // GLOBAL: LEGOBATMAN 0x0093578c
@@ -174,7 +176,6 @@ struct GameObject_s;
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 flags);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
-i32 qrand(void);
 
 // GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
@@ -243,7 +244,6 @@ extern i32 g_unk00960a28;
 // GLOBAL: LEGOBATMAN 0x00960a2c
 extern i16 g_unk00960a2c[];
 
-f32 NuFmod(f32 a, f32 b);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
 void NuVecMtxTranslate(nuvec_s *out, nuvec_s *v, numtx_s *m);
@@ -353,7 +353,6 @@ extern VUFNT *InteractiveDisplayQFont3DZ;
 i32 NuSpecialDrawAt(void *special, numtx_s *mtx);
 void Unk005b2480(WORLDINFO_s *world, nuvec_s *pos, i32 angle_z, i32 angle_x,
                  f32 scale, f32 alpha, i32 a, i32 b);
-extern "C" int NuSPrintf(char *buf, char *fmt, ...);
 void NuMtxPreRotateZ(numtx_s *m, i32 a);
 void NuMtxPreRotateY(numtx_s *m, i32 a);
 void NuMtxPreRotateX(numtx_s *m, i32 a);

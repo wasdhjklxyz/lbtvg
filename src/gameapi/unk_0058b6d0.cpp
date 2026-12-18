@@ -1,4 +1,5 @@
 #include "../nu2api/nu3d/nu3d_types.h"
+#include "../nu2api/nucore/numem.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -184,8 +185,6 @@ struct Flag254View : Unk00589130 {
   int GetBit2();
   char *Unk589130Pad(int n, unsigned align, int clear);
 };
-
-extern "C" void NuMemCpy(void *destination, const void *source, u32 count);
 
 // STUB: LEGOBATMAN 0x005891b0
 char *Flag254View::Unk589130Pad(int n, unsigned align, int clear) {

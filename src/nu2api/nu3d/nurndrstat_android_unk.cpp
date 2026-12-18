@@ -2,6 +2,7 @@
 // unproven.
 
 #include "../nucore/common.h"
+#include "../numath/nufloat.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -717,7 +718,6 @@ void NuVecMtxRotate(NUVEC *out, NUVEC *v, NUMTX *m);
 f32 NuVecNorm(NUVEC *out, NUVEC *v);
 f32 NuVecDot(NUVEC *a, NUVEC *b);
 void NuVecNeg(NUVEC *out, NUVEC *v);
-extern "C" f32 NuFsqrt(f32 f);
 void NuRndrStateSetSpecularLightEx(const NUVEC *direction, const NUMTX *m,
                                    const NUVEC *intensity);
 

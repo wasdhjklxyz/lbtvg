@@ -9,7 +9,10 @@
 #include <string.h>
 
 #include "../nu2api/nu3d/nuspecial.h"
+#include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/numath_types.h"
+#include "../nu2api/numath/nutrig.h"
 #include "gameapi_types.h"
 #define NuFsign NuFsignStaticCopy
 #include "../nu2api/numath/nuinline_unk.h"
@@ -112,12 +115,8 @@ void SeekVec(NUVEC *result, NUVEC *current, NUVEC *target, f32 rate) {
 // GLOBAL: LEGOBATMAN 0x00ab0568
 i16 temp_yrot;
 
-i32 NuAtan2D(f32 dx, f32 dy);
-
 // GLOBAL: LEGOBATMAN 0x00aa0558
 i32 i_temp_xrot;
-
-extern "C" f32 NuFsqrt(f32 f);
 
 // Batman keeps these as i_temp_xrot, temp_zrot, temp_xrot; saga-pc's TCS order
 // is x then z, so pairing its names by address is off by a slot.
@@ -1350,8 +1349,6 @@ typedef struct nufpar_s {
   char *word_buf; // 0x910
 } NUFPAR;
 
-int NuStrCpy(char *dst, const char *src);
-void NuStrCat(char *dst, const char *src);
 NUFPAR *NuFParCreate(char *filename);
 i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParGetWord(NUFPAR *parser);

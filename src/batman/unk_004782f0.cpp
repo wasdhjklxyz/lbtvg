@@ -2,7 +2,9 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/gameapi_types.h"
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x004782f0
@@ -35,10 +37,6 @@ struct Unk478810Obj {
 extern Unk478810Ent *EDataList;
 extern u8 *g_unk009c59cc;
 
-extern "C" i32 NuStrCpy(char *dst, const char *src);
-extern "C" void NuStrCat(char *dst, const char *src);
-extern "C" int NuSPrintf(char *buf, char *fmt, ...);
-i32 qrand(void);
 struct WORLDINFO_s;
 
 // STUB: LEGOBATMAN 0x00478330

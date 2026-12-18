@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
 
@@ -256,7 +257,6 @@ struct Unk5d51e0Hint {
   f32 cooldown;
 };
 extern f32 g_unk00ac6f38;
-extern "C" i32 qrand(void);
 
 struct Sel005d5150 {
   char pad0[2];

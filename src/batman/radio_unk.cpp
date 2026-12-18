@@ -3,6 +3,8 @@
 #include "../gameapi/gizmo_unk.h"
 #include "../gameapi/sfx_unk.h"
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
@@ -70,7 +72,6 @@ NUMTX *NuSpecialGetMtx(NUHSPECIAL *sp);
 NUMTX *NuSpecialGetInstanceMtx(NUHSPECIAL *sp);
 void NuSpecialUpdate(NUHSPECIAL *sp);
 void GizmoBlowupUpdateMatrix(RADIOBLOWUP *blowup);
-i32 NuStrICmp(const char *a, const char *b);
 
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
@@ -79,7 +80,6 @@ extern f32 g_unk00943b08; // radio pulse period
 // GLOBAL: LEGOBATMAN 0x00943b0c
 extern f32 g_unk00943b0c; // radio pulse scale
 
-f32 NuFmod(f32 a, f32 b);
 void NuMtxPreScale(NUMTX *m, nuvec_s *s);
 NUMTX *NuSpecialGetDrawMtx(NUHSPECIAL *sp);
 i32 NuSpecialExistsFn(NUHSPECIAL *sp);

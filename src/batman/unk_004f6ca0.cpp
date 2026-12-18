@@ -4,6 +4,7 @@
 #include "../gameapi/cutscene/cutscene_types.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
@@ -553,8 +554,6 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 struct WORLDINFO_s;
 union variptr_u;
 
-extern "C" f32 NuFsqrt(f32 f);
-
 // Mac: class VuVec (16 bytes, the display corners and axes).
 struct VuVec {
   f32 x, y, z, w;
@@ -736,8 +735,6 @@ i32 GetMenuID();
 
 // GLOBAL: LEGOBATMAN 0x009cf570
 extern i32 g_unk009cf570; // security camera type the camera follows
-
-char *NuStrIStr(char *str, const char *sub);
 
 // vtable 0x0085d9f4: overrides slots 12 (ShouldUpdate) and 13 (IsVisible);
 // the bodies are identical, the base vtable fixes which is which.
