@@ -49,8 +49,22 @@ jobs:
         run: |
           gh issue list -R "$GITHUB_REPOSITORY" -l claim -s open -L 1000 \
             --json number,author,title,body > "$RUNNER_TEMP/claims.json"
-          # the contributor wall is decoration: never fail the deploy over it
-          gh api "repos/$GITHUB_REPOSITORY/contributors?per_page=100" > "$RUNNER_TEMP/contributors.json" ||
+          # The contributor wall is decoration: never fail the deploy over it.
+          # /contributors only counts commits whose email is linked to the
+          # GitHub account, so someone whose squash commit carries an unlinked
+          # email is missing from it. Merged PRs always know their author, so
+          # fold those in (the higher count wins per person).
+          gh api "repos/$GITHUB_REPOSITORY/contributors?per_page=100" > "$RUNNER_TEMP/api.json" ||
+            echo '[]' > "$RUNNER_TEMP/api.json"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls?state=closed&per_page=100" > "$RUNNER_TEMP/prs.json" ||
+            echo '[[]]' > "$RUNNER_TEMP/prs.json"
+          jq -n --slurpfile api "$RUNNER_TEMP/api.json" --slurpfile prs "$RUNNER_TEMP/prs.json" '
+            [ $api[0][]? | select(.type == "User") | {login, id, type, contributions} ]
+            + [ $prs[0] | add | map(select(.merged_at and .user.type == "User") | .user)
+                | group_by(.login) | .[]
+                | {login: .[0].login, id: .[0].id, type: "User", contributions: length} ]
+            | group_by(.login | ascii_downcase) | map(max_by(.contributions))
+            | sort_by(-.contributions)' > "$RUNNER_TEMP/contributors.json" ||
             echo '[]' > "$RUNNER_TEMP/contributors.json"
       - run: >-
           python3 tools/progress.py --write _site --claims "$RUNNER_TEMP/claims.json"
