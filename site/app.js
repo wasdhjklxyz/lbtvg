@@ -778,7 +778,7 @@
   const src = D.sources || [];
   if (src.length) $("#board").insertAdjacentHTML("beforeend", '<h3>Whose code it was first</h3><table class="tbl"><thead><tr><th>Source</th><th>Functions</th><th>Bytes</th></tr></thead><tbody>' +
     src.map(([name, url, n, b]) => `<tr><td><a href="${esc(url)}">${esc(name)}</a></td><td>${num(n)}</td><td>${num(b)}</td></tr>`).join("") +
-    '</tbody></table><p class="sub" style="margin:12px 0 0;font-size:13px">The first row counts functions whose pull request says they were ported from saga or saga-pc; the second is libogg and libvorbis, built from Xiph's upstream source. These are also credited to whoever opened the pull request above.</p>');
+    '</tbody></table><p class="sub" style="margin:12px 0 0;font-size:13px">The first row counts functions whose pull request says they were ported from saga or saga-pc; the second is libogg and libvorbis, built from the upstream Xiph source. These are also credited to whoever opened the pull request above.</p>');
   $("#crew").innerHTML = (people.length ? '<h3>Contributors</h3><div class="wall">' + people.map(([login, id, n]) =>
     `<a class="who" href="https://github.com/${encodeURIComponent(login)}"><img src="https://avatars.githubusercontent.com/u/${+id}?s=128&amp;v=4" width="56" height="56" loading="lazy" alt="">` +
     `<b>${esc(login)}</b><small>${num(n)} commit${n === 1 ? "" : "s"}</small></a>`).join("") + "</div>" : "") +
