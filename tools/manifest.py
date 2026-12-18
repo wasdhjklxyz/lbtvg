@@ -29,20 +29,29 @@ alone. A candidate (our compiled function, relocation offsets C) passes when
 Same verdict as tools/match.py (same bytes under the relocations), plus
 relocations must sit exactly on the original's operands, plus the length must
 be one the original's code allows (see ends()). A wrong inference can only
-reject a correct match, never accept a wrong one. Relocation targets are
-recorded but not checked yet (tools/reloccheck.py does that locally).
+reject a correct match, never accept a wrong one.
+
+A full verify also resolves each relocation's target without the exe and
+compares it with the recorded operand (reloccheck.Checker, fed by Recorded;
+floats and strings by the hashes in tools/symbols/consts.tsv), and checks that
+no two files' matched address ranges interleave (verify_layout).
 """
 import bisect, hashlib, os, re, sys
+from collections import namedtuple
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import match  # noqa: E402
+import reloccheck  # noqa: E402
+from reloccheck import digest8  # noqa: E402
 from capstone import Cs, CS_ARCH_X86, CS_MODE_32  # noqa: E402
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM  # noqa: E402
 
 ROOT = match.ROOT
 MANIFEST = ROOT / "tools/symbols/manifest.tsv"
+CONSTS = ROOT / "tools/symbols/consts.tsv"
 PAD = (0xCC, 0x90)
+STRMAX = 0x1000       # longest string or constant run hashed in consts.tsv
 MAXLEN = 0x8000       # longest region considered for a strong start
 MAXLEN_WEAK = 0x2000  # same, for starts only weak signals point at
 
@@ -63,28 +72,31 @@ def masked(code, offs):
 
 
 # --- reading the original -----------------------------------------------------------
-class Insn:
-    """What we need from one decoded instruction (a region is decoded once)."""
-    __slots__ = ("off", "size", "mnem", "branch", "imm", "disp", "table", "short")
-
-    def __init__(self, i, addr):
-        self.off, self.size, self.mnem = i.address - addr, i.size, i.mnemonic
-        self.branch = i.mnemonic == "call" or i.mnemonic.startswith(("j", "loop"))
-        self.imm = self.disp = None  # (offset in function, 32-bit value)
-        self.table = False           # jmp [reg*4 + table]
-        self.short = None            # target of a rel8 jump
-        for op in i.operands:
-            if op.type == X86_OP_IMM and i.imm_size == 1 and self.branch:
-                self.short = op.imm & 0xFFFFFFFF
-            if op.type == X86_OP_IMM and i.imm_size == 4:
-                self.imm = (self.off + i.imm_offset, op.imm & 0xFFFFFFFF)
-            elif op.type == X86_OP_MEM and i.disp_size == 4:
-                self.disp = (self.off + i.disp_offset, op.mem.disp & 0xFFFFFFFF)
-                self.table = i.mnemonic == "jmp" and bool(op.mem.index) and op.mem.scale == 4
+Insn = namedtuple("Insn", "off size mnem branch imm disp table short")
+# imm/disp: (offset in function, 32-bit value); table: jmp [reg*4 + table];
+# short: target of a rel8 jump
 
 
 def decode(region, addr):
-    return [Insn(i, addr) for i in MD.disasm(region, addr) if i.id != 0]
+    """What we need from each decoded instruction (a region is decoded once)."""
+    out = []
+    for i in MD.disasm(region, addr):
+        if i.id == 0:
+            continue
+        off, m = i.address - addr, i.mnemonic
+        branch = m == "call" or m.startswith(("j", "loop"))
+        imm = disp = short = None
+        table = False
+        for op in i.operands:
+            if op.type == X86_OP_IMM and i.imm_size == 1 and branch:
+                short = op.imm & 0xFFFFFFFF
+            if op.type == X86_OP_IMM and i.imm_size == 4:
+                imm = (off + i.imm_offset, op.imm & 0xFFFFFFFF)
+            elif op.type == X86_OP_MEM and i.disp_size == 4:
+                disp = (off + i.disp_offset, op.mem.disp & 0xFFFFFFFF)
+                table = m == "jmp" and bool(op.mem.index) and op.mem.scale == 4
+        out.append(Insn(off, i.size, m, branch, imm, disp, table, short))
+    return out
 
 
 def layout(insns, addr, n):
@@ -275,6 +287,7 @@ def generate():
     cut = sorted(set().union(*(sig[k] for k in CUTS)))
     every = set().union(*sig.values())
     rows = found = 0
+    targets = set()  # addresses operands point at, for consts.tsv
     with open(MANIFEST, "w") as out:
         out.write("# addr\tlen\thash\trelocs (off:target)\tvalues (off:value)   what this is: docs/manifest.md; "
                   "regenerate: tools/manifest.py generate\n")
@@ -292,10 +305,39 @@ def generate():
                 code = region[:n]
                 r, v = operands(code, insns, a, img)
                 h = digest(masked(code, set(r) | set(v)))
+                targets.update(v.values())
                 out.write(f"{a:x}\t{n}\t{h}\t" + ",".join(f"{o:x}:{x:x}" for o, x in sorted(r.items())) + "\t"
                           + ",".join(f"{o:x}:{x:x}" for o, x in sorted(v.items())) + "\n")
                 rows += 1
     print(f"manifest: {rows} entries for {found} of {len(every)} possible function starts -> {MANIFEST.relative_to(ROOT)}")
+    write_consts(pe, base, targets)
+
+
+def write_consts(pe, base, targets):
+    """Hashes of what read-only data operands point at, for reloccheck's float
+    constants and string literals: the bytes themselves stay out of the repo.
+    One line per (address, kind): 4/8 = that many bytes (float, double),
+    s/w = a NUL-terminated (narrow/wide) string, terminator included."""
+    secs = [(base + s.VirtualAddress, base + s.VirtualAddress + s.Misc_VirtualSize) for s in pe.sections
+            if s.Name.rstrip(b"\0") in (b".rdata", b"CONST")]
+    n = 0
+    with open(CONSTS, "w") as out:
+        out.write("# addr\tkind\thash   what this is: docs/manifest.md; regenerate: tools/manifest.py generate\n")
+        for a in sorted(t for t in targets if any(lo <= t < hi for lo, hi in secs)):
+            hi = next(hi for lo, hi in secs if lo <= a < hi)
+            data = pe.get_data(a - base, min(hi - a, STRMAX))
+            want = {"4": data[:4], "8": data[:8]}
+            if (k := data.find(b"\0")) >= 0:
+                want["s"] = data[:k + 1]
+            for k in range(0, len(data) - 1, 2):
+                if data[k:k + 2] == b"\0\0":
+                    want["w"] = data[:k + 2]
+                    break
+            for kind, b in want.items():
+                if len(b) >= (int(kind) if kind.isdigit() else 1):
+                    out.write(f"{a:x}\t{kind}\t{digest8(b)}\n")
+                    n += 1
+    print(f"manifest: {n} constants -> {CONSTS.relative_to(ROOT)}")
 
 
 # --- verify ----------------------------------------------------------------------
@@ -311,6 +353,38 @@ def load():
         a, n, h, r, v = line.rstrip("\n").split("\t")
         man.setdefault(int(a, 16), {})[int(n)] = (h, parse_pairs(r), parse_pairs(v))
     return man
+
+
+class Recorded:
+    """The original's operands as the manifest records them (reloccheck.Exe's
+    counterpart for runs without the exe)."""
+
+    def __init__(self, man):
+        self.man = man
+        # the incremental-link thunks (5-byte jmp rel32): a row there may run on
+        # over several of them, each recorded as a call/jump target at off+1
+        self.thunks = {a + o - 1: t for a, es in man.items() if reloccheck.ILT_LO <= a < reloccheck.ILT_HI
+                       for _, r, _ in es.values() for o, t in r.items()}
+        self.consts = {}
+        for line in open(CONSTS):
+            if not line.startswith("#"):
+                a, kind, h = line.rstrip("\n").split("\t")
+                self.consts[int(a, 16), kind] = h
+
+    def operand(self, addr, n, off, rel32):
+        e = self.man.get(addr, {}).get(n)
+        return e and e[1].get(off, e[2].get(off))  # a call/jump's target, or an operand's value
+
+    def thunk(self, va):
+        for _ in range(2):
+            va = self.thunks.get(va, va)
+        return va
+
+    def holds(self, va, want, tag):
+        h = self.consts.get((va, tag))
+        if h is None:
+            return "isn't read-only data the original uses that way"
+        return None if h == digest8(want) else "hashes differently"
 
 
 def check(entries, code, relocs):
@@ -452,6 +526,138 @@ def lint_expanded(src):
     return None
 
 
+# Files whose matched functions are not one contiguous run of the exe, though
+# the linker lays a translation unit out contiguously: the file name came from
+# the Mac build and holds functions of several originals, or functions filed
+# in the wrong place (measured by the first `make check` of this rule; the
+# reason says how bad). Inlines and templates the linker folded away can land
+# elsewhere too, and would be listed here with what they are. Each entry is
+# debt: split the file, delete the entry (one that no longer interleaves with a
+# file outside this table is an error, so the table only shrinks).
+LAYOUT_EXEMPT = {
+    "src/batman/aiconditions_unk.cpp":
+        "323 matched functions in 3 runs of the exe with 219 functions of 2 other files between them",
+    "src/batman/cnuconsole_unk.cpp":
+        "56 matched functions in 2 runs of the exe with 6 functions of 1 other file between them",
+    "src/batman/credits_unk.cpp":
+        "23 matched functions in 2 runs of the exe with 55 functions of 1 other file between them",
+    "src/batman/gizactions_unk.cpp":
+        "44 matched functions in 2 runs of the exe with 17 functions of 1 other file between them",
+    "src/batman/hub_unk.cpp":
+        "54 matched functions in 2 runs of the exe with 5 functions of 1 other file between them",
+    "src/batman/levels_unk.cpp":
+        "135 matched functions in 10 runs of the exe with 2926 functions of 125 other files between them",
+    "src/batman/nuwin32_unk.cpp":
+        "21 matched functions in 2 runs of the exe with 13 functions of 1 other file between them",
+    "src/batman/players_unk.cpp":
+        "107 matched functions in 10 runs of the exe with 3357 functions of 136 other files between them",
+    "src/batman/status_unk.cpp":
+        "11 matched functions in 3 runs of the exe with 8 functions of 2 other files between them",
+    "src/batman/text_unk.cpp":
+        "29 matched functions in 5 runs of the exe with 3093 functions of 139 other files between them",
+    "src/batman/unk_00512530.cpp":
+        "4 matched functions in 2 runs of the exe with 4 functions of 1 other file between them",
+    "src/batman/unk_0053a4b0.cpp":
+        "29 matched functions in 2 runs of the exe with 1 functions of 1 other file between them",
+    "src/batman/unk_005a63c0.cpp":
+        "18 matched functions in 2 runs of the exe with 5 functions of 1 other file between them",
+    "src/batman/unk_0067a810.cpp":
+        "7 matched functions in 2 runs of the exe with 1 functions of 1 other file between them",
+    "src/gameapi/ai/aistate_unk.cpp":
+        "71 matched functions in 2 runs of the exe with 69 functions of 1 other file between them",
+    "src/gameapi/area_unk.cpp":
+        "24 matched functions in 3 runs of the exe with 24 functions of 3 other files between them",
+    "src/gameapi/cutscene/gcutscn.cpp":
+        "36 matched functions in 2 runs of the exe with 16 functions of 1 other file between them",
+    "src/gameapi/doors_unk.cpp":
+        "42 matched functions in 3 runs of the exe with 3 functions of 1 other file between them",
+    "src/gameapi/gamemessages_unk.cpp":
+        "17 matched functions in 2 runs of the exe with 26 functions of 2 other files between them",
+    "src/gameapi/gameobjects_unk.cpp":
+        "9 matched functions in 5 runs of the exe with 85 functions of 4 other files between them",
+    "src/gameapi/gamepads_unk.cpp":
+        "54 matched functions in 7 runs of the exe with 100 functions of 8 other files between them",
+    "src/gameapi/gizturret_unk.cpp":
+        "39 matched functions in 2 runs of the exe with 22 functions of 2 other files between them",
+    "src/gameapi/lighting_unk.cpp":
+        "45 matched functions in 6 runs of the exe with 25 functions of 5 other files between them",
+    "src/gameapi/playeritems_unk.cpp":
+        "81 matched functions in 6 runs of the exe with 969 functions of 36 other files between them",
+    "src/gameapi/ripples_unk.cpp":
+        "21 matched functions in 2 runs of the exe with 11 functions of 1 other file between them",
+    "src/gameapi/sfx_unk.cpp":
+        "37 matched functions in 7 runs of the exe with 3059 functions of 138 other files between them",
+    "src/gameapi/unk_005dfa40.cpp":
+        "4 matched functions in 2 runs of the exe with 4 functions of 1 other file between them",
+    "src/gameapi/unk_0062d7c0.cpp":
+        "4 matched functions in 2 runs of the exe with 7 functions of 1 other file between them",
+    "src/gameapi/unk_006334f0.cpp":
+        "30 matched functions in 2 runs of the exe with 17 functions of 4 other files between them",
+    "src/nu2api/nu3d/nuanim_gen.cpp":
+        "41 matched functions in 3 runs of the exe with 295 functions of 11 other files between them",
+    "src/nu2api/nu3d/numtl_unk.cpp":
+        "27 matched functions in 3 runs of the exe with 553 functions of 19 other files between them",
+    "src/nu2api/nu3d/nuprocesscolourfilter_gen.cpp":
+        "6 matched functions in 2 runs of the exe with 352 functions of 13 other files between them",
+    "src/nu2api/nu3d/unk_0069c890.cpp":
+        "4 matched functions in 2 runs of the exe with 6 functions of 1 other file between them",
+    "src/nu2api/nu3d/unk_007040c0.cpp":
+        "23 matched functions in 2 runs of the exe with 327 functions of 12 other files between them",
+    "src/nu2api/nucore/implode_unk.cpp":
+        "27 matched functions in 5 runs of the exe with 163 functions of 5 other files between them",
+    "src/nu2api/nucore/nucmdline_unk.cpp":
+        "13 matched functions in 3 runs of the exe with 238 functions of 7 other files between them",
+    "src/nu2api/nucore/nuerror_unk.cpp":
+        "20 matched functions in 2 runs of the exe with 6 functions of 1 other file between them",
+    "src/nu2api/nucore/numemblk_gen.cpp":
+        "8 matched functions in 2 runs of the exe with 230 functions of 8 other files between them",
+    "src/nu2api/nucore/nupad_gen.cpp":
+        "318 matched functions in 18 runs of the exe with 138 functions of 13 other files between them",
+    "src/nu2api/nucore/pc/nufile_pc.cpp":
+        "22 matched functions in 2 runs of the exe with 7 functions of 1 other file between them",
+    "src/nu2api/nufile/nufpar_com_unk.cpp":
+        "10 matched functions in 2 runs of the exe with 90 functions of 2 other files between them",
+    "src/nu2api/nufile/nufpar_unk.cpp":
+        "6 matched functions in 3 runs of the exe with 83 functions of 5 other files between them",
+    "src/nu2api/numath/nuvec_unk.cpp":
+        "205 matched functions in 2 runs of the exe with 1 functions of 1 other file between them",
+    "src/nu2api/nusound/nusound3_include_unk.cpp":
+        "15 matched functions in 2 runs of the exe with 12 functions of 4 other files between them",
+}
+
+
+def layout_violations(placed):
+    """[(file, other, [functions of file inside other's range], [functions of
+    other inside file's range])] for files whose address ranges overlap.
+    placed: {file: [(start, end, name)]}. An overlap always puts a start of
+    one file inside the other's range, i.e. a function between its functions."""
+    rng = {f: (min(a for a, _, _ in fs), max(e for _, e, _ in fs)) for f, fs in placed.items() if fs}
+    order = sorted(rng, key=rng.get)
+    out = []
+    for i, f in enumerate(order):
+        for g in order[i + 1:]:
+            if rng[g][0] >= rng[f][1]:
+                break
+            inside = lambda x, y: [(a, n) for a, _, n in placed[x] if rng[y][0] <= a < rng[y][1]]  # noqa: E731
+            out.append((f, g, inside(f, g), inside(g, f)))
+    return out
+
+
+def verify_layout(placed):
+    """Problems with where the matched functions of each file sit."""
+    live = {f: fs for f, fs in placed.items() if f not in LAYOUT_EXEMPT}
+    probs = []
+    for f, g, fin, gin in layout_violations(live):
+        show = lambda xs: ", ".join(f"{n} {a:#x}" for a, n in xs[:3]) + (f" (+{len(xs) - 3})" if len(xs) > 3 else "")  # noqa: E731
+        probs.append(f"{f} and {g} interleave: " + "; ".join(
+            m for m in (fin and f"{f}'s {show(fin)} lie in {g}'s range", gin and f"{g}'s {show(gin)} lie in {f}'s range") if m))
+    for f, why in LAYOUT_EXEMPT.items():
+        if f in placed and not any(f in (a, b) for a, b, _, _ in layout_violations(
+                {k: v for k, v in placed.items() if k == f or k not in LAYOUT_EXEMPT})):
+            probs.append(f"{f} no longer interleaves with another file: delete its LAYOUT_EXEMPT entry")
+    return probs
+
+
 def verify(argv):
     stubs = "-s" in argv
     files = {Path(a).resolve() for a in argv if a.endswith((".c", ".cpp"))}
@@ -467,6 +673,8 @@ def verify(argv):
             fails.append((0, "-", src.relative_to(ROOT), why))
             print(f"LINT  {why}")
     srcs = [] if bad else [p for p in every if p.suffix in (".c", ".cpp")]  # never compile a refused tree
+    placed = {}  # file -> [(start, end, name)] of the matched functions
+    built = []   # (TU, [(addr, name)] that matched): relocation targets are checked once every TU exists
     for src in srcs:
         if files and src.resolve() not in files:
             continue
@@ -482,7 +690,9 @@ def verify(argv):
             fails.append((0, "-", rel, why))
             print(f"LINT  {why}")
             continue
-        objf = match.functions_in_obj(match.compile_tu(src))
+        obj = match.compile_tu(src)
+        objf = match.functions_in_obj(obj)
+        ok = []
         for addr, name, is_stub in ann:
             try:
                 (code, relocs), _ = match.find(objf, name, match.SIG.get((src, addr)))
@@ -497,10 +707,32 @@ def verify(argv):
                 continue
             if why is None:
                 good += 1
+                ok.append((addr, name))
+                placed.setdefault(rel.as_posix(), []).append((addr, addr + len(code), name))
             else:
                 bad += 1
                 fails.append((addr, name, rel, why))
                 print(f"DIFF  {addr:08x} {name}: {why}   [{rel}]")
+        built.append((src, obj, ok))
+    if not files and not bad:  # whole-tree checks: they need every file
+        for why in verify_layout(placed):
+            bad += 1
+            fails.append((0, "-", "layout", why))
+            print(f"LAYOUT  {why}")
+        tus = [(reloccheck.TU(src, obj), ok) for src, obj, ok in built]
+        ck = reloccheck.Checker([tu for tu, _ in tus], Recorded(man))
+        for tu, ok in tus:
+            for addr, name in ok:
+                for off, msg in ck.check(tu, addr, name, False):
+                    good -= 1
+                    bad += 1
+                    rel = tu.src.relative_to(ROOT)
+                    fails.append((addr, name, rel, f"relocation at +{off:#x}: {msg}"))
+                    print(f"DIFF  {addr:08x} {name}: relocation at +{off:#x}: {msg}   [{rel}]")
+                    break
+        s = ck.stats
+        print(f"relocation targets: {s['checked']} symbol, {s['const']} constant, {s['string']} string checked; "
+              f"{s['unverified']} unverified, {s['ambiguous']} ambiguous, {s['file']} __FILE__ skipped")
     line = f"{good} functions match the manifest, {bad} differ"
     if stubs:
         line += f"; stubs: {stub_good} match, {stub_bad} don't"
