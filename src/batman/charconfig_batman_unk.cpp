@@ -5,16 +5,12 @@
 #include "../gameapi/gameapi_types.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0041cff0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-typedef struct nufpar_s {
-  u8 pad0[0x910];
-  char *word_buf; // 0x910
-} NUFPAR;
 
 i32 NuFParGetWord(NUFPAR *parser);
 i32 Unk0061ff40(char *name);

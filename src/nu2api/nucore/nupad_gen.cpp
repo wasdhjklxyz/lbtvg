@@ -2,6 +2,7 @@
 // __FILE__ anchors). The string helpers from ~0x006d7500 on may belong to a
 // neighbouring TU; see the report.
 
+#include "../nufile/nufpar.h"
 #include "../numath/nufloat.h"
 #include "nuapi_unk.h"
 #include "nufile.h"
@@ -2808,31 +2809,6 @@ int NuFileRead(int file, void *buf, int size) {
   }
   return NuPSFileRead(file, buf, size);
 }
-
-typedef struct nufpar_s {
-  char *file_buf;             // 0x00
-  int file_handle;            // 0x04
-  char file_name[0x100];      // 0x08
-  char line_buf_store[0x402]; // 0x108
-  char word_buf_store[0x402]; // 0x50a
-  char *line_buf;             // 0x90c
-  char *word_buf;             // 0x910
-  int line_buf_size;          // 0x914
-  int word_buf_size;          // 0x918
-  int line_num;               // 0x91c
-  int line_pos;               // 0x920
-  int char_pos;               // 0x924
-  int buf_start;              // 0x928
-  int buf_end;                // 0x92c
-  unsigned char pad930[0x970 - 0x930];
-  int command_pos; // 0x970
-  int size;        // 0x974
-  char is_utf16;   // 0x978
-  char is_utf8;    // 0x979
-  char pad97a[2];
-  void *separator_list;   // 0x97c
-  void *separator_tokens; // 0x980
-} NUFPAR;
 
 // FUNCTION: LEGOBATMAN 0x006d40b0
 static void NuFreeFPar(NUFPAR *parser) { parser->file_buf = NULL; }

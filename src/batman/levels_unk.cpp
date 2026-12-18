@@ -898,6 +898,7 @@ AILOCATOR_s *GetPlantLocator(char *name) {
   return locator;
 }
 
+#include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "leveldata_unk.h"
@@ -1385,11 +1386,6 @@ extern char *g_shopIconNames[];
 struct InteractiveDisplayStatics {
   static void *GetFirstSpecialMaterial(nugscn_s *scene, char *name);
 };
-
-typedef struct nufpar_s {
-  unsigned char pad0[0x910];
-  char *word_buf; // 0x910
-} NUFPAR;
 
 i32 NuFParGetWord(NUFPAR *parser);
 NUFPAR *NuFParCreate(char *filename);

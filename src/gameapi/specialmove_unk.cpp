@@ -3,6 +3,7 @@
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
@@ -71,12 +72,6 @@ void Unk_InlineUser_specialmove_unk(f32 *v, f32 a, i32 i) {
   v[1] = NuCosApprox(i);
   NuVec4Set(v, a, a, a, a);
 }
-
-typedef struct nufpar_s {
-  u32 pad0[0x90c / 4];
-  char *line_buf;
-  char *word_buf; // 0x910
-} NUFPAR;
 
 typedef struct GCDATA_s {
   u8 pad0[0x13c];

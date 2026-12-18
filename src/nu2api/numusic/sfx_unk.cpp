@@ -50,6 +50,7 @@ i32 GetSfxId(const char *name) {
   }
 }
 
+#include "../nufile/nufpar.h"
 #include "../numath/nuvec.h"
 
 void PlaySfxByIdEx(i32 sfx_id, nuvec_s *position, f32 volume, f32 pitch);
@@ -92,11 +93,6 @@ void PlaySfxAndSetVolume(char *name, nuvec_s *position, f32 volume) {
     PlaySfxByIdEx(id, position, volume, 1.0f);
   }
 }
-
-typedef struct nufpar_s {
-  u32 pad0[0x910 / 4];
-  char *word_buf; // 0x910
-} NUFPAR;
 
 i32 NuFParGetWord(NUFPAR *parser);
 f32 NuFParGetFloat(NUFPAR *parser);

@@ -2,12 +2,8 @@
 
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/nufile/nufpar.h"
 #include "gameapi_types.h"
-
-typedef struct nufpar_s {
-  unsigned char pad0[0x910];
-  char *word_buf; // 0x910
-} NUFPAR;
 
 typedef struct HEADLIGHT_s {
   unsigned char pad0[8];

@@ -18,6 +18,7 @@ static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x00614820
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
+#include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuplane.h"
 
 typedef struct DOORSPLINE_s {
@@ -152,11 +153,6 @@ i32 Door_Start;
 
 // GLOBAL: LEGOBATMAN 0x00963654
 i32 Door_NextSock = -1;
-
-typedef struct nufpar_s {
-  u32 pad0[0x910 / 4];
-  char *word_buf; // 0x910
-} NUFPAR;
 
 NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
 void NuFParPushCom(NUFPAR *parser, void *commands);

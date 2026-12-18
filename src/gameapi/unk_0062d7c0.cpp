@@ -60,11 +60,8 @@ void ResetTimer(TIMER_s *, float);
 
 void Cheats_TurnOff(i32 cheat);
 
+#include "../nu2api/nufile/nufpar.h"
 #include <string.h>
-typedef struct nufpar_s {
-  unsigned char pad0[0x910];
-  char *word_buf;
-} NUFPAR;
 i32 NuFParGetWord(NUFPAR *parser);
 NUFPAR *NuFParCreate(char *filename);
 i32 NuFParGetLine(NUFPAR *parser);

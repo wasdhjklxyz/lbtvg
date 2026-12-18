@@ -26,12 +26,8 @@ void Unk_InlineUser_0067e270(f32 *v, f32 a, i32 i) {
 }
 
 #include "../nucore/common.h"
+#include "../nufile/nufpar.h"
 #include <stddef.h>
-
-typedef struct nufpar_s {
-  u32 pad0[0x910 / 4];
-  char *word_buf; // 0x910
-} NUFPAR;
 
 #include "../numath/nuvec.h"
 

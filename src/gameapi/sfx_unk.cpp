@@ -33,6 +33,7 @@ void AddVariableShotDebrisEffectTimed5(i32, NUVEC *, NUVEC *, NUVEC *, i32, f32,
 
 extern f32 debris_time_increment;
 
+#include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 
 struct SfxMtxEntry {
@@ -856,11 +857,6 @@ void LoadSpecialSfxFile(WORLDINFO *world) {
     SpecialSfxLoad(path, world);
   }
 }
-
-typedef struct nufpar_s {
-  u32 pad0[0x910 / 4];
-  char *word_buf; // 0x910
-} NUFPAR;
 
 NUFPAR *NuFParCreate(char *file);
 i32 NuFParGetLine(NUFPAR *parser);
