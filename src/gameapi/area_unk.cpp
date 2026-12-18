@@ -362,7 +362,7 @@ i32 FUN_005f7d00(PART_s *part) {
 extern nuvec_s g_unk0095fd20;
 extern i32 g_unk009623a0;
 extern u16 temp_zrot;
-extern u16 g_unkaa0560;
+extern u16 temp_xrot;
 extern f32 AreaPickupScale;
 extern f32 AreaPickupGravity;
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
@@ -380,7 +380,7 @@ void FUN_005f7f40(nuvec_s *out, nuvec_s *normal, f32 scale) {
     u16 a = (u16)(qrand() / range - ((g_unk009623a0 << 16) / 360));
     u16 b = (u16)(qrand() / range - ((g_unk009623a0 << 16) / 360));
     NuVecRotateY(out, out, (u16)(temp_zrot + a));
-    NuVecRotateX(out, out, (u16)(g_unkaa0560 + b));
+    NuVecRotateX(out, out, (u16)(temp_xrot + b));
     NuVecScale(out, out, scale);
   } else {
     out->x = qrand() * (1.0f / 65535.0f) * 2.0f - 1.0f;

@@ -4,11 +4,8 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
-struct Cam0042ce40 {
-  char pad0[0x58];
-  f32 far_clip_override;
-};
-extern Cam0042ce40 global_camera;
+#include "../nu2api/nu3d/nucamera.h"
+extern NUCAMERA global_camera;
 extern i32 VehicleArea;
 extern f32 DrawGameObjectsVehicleFarClip;
 extern f32 DrawGameObjectsFarClip;

@@ -260,8 +260,8 @@ struct Depth_00518500 {
   void StepDepth();
 };
 
-// STUB: LEGOBATMAN 0x00518500
-void Depth_00518500::StepDepth() { depth = (f32)(depth - 0.05); }
+// FUNCTION: LEGOBATMAN 0x00518500
+void Depth_00518500::StepDepth() { depth = (f32)(depth - (f64)0.05f); }
 
 // FUNCTION: LEGOBATMAN 0x00518530
 bool Field20_00518530::Has20() { return field20 != 0; }

@@ -26,22 +26,7 @@ typedef struct NUPORTAL { // size 0x20
 
 #include "numath/nuvec4.h"
 
-// TCS layout, from saga-pc nu2api/nu3d/nucamera.h
-typedef struct nucamera_s { // size 0x78
-  NUMTX mtx;                // 0x00
-  f32 fov;                  // 0x40
-  f32 aspect;               // 0x44
-  f32 near_clip;            // 0x48
-  f32 far_clip;             // 0x4c
-  f32 projection_offset_x;  // 0x50
-  f32 projection_offset_y;  // 0x54
-  f32 projection_scale_x;   // 0x58
-  f32 projection_scale_y;   // 0x5c
-  f32 near_clip_override;   // 0x60
-  f32 far_clip_override;    // 0x64
-  f32 portal_nearclip;      // 0x68
-  NUVEC scale;              // 0x6c
-} NUCAMERA;
+#include "nu3d/nucamera.h"
 
 // TCS layout, from saga-pc nu2api/nu3d_includes.cpp
 typedef struct visibility_extent_scratch_s { // size 0x10
@@ -445,7 +430,7 @@ i32 VisibilityTreeClipNode(NUVEC *center, NUVEC *extent, f32 far_distance,
              center->z * VisibilityDepthPlane.c;
   distance += VisibilityDepthPlane.d;
   far_side = distance - far_distance;
-  near_side = distance - global_camera.far_clip;
+  near_side = distance - global_camera.near_clip;
   if (far_side > radius || near_side < -radius) {
     return 0;
   }
@@ -535,7 +520,7 @@ struct VisiClip {
 };
 extern VisiClip *myvisi;
 
-// STUB: LEGOBATMAN 0x00718250
+// FUNCTION: LEGOBATMAN 0x00718250
 static void VisibilityTreeWalk(i32 root_index, VISIBILITY_INSTANCE_TREE *tree) {
   VISIBILITY_TREE_NODE *work[100];
   VISIBILITY_TREE_NODE **cursor = work + 1;
