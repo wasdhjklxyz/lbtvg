@@ -2065,16 +2065,24 @@ static inline PC_INPUT_DEVICE *PcInputDevice(i32 port) {
   return (PC_INPUT_DEVICE *)((u8 *)g_inputRemap + 0x4e34) + port;
 }
 
-// STUB: LEGOBATMAN 0x005225b0
+// FUNCTION: LEGOBATMAN 0x005225b0
 extern "C" void PcInputSetDeadzone(i32 port, i32 value) {
   PC_INPUT_DEVICE *device = PcInputDevice(port);
-  device->deadzone = (u32)(port - 10) > 3 ? value : 0;
+  if ((u32)(port - 10) > 3) {
+    device->deadzone = value;
+  } else {
+    device->deadzone = 0;
+  }
 }
 
-// STUB: LEGOBATMAN 0x005225e0
+// FUNCTION: LEGOBATMAN 0x005225e0
 extern "C" void PcInputSetAlternateDeadzone(i32 port, i32 value) {
   PC_INPUT_DEVICE *device = PcInputDevice(port);
-  device->alternate_deadzone = (u32)(port - 10) <= 3 ? 0 : value;
+  if ((u32)(port - 10) <= 3) {
+    device->alternate_deadzone = value;
+  } else {
+    device->alternate_deadzone = 0;
+  }
 }
 
 struct PC_INPUT_RECORD { // size 0x6
