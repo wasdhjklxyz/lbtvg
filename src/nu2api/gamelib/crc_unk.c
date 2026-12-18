@@ -326,13 +326,13 @@ typedef struct SOUNDINFO_00558c20 {
 
 extern SOUNDINFO_00558c20 *g_soundInfoGroups;
 
-// STUB: LEGOBATMAN 0x00558c20
+// FUNCTION: LEGOBATMAN 0x00558c20
 i32 AddSoundGroup(i32 sound_index) {
   i32 n = g_numGroups;
   if (n != 0xf0 && g_soundInfoGroups != 0 && g_lenGroupBuffer != 0x4b0) {
     NuSound3Groups[n].first_sample = (i16)g_lenGroupBuffer;
     NuSound3Groups[n].sample_count = 1;
-    NuSound3Groups[n].cursor = 0;
+    NuSound3Groups[g_numGroups].cursor = 0;
     g_soundInfoGroups[sound_index].group = (i16)n;
     NuSound3GroupSampleIds[g_lenGroupBuffer] = (i16)sound_index;
     g_lenGroupBuffer++;

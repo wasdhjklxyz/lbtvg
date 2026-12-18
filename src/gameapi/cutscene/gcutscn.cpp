@@ -476,15 +476,28 @@ void instGetLookAtLocatorInfo(LkInstance *instance, LkState *state) {
       (Unk006ca380 *)hierarchy, locator->tertiary_material);
 }
 
-// STUB: LEGOBATMAN 0x006ca670
+// FUNCTION: LEGOBATMAN 0x006ca670
 static void CutSceneLocatorSysStart(Unk006ca670 *sys, Unk006ca670Out *out) {
+  Unk006ca670Out *out_local = out;
+
+  int temp3;
+  unsigned char temp5;
+  Unk006ca670 *sys_local = sys;
   unsigned int i;
-  for (i = 0; i < sys->count; i++) {
-    Unk006ca670Entry *e = &out->entries[i];
+  i = 0;
+  while (i < sys_local->count) {
+    Unk006ca670Entry *e;
+    Unk006ca670Entry *temp;
+
+    temp = out_local->entries;
+    e = &temp[i];
     e->value = 0.0f;
-    if (sys->rows[sys->items2[i][0x59]].flags & 0x10) {
+    temp5 = sys_local->items2[i][0x59];
+    temp3 = sys_local->rows[temp5].flags & 0x10;
+    if (temp3) {
       e->mark = -1;
     }
+    i++;
   }
 }
 
