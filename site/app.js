@@ -747,8 +747,34 @@
     setTimeout(() => flyTo(l), 500);
   });
 
+  // --- areas, recently matched ---------------------------------------------------------------
+  $("#areas").innerHTML = (D.areas || []).filter(r => r[2]).map(([name, what, nf, nm, bytes, mb, sb]) =>
+    `<div class="area"><b>${esc(name)}<small>${esc(what)}</small></b>` +
+    `<div class="stack"><u data-w="${(100 * mb / bytes).toFixed(2)}"></u><u data-w="${(100 * sb / bytes).toFixed(2)}"></u></div>` +
+    `<div class="pc">${(100 * mb / bytes).toFixed(1)}%<small>${num(nm)} of ${num(nf)}</small></div></div>`).join("") +
+    '<p class="sub" style="margin:12px 6px 0;font-size:13px">Sorted by source file name, so it is rough: most of the game\'s code has no real name yet and sits in the last row.</p>';
+  const ago = t => {
+    const d = Math.max(0, Math.round((Date.parse(D.generated) / 1000 - t) / 86400));
+    return d < 1 ? "today" : d === 1 ? "yesterday" : d < 60 ? d + " days ago" : new Date(t * 1000).toLocaleDateString("en", { month: "short", year: "numeric" });
+  };
+  $("#recent").innerHTML = (D.recent || []).map(([t, sha, pr, who, models, n, b, addrs]) => {
+    const fns = addrs.map(a => byAddr.get(a)).filter(Boolean).map(f => esc(short(f))).join(", ");
+    const link = pr ? `<a href="${GH}/pull/${pr}">#${pr}</a>` : `<a href="${GH}/commit/${esc(sha)}">${esc(sha.slice(0, 7))}</a>`;
+    return `<div class="rec"><b>${num(n)} function${n === 1 ? "" : "s"}<small>${kb(b)}</small></b>` +
+      `<div><span>${esc(who)}${models.length ? ` <small>with ${models.map(esc).join(", ")}</small>` : ""}</span><small>${link} · ${ago(t)}${fns ? " · " + fns + (n > addrs.length ? ", …" : "") : ""}</small></div></div>`;
+  }).join("") || '<p class="sub">No history in this build (a shallow clone).</p>';
+  const month = (D.history || []).filter(r => r[0] <= Date.parse(D.generated) / 1000 - 30 * 86400).pop();
+  if (month) {
+    const up = D.pct - 100 * month[3] / D.total;
+    $("#trend").textContent = up > 0 ? "Up " + up.toFixed(2) + " points in the last 30 days." : "";
+  }
+
   // --- credits: who did it ---------------------------------------------------------------------
   const people = D.people || [], bots = D.machines || [];
+  const pay = D.credits || [];
+  $("#board").innerHTML = pay.length ? '<h3>Matched, by who opened the pull request</h3><table class="tbl"><thead><tr><th>Who</th><th>Functions</th><th>Bytes</th><th>Written with</th></tr></thead><tbody>' +
+    pay.map(([who, login, n, b, models]) => `<tr><td>${login ? `<a href="https://github.com/${encodeURIComponent(login)}">${esc(who)}</a>` : esc(who)}</td><td>${num(n)}</td><td>${num(b)}</td><td>${models.map(esc).join(", ")}</td></tr>`).join("") +
+    '</tbody></table><p class="sub" style="margin:12px 0 0;font-size:13px">Only merged work whose functions still match counts, credited to whoever opened the pull request; the model is the one named in its Co-Authored-By trailer. Attempts are not counted.</p>' : "";
   $("#crew").innerHTML = (people.length ? '<h3>Contributors</h3><div class="wall">' + people.map(([login, id, n]) =>
     `<a class="who" href="https://github.com/${encodeURIComponent(login)}"><img src="https://avatars.githubusercontent.com/u/${+id}?s=128&amp;v=4" width="56" height="56" loading="lazy" alt="">` +
     `<b>${esc(login)}</b><small>${num(n)} commit${n === 1 ? "" : "s"}</small></a>`).join("") + "</div>" : "") +

@@ -26,7 +26,9 @@ Inputs (all tracked, so this works on a fresh clone, without the exe):
   docs/linkmap.md               leaked source-file anchors
   src/**                        // FUNCTION: / // STUB: annotations
   brain/fn/*.md                 what each stub waits on (the site's stub board)
-  git history of src/           the site's progress chart, and who co-wrote it
+  git history of src/           the site's progress chart, recent matches, and who matched what
+                                (author of each squash-merged PR, models from Co-Authored-By;
+                                .github/agent-trailers.txt)
   ref/saga/src (optional)       marks todo items that already have a saga body
   ref/saga-pc/matching.json     (optional) the same for saga-pc, with its match status
 
@@ -537,6 +539,92 @@ def crew(path=None):
             count[name] = count.get(name, 0) + 1
     return people, sorted(([n, c] for n, c in count.items()), key=lambda r: -r[1])
 
+AGENTS = ROOT / ".github/agent-trailers.txt"
+# Plain-words areas for the site: the first pattern found in a file's path wins
+# (src/ is organised by the original engine layers, not by what a player sees).
+AREAS = (
+    ("Sound and music", "playing sound effects and music", r"nusound|numusic|/sfx|radio|libvorbis|libogg|pc/nusound"),
+    ("Rendering", "drawing the 3D world: models, textures, lighting, effects", r"nu3d|nulgt|nuvp|nuportal|d3d|nuspecial|nuqfnt|lighting|fade|ripples|screen_|backdrop"),
+    ("Maths", "vectors, matrices and geometry helpers", r"numath"),
+    ("Files and saves", "reading game files and save games", r"nufile|nufpar|saveload|textload"),
+    ("Engine core", "memory, timers, lists, input, the Windows layer", r"nucore|nuwin32|gamelib|nuapi|pcbatman|pcsettings|batman/pc/|nuconsole|cnuconsole|openautomate"),
+    ("Enemies and AI", "what enemies and companions do", r"/ai/|aiactions|aiconditions|aisys|aiscript|aistate|beast|traffic|bugpit"),
+    ("Cutscenes and credits", "story scenes and the end credits", r"cutscene|credits"),
+    ("Levels and hubs", "level setup, the hub, the world map, doors", r"level|hub|worldmap|worldinfo|area_|doors|terrain|collection|minikits|supercounter|scoremultiplier|arcade"),
+    ("Menus and text", "menus, shops, on-screen text, cheats", r"menu|text_|shop|status|cheats|customiser|gamemessages"),
+    ("Puzzles and gadgets", "buildable and interactive objects", r"giz|cable|sockpar|thermal|killobj|creaturecrate|bolts|techno|losehat"),
+    ("Characters and movement", "playable characters, abilities and controls", r"players|characters|charconfig|jumping|flight|move_|specialmove|grabber|carrying|powerup|playeritems|gamepads|parts_"),
+    ("Level editor tools", "tooling code left in the shipped game", r"edtools|edsplines|edfile|definedlocators"),
+)
+AREA_REST = ("Everything else", "game code nobody has sorted yet")
+
+
+def area_of(path):
+    for i, (_, _, pat) in enumerate(AREAS):
+        if re.search(pat, path or "", re.I):
+            return i
+    return len(AREAS)
+
+
+def credits(funcs, lib, people):
+    """(table, recent): who got each function to FUNCTION, from main's history.
+    A function counts for the commit (a squash-merged PR) that last turned it
+    into a non-STUB annotation and is credited to that commit's author, which
+    is the PR's opener; Co-Authored-By trailers that match AGENTS add the
+    model. Only functions matched at HEAD count. table: [[name, login or
+    None, functions, bytes, [models]]], most bytes first. recent: newest
+    first [[unix time, sha, PR number or None, who, [models], functions, bytes,
+    [first addresses]]], at most 12 entries."""
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(ROOT), "log", "--first-parent", "-p", "-U0", "--no-renames", "--reverse",
+             "--format=%x01%H%x1f%at%x1f%an%x1f%ae%x1f%s%x1f%(trailers:key=Co-authored-by,valueonly,unfold)%x1f",
+             "HEAD", "--", "src"], capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.SubprocessError):
+        return [], []
+    agent = [re.compile(l, re.I) for l in AGENTS.read_text().splitlines() if l.strip() and not l.startswith("#")]
+    logins = {p[0].lower(): p[0] for p in people}
+    line = re.compile(r"^([+-])\s*//\s*(FUNCTION|STUB|SYNTHETIC):\s*LEGOBATMAN\s+0x([0-9a-fA-F]+)")
+    owner, commits = {}, []  # addr -> index into commits, while matched
+    for chunk in out.split("\x01")[1:]:
+        sha, t, name, email, subject, trailers, diff = chunk.split("\x1f", 6)
+        add, rem = set(), set()
+        for l in diff.splitlines():
+            m = line.match(l)
+            if m and (a := int(m.group(3), 16)) in funcs and a not in lib and m.group(2) != "STUB":
+                (add if m.group(1) == "+" else rem).add(a)
+        for a in rem - add:  # un-annotated or regressed to STUB
+            owner.pop(a, None)
+        won = [a for a in add - rem if a not in owner]
+        if not won:
+            continue
+        m = re.match(r"(?:\d+\+)?([\w-]+)@users\.noreply\.github\.com$", email)
+        login = m.group(1) if m else logins.get(name.lower())
+        models = sorted({t.split("<")[0].strip() for t in trailers.splitlines()
+                         if any(r.search("co-authored-by: " + t) for r in agent)})
+        pr = re.search(r"\(#(\d+)\)$", subject)
+        commits.append([int(t), sha, int(pr.group(1)) if pr else None, login or name, bool(login), models, won])
+        for a in won:
+            owner[a] = len(commits) - 1
+    by, per = {}, defaultdict(list)
+    for a, i in owner.items():
+        per[i].append(a)
+    for i, addrs in per.items():
+        _, _, _, who, linked, models, _ = commits[i]
+        r = by.setdefault(who.lower(), [who, who if linked else None, 0, 0, set()])
+        r[2] += len(addrs)
+        r[3] += sum(funcs[a][0] for a in addrs)
+        r[4].update(models)
+    table = sorted(([w, lg, n, b, sorted(ms)] for w, lg, n, b, ms in by.values()), key=lambda r: (-r[3], r[0].lower()))
+    recent = []
+    for c in reversed(commits):
+        addrs = sorted((a for a in c[6] if a in owner and commits[owner[a]] is c), key=lambda a: -funcs[a][0])
+        if addrs:
+            recent.append([c[0], c[1], c[2], c[3], c[5], len(addrs), sum(funcs[a][0] for a in addrs), addrs[:3]])
+        if len(recent) == 12:
+            break
+    return table, recent
+
 
 def ready(claims, n=12):
     """[[addr, effort, why]]: what `make next` would hand out, for the site."""
@@ -548,7 +636,7 @@ def ready(claims, n=12):
 
 
 # --- data.json: everything the GitHub Pages site needs ------------------------
-def write_site(out, funcs, lib, names, state, saga, total, by, pct, claims, hist, who):
+def write_site(out, funcs, lib, names, state, saga, total, by, pct, claims, hist, who, paid):
     import datetime
     where, src_name = {}, {}
     # the declarator after the annotation: past comments, #if 0 and externs, up to its { or ;
@@ -586,6 +674,18 @@ def write_site(out, funcs, lib, names, state, saga, total, by, pct, claims, hist
         while row[-1] is None:
             row.pop()
         rows.append(row)
+    areas = [[n, d, 0, 0, 0, 0, 0] for n, d in [a[:2] for a in AREAS] + [AREA_REST]]
+    for a, (size, _) in funcs.items():
+        if a not in lib:
+            r = areas[area_of(where.get(a) or home.get(a))]
+            r[2] += 1
+            r[4] += size
+            if state[a] == MATCHED:
+                r[3] += 1
+                r[5] += size
+            elif state[a] == STUB:
+                r[6] += size
+    areas.sort(key=lambda r: (r[0] == AREA_REST[0], -r[4]))
     try:
         sha = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True,
                              check=True).stdout.strip()
@@ -609,6 +709,12 @@ def write_site(out, funcs, lib, names, state, saga, total, by, pct, claims, hist
         "history": hist,
         "people": who[0],
         "machines": who[1],
+        # [name, what it is, functions, matched, bytes, matched bytes, stub bytes]
+        "areas": areas,
+        # [who, GitHub login or null, functions, bytes, models], most bytes first
+        "credits": paid[0],
+        # [time, sha, PR, who, models, functions, bytes, biggest addresses], newest first
+        "recent": paid[1],
         "next": ready(claims),
     }
     shutil.copytree(ROOT / "site", out, dirs_exist_ok=True)
@@ -634,7 +740,8 @@ def main(argv):
         path = argv[argv.index("--claims") + 1] if "--claims" in argv else None
         claims = claimed(funcs, fetch_claims(path))
         who = crew(argv[argv.index("--contributors") + 1] if "--contributors" in argv else None)
-        write_site(out, funcs, lib, names, state, saga, total, by, pct, claims, history(funcs, lib), who)
+        write_site(out, funcs, lib, names, state, saga, total, by, pct, claims, history(funcs, lib), who,
+                   credits(funcs, lib, who[0]))
         write_todo(out, funcs, state, names, saga, by, claims, pc)
         print(f"site: {out}/index.html, todo: {out}/todo.md")
 
