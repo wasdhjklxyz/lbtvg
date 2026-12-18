@@ -140,8 +140,17 @@ def rel_include(from_file, target):
     return os.path.relpath(SRC / target, from_file.parent).replace("\\", "/")
 
 
+COND_OPEN = re.compile(r"\s*#\s*if")
+COND_ELSE = re.compile(r"\s*#\s*(?:else|elif)\b")
+COND_CLOSE = re.compile(r"\s*#\s*endif\b")
+COND_DEAD = re.compile(r"\s*#\s*if\s+0\b")
+
+
 def insert(path, addr, block):
-    """Insert block before the first annotated function with a higher address."""
+    """Insert block before the first annotated function with a higher address.
+    Never inside a preprocessor block: functions in an `#if 0` don't count
+    (they aren't compiled), and a higher one inside another conditional puts
+    the block before that conditional, so it is compiled like its neighbours."""
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
         head = [f"// {path.relative_to(SRC).as_posix()}: placed by tools/new.py; file name unproven.",
@@ -150,10 +159,22 @@ def insert(path, addr, block):
         return
     lines = path.read_text().splitlines()
     at = len(lines)
+    dead = []   # one entry per open conditional: is its current branch an `#if 0`?
+    outer = 0   # line of the outermost open conditional
     for i, l in enumerate(lines):
+        if COND_OPEN.match(l):
+            if not dead:
+                outer = i
+            dead.append(bool(COND_DEAD.match(l)))
+        elif COND_ELSE.match(l):
+            if dead:
+                dead[-1] = False
+        elif COND_CLOSE.match(l):
+            if dead:
+                dead.pop()
         m = ANNOT.search(l)
-        if m and int(m.group(2), 16) > addr:
-            at = i
+        if m and int(m.group(2), 16) > addr and not any(dead):
+            at = outer if dead else i
             while at > 0 and lines[at - 1].lstrip().startswith("//") and not ANNOT.search(lines[at - 1]):
                 at -= 1
             break
