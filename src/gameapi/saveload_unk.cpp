@@ -279,9 +279,9 @@ void FUN_006c2fd0(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
 void FUN_006c24b0(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
                   u32 alignment, u32 red, u32 green, u32 blue, u32 alpha, i32 a,
                   i32 b);
-// STUB: LEGOBATMAN 0x006c2fd0
+// FUNCTION: LEGOBATMAN 0x006c2fd0
 void FUN_006c2fd0(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
-                  u32 alignment, u32 red, u32 green, u32 blue, u8 alpha) {
+                  u32 alignment, u32 red, u32 green, u32 blue, u32 alpha) {
   FUN_006c24b0(text, x, y, z, sx, sy, sz, alignment, red, green, blue, alpha,
                -1, 0);
 }

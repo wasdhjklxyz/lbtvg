@@ -890,22 +890,32 @@ unsigned int FUN_006af1a0(const char *s) {
   return h;
 }
 
-// STUB: LEGOBATMAN 0x006af250
+// FUNCTION: LEGOBATMAN 0x006af250
 void FUN_006af250(Unk6af250Obj *obj, Unk6af250Arg *arg) {
   int i;
-  if (arg && g_unk00ad6944) {
-    for (i = 0; i < arg->count; i++) {
-      int id = (unsigned char)i[arg->a18];
-      if ((unsigned char)id != 0xff && (unsigned char)id != 0x80) {
-        unsigned char v = -1;
-        Unk6af250Ret *r = g_unk00ad6944(id);
-        if (r && r->inner && r->inner->time) {
-          v = (r->inner->time - obj->time) / 68;
+  Unk6af250Arg *arg_local = arg;
+
+  if (arg_local && g_unk00ad6944) {
+    i = 0;
+    if (arg_local->count > i) {
+      do {
+        int id = (unsigned char)i[arg_local->a18];
+        if ((unsigned char)id != 0xff && (unsigned char)id != 0x80) {
+          unsigned char v = -1;
+          unsigned char *temp10;
+          Unk6af250Ret *r = g_unk00ad6944(id);
+          if (r && r->inner && r->inner->time) {
+            v = (r->inner->time - obj->time) / 68;
+          }
+          temp10 = arg_local->a14;
+          if (v != temp10[i]) {
+            unsigned char *temp15;
+            temp15 = arg_local->a18;
+            temp15[i] = 0xff;
+          }
         }
-        if (v != arg->a14[i]) {
-          arg->a18[i] = 0xff;
-        }
-      }
+        ++i;
+      } while (i < arg_local->count);
     }
   }
 }
@@ -2566,14 +2576,16 @@ void *AISysLoad(void *buffer, void *buffer_end, int storage_size, void *scene,
 
 extern void FUN_006b7880(void *a, char *self, int c, int d);
 
-// STUB: LEGOBATMAN 0x006b8920
+// FUNCTION: LEGOBATMAN 0x006b8920
 void FUN_006b8920(void *a, char *self, int c, int d) {
   int f1b8 = *(int *)(self + 0x1b8);
   int f1bc = *(int *)(self + 0x1bc);
   int f1c0 = *(int *)(self + 0x1c0);
+  int *temp3;
   FUN_006b7880(a, self, c, d);
   *(int *)(self + 0x1b8) = f1b8;
-  *(int *)(self + 0x1bc) = f1bc;
+  temp3 = (int *)(self + 0x1bc);
+  *temp3 = f1bc;
   *(int *)(self + 0x1c0) = f1c0;
 }
 
