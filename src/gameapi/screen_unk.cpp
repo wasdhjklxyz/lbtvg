@@ -3,7 +3,9 @@
 
 #include "../nu2api/nu2api_types.h"
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/numem.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
 
@@ -393,7 +395,6 @@ void BackDrop_ResetColours(void) {
 
 extern i32 g_unk00a97d28;
 extern f32 FRAMETIME;
-extern "C" i32 qrand(void);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 #define RenderBackdropBlack g_unk00a97d28
 #define RenderBackdropTopR g_unk00a97d10
@@ -468,7 +469,6 @@ void BackDrop_UpdateColours(i32 instant) {
 extern nuhspecial_s RenderBackdropSpecials[4];
 NUGSCN *NuGScnRead(VARIPTR *buf, VARIPTR buf_end, char *path);
 int NuSpecialFind(NUGSCN *scene, nuhspecial_s *out, char *name, int flag);
-extern "C" void *memset(void *, int, unsigned int);
 
 // FUNCTION: LEGOBATMAN 0x005a4410
 void BackDrop_Init(char *path, VARIPTR *buffer, VARIPTR *end) {
@@ -567,7 +567,6 @@ struct Unk005a4620Obj {
   i32 count;
   char *specials;
 };
-extern "C" void NuMemCpy(void *destination, const void *source, u32 count);
 extern i32 FUN_0070f130(void *a, void *buf, i32 b, i32 c, i32 d);
 extern i32 g_unk00a97da4;
 extern i32 g_unk00a97da8;

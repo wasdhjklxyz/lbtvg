@@ -1,6 +1,8 @@
 // gameapi/unk_006320d0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/numem.h"
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
@@ -87,7 +89,6 @@ void FUN_00632110(FUN_00632110_ctx *w) {
   }
 }
 
-extern "C" void *memset(void *, int, unsigned int);
 struct Entry006323a0 {
   char pad0[0xa60];
   u32 a;
@@ -111,7 +112,6 @@ struct RailSys00632230 {
 struct Rail00632230World;
 struct Big006326e0;
 extern Big006326e0 *g_unk00ab364c;
-extern "C" int NuSPrintf(char *buf, char *fmt, ...);
 Rail00632230World *WorldInfo_CurrentlyActive(void);
 void FUN_00427de0(char *obj, i32 a, i32 b, i32 c);
 void *FUN_0065ecb0(Rail00632230World *owner, char *name);

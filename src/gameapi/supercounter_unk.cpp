@@ -2,6 +2,7 @@
 // SuperCounterConfig_*); file name unproven.
 
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "gameapi_types.h"
 #include <string.h>
@@ -59,7 +60,6 @@ struct SC_LEVELSAVE {
 };
 extern SC_MINI g_unk00ad10e0[];
 extern SC_LEVELSAVE *g_unk00aca8fc;
-int NuStrICmp(const char *a, const char *b);
 struct SC_AREA {
   u8 pad0[0x87];
   u8 super_counter_count;
@@ -537,8 +537,6 @@ i32 FUN_00653080(SCVec3 *pos, i32 id, char *base, char *mask, i32 count) {
   return 0;
 }
 
-extern "C" int NuSPrintf(char *buf, char *fmt, ...);
-int NuStrLen(const char *s);
 struct SCMsg {
   u8 pad0[0x28];
   f32 f28;

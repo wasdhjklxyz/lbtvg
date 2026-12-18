@@ -1,6 +1,7 @@
 // batman/, file unknown: status screen stages (0x00481070).
 
 #include "../gameapi/sfx_unk.h"
+#include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -105,7 +106,6 @@ void FUN_006506c0(Unk0064cdd0Entry *entry, u32 *src);
 extern char dat_0093d7b0[];
 extern char dat_009c621c[];
 extern f32 flt_00851120;
-void *memset(void *, int, unsigned int);
 
 struct Unk4818e0Player {
   char pad0[0xb2];

@@ -1,8 +1,10 @@
 // gameapi/unk_005fcc40.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
 
@@ -126,7 +128,6 @@ typedef struct ZIPUPSTATE_s {
   i16 sfx;   // 0x34
 } ZIPUPSTATE;
 
-i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 i32 Unk005c2ed0(i32 a, i32 b, i32 c, i32 d, i32 e, i32 f);
@@ -137,7 +138,6 @@ void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void NuMtxSetRotationY(numtx_s *m, i32 a);
 void NuMtxTranslate(numtx_s *m, nuvec_s *v);
-i32 NuAtan2D(f32 dx, f32 dy);
 extern "C" void NewTerrPlatformsOff(void);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
@@ -756,7 +756,6 @@ struct Unk5ff920Mtl {
 extern Unk5ff920Mtl *g_unk00aca5b0;
 Unk5ff920Mtl *NuMtlCreate3D(i32 count);
 void NuMtlUpdate(Unk5ff920Mtl *mtl);
-void NuStrCat(char *dst, const char *src);
 i32 FUN_006e6060(char *path, VARIPTR *buffer, void *tex);
 
 // FUNCTION: LEGOBATMAN 0x005ff920

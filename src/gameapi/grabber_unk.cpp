@@ -408,8 +408,6 @@ extern Unk601a40Obj *g_unk009ca220;
 extern Unk601a40Obj *g_unk00ab364c;
 extern i32 g_unk00ab3648;
 
-int NuStrCpy(char *dst, const char *src);
-void NuStrCat(char *dst, const char *src);
 void GizmoActivate(void *gizmo_sys, void *gizmo, i32 active, i32 b);
 i32 GizmoBlowupBlowup(void *blowup, i32 effects, i32 hit_type, i32 a, void *b,
                       i32 c);

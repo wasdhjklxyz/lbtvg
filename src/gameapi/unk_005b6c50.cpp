@@ -1,6 +1,7 @@
 // gameapi/unk_005b6c50.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "area_unk.h"
@@ -135,8 +136,6 @@ extern OBSTACLETRIGGER GizObstacle_Triggers[16];
 // GLOBAL: LEGOBATMAN 0x00ab06d0
 extern i32 GizObstacle_TriggerCount;
 
-i32 NuStrLen(const char *s);
-int NuStrICmp(const char *a, const char *b);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);

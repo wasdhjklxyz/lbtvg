@@ -4,6 +4,7 @@
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nufloat.h"
 #include "area_unk.h"
 #include "gizmo_unk.h"
 #include <stddef.h>
@@ -342,7 +343,6 @@ void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 
 struct numtx_s;
 extern i32 g_unk00967a1c;
-extern "C" f32 NuFsqrt(f32 f);
 f32 NuVecDot(nuvec_s *a, nuvec_s *b);
 f32 NuVecDistSqr(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
@@ -785,7 +785,6 @@ extern char gizaimessage_prefix[];
 extern "C" void NuLinkedListRemove(NULISTHDR *list, NULISTLNK *node);
 extern "C" void NuLinkedListAppend(NULISTHDR *list, NULISTLNK *node);
 i32 NuStrNICmp(const char *a, const char *b, i32 n);
-i32 NuStrNCpy(char *dst, const char *src, i32 n);
 int sprintf(char *buf, const char *fmt, ...);
 
 struct TurretEntryView {

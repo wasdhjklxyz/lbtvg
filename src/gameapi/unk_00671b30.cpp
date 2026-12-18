@@ -1,8 +1,10 @@
 // gameapi/unk_00671b30.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
 
@@ -74,8 +76,6 @@ void Unk_InlineUser_Hs_00671dd0(f32 *v, i32 i) {
   NuMtxSetTransInline(v + 16, v);
 }
 
-i32 qrand(void);
-
 struct NuVecAng_s {
   f32 x, y, z;
   i16 ax, ay, az;
@@ -131,8 +131,6 @@ struct Out00672220 {
   u32 a;
   u32 b;
 };
-
-extern "C" int NuStrICmp(const char *a, const char *b);
 
 // FUNCTION: LEGOBATMAN 0x00672220
 void __stdcall Obj_ApplyNameFlags(Out00672220 *out, Obj00672220 *obj) {

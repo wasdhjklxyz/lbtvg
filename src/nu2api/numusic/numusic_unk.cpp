@@ -567,8 +567,6 @@ char *NuMusic::AllocString(const char *str) {
   return ptr;
 }
 
-int NuStrNCpy(char *dst, const char *src, int n);
-
 // from saga-pc nu2api/nusound_music.cpp
 // FUNCTION: LEGOBATMAN 0x00536ea0
 void NuMusic::SubstituteString(char *dst, char *src, char *find, char *subst) {

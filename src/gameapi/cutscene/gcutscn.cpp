@@ -1,3 +1,5 @@
+#include "../../nu2api/nucore/numem.h"
+#include "../../nu2api/nucore/nustring.h"
 #include "../../nu2api/numath/nuinline_unk.h"
 #include "../../nu2api/numath/numtx_inline_unk.h"
 #include "../../nu2api/numath/nutrig_unk.h"
@@ -1467,7 +1469,6 @@ struct TfOwner {
   i32 count;
   TfEntry *entries;
 };
-i32 NuStrICmp(const char *a, const char *b);
 void Unk_006c8d20(char *name);
 
 // STUB: LEGOBATMAN 0x006cc760
@@ -1511,7 +1512,6 @@ struct Unk006cc7f0Alloc {
   void *Alloc(i32 size, i32 flags, const char *file, i32 line);
 };
 extern Unk006cc7f0Alloc *g_Unk00ad7584;
-extern "C" void *memset(void *, int, unsigned int);
 struct Unk006cc7f0Cnt {
   char pad0[0x24];
   i32 **count;
@@ -1610,8 +1610,6 @@ struct Unk006ce780 {
   Unk006ce780Defs *defs;
   Unk006ce780State *states;
 };
-
-int NuStrICmp(const char *a, const char *b);
 
 typedef nuvec_s NUVEC;
 typedef numtx_s NUMTX;

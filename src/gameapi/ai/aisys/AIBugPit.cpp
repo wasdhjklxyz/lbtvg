@@ -2,7 +2,12 @@
 
 #include "AIBugPit.h"
 #include "../../../nu2api/nu3d/nu3d_types.h"
+#include "../../../nu2api/nucore/nufile.h"
+#include "../../../nu2api/nucore/numem.h"
 #include "../../../nu2api/nucore/nustring.h"
+#include "../../../nu2api/nucore/nuthread.h"
+#include "../../../nu2api/numath/nurand.h"
+#include "../../../nu2api/numath/nutrig.h"
 #include "../ai_types.h"
 #include "../aisys_unk.h"
 
@@ -600,14 +605,12 @@ struct Unk6ae750Self {
   u8 pad1cc[0x1f0 - 0x1cc];
   u32 flags;
 };
-i32 NuAtan2D(f32 dx, f32 dy);
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 i32 NuAngAdd(i32 a, i32 b);
 i32 NuAngSub(i32 a, i32 b);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
-extern "C" void *memset(void *, int, unsigned int);
 struct Unk6acb00Hdr {
   i32 a;
   i32 b;
@@ -664,7 +667,6 @@ struct Unk6addf0Obj {
 extern i32 g_ad437c;
 extern i32 g_ad4380;
 extern Unk6addf0Obj *g_ad4394[8];
-void NuThreadSignalSend(i32 thread);
 
 // STUB: LEGOBATMAN 0x006addf0
 void FUN_006addf0(Unk6addf0Obj *self, Unk6addf0Obj *other, nuvec_s *p) {
@@ -1151,7 +1153,6 @@ struct BugPitUnused {
   BugPitVec4 tmp;
 };
 
-f32 NuRandFloat(void);
 extern const double g_unk_008510a8;
 
 // STUB: LEGOBATMAN 0x006af920
@@ -1724,7 +1725,6 @@ struct XCondCur {
   char *name;
 };
 i32 NuFParGetLine(struct nufpar_s *parser);
-extern "C" char *NuStrChr(char *s, char c);
 void AIScriptCopyConditions(void *src, void *dst, VARIPTR *buf,
                             VARIPTR *buf_end);
 void FUN_006a10a0(...);
@@ -1805,7 +1805,6 @@ struct XActAction {
   void *definition;
 };
 void FUN_006a28d0(void *src, void *dst, VARIPTR *buf, VARIPTR *buf_end);
-i32 NuStrCmp(const char *a, const char *b);
 void *XActFind(char *name);
 void *XActAlloc(VARIPTR *buf, VARIPTR *buf_end, u32 size);
 char *XActCopyString(char *str, VARIPTR *buf, VARIPTR *buf_end);
@@ -1931,8 +1930,6 @@ NULISTLNK *NuListGetNext(NULISTHDR *list, NULISTLNK *node);
 i32 NuMemFileOpen(void *buf, i32 size, i32 mode);
 i32 NuFilePakGetItem(void *pak, char *name);
 i32 NuFilePakGetItemInfo(void *pak, i32 item, void **addr, i32 *size);
-i32 NuFileOpen(char *path, i32 mode);
-void NuFileClose(i32 file);
 LAPFpar *NuFParOpen(i32 file);
 void NuFParClose(LAPFpar *parser);
 i32 NuFParGetLine(LAPFpar *parser);
@@ -2519,8 +2516,6 @@ i32 Action_SetInterrupt(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
 void AISysRegisterPathCnxType(char *name, char *short_name, u32 connection_flag,
                               void *context, u32 flags);
 
-i32 NuStrCmp(const char *a, const char *b);
-
 static inline void AIScriptClearInterrupt(AISCRIPTPROCESS_s *processor,
                                           char *state_name) {
   if (processor->interrupt_state != 0) {
@@ -2561,7 +2556,6 @@ void AISysRegisterDefaultPathCnxTypes(void) {
 
 extern "C" void NuListRemove(NULISTHDR *list, NULISTLNK *node);
 extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
-int NuStrNCpy(char *dst, const char *src, int n);
 
 void *AISysLoadEx(void *buffer, void *buffer_end, int storage_size, void *scene,
                   char *directory, char *name, char *parameter,
@@ -3016,7 +3010,6 @@ i32 Action_RetreatFromOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
 }
 
 f32 NuVecXZDist(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-f32 NuRandFloat(void);
 
 // 0x1698/0x169c: sys->player_1/player_2
 #define PLAYER(sys, n) (((Unk_AIPacketObj **)((u8 *)(sys) + 0x1698))[n])

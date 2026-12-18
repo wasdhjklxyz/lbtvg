@@ -6,6 +6,7 @@
 // NuPSFileRead, NuPSFileWrite, NuPSFileLSeek.
 
 #include "../../nucore/common.h"
+#include "../../nucore/nustring.h"
 #include <windows.h>
 
 // GLOBAL: LEGOBATMAN 0x00b058d4
@@ -38,11 +39,8 @@ struct nudev_s {
   char cur_dir[128]; // 0xac
 };
 
-int NuStrLen(const char *s);
 char *NuStrStr(char *haystack, const char *needle);
 int NuStrNICmp(const char *a, const char *b, int n);
-int NuStrCpy(char *dst, const char *src);
-void NuStrCat(char *dst, const char *src);
 void NuFileUpCase(nudev_s *device, char *filepath);
 void NuFileReldirFix(nudev_s *device, char *path);
 

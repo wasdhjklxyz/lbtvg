@@ -2,7 +2,9 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/gameapi_types.h"
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
 
@@ -138,7 +140,6 @@ i32 FUN_00426f80(Unk432380Obj *obj);
 
 extern i32 g_unk00a96070;
 extern f32 g_unk00a95fe0, g_unk00a95fe4;
-int NuStrCpy(char *dst, const char *src);
 // STUB: LEGOBATMAN 0x00431d80
 void InitGameBeforeConfig(void) {
   if (g_unk00a96070 != 0) {
@@ -192,7 +193,6 @@ extern f32 g_unk009652c8;
 extern f32 g_unk00ab0848;
 extern f32 AreaPickupScale;
 extern char *WORLD;
-i32 qrand(void);
 i32 FUN_006338d0(char *world);
 i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
 
@@ -471,7 +471,6 @@ i32 EpisodeObjMatchesFirst(EpisodeCheckObj *obj) {
 extern char **TTab;
 extern char *g_unk00acb7f0;
 extern i16 g_unk009cd6f8;
-i32 NuStrCpy(char *dst, const char *src);
 
 struct Vec433c40 {
   f32 x, y, z;

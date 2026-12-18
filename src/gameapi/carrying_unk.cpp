@@ -1,5 +1,7 @@
 // gameapi/carrying_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nufloat.h"
 #include "gameapi_types.h"
 #include "gameobject_unk.h"
 
@@ -125,8 +127,6 @@ void MiniKits_Init(VARIPTR *buffer, VARIPTR *end) {
 extern char g_unk0096683c[];
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
 nugscn_s *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);
-i32 NuStrCpy(char *dst, const char *src);
-void NuStrCat(char *str, const char *ext);
 
 // FUNCTION: LEGOBATMAN 0x00647050
 void MiniKit_Load(MINIKIT *minikit, i32 id, variptr_u *buf,
@@ -168,7 +168,6 @@ struct PulseMsg_s {
 
 extern PulseMsg_s AddGameMsg_Default;
 extern char *g_unk00a95800;
-f32 NuFmod(f32 a, f32 b);
 void *AddGameMsg(PulseMsg_s *message);
 
 // FUNCTION: LEGOBATMAN 0x00645550

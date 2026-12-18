@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../nu2api/nucore/nulist.h"
+#include "../nu2api/nucore/numem.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -21,7 +22,6 @@ struct Unk663300Pool {
 };
 
 extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
-extern "C" void *memset(void *dst, int c, unsigned int n);
 extern i32 g_unk00ad2110;
 
 // STUB: LEGOBATMAN 0x00663300

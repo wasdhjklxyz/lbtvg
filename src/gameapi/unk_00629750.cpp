@@ -1,7 +1,9 @@
 // gameapi/unk_00629750.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
 
@@ -63,7 +65,6 @@ typedef struct SECURITYDOORPROGRESS_s {
 // GLOBAL: LEGOBATMAN 0x00964b08
 extern char *SecurityDoor_OutputName;
 
-i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
@@ -73,8 +74,6 @@ typedef struct SECURITYDOORTYPE_s {
   char *name;
   u8 pad4[0x8c - 4];
 } SECURITYDOORTYPE;
-
-i32 NuStrICmp(const char *a, const char *b);
 
 // GLOBAL: LEGOBATMAN 0x00acd774
 extern SECURITYDOORTYPE *SecurityDoorTypes;
@@ -136,7 +135,6 @@ struct DrawMtxView {
 };
 int NuSpecialExistsFn(void *sp);
 DrawMtxView *NuSpecialGetDrawMtx(void *sp);
-i32 NuAtan2D(f32 dx, f32 dy);
 
 // STUB: LEGOBATMAN 0x006298d0
 static void GetObjPosRot(PosRotView *o, f32 *pos, i16 *rot) {

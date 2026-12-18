@@ -2,7 +2,9 @@
 // copies (the functions after them are not matched yet).
 
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x0067b780
@@ -165,8 +167,6 @@ extern f32 g_unk009f7a44;
 extern f32 g_unk009f7a48;
 extern f32 g_unk009f7a4c;
 f32 NewShadow(void *position, f32 a, f32 height, i32 terrain_mask);
-i32 NuAtan2D(f32 dx, f32 dy);
-extern "C" f32 NuFsqrt(f32 f);
 
 // FUNCTION: LEGOBATMAN 0x0067b920
 f32 *FUN_0067b920(f32 *out, void *pos) {

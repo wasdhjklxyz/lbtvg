@@ -4,6 +4,9 @@
 #include "../nu2api/nu3d/nu3d_types.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nulist.h"
+#include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nurand.h"
+#include "../nu2api/numath/nutrig.h"
 #include "area_unk.h"
 #include "gameapi_types.h"
 #include <string.h>
@@ -304,8 +307,6 @@ void FUN_005edf00(BTWorld_s *world) {
   }
 }
 
-extern i32 NuStrICmp(const char *a, const char *b);
-
 // FUNCTION: LEGOBATMAN 0x005ee0f0
 i16 FUN_005ee0f0(char *name) {
   if (g_unk009629c4 != -1) {
@@ -493,7 +494,6 @@ extern "C" i32 FUN_005ae160(void);
 extern "C" i32 Unk_ObjAction00402685(void *a, void *obj, i32 b, i32 c, i32 d,
                                      i32 e);
 extern "C" NUANG NuAngSub(NUANG a, NUANG b);
-extern "C" i32 qrand(void);
 extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 
 // STUB: LEGOBATMAN 0x005f04d0
@@ -591,7 +591,6 @@ struct Unk5f0f60Item {
 };
 
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-i32 NuAtan2D(f32 dx, f32 dy);
 void NuMtxSetRotationX(numtx_s *m, i32 a);
 void NuMtxRotateY(numtx_s *m, i32 a);
 void NuMtxPreRotateY(numtx_s *m, i32 a);
@@ -704,10 +703,6 @@ extern i32 LEGOCONTEXT_WEAPONIN;
 
 // GLOBAL: LEGOBATMAN 0x009604d4
 extern i32 LEGOCONTEXT_WEAPONOUT;
-
-i32 NuAtan2D(f32 dx, f32 dy);
-
-i32 NuStrICmp(const char *a, const char *b);
 
 struct GIZMOPICKUPSYS_s {
   GIZMOPICKUPTYPE_s *types; // 0x00
@@ -1576,7 +1571,6 @@ struct nuvec_s;
 int PlayerItems_DropItem(GameObject_s *, PLAYERITEM_s *, int, nuvec_s *);
 
 static f32 NuSinApprox(i32 angle);
-i32 qrand(void);
 extern f32 g_unk0096216c;
 
 // FUNCTION: LEGOBATMAN 0x005f39c0
@@ -1978,7 +1972,6 @@ extern const char *g_unk00a95800;
 extern MkdCam *GameCam;
 extern "C" f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 extern "C" void NuVecNeg(nuvec_s *out, nuvec_s *v);
-extern "C" i32 NuStrCpy(char *dst, const char *src);
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 void FUN_006c2fd0(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
                   u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
@@ -2270,8 +2263,6 @@ struct MiniKitWorld {
   MiniKitSys *minikits;
 };
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
-extern "C" i32 NuStrLen(const char *s);
-extern "C" i32 NuStrCpy(char *dst, const char *src);
 extern "C++" void *NuSpecialGetInstAnim(void *sp);
 extern "C" float NuAnimEndFrame_0070b990(void *animation_data);
 
@@ -2946,7 +2937,6 @@ struct Unk63a200Obj {
 };
 extern Unk63a200Sys *apicharsys;
 extern Unk63a200Ent *g_unk00942cb0;
-i32 qrand(void);
 
 struct Obj0063a110 {
   char pad0[0x11d8];

@@ -3,6 +3,7 @@
 
 #include "../nu2api_types.h"
 #include "../nucore/common.h"
+#include "../nucore/nuthread.h"
 #include "../numath/nuinline_unk.h"
 #include <d3d9.h>
 #include <string.h>
@@ -75,9 +76,6 @@ struct NuFileDevice_s {
 NuFileDevice_s *Unk006dc9e0(char const *name);
 // GLOBAL: LEGOBATMAN 0x0099f288
 extern NuFileDevice_s *g_unk0099f288; // default file device
-extern "C" i32 NuThreadCreateCriticalSection(void);
-extern "C" void NuThreadCriticalSectionBegin(i32 cs);
-extern "C" void NuThreadCriticalSectionEnd(i32 cs);
 void NuMtlUpdate(numtl_s *mtl);
 u32 Unk00728430(void *tex); // texture -> tid
 void *Unk00534c60();        // the DirectSound object

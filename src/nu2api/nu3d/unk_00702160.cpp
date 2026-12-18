@@ -3,6 +3,7 @@
 // at 0x701e80. File boundary unproven.
 
 #include "../nucore/common.h"
+#include "../nucore/nustring.h"
 
 struct NuPostFilterGen {
   NuPostFilterGen() : enabled(false) {}
@@ -96,8 +97,6 @@ static i32 FUN_007021e0(const void *data, i32 len) {
 
 extern u32 g_unk009a22f0[];
 extern i32 g_unk009a2310[];
-
-int NuStrLen(const char *s);
 
 struct Unk7022b0Entry {
   i32 value;

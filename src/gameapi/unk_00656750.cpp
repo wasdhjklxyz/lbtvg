@@ -1,7 +1,9 @@
 // gameapi/unk_00656750.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/numem.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x00656750
@@ -76,8 +78,6 @@ void MtlPair006567a0::Destroy() {
 struct NUMTL_P;
 extern "C" NUMTL_P *NuMtlCreate(int n);
 extern "C" void NuMtlUpdate(NUMTL_P *mtl);
-extern "C" void NuMemCpy(void *dst, const void *src, u32 n);
-extern "C" void *memset(void *, int, unsigned);
 extern char *g_defaultMtl29edb64;
 
 struct NUMTL_P {
@@ -190,7 +190,6 @@ struct Obj00656ba0 {
 
   void Set(i32 unused, i32 randomise, i32 flag);
 };
-extern "C" f32 NuRandFloat(void);
 extern i32 g_unk00967214;
 
 struct Entry00656a10 {
@@ -221,7 +220,6 @@ int List00656a10::Add(void *id, Special00656990 *sp) {
 }
 
 extern i32 g_unk00967214;
-float NuRandFloat(void);
 
 struct ParticleView {
   u8 b0;

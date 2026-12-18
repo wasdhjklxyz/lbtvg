@@ -1,6 +1,7 @@
 // nu2api/numath/nugraph_gen.cpp (leaked __FILE__, anchor 0x0068e660).
 
 #include "../nucore/common.h"
+#include "../nucore/numem.h"
 #include "numath_types.h"
 #include <stddef.h>
 
@@ -362,7 +363,6 @@ extern "C" i32 nugraphFileLoadGraphOnlyToFile(nugraph_s *graph, NUFILE file) {
 }
 
 extern "C" int NuFileLoadBuffer(char *filepath, void *buf, int buf_size);
-void NuMemCpy(void *destination, const void *source, u32 count);
 
 // FUNCTION: LEGOBATMAN 0x0068f3e0
 int FUN_0068f3e0(char *path, char **buf, char **buf_end) {

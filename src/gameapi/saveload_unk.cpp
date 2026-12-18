@@ -2,6 +2,7 @@
 // gameapi/gui/gamemenu/apisave.c (C linkage below to match).
 
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/nustring.h"
 #include "gameapi_types.h"
 #include <stddef.h>
 
@@ -89,9 +90,6 @@ i32 TriggerAutoSave(void) {
 }
 
 extern void (*buttonmapfn)(char *, char *);
-i32 NuStrICmp(const char *a, const char *b);
-i32 NuStrICmp(const char *a, const char *b);
-i32 NuStrCpy(char *dst, const char *src);
 int PcInput_GetCtrlStringPlayer();
 extern "C" i32 PcInput_GetCtrlInputString(int pad, int ctrl, char *out);
 
@@ -604,7 +602,6 @@ void FUN_006c3f10(Fnt006c3f10 *dst, Fnt006c3f10 *src) {
   }
 }
 
-extern "C" int NuSPrintf(char *buf, char *fmt, ...);
 extern "C" char *PcInput_GetInputName(int pad, int ctrl, int a3, int a4);
 int NuPadUnk006d5df0(int i);
 extern char g_getbutton_buf[];
@@ -1143,8 +1140,6 @@ void DrawMenuHeader(void) {
                     1.2f, 1, NULL, 0, MenuA);
   }
 }
-
-int NuStrCpy(char *dst, const char *src);
 
 extern char *apitxt_DELETEGAME;
 

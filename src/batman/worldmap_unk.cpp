@@ -2,7 +2,9 @@
 
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "worldinfo_unk.h"
 
@@ -29,9 +31,6 @@ static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
 static void NuVec4NormInline(f32 *out, f32 *v);
 
 struct WORLDINFO_s;
-
-extern "C" int NuSPrintf(char *buf, char *fmt, ...);
-char *NuStrIStr(char *str, const char *sub);
 
 struct nugscn_s;
 
@@ -105,8 +104,6 @@ public:
   void InitializeLevel(WORLDINFO_s *world);
   void DumpLevel(WORLDINFO_s *world);
 };
-
-float NuRandFloat(void);
 
 struct numtl_s;
 class DynamicMaterialManager {
@@ -278,7 +275,6 @@ struct Field870_005185b0 {
 // FUNCTION: LEGOBATMAN 0x005185b0
 int Field870_005185b0::Get870() { return field870; }
 
-extern "C" f32 NuFsqrt(f32 f);
 extern VuVec g_unk00945ec0;
 
 struct Color_00518630 {

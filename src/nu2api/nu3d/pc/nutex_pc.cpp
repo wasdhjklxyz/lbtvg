@@ -1,5 +1,7 @@
 // nu2api/nu3d/pc/nutex_pc.cpp: certain range 0x006e6060..0x006e7bf0.
 
+#include "../../nucore/nufile.h"
+#include "../../nucore/nustring.h"
 #include "../../numath/nuinline_unk.h"
 #include "../../numath/numtx_inline_unk.h"
 #include "../../numath/nutrig_unk.h"
@@ -808,11 +810,8 @@ void Unk_006e5fc0(void) {}
 
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
-extern "C" int NuStrFixExt(char *dst, char *src, char *ext, int dst_size);
-extern "C" int NuFileOpen(char *path, int mode);
 extern "C" __int64 NuFileOpenSize(int id);
 extern "C" int NuFileRead(int file, void *buf, int size);
-extern "C" void NuFileClose(int file);
 void Unk_006e40e0(void);
 int Unk_AddNativeTex(void *tex);
 struct Unk6e6060Tex {

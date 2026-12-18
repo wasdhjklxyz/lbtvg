@@ -5,6 +5,7 @@
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
 #include <stdio.h>
@@ -1243,7 +1244,6 @@ extern SCSlot g_unk00ad1080[1];
 extern i16 g_unk0096197c;
 extern u16 g_unk00961980;
 extern "C" f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
-i32 NuAtan2D(f32 dx, f32 dy);
 void NuMtxRotateY(numtx_s *m, i32 a);
 i32 FUN_005f5350(GameObject_s *obj, void *blowup, i32 a);
 SCSlot *FUN_00642ac0(void *blowup);

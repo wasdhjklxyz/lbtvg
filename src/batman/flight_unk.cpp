@@ -3,6 +3,7 @@
 // unproven.
 
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/nustring.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -95,7 +96,6 @@ struct FLIGHTDATA_b {
 extern i32 g_unk009ca8b8;
 extern u8 g_unk00961c48;
 extern FLIGHTDATA_b FlightData_b;
-int NuSPrintf(char *buf, char *fmt, ...);
 int NuSpecialFind(void *scene, nuhspecial_s *out, char *name, int flags);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 f32 *NuSpecialGetPos(nuhspecial_s *sp);

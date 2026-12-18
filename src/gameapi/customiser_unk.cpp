@@ -2,6 +2,7 @@
 // legoapi/characters/core/customiser.cpp).
 
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -633,8 +634,6 @@ void Unk_InlineUser_Hs_0060fae0(f32 *v, i32 i) {
   NuMtxSetTransInline(v + 16, v);
 }
 
-i32 NuStrLen(const char *s);
-char *NuStrUpr(char *dst, const char *src);
 #define G9C (*(char **)&g_unk009c59d0)
 char *FUN_0060ff90(i32 a, i32 b);
 

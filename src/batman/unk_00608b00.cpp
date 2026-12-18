@@ -2,7 +2,9 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/gizmo_unk.h"
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x00608b00
@@ -84,8 +86,6 @@ typedef struct PUSHBLOCKPROGRESS_s {
 // GLOBAL: LEGOBATMAN 0x00962f9c
 extern char PushBlock_OutputNameBuf[];
 
-i32 NuStrLen(const char *s);
-void NuStrCat(char *dst, const char *src);
 char *NuIToA(i32 value, char *buffer, i32 radix);
 extern "C" void NuSpecialSetVisibility(nuhspecial_s *sp, i32 visible);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
@@ -546,7 +546,6 @@ char EdFileReadChar();
 f32 EdFileReadFloat();
 void EdFileRead(void *buf, i32 len);
 char *NuSpecialGetName(nuhspecial_s *sp);
-int NuStrCpy(char *dst, const char *src);
 i32 Unk_FindSpecial005bd230(nugscn_s *scene, nuhspecial_s *out, char *name,
                             i32 a, GIZMOSYS_s *gizmo_sys, char *type_name,
                             char *gizmo_name);
@@ -668,7 +667,6 @@ struct PushBlockPickView {
   char pad8[0x100 - 8];
   i16 platinst;
 };
-extern "C" i32 qrand(void);
 extern "C" void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 // STUB: LEGOBATMAN 0x0060c430

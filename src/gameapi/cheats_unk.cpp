@@ -1,7 +1,10 @@
 // gameapi/cheats_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/numem.h"
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "gameapi_types.h"
 #include "gameobject_unk.h"
 
@@ -37,8 +40,6 @@ extern i32 ONEPLAYERPOWERUPS;
 static f32 Cheat_PowerUpTime;
 // GLOBAL: LEGOBATMAN 0x00aca574
 extern i32 VehicleArea;
-
-int NuStrICmp(const char *a, const char *b);
 
 // FUNCTION: LEGOBATMAN 0x005ce730
 void CheatSys_Init(CHEATENTRY_s *list) {
@@ -125,8 +126,6 @@ i32 Cheat_IsOn(CHEAT_s *cheat) {
   }
   return 0;
 }
-
-void *memset(void *dst, int c, unsigned int n);
 
 // FUNCTION: LEGOBATMAN 0x005cea00
 void Cheat_GetOnOffBitfield(i32 *onoffs, i32 count) {
@@ -230,7 +229,6 @@ extern f32 FRAMETIME;
 
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void ConstantRumble(GameObject_s *object, f32 a, f32 b);
-i32 qrand(void);
 
 // FUNCTION: LEGOBATMAN 0x005ced30
 void Cheats_UpdatePowerUp005ced30(void) {

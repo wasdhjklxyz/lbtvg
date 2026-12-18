@@ -2,6 +2,7 @@
 // (0x00618d00..0x0061a040), reached through the CS_ keyword table.
 
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numusic/numusic_unk.h"
@@ -158,7 +159,6 @@ NUFPAR *NuFParCreate(char *filename);
 i32 NuFParGetLine(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 void Unk_00618700(char *, char *, char *);
-void NuMemCpy(void *dst, const void *src, u32 n);
 
 // FUNCTION: LEGOBATMAN 0x006188c0
 void CutScenes_ConfigureList(char *filename, VARIPTR *buffer, VARIPTR end) {
@@ -1435,8 +1435,6 @@ i32 NuFParGetLine(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 void Unk_00618700(char *name);
 i32 FUN_00674860(const char *name);
-i32 NuStrLen(const char *s);
-void NuMemCpy(void *destination, const void *source, u32 count);
 AREADATA *Area_FindByName(char *name, i32 *indexDest);
 extern int (*g_cutAccept_acb808)(CfgClip_unk *);
 extern void *g_CutsceneValue_00acb804;

@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
 #include <stdlib.h>
@@ -120,7 +121,6 @@ extern Unk659a20Climb ClimbTypes[];
 i32 ClimbType_Allowed(void *obj, u32 type);
 u16 GamePad_InputAngle(void *object, void *pad);
 i32 RotDiff(u16 current, u16 target);
-i32 NuAtan2D(f32 dx, f32 dy);
 
 // STUB: LEGOBATMAN 0x00659a20
 i32 FUN_00659a20(Unk659c10Obj *o, i32 *out_angle, i32 *out_type, i32 *out_diff,

@@ -5,7 +5,10 @@
 #include "../nu2api/numath/nutrig_unk.h"
 
 #include "../gameapi/gameapi_types.h"
+#include "../nu2api/nucore/numem.h"
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/nurand.h"
 
 // TCS layout, from saga-pc legoapi/props/system/socksys.h
 typedef struct sockrot_s { // size 0x4
@@ -186,7 +189,6 @@ struct BLOWUPOBJ_s {
 extern SplashWorldView *WORLD;
 struct AIPATHINFO;
 struct GameObject_s;
-i32 NuStrCpy(char *dst, const char *src);
 extern i32 g_unk009ca8e4;
 extern i16 g_unk00936408;
 struct NURAND_s;
@@ -194,7 +196,6 @@ extern NURAND_s GAMERAND;
 extern nuvec_s g_unk0095fd20;
 i16 GetGenericGoon(i32 a, i32 b);
 i32 ReleaseHearts(void);
-i32 qrand(void);
 extern "C" f32 NuFloatRand(NURAND_s *rand);
 extern "C" void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
 extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
@@ -467,7 +468,6 @@ struct MtlView439e00 {
 MtlView439e00 *NuMtlCreateEx3D(i32 count, u32 plane);
 void NuMtlUpdate(MtlView439e00 *mtl);
 void NuMtlDestroy(MtlView439e00 *mtl);
-void NuStrCat(char *dst, const char *src);
 i32 FUN_006e6060(char *path, i32 *cursor, void *tex);
 
 // FUNCTION: LEGOBATMAN 0x00439e00
@@ -534,7 +534,6 @@ void Unk_SetPostBlock(void *unused, void *src);
 i32 Players_AveragePos(nuvec_s *position, void *socket_position);
 extern "C" void NuRndrSetShadowCoefficient(i32 index, f32 value);
 void UpdateShadowFlag(void);
-extern "C" void *memset(void *, int, unsigned int);
 
 // FUNCTION: LEGOBATMAN 0x00439fd0
 void FUN_00439fd0(void *view) {

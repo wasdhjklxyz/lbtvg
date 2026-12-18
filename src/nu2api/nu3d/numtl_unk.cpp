@@ -1,6 +1,9 @@
 // nu2api/nu3d/numtl_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../nucore/common.h"
+#include "../nucore/nuthread.h"
+#include "../numath/nufloat.h"
+#include "../numath/nutrig.h"
 #include "../numath/nutrig_unk.h"
 #include "nu3d_types.h"
 #include <string.h>
@@ -353,10 +356,6 @@ void NuMtlAnimate(f32 frame_time) {
 
 #include "../numath/nuvec.h"
 
-extern "C" f32 NuFsqrt(f32 f);
-
-i32 NuAtan2D(f32 dx, f32 dy);
-
 struct PS {
   u32 d[9];
 };
@@ -658,8 +657,6 @@ static void NuErrorUnk006fceb0(...) {}
 NUMTL *NuMtlCreatePoolPC(i32 count, u32 render_plane, i32 is_3d);
 
 struct NUMTL_PS;
-extern "C" void NuThreadCriticalSectionBegin(i32 cs);
-extern "C" void NuThreadCriticalSectionEnd(i32 cs);
 void NuMtlCreatePS(NUMTL_PS *mtl, i32 is_3d);
 void FUN_006fceb0(void);
 extern i32 g_unk029f45f4;

@@ -1,7 +1,9 @@
 // gameapi/gamepads_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numusic/numusic_unk.h"
@@ -129,7 +131,6 @@ void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32);
 
 extern u16 g_unk009364b8;
 extern i32 g_unk009604ac;
-i32 qrand(void);
 u32 AnimFlags(void *model, i32 animation);
 
 struct UnkCharSysView {
@@ -538,7 +539,6 @@ extern i32 last_chatter_sfx;
 extern f32 FRAMETIME;
 
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
-i32 qrand(void);
 
 // FUNCTION: LEGOBATMAN 0x0059f5c0
 void ChatterSfx(GameObject_s *g, i32 a, float b) {
@@ -1255,7 +1255,6 @@ struct TIMER_s {
   i32 update_count;
 };
 extern TIMER_s GameTimer;
-f32 NuFmod(f32 a, f32 b);
 // sine of a 16-bit angle (polynomial)
 f32 NuSinUnk005a2970(i32 angle);
 

@@ -1,6 +1,7 @@
 // gameapi/cutscene/unk_006c8f30.cpp: TU of unknown name, found by its
 // header-static copies (the functions after them are not matched yet).
 
+#include "../../nu2api/nucore/nustring.h"
 #include "../../nu2api/numath/nuinline_unk.h"
 #include "../../nu2api/numath/numtx_inline_unk.h"
 #include "../../nu2api/numath/nutrig_unk.h"
@@ -364,7 +365,6 @@ struct ActInst {
   char name[1];
 };
 extern ActInst *active_cutscene_instances;
-i32 NuStrICmp(const char *a, const char *b);
 void Unk_006c8d40(char *name);
 
 // FUNCTION: LEGOBATMAN 0x006c9500

@@ -2,6 +2,8 @@
 // and listman_gen.cpp; Mac puts it in the GizFlock file. File name unproven.
 
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "gizmo_unk.h"
 
@@ -42,7 +44,6 @@ f32 NuSinApproxRad_006657d0(f32 angle) {
 #define POW3(x) ((x) * POW2(x))
 #define POW4(x) (POW2(x) * POW2(x))
 #define POW5(x) (POW2(x) * POW3(x))
-extern "C" f32 NuFsqrt(f32 f);
 extern "C" f32 NuFmin(f32 a, f32 b);
 extern "C" f32 NuFmax(f32 a, f32 b);
 
@@ -297,7 +298,6 @@ typedef struct GIZFLOCKPROGRESS_s {
   u32 ac[1]; // 0x0c
 } GIZFLOCKPROGRESS;
 
-i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
@@ -332,7 +332,6 @@ struct List006662d0 {
   u16 b_count;
 };
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
-int NuStrCmp(const char *a, const char *b);
 
 // FUNCTION: LEGOBATMAN 0x006662d0
 Ent006662d0 *FUN_006662d0(char *name) {
@@ -600,8 +599,6 @@ extern "C" u8 EdFileReadUnsignedChar(void);
 extern "C" f32 EdFileReadFloat(void);
 extern "C" void EdFileRead(void *buf, i32 len);
 extern "C" void EdFileReadNuVec(nuvec_s *out);
-int NuStrCpy(char *dst, const char *src);
-int NuStrCmp(const char *a, const char *b);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 i32 Unk0065e690(WORLDINFO_s *world);
 i32 Unk0065e6a0(WORLDINFO_s *world, i32 index);

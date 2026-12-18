@@ -3,6 +3,7 @@
 // Open(char*, ...), Close, GetFormat, GetSize, ResetFile, Read, SetOffset.
 
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/nustring.h"
 #include <string.h>
 // windows.h
 #include "../nu2api/numath/nuinline_unk.h"
@@ -317,8 +318,6 @@ bool Unk539480::Contains(i32 v) {
 struct Unk5398d0 : Unk5393a0 {
   i32 Fn();
 };
-
-i32 NuStrNCpy(char *dst, const char *src, i32 n);
 
 struct Unk539860 : Unk5393a0 {
   char pad1c4[0x1e0 - 0x1c4];

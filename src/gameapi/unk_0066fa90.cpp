@@ -1,7 +1,9 @@
 // gameapi/unk_0066fa90.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
 
@@ -34,10 +36,7 @@ typedef struct GIZRANDOMSYS_s {
   i32 capacity;       // 0x08
 } GIZRANDOMSYS;
 
-i32 NuStrLen(const char *s);
-void NuStrNCpy(char *dst, const char *src, i32 n);
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
-i32 qrand();
 WORLDINFO_s *WorldInfo_CurrentlyLoading(void);
 
 // GLOBAL: LEGOBATMAN 0x00968284

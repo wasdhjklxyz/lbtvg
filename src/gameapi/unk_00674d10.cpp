@@ -1,6 +1,7 @@
 // gameapi/unk_00674d10.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/numem.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -22,7 +23,6 @@ struct IdListOwner {
   IdEntry16 *entries;
 };
 
-extern "C" void *memset(void *, int, unsigned int);
 struct IdListInit {
   char pad0[0x104];
   unsigned int pos;

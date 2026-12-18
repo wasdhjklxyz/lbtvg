@@ -1,6 +1,7 @@
 // gameapi/objectsall_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/nustring.h"
 #include <stddef.h>
 
 #if 0
@@ -290,7 +291,6 @@ LEVELOBJECT *ObjTabList;
 
 i32 LEVELOBJECTCOUNT;
 
-i32 NuStrICmp(const char *a, const char *b);
 
 i32 KNOBS;
 

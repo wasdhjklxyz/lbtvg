@@ -1,7 +1,9 @@
 // gameapi/unk_005e23d0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/numem.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
 
@@ -119,7 +121,6 @@ void SeekRotToFacing(RotSeekView *o) {
 
 extern f32 FRAMETIME;
 extern i32 g_unk00966648;
-extern "C" f32 NuRandFloat(void);
 extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, f32 *pos,
                                                   i32 count, f32 time, i32 a,
                                                   i32 b, i32 c);
@@ -329,7 +330,6 @@ struct Unk5e4b30World {
   char pad2bfc[0x478c - 0x2bfc];
   Unk5e4b30Buf *buf;
 };
-extern "C" void *memset(void *, int, unsigned int);
 extern u32 g_unk00ab07f8;
 extern u32 g_unk00ab07fc;
 

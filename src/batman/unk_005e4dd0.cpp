@@ -4,6 +4,8 @@
 
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gizmo_unk.h"
+#include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nurand.h"
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
@@ -34,7 +36,6 @@ typedef struct TUBEPROGRESS_s {
   u32 active[1];  // 0x04
 } TUBEPROGRESS;
 
-i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
@@ -373,8 +374,6 @@ ADDGIZMOTYPE *Tubes_RegisterGizmo(i32 type_id) {
   return &addtype;
 }
 
-i32 qrand(void);
-
 struct Unk5e6150Obj {
   char pad0[0x150c];
   nuvec_s *target;
@@ -588,8 +587,6 @@ extern "C" Unk5e7980Fpar *NuFParCreate(char *filename);
 extern "C" int NuFParGetLine(Unk5e7980Fpar *parser);
 extern "C" int NuFParGetWord(Unk5e7980Fpar *parser);
 extern "C" void NuFParDestroy(Unk5e7980Fpar *parser);
-extern "C" int NuAToI(const char *s);
-extern "C" int NuStrICmp(const char *a, const char *b);
 extern "C" short ActionFromName(char *name);
 
 // STUB: LEGOBATMAN 0x005e7980

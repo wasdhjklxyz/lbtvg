@@ -1,6 +1,7 @@
 // gameapi/gamestatus_lsw_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/numem.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -328,7 +329,6 @@ struct Unk0064d220Obj {
   f32 f74;
   char pad78[0x160 - 0x78];
 };
-extern "C" void *memset(void *, int, unsigned int);
 
 // STUB: LEGOBATMAN 0x0064d220
 void Unk_ResetObj(Unk0064d220Obj *o) {

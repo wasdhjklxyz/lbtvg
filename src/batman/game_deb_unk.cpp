@@ -2,6 +2,7 @@
 
 #include "../gameapi/gameapi_types.h"
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numusic/numusic_types.h"
 #include <stddef.h>
@@ -122,8 +123,6 @@ extern i32 EDPP_MAX_TYPES;
 extern debinftype **debtab;
 // GLOBAL: LEGOBATMAN 0x009eaec4
 extern i32 edpp_page_used[8];
-
-i32 NuStrICmp(const char *a, const char *b);
 
 // from saga legoapi/render/fx/game_deb.cpp
 // FUNCTION: LEGOBATMAN 0x0055fd60

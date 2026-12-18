@@ -4,6 +4,8 @@
 #include "../gameapi/sfx_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/nurand.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
 #include "worldinfo_unk.h"
@@ -198,8 +200,6 @@ void SetFlicker(GameObject_s *object, float duration);
 void Player_ClearContext(GameObject_s *object, i32 mode);
 void Player_ResetContexts(GameObject_s *object);
 void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
-i32 qrand(void);
-i32 NuAtan2D(f32 dx, f32 dy);
 extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                             f32 end_frame, i32 flag);
 

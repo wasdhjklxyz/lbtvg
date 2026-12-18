@@ -1,6 +1,7 @@
 // nu2api/nu3d/unk_00699f00.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nucore/numem.h"
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
 #include "nu3d_types.h"
@@ -256,7 +257,6 @@ struct SCParser {
   void SetIncludeDirectories(const char *src);
   SCPNode *Parse(SCPAlloc *input, i32 offset, u8 emit, SCPArena *memory);
 };
-extern "C" void *memset(void *, int, unsigned);
 extern "C" char *strncpy(char *, const char *, unsigned);
 
 struct Unk69a6b0Obj {

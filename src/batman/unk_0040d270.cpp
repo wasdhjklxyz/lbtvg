@@ -2,6 +2,9 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/gameapi_types.h"
+#include "../nu2api/nucore/numem.h"
+#include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
@@ -397,7 +400,6 @@ static i32 Unk_0040ef70(char *o) {
   return 0;
 }
 
-f32 NuFmod(f32 a, f32 b);
 void NuMtxSetRotationZ(void *m, i32 a);
 void NuMtxRotateY(void *m, i32 a);
 void NuMtxPreRotateY(void *m, i32 a);
@@ -474,7 +476,6 @@ void SelectModeValues(i32 mode, i16 *a, i16 *b) {
   }
 }
 
-extern "C" i32 NuStrCpy(char *dst, const char *src);
 extern char g_unk00851574[];
 
 // FUNCTION: LEGOBATMAN 0x0040f3a0
@@ -495,8 +496,6 @@ void Unk0040f3a0(i32 mode, i32 *a, i32 *b, i32 *c, char *name) {
     }
   }
 }
-
-extern "C" void *memset(void *, int, unsigned int);
 
 struct Obj0040f450 {
   u8 pad0[0xb8c];

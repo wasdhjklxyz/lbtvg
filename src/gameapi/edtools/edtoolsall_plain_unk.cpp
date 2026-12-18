@@ -2,6 +2,7 @@
 // terrain.c: the edbits registration setters.
 
 #include "../../nu2api/nucore/common.h"
+#include "../../nu2api/nucore/nustring.h"
 #include "../gameapi_types.h"
 
 struct nugscn_s;
@@ -40,8 +41,6 @@ extern i32 EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP;
 extern PC_EDGRAINDIVIDUAL *IndGrassClumps;
 
 extern i8 edbits_what_game;
-
-int NuStrCpy(char *dst, const char *src);
 
 extern char edbits_level_filename[256];
 

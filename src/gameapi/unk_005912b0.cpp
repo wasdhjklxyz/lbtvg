@@ -5,6 +5,9 @@
 // slots 6..8, RenderThings 9, DisplayThings 10, EffectsThings 11).
 
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/numem.h"
+#include "../nu2api/nucore/nustring.h"
+#include "../nu2api/nucore/nuthread.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "gameapi_types.h"
 
@@ -395,8 +398,6 @@ i32 Unk_0058fdb0(const char *name, i32 value) {
   return 0;
 }
 
-extern "C" i32 NuThreadCreateCriticalSection(void);
-
 struct Unk0058feb0Obj {
   i32 cs;
   char pad0[0x804 - 4];
@@ -487,8 +488,6 @@ extern void(__stdcall *g_unk02a17978)(u32, i32, i32);
 
 #pragma optimize("", off)
 
-extern "C" void NuThreadCriticalSectionBegin(i32 cs);
-extern "C" void NuThreadCriticalSectionEnd(i32 cs);
 extern i32 g_unk00a93df8;
 
 // STUB: LEGOBATMAN 0x005900a0
@@ -509,8 +508,6 @@ i32 Unk_005900a0(i32 *out) {
   NuThreadCriticalSectionEnd(*Unk_0058f9b0());
   return ret;
 }
-
-extern "C" void NuThreadSignalSend(i32 thread);
 
 struct Unk00590140Obj {
   i32 cs;
@@ -670,7 +667,6 @@ void Unk0058f820Obj::Init() {
   }
 }
 
-extern "C" void NuThreadCriticalSectionBegin(i32 cs);
 extern i32 g_unk00a375d8;
 extern Unk00590650Obj *g_unk00a93de8;
 
@@ -976,7 +972,6 @@ struct FreeNode00590df0 {
   FreeNode00590df0 *next;
   u32 size;
 };
-extern "C" void NuMemCpy(void *destination, const void *source, u32 count);
 extern char g_unk00868040[];
 
 struct Alloc00590df0 {
@@ -1187,10 +1182,6 @@ struct Unk00591b20Buf {
   char *buf;
   void Append(const char *s);
 };
-
-i32 NuStrLen(const char *s);
-i32 NuStrNCpy(char *dst, const char *src, i32 n);
-extern "C" void *memset(void *, int, unsigned int);
 
 struct Unk00591a50Obj {
   i32 len;
@@ -1510,8 +1501,6 @@ struct ChainOwner {
 };
 extern i32 g_unk00a93ff8;
 
-i32 NuStrLen(const char *s);
-i32 NuStrNCpy(char *dst, const char *src, i32 n);
 struct Unk005925a0Str {
   i32 len;
   i32 cap;
@@ -1521,8 +1510,6 @@ struct Unk005925a0Str {
   Unk005925a0Str(const char *s);
   Unk005925a0Str(const Unk005925a0Str &o);
 };
-
-int NuStrCmp(const char *a, const char *b);
 
 struct Unk5924b0Name {
   char pad0[8];

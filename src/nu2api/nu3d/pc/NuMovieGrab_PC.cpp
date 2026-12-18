@@ -2,6 +2,7 @@
 // 0x006ea240..0x006ea2d0.
 
 #include "../../nucore/common.h"
+#include "../../nucore/numem.h"
 #include "../nu3d_types.h"
 #include "pc_types.h"
 #include <stdio.h>
@@ -400,8 +401,6 @@ void NuMovieGrabDetachFrameBuffer(NUMOVIEGRABINFO *info) {
 
 // GLOBAL: LEGOBATMAN 0x009d08d0
 extern CD3DCoreGrab g_d3dCoreGrab;
-
-extern "C" void *memcpy(void *dst, const void *src, unsigned int size);
 
 // Grabs the back buffer as a .bmp image and copies its pixels out.
 // FUNCTION: LEGOBATMAN 0x006ea2d0
@@ -1242,7 +1241,6 @@ extern char g_mtx029960d0[], g_mtx00b05940[];
 extern f32 g_f009a1958;
 extern i32 g_i00b10514, g_i00b10518;
 void NuMtxSetIdentity(numtx_s *m);
-extern "C" void *memset(void *, int, unsigned int);
 
 // FUNCTION: LEGOBATMAN 0x006eb8c0
 void FUN_006eb8c0(void) {

@@ -2,10 +2,9 @@
 // edstring.cpp and edspecial.cpp.
 
 #include "../../nu2api/nucore/common.h"
+#include "../../nu2api/nucore/numem.h"
 #include "edref_unk.h"
 #include "edtools_types.h"
-
-void *NuMemCpy(void *dst, const void *src, u32 size);
 
 // saga: EdType (0x10 bytes here).
 struct EdType {

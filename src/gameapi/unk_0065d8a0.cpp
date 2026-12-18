@@ -1,6 +1,7 @@
 // gameapi/unk_0065d8a0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
@@ -302,7 +303,6 @@ void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 
 extern NUVEC v000;
-extern "C" f32 NuFsqrt(f32 f);
 void GameAntinode_FindGridPosition(void *world, NUVEC *pos, f32 w, f32 h,
                                    u8 *min_x, u8 *min_z, u8 *max_x, u8 *max_z);
 

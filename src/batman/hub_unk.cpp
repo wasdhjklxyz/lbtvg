@@ -4,6 +4,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "worldinfo_unk.h"
 
@@ -717,7 +718,6 @@ struct APICHARACTERMODELLIST { // size 0x4
   i16 unknown_02;              // 0x2
 };
 
-i32 qrand(void);
 extern "C" i32 Collection_Got(i32 id);
 
 extern u8 net_recievedFreePlayList;                  // 0x009cb358
@@ -769,7 +769,6 @@ struct Customiser {
 };
 
 extern f32 FRAMETIME;
-i32 qrand(void);
 extern u16 HubIconWibbleAngle[4];
 extern f32 HubIconWibbleTime[4];
 extern i32 HubIconWibbleRate[4];
@@ -807,7 +806,6 @@ i32 Unk_004963e0(void) {
 // FUNCTION: LEGOBATMAN 0x00496420
 void Unk_00496420(void) {}
 
-extern "C" int NuSPrintf(char *buf, char *fmt, ...);
 void FUN_006c2fd0(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
                   u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 i32 FUN_0073c990(f64 v);
@@ -1168,8 +1166,6 @@ f32 PC_DEVICE_BACKEND::GetActiveAspect() {
     return 4.0f / 3.0f;
   }
 }
-
-i32 qrand(void);
 
 // GLOBAL: LEGOBATMAN 0x009c9734
 extern u16 g_unk009c9734[4];

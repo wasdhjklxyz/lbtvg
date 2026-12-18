@@ -1,6 +1,7 @@
 // batman/unk_00409200.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/numem.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -17,8 +18,6 @@ struct Obj004099f0 {
   u8 pad9c0[0x9db - 0x9c0];
   u8 f9db;
 };
-
-extern "C" void *memset(void *, int, unsigned int);
 
 // STUB: LEGOBATMAN 0x00409230
 void FUN_00409230(char *p) {

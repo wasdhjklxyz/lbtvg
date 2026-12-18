@@ -4,6 +4,7 @@
 
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include <string.h>
 
@@ -60,8 +61,6 @@ struct WMAREA_s {
   u8 pad85[0x8e - 0x85];
   i8 b8e; // 0x8e
 };
-
-extern "C" f32 NuFsqrt(f32 f);
 
 // Mac: class VuVec.
 struct __declspec(align(16)) VuVec {

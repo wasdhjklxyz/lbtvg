@@ -17,6 +17,7 @@ nulstnode_s *bgGetProcActive(void) {
   return NuLstGetNext(bgProcList, bgProcActive);
 }
 
+#include "nustring.h"
 #include <windows.h>
 
 nulst_s *NuLstCreate(int element_count, int element_size);
@@ -60,9 +61,6 @@ struct bgvar_s {
 };
 
 nulstnode_s *NuLstAllocTail(nulst_s *list);
-
-int NuStrLen(const char *s);
-int NuStrCpy(char *dst, const char *src);
 
 // FUNCTION: LEGOBATMAN 0x006e2b10
 BGPROCREQ *bgPostRequestV(void *fn, void *param, int first_type, ...) {

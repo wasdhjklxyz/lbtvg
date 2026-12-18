@@ -2,13 +2,14 @@
 // nuanim_gen.cpp (0x0070b350) and nutexanm_gen.cpp (0x00711580) anchors.
 
 #include "../nu2api_types.h"
+#include "../nucore/nufile.h"
+#include "../nucore/nustring.h"
 #include "nu3d_types.h"
 #include "nuspecial.h"
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdio.h>
 
-int NuStrICmp(const char *a, const char *b);
 float NuVecMag(nuvec_s *v);
 // Instance-scene search; name unknown.
 int NuSpecialFindUnk0070eda0(nugscn_s *scene, nuhspecial_s *out, char *name,
@@ -89,7 +90,6 @@ i32 NuSpecialFindMultiWC(NUGSCN *scene, nuhspecial_s *dest, char (*wildcards)[20
 #endif
 
 extern int special_debug;
-char *NuStrIStr(char *text, char *substring);
 void FUN_006fced0(...);
 int NuSpecialFindMulti(nugscn_s *scene, char *pattern, int capacity, int flags);
 
@@ -815,7 +815,6 @@ nugspline_s *NuSplineFind(nugscn_s *scene, char *name) {
   return 0;
 }
 
-char *NuStrIStr(char *str, const char *sub);
 int NuStrNICmp(const char *a, const char *b, int n);
 
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -1572,11 +1571,7 @@ static i32 TextureAnimationLabelOffsetsPrivate[64] = {0};
 // TCS layout, from saga-pc nu2api/nufile/nufile.h
 typedef i32 NUFILE;
 
-void NuFileClose(int file);
-
 int NuFileWrite(int file, void *data, int size);
-
-int NuFileOpen(char *path, int mode);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp

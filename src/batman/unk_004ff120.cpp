@@ -1,6 +1,7 @@
 // batman/unk_004ff120.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -107,7 +108,6 @@ extern "C" TdWorld *WorldInfo_CurrentlyActive(void);
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
-extern "C" f32 NuFsqrt(f32 f);
 extern "C" f32 NuFloatRand(void *rand);
 extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *pos,
                                                   i32 count, f32 time, i32 a,

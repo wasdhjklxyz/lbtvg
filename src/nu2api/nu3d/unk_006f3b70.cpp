@@ -4,6 +4,8 @@
 // and 4), NuMotionAccumFilter (RTTI vtable 0x8982e4).
 
 #include "../nucore/common.h"
+#include "../nucore/nuthread.h"
+#include "../numath/nufloat.h"
 #include "nu3d_types.h"
 #include <math.h>
 
@@ -574,7 +576,6 @@ void FUN_006eb8c0(void);
 void FUN_00732a40(int a, int b);
 void FUN_00733f50(void);
 void FUN_007216d0(void);
-i32 NuThreadCreateCriticalSection(void);
 extern int g_unk029f4018;
 extern int g_unk029f44c0;
 extern int g_unk029f452c;
@@ -771,7 +772,6 @@ void *DisplayListCreateGeomTransformPS(DLVari *buffer, DLMtx *matrix,
 }
 
 f32 NuVecMagSqr(DLVec *v);
-extern "C" f32 NuFsqrt(f32 f);
 void NuMtxTranspose(DLMtx *m, DLMtx *m0);
 void FUN_00730730(f32 *m, DLVec *dir);
 

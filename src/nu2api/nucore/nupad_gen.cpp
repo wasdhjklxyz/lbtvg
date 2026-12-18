@@ -2,7 +2,12 @@
 // __FILE__ anchors). The string helpers from ~0x006d7500 on may belong to a
 // neighbouring TU; see the report.
 
+#include "../numath/nufloat.h"
 #include "nuapi_unk.h"
+#include "nufile.h"
+#include "numem.h"
+#include "nustring.h"
+#include "nuthread.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
@@ -599,8 +604,6 @@ typedef struct nustringbank_s {
   int max_strings;
 } NUSTRINGBANK;
 
-int NuStrICmp(const char *a, const char *b);
-
 // GLOBAL: LEGOBATMAN 0x00b03900
 extern NUSTRINGBANK StringBank[3];
 // GLOBAL: LEGOBATMAN 0x0099f30c
@@ -1063,9 +1066,6 @@ int NuMcFileOpenSize(int file) { return 0; }
 
 // GLOBAL: LEGOBATMAN 0x0099f280
 extern char *iop_image_name;
-int NuStrCpy(char *dst, const char *src);
-void NuStrCat(char *dst, const char *src);
-int NuStrLen(const char *s);
 
 void NuFileUpCase(NUFILEDEVICE *device, char *filepath);
 
@@ -1156,7 +1156,6 @@ int NuFileEOF(int file) {
   return position >= size;
 }
 extern "C" int NuPSFileWrite(int fh, void *buf, int size);
-extern "C" void *memcpy(void *, const void *, unsigned int);
 
 // STUB: LEGOBATMAN 0x006d9e20
 int NuFileAlignPad(int file, int unused, int mask) {
@@ -2021,8 +2020,6 @@ extern "C" int NuFileExtRemove(char *dest, char *path) {
   return -1;
 }
 
-void NuMemCpy(void *destination, const void *source, u32 count);
-
 // Small-file (pak item, ids 0x2000..) slot, close, read, seek and size;
 // Mac NuFileSmallFileManager::GetNextSlot/Close/Read/Seek/Size.
 // FUNCTION: LEGOBATMAN 0x006d2f20
@@ -2177,7 +2174,6 @@ __int64 NuDatFileSeek(int file, __int64 offset, int whence) {
 }
 
 void NuPSFileInitDevices(int device_id, int reboot_iop, int eject);
-extern "C" int NuThreadCreateCriticalSection(void);
 // GLOBAL: LEGOBATMAN 0x00ad7640
 int file_criticalsection;
 // GLOBAL: LEGOBATMAN 0x00b00854
@@ -3420,9 +3416,6 @@ int NuDatGetFileInfo(NUDATHDR *header, char *name, __int64 *position,
   return -1;
 }
 
-void NuThreadCriticalSectionBegin(int cs);
-void NuThreadCriticalSectionEnd(int cs);
-
 // FUNCTION: LEGOBATMAN 0x006d39a0
 int NuDatFileGetFreeInfo(void) {
   int found;
@@ -3472,7 +3465,6 @@ static int OpenDatFileBase(NUDATHDR *hdr, int file_idx) {
 }
 
 extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
-void NuFileClose(int file);
 
 // FUNCTION: LEGOBATMAN 0x006dceb0
 void NuDatClose(NUDATHDR *header) {
@@ -3637,7 +3629,6 @@ static __forceinline __int64 NuFileSeekStart(int file, __int64 offset) {
 
 // GLOBAL: LEGOBATMAN 0x00b03898
 int g_nuDatUnk0b03898;
-void NuFileClose(int file);
 
 // STUB: LEGOBATMAN 0x006deec0
 // Same size and instructions; the original places the buf == NULL failure
@@ -4108,7 +4099,6 @@ void Unk006ddd30(void) {
 }
 
 int NuFileWrite(int file, void *data, int size);
-void NuFileClose(int file);
 
 // FUNCTION: LEGOBATMAN 0x006dde30
 void NuStringTableSaveCharacterList(char *filepath, char *scratch,
@@ -4254,7 +4244,6 @@ typedef struct _nugenericpad_s {
 extern char UseCorrectDeadZoning;
 // GLOBAL: LEGOBATMAN 0x0099f2ac
 float ramp_rate = 0.1f;
-extern "C" float NuFsqrt(float f);
 
 // FUNCTION: LEGOBATMAN 0x006d55b0
 static void DeadZoneValueXYProper(int *x_value, int *y_value, int deadzone) {
@@ -6885,7 +6874,6 @@ typedef struct nufilepakitem_s {
 // GLOBAL: LEGOBATMAN 0x00b038b4
 static i32 fpk_err;
 
-void NuMemCpy(void *destination, const void *source, u32 count);
 extern "C" i32 NuFileLoadBuffer(char *name, void *buffer, i32 size);
 
 // FUNCTION: LEGOBATMAN 0x006d3c20

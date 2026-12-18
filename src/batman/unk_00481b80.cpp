@@ -1,6 +1,7 @@
 // batman/unk_00481b80.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -19,8 +20,6 @@ struct World00481d70 {
   void *scn140;
 };
 extern World00481d70 *WORLD;
-char *NuStrIStr(char *str, const char *sub);
-int NuStrLen(const char *s);
 int NuSpecialFind(void *scene, Special00481d70 *out, char *name, i32 flags);
 int NuSpecialExistsFn(Special00481d70 *sp);
 void NuSpecialSetVisibility(Special00481d70 *special, i32 visible);
@@ -88,7 +87,6 @@ struct List00482180 {
   int count;
   char *entries;
 };
-int NuStrICmp(const char *a, const char *b);
 
 struct Entry00481fa0 {
   char pad0[0x17];

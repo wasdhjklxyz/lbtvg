@@ -2,6 +2,7 @@
 // reached through the Backdrop_ keyword table.
 
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -26,7 +27,6 @@ struct nufpar_s {
 
 i32 NuFParGetWord(NUFPAR *parser);
 char *NuSpecialGetName(nuhspecial_s *sp);
-i32 NuStrICmp(const char *a, const char *b);
 
 struct BDPIECE_s {
   nuhspecial_s special;        // 0x00

@@ -1,7 +1,9 @@
 // gameapi/unk_005cf5c0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
 
@@ -27,8 +29,6 @@ extern i16 g_unk009618b8;
 extern i32 g_unk0096049c;
 // GLOBAL: LEGOBATMAN 0x009618d0
 extern i16 g_unk009618d0;
-
-extern "C" f32 NuFsqrt(f32 f);
 
 extern i32 g_unk00ac7454;
 extern f32 g_unk00965608;
@@ -213,7 +213,6 @@ void Player_ResetContexts(GameObject_s *obj);
 void PlayJumpSfx(GameObject_s *object_, i32 type);
 extern "C" f32 _AnimDuration(i32 a, i32 b, f32 c, f32 d, i32 e);
 void _ResetAnimPacket(void *packet, i32 animation);
-extern "C" i32 NuAtan2D(f32 dx, f32 dy);
 extern i32 g_unk009604a0;
 extern i16 (*g_unk00960bd4)(GameObject_s *);
 

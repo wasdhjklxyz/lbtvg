@@ -1,7 +1,9 @@
 // nu2api/gamelib/unk_0067e270.cpp: TU of unknown name, found by its
 // header-static copies (the functions after them are not matched yet).
 
+#include "../nucore/nustring.h"
 #include "../numath/nuinline_unk.h"
+#include "../numath/nutrig.h"
 #include "../numath/nutrig_unk.h"
 #include <string.h>
 
@@ -109,7 +111,6 @@ i32 NuFParGetInt(NUFPAR *parser);
 f32 NuFParGetFloat(NUFPAR *parser);
 void NuFParInterpretWordCTX(NUFPAR *parser, void *ctx);
 void NuFParDestroy(NUFPAR *parser);
-i32 NuStrICmp(const char *a, const char *b);
 
 // GLOBAL: LEGOBATMAN 0x02a14dcc
 extern NUGSCN *sockpar_scene;
@@ -219,8 +220,6 @@ f32 RatioBetweenPlanes(NUVEC *point, NUVEC *point_a, NUVEC *normal_a,
 }
 
 typedef i32 NUANG;
-
-NUANG NuAtan2D(f32 dx, f32 dy);
 
 extern "C" int sprintf(char *, const char *, ...);
 extern char *tSockCAM, *tSockA, *tSockB, *tSockC, *tSockD, *tSockMID,
@@ -937,9 +936,6 @@ void SockParCamBehind(NUFPAR *parser, void *) {
   sockpar_sock->camera_vertical_ratio = ratio;
   sockpar_sock->camera_lateral_ratio = ratio;
 }
-
-i32 NuStrLen(const char *s);
-i32 NuStrCpy(char *dst, const char *src);
 
 int NuAToI(const char *s);
 

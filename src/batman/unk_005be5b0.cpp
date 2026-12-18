@@ -7,8 +7,11 @@
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../nu2api/nu3d/nu3d_types.h"
+#include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
 #include "leveldata_unk.h"
@@ -362,8 +365,6 @@ struct GAMECAMERA_s {
   f32 blend_time;     // 0x1bc
   f32 blend_duration; // 0x1c0
 };
-
-extern "C" f32 NuFsqrt(f32 f);
 
 // FUNCTION: LEGOBATMAN 0x005bf0f0
 void GameObjectToCameraDistances() {
@@ -722,7 +723,6 @@ i32 Unk0062f3e0(GameObject_s *object);
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 f32 NuVecDot(nuvec_s *a, nuvec_s *b);
-i32 NuAtan2D(f32 dx, f32 dy);
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 
 // Mac order (GameObjectSetCanUse, GameObj_GetName, TargetGameObject,
@@ -900,8 +900,6 @@ struct Unk_GameObject1144 {
 };
 
 i32 Text_GetMaxOverallStrings(void);
-int NuStrCpy(char *dst, const char *src);
-void NuStrCat(char *dst, const char *src);
 
 // Both CDataList blocks are check-then-reload: name_id is re-read after
 // each test.

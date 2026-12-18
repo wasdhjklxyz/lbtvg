@@ -3,6 +3,7 @@
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/sfx_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "batman_types.h"
 
 void PartStop_Flickerer(PART_s *part);
@@ -17,7 +18,6 @@ void PartStop_Poo(PART_s *part) {
 extern CHEAT_s g_unk00936f10[];
 
 i32 Cheat_IsOn(CHEAT_s *cheat);
-i32 qrand(void);
 void *AddGameMessage(char *text, nuvec_s *position, float scale,
                      nuvec_s *target_position, float target_scale,
                      unsigned char red, unsigned char green, unsigned char blue,

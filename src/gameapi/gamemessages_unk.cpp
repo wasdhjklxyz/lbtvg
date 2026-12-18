@@ -1,7 +1,10 @@
 // gameapi/gamemessages_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "gameapi_types.h"
@@ -101,7 +104,6 @@ struct GAMEMESSAGE_s;
 extern GAMEMESSAGE_s GameMsgs[];
 extern i32 GameMessageIndex;
 int NuSpecialExistsFn(void *sp);
-int NuStrLen(const char *s);
 
 // STUB: LEGOBATMAN 0x005d3210
 void *AddGameMsg(ADDGAMEMSG *message) {
@@ -477,7 +479,6 @@ struct FancyView_005d4480 {
   char pad1[0x100 - 0xf8];
   u8 f100;
 };
-f32 NuFmod(f32 a, f32 b);
 int FUN_0073c990(float v);
 void FUN_006c2fd0(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
                   i32 alignment, i32 red, i32 green, i32 blue, i32 alpha);
@@ -707,7 +708,6 @@ struct Unk5d6c40Obj {
   u16 f5a;
   char pad5c[0x64 - 0x5c];
 };
-i32 NuAtan2D(f32 dx, f32 dy);
 i32 RotDiff(u16 current, u16 target);
 void FastWeaponIn(GameObject_s *object, i32 force_sound);
 extern u8 g_unk0096056c;

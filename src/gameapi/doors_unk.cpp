@@ -3,6 +3,7 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "gameapi_types.h"
@@ -304,7 +305,6 @@ void Door_SetCutCam(DOOR_s *door) {
 extern PLAYERSTARTENTRY PlayerStart[8];
 
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-i32 NuAtan2D(f32 dx, f32 dy);
 
 typedef struct LEVELDATA_s {
   u8 pad00[0x64];
@@ -476,8 +476,6 @@ void D_level_freeplay(NUFPAR *parser) {
 
 WORLDINFO_s *WorldInfo_CurrentlyLoading(void);
 void *CutScene_Find(void *cutscene_sys, char *name);
-
-i32 NuStrICmp(const char *a, const char *b);
 
 // annotated in batman/aiactions_unk.cpp (0x00ad68ec)
 // GLOBAL: LEGOBATMAN 0x0095fd48

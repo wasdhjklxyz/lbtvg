@@ -2,6 +2,8 @@
 // (NuAnimDataChunkDestroy).
 
 #include "../nu2api_types.h"
+#include "../nucore/nufile.h"
+#include "../nucore/nustring.h"
 #include "nu3d_types.h"
 #include <string.h>
 
@@ -31,9 +33,7 @@ struct nuanimcurveset_s {
   unsigned char pad0d[3];
 };
 
-int NuFileOpen(char *path, int mode);
 int NuFileRead(int file, void *dst, int size);
-void NuFileClose(int file);
 
 // FUNCTION: LEGOBATMAN 0x0070b190
 int NuAnimDataFindVersion(char *path) {
@@ -794,7 +794,6 @@ struct SpecHandleView {
   void *special;
   SpecDispView *display_special;
 };
-extern "C" i32 NuStrICmp(const char *a, const char *b);
 // GLOBAL: LEGOBATMAN 0x029f3f04
 extern i32 special_debug;
 void Unk_006fced0(char *name);
@@ -1275,8 +1274,6 @@ __declspec(noinline) QFntLoadResult *FUN_0072db00(const char **path, i32 a,
   return font;
 }
 
-extern "C" int NuStrFixExtPlatform(char *dst, char *src, char *ext,
-                                   int dst_size, char *platform);
 extern "C" __int64 NuFileOpenSize(i32 id);
 void Unk_006fcec0(void);
 

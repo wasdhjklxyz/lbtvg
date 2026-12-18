@@ -4,6 +4,7 @@
 
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gizmo_unk.h"
+#include "../nu2api/nucore/nustring.h"
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
@@ -39,7 +40,6 @@ typedef struct TECHNOPROGRESS_s {
   u32 done[1];    // 0x08
 } TECHNOPROGRESS;
 
-i32 NuStrLen(const char *s);
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
@@ -64,8 +64,6 @@ f32 EdFileReadFloat();
 void EdFileRead(void *buf, i32 len);
 void EdFileReadNuVec(nuvec_s *v);
 i32 GizmoFileReadName(char *name);
-int NuStrICmp(const char *a, const char *b);
-int NuStrCpy(char *dst, const char *src);
 
 // FUNCTION: LEGOBATMAN 0x005a6ae0
 static TECHNOTYPE *Techno_FindTypeUnk005a6ae0(char *name) {

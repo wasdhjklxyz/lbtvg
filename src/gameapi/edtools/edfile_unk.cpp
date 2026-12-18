@@ -1,6 +1,7 @@
 // gameapi/edtools/edfile_unk.cpp: saga's edfile.cpp; the TU was first found
 // by its header-static copies.
 
+#include "../../nu2api/nucore/nufile.h"
 #include "../../nu2api/numath/nuinline_unk.h"
 #include "../../nu2api/numath/nutrig_unk.h"
 
@@ -22,8 +23,6 @@ void Unk_InlineUser_0059cb30(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 typedef i32 NUFILE;
 
-NUFILE NuFileOpen(char *path, i32 mode);
-void NuFileClose(NUFILE file);
 i32 NuFileRead(NUFILE file, void *dst, i32 size);
 i32 NuFileWrite(NUFILE file, void *src, i32 size);
 i64 NuFileSize(char *path);

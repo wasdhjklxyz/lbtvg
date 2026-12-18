@@ -1,6 +1,8 @@
 // nu2api/numusic/sfx_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../nucore/common.h"
+#include "../nucore/nustring.h"
+#include "../numath/nufloat.h"
 #include "numusic_types.h"
 #include <string.h>
 
@@ -99,9 +101,6 @@ typedef struct nufpar_s {
 i32 NuFParGetWord(NUFPAR *parser);
 f32 NuFParGetFloat(NUFPAR *parser);
 i32 NuFParPushCom(NUFPAR *parser, void *commands);
-i32 NuStrICmp(const char *a, const char *b);
-i32 NuStrCpy(char *dst, const char *src);
-void NuStrNCpy(char *dst, const char *src, i32 n);
 void *NuSoundParseReverbEffect(NUFPAR *parser, void *buffer, void *ptr);
 void *NuSoundCreateReverbEffect(void *buffer, void *ptr);
 i32 GroupBuffer_MakeGroup(i32 sfx_id);
@@ -393,8 +392,6 @@ void PauseGameAudio(i32 ignored) {
 
 // TCS layout, from saga-pc legoapi/render/core/gameliball.h
 
-int NuStrLen(const char *s);
-
 extern i32 SfxFileCount;
 
 extern SFX_FILE_INFO *SfxFileTable;
@@ -434,8 +431,6 @@ void PlayAMusic(i32 stream, i32 track, i32 volume, i32 one_shot) {
     Music.transition_frames = 0;
   }
 }
-
-extern "C" f32 NuFsqrt(f32 f);
 
 #define NUSOUND3_TAG_START_OFFSET 10 /* a double */
 

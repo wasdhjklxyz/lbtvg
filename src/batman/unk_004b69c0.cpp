@@ -2,7 +2,9 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/gameapi_types.h"
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x004b69c0
@@ -101,7 +103,6 @@ extern f32 g_unk00a96020;
 extern f32 g_unk00a95fd0;
 extern char **TTab;
 extern i16 g_unk009cd70c;
-f32 NuFmod(f32 a, f32 b);
 void Text_MakeTime(float time, i32 show_hours, i32 show_minutes,
                    i32 show_centiseconds, char *text);
 extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
@@ -149,7 +150,6 @@ struct Unk4b7890Player {
   char pad0[0x1fc];
   u32 b1fc;
 };
-i32 qrand(void);
 void SetBonusWinner(i32 player);
 extern "C" void NewMenuBatte(i32 a, i32 b, i32 c);
 void ClearUnk5d31f0Slots(void);

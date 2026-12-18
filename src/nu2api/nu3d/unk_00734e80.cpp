@@ -3,6 +3,8 @@
 
 #include "../nu2api_types.h"
 #include "../nucore/common.h"
+#include "../nucore/nufile.h"
+#include "../nucore/nuthread.h"
 #include "nu3d_types.h"
 #include <stdarg.h>
 #include <stdio.h>
@@ -155,8 +157,6 @@ struct DrawBucket007330f0 {
 };
 extern i32 g_unk029f45f4;
 extern DrawBucket007330f0 *g_unk029f4594[];
-void NuThreadCriticalSectionBegin(i32 cs);
-void NuThreadCriticalSectionEnd(i32 cs);
 void NuDisplayListDrawItems(void *items);
 
 // STUB: LEGOBATMAN 0x007330f0
@@ -487,9 +487,7 @@ void *FUN_00737650(u16 tag, Hdr00737650 **pp) {
 
 extern void FUN_0072d640(i32 a, i32 b, f32 c, i32 d);
 
-extern "C" i32 NuFileOpen(char *path, i32 mode);
 extern "C" __int64 NuFileOpenSize(i32 id);
-extern "C" void NuFileClose(i32 file);
 extern "C" i32 NuFileRead(i32 file, void *buf, i32 size);
 extern void FUN_006fcea0(...);
 extern void FUN_006fcec0(...);

@@ -8,7 +8,9 @@
 #include "../gameapi/gizmo_unk.h"
 #include "../nu2api/nucore/nulist.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
 #include "worldinfo_unk.h"
@@ -1000,7 +1002,6 @@ f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 f32 NuVecDot(nuvec_s *a, nuvec_s *b);
 f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 f32 NuVecXZDist(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-i32 NuAtan2D(f32 dx, f32 dy);
 i32 NuAngSub(i32 a, i32 b);
 
 // 0x44-byte AI locators (AISYS_s +0x234).
@@ -1259,7 +1260,6 @@ void GameAISysReset(AISYS_s *system) {
 }
 
 f32 NuVecDistSqr(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
-extern "C" f32 NuFsqrt(f32 f);
 void NuVecScale(nuvec_s *v, nuvec_s *v0, f32 k);
 i32 LineIntersectSphere(nuvec_s *origin, nuvec_s *direction, nuvec_s *center,
                         f32 radius_squared, f32 *distance_squared);
@@ -2537,7 +2537,6 @@ f32 Condition_NetworkGameOnGoing(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0;
 }
 
-char *NuStrIStr(char *str, const char *sub);
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 void *GizmoBlowUpTypeFind005dbcb0(char *name, WORLDINFO_s *world);
 
