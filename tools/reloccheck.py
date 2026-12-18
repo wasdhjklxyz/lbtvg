@@ -25,6 +25,11 @@ For a resolved target the original's dword must be target + addend (DIR32)
 or target + addend - (site + 4) (REL32), after following the re-link's
 incremental-link thunks. Anything unresolved counts as unverified.
 Exit code = number of bad relocations (capped at 255).
+
+The checking is independent of where the original's operands come from: here
+they are read from the exe (Exe); tools/manifest.py verify, which runs with no
+exe, feeds the same checks from the manifest's recorded operands and the
+hashes in tools/symbols/consts.tsv (docs/manifest.md).
 """
 import hashlib, re, struct, sys
 from collections import defaultdict
@@ -34,7 +39,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import match  # noqa: E402
 import lief, pefile  # noqa: E402
 
-match.BUILD = match.ROOT / "build/reloccheck"  # own objects: may run beside match.py
 DIR32 = lief.COFF.Relocation.TYPE.I386_DIR32     # lief packs the arch into the value
 REL32 = lief.COFF.Relocation.TYPE.I386_REL32
 ILT_LO, ILT_HI = 0x401005, 0x402996  # the re-link's 1309 incremental-link jmp thunks
@@ -115,9 +119,9 @@ def compile_cached(src, hh):
 
 
 class TU:
-    def __init__(self, src, hh):
+    def __init__(self, src, obj):
         self.src = src
-        self.obj = lief.COFF.parse(str(compile_cached(src, hh)))
+        self.obj = lief.COFF.parse(str(obj))
         self.secs = list(self.obj.sections)
         self.dem = match.demangle(sorted({s.name for s in self.obj.symbols}))
         self.funcs = {self.dem.get(s.name, s.name): s
@@ -129,24 +133,42 @@ class TU:
         return self.funcs[key]
 
 
-def thunk(pe, base, va):
-    """Follow the re-link's incremental-link thunks (jmp rel32) to the target."""
-    for _ in range(2):
+def digest8(b):
+    """What consts.tsv publishes of a float constant or string: 64 bits of sha256."""
+    return hashlib.sha256(bytes(b)).hexdigest()[:16]
+
+
+class Exe:
+    """The original's operands, from the exe."""
+
+    def __init__(self):
+        self.pe = pefile.PE(str(match.EXE))
+        self.base = self.pe.OPTIONAL_HEADER.ImageBase
+
+    def read(self, va, n):
         try:
-            b = pe.get_data(va - base, 5)
+            return self.pe.get_data(va - self.base, n)
         except Exception:
-            return va
-        if len(b) < 5 or b[0] != 0xE9 or not (ILT_LO <= va < ILT_HI and (va - ILT_LO) % 5 == 0):
-            return va
-        va = (va + 5 + struct.unpack_from("<i", b, 1)[0]) & 0xffffffff
-    return va
+            return b""
 
+    def operand(self, addr, n, off, rel32):
+        """The address the original's operand at addr+off refers to."""
+        got = struct.unpack("<I", self.read(addr + off, 4))[0]
+        return (got + addr + off + 4 if rel32 else got) & 0xffffffff
 
-def read(pe, base, va, n):
-    try:
-        return pe.get_data(va - base, n)
-    except Exception:
-        return b""
+    def thunk(self, va):
+        """Follow the re-link's incremental-link thunks (jmp rel32) to the target."""
+        for _ in range(2):
+            b = self.read(va, 5)
+            if len(b) < 5 or b[0] != 0xE9 or not (ILT_LO <= va < ILT_HI and (va - ILT_LO) % 5 == 0):
+                return va
+            va = (va + 5 + struct.unpack_from("<i", b, 1)[0]) & 0xffffffff
+        return va
+
+    def holds(self, va, want, tag):
+        """None if the original's bytes at va are want, else what is there."""
+        have = self.read(va, len(want))
+        return None if have == want else f"holds {have[:40].hex() if tag in '48' else repr(have[:40])}"
 
 
 def literal(secs, sym, addend):
@@ -163,9 +185,8 @@ def literal(secs, sym, addend):
 
 
 class Checker:
-    def __init__(self, tus):
-        self.pe = pefile.PE(str(match.EXE))
-        self.base = self.pe.OPTIONAL_HEADER.ImageBase
+    def __init__(self, tus, orig):
+        self.orig = orig
         self.glob, self.local = globals_by_name()
         # functions: exact mangled name -> {addr}; STUBs (not compiled) by name
         self.mangled = defaultdict(set)
@@ -220,34 +241,35 @@ class Checker:
             return bad
         sec = tu.secs[fs.section_idx - 1]
         content = bytes(sec.content)
-        pe, base = self.pe, self.base
+        orig, n = self.orig, len(content) - fs.value
         for r in sec.relocations:
             if r.address < fs.value or r.type not in (DIR32, REL32):
                 continue
             sym, off = r.symbol, r.address - fs.value
-            site = addr + off
             addend = struct.unpack_from("<i", content, r.address)[0]
-            got = struct.unpack("<I", read(pe, base, site, 4))[0]
-            target = thunk(pe, base, (got if r.type == DIR32 else got + site + 4) & 0xffffffff)
+            target = orig.operand(addr, n, off, r.type == REL32)
+            if target is None:
+                continue                                           # not an operand the original has
+            target = orig.thunk(target)
             raw = sym.name
             if sym.section_idx == fs.section_idx:                  # own section
                 label, exp = "label", addr + (sym.value - fs.value) + addend
             elif raw.startswith("__real@"):
                 want = bytes.fromhex(raw[len("__real@"):])[::-1]
-                have = read(pe, base, target - addend, len(want))
                 self.stats["const"] += 1
-                if have != want:
-                    bad.append((off, f"{raw}: original points at {target:#x}, which holds {have.hex()}"))
+                why = orig.holds(target - addend, want, str(len(want)))
+                if why:
+                    bad.append((off, f"{raw}: original points at {target:#x}, which {why}"))
                 continue
             elif (raw.startswith("??_C@") or raw.startswith("$SG")) and sym.section_idx > 0:
                 want = literal(tu.secs, sym, addend)
                 if str(match.ROOT).encode() in want.replace(b"\\", b"/"):
                     self.stats["file"] += 1
                     continue
-                have = read(pe, base, target, len(want))
                 self.stats["string"] += 1
-                if have != want:
-                    bad.append((off, f"string {want[:40]!r}: original points at {target:#x} = {have[:40]!r}"))
+                why = orig.holds(target, want, "w" if raw.startswith("??_C@_1") else "s")
+                if why:
+                    bad.append((off, f"string {want[:40]!r}: original points at {target:#x}, which {why}"))
                 continue
             else:
                 a = self.resolve(tu, sym)
@@ -264,14 +286,15 @@ class Checker:
 
 
 def main(argv):
+    match.BUILD = match.ROOT / "build/reloccheck"  # own objects: may run beside match.py
     verbose = "-v" in argv
     only, only_names = match.parse_selectors(argv)
     files = {Path(a).resolve() for a in argv if a.endswith((".c", ".cpp"))}
     # every TU with a FUNCTION is compiled: the mangled-name map needs them all
     hh = headers_hash()
-    tus = [TU(src, hh) for src in sources()
+    tus = [TU(src, compile_cached(src, hh)) for src in sources()
            if re.search(r"//\s*(FUNCTION|SYNTHETIC):", src.read_text(errors="ignore"))]
-    ck = Checker(tus)
+    ck = Checker(tus, Exe())
     nbad, funcs = 0, set()
     for tu in tus:
         if files and tu.src.resolve() not in files:
