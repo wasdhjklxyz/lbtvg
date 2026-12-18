@@ -74,6 +74,24 @@ extern u8 g_unk00936b4c[];
 extern u8 g_unk00936b50[];
 extern u8 g_unk00936b54[];
 
+// FUNCTION: LEGOBATMAN 0x00426960
+struct gameobject_s *GetOtherActivePlayer(struct gameobject_s *object) {
+  struct gameobject_s *other = 0;
+  if (object == Player[0]) {
+    other = Player[1];
+  } else if (object == Player[1]) {
+    other = Player[0];
+  } else {
+    return 0;
+  }
+  if (other != 0) {
+    if (((unsigned char *)other)[0x1fc] & 0x80) {
+      return other;
+    }
+  }
+  return 0;
+}
+
 // STUB: LEGOBATMAN 0x00426c50
 static void FUN_00426c50(char *obj) {
   *(u32 *)(obj + 0x1584) = 0x81;

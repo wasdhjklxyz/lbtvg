@@ -63,7 +63,7 @@ struct Unk4b8340Vec {
 // STUB: LEGOBATMAN 0x004b8300
 void Unk4b8340Vec::Scale(Unk4b8340Vec *out, f32 s) {
   __declspec(align(16)) Unk4b8340Vec unused;
-  out->x = x * s;
+  out->x = x * s + unused.x * 0.0f;
   out->y = y * s;
   out->z = z * s;
 }
