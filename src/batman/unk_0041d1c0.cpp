@@ -49,6 +49,17 @@ void Unk_InlineUser_0041d1c0(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
+void FUN_006921e0(NUMTX *m, i32 *a);
+
+// FUNCTION: LEGOBATMAN 0x0041d2c0
+static __declspec(noinline) void MtxSetRotationXY_0041d2c0(NUMTX *m, i32 x,
+                                                           i32 y) {
+  i32 a[3];
+  a[0] = x;
+  a[1] = y;
+  FUN_006921e0(m, a);
+}
+
 // Keeps the header-static copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_unk_0041d1c0(f32 *v, f32 a, i32 i) {
@@ -1033,8 +1044,8 @@ static __declspec(noinline) void FUN_00420680(char *obj) {
   *(i16 *)(obj + 0x15b8) = -1;
 }
 
-// STUB: LEGOBATMAN 0x00420700
-static void FUN_00420700(char *obj) {
+// FUNCTION: LEGOBATMAN 0x00420700
+static __declspec(noinline) void FUN_00420700(char *obj) {
   if (ParticlesPerSecond(3.0f, FRAMETIME) > 0) {
     NewBuzzFrames(**(void ***)(obj + 0x112c), 1, 0);
   }
@@ -1057,7 +1068,7 @@ void AddPickups(i32 a, i32 b, i32 c, i32 d, nuvec_s *pos, nuvec_s *dir, f32 e,
                 i32 f, f32 g, f32 h, void *obj, i32 i, i32 j);
 
 // STUB: LEGOBATMAN 0x00420770
-static i32 FUN_00420770(i32 idx, char *obj, f32 *p) {
+static __declspec(noinline) i32 FUN_00420770(i32 idx, char *obj, f32 *p) {
   i32 ebp = 0;
   u32 flags = ClimbTypes[idx].flags;
   if (flags & 0x80000) {
@@ -1080,7 +1091,7 @@ static i32 FUN_00420770(i32 idx, char *obj, f32 *p) {
     }
     if (!(flags & 0x8000))
       return 0;
-    if (*(u8 *)(obj + 0x24c) != 0xff && 0.0f > p[1])
+    if (*(u8 *)(obj + 0x24c) != 0xff && !(0.0f < p[1]))
       return 0;
   }
 cont:
@@ -1098,8 +1109,8 @@ cont:
 }
 
 // STUB: LEGOBATMAN 0x00424630
-static void FUN_00424630(i32 *out, i32 a, i32 b, i32 c, char *obj, i32 d,
-                         i32 *out2) {
+static __declspec(noinline) void FUN_00424630(i32 *out, i32 a, i32 b, i32 c,
+                                              char *obj, i32 d, i32 *out2) {
   if (a == 0 && b == 0 && c == 0 && d == 0)
     return;
   *out2 = 0xc;
@@ -1295,6 +1306,96 @@ void FUN_00424bf0(GameObject_s *obj, i32 reflect) {
 i32 NuSpecialDrawAt(void *sp, Unk424a20Mtx *mtx);
 void NuMtxPreRotateY(void *m, i32 a);
 
+nuvec_s NuMtxGetScale(Unk424a20Mtx *m);
+// GLOBAL: LEGOBATMAN 0x009363f8
+extern u16 g_unk009363f8;
+// GLOBAL: LEGOBATMAN 0x009364e4
+extern u16 g_unk009364e4;
+
+// ParaphernaliaCommunicate
+// FUNCTION: LEGOBATMAN 0x00424e90
+void FUN_00424e90(GameObject_s *obj, i32 reflect) {
+  char *ch = At<char *>(At<char *>(obj, 0x54), 0x24);
+  i32 locator = At<i8>(ch, 0x216);
+  i32 model;
+  i32 reflection_model;
+  Unk424a20Mtx matrix;
+  Unk424a20Mtx reflected;
+  nuvec_s scaling;
+  nuvec_s blend_scaling;
+  u16 angle;
+  char *other;
+
+  if (locator == -1) {
+    if (At<i32>(obj, 0x1144) == 0 || At<u8>(ch, 0x208) == 0xff) {
+      return;
+    }
+    locator = At<i8>(ch, 0x208);
+    if (locator == -1) {
+      return;
+    }
+  }
+  if (At<i32>(At<char *>(obj, 0x50), 0x14 + locator * 4) == 0) {
+    return;
+  }
+  model = -1;
+  if ((At<u32>(ch, 0x144) & 0x80000) != 0) {
+    model = 0xb;
+  } else {
+    angle = At<u16>(obj, 0x15b0);
+    if (angle == g_unk009363f8) {
+      model = 0x4c;
+    } else {
+      other = At<char *>(obj, 0x1144);
+      if (other != 0) {
+        if (At<u8>(other, 0x4c) == 3) {
+          model = 0x48;
+        } else if (At<u8>(other, 0x4c) == 4) {
+          model = 0x49;
+        } else if (At<u8>(other, 0x4c) == 9) {
+          model = (angle == g_unk009364e4) + 0x4a;
+        }
+      }
+    }
+  }
+  matrix = At<Unk424a20Mtx>(obj, 0xb98 + locator * 0x40);
+  if (At<f32>(obj, 0x11d4) != 1.0f) {
+    blend_scaling.z = At<f32>(obj, 0x11d4);
+    blend_scaling.x = blend_scaling.y = blend_scaling.z;
+    NuMtxPreScale(&matrix, &blend_scaling);
+  } else {
+    scaling = NuMtxGetScale(&matrix);
+    if (scaling.x != 1.0f && scaling.y != 1.0f && scaling.z != 1.0f) {
+      scaling.x = 1.0f / scaling.x;
+      scaling.y = 1.0f / scaling.y;
+      scaling.z = 1.0f / scaling.z;
+      NuMtxPreScale(&matrix, &scaling);
+    }
+  }
+  if (model == -1) {
+    return;
+  }
+  if (((Unk424a20World *)WORLD)->f2b04[model].active == 0) {
+    return;
+  }
+  angle = At<u16>(obj, 0x1644);
+  if (angle != 0) {
+    NuMtxPreRotateY(&matrix, angle);
+  }
+  NuSpecialDrawAt(&((Unk424a20World *)WORLD)->f2b04[model], &matrix);
+  reflection_model = LevelObject_GetReflection(model);
+  if (reflection_model != -1 &&
+      ((Unk424a20World *)WORLD)->f2b04[reflection_model].active != 0 &&
+      reflect != 0 &&
+      MatrixReflection(&matrix, At<u8>(obj, 0x15c3), At<f32>(obj, 0x1548),
+                       ((Unk424a20World *)WORLD)->f12c->fd0, &reflected) != 0) {
+    NuRndrStartReflectionRender(0);
+    NuSpecialDrawAt(&((Unk424a20World *)WORLD)->f2b04[reflection_model],
+                    &reflected);
+    NuRndrEndReflectionRender();
+  }
+}
+
 // ParaphernaliaPlace
 // FUNCTION: LEGOBATMAN 0x004251d0
 static __declspec(noinline) void FUN_004251d0(i32 locator, GameObject_s *obj,
@@ -1365,6 +1466,46 @@ static __declspec(noinline) void FUN_004251d0(i32 locator, GameObject_s *obj,
       NuSpecialDrawAt(&((Unk424a20World *)WORLD)->f2b04[extra_model], &matrix);
     }
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x00425560
+static __declspec(noinline) i32 AnimFrameFraction_00425560(AnimObjView *obj,
+                                                           i32 anim, f32 *out) {
+  f32 *cur = AnimPlaying((char *)obj + 8, anim, 1, 1);
+  f32 end;
+  f32 start;
+  f32 last;
+  if (cur == 0) {
+    return 0;
+  }
+  end = NuAnimEndFrame(obj->model->anims[anim]);
+  start = AnimListFrame(obj->model, anim, 0);
+  if (start < 1.0f) {
+    return 0;
+  }
+  last = AnimListFrame(obj->model, anim, 1);
+  if (last < 1.0f) {
+    return 0;
+  }
+  if (start > end) {
+    start = end;
+  }
+  if (last > end) {
+    last = end;
+  }
+  if (start >= last) {
+    return 0;
+  }
+  if (*cur <= start) {
+    *out = 0.0f;
+    return 1;
+  }
+  if (*cur <= last) {
+    *out = (*cur - start) / (last - start);
+    return 1;
+  }
+  *out = 1.0f;
+  return 1;
 }
 
 // ParaphernaliaRemove
@@ -1451,40 +1592,111 @@ static __declspec(noinline) void FUN_004256d0(i32 locator, GameObject_s *obj,
   }
 }
 
-// STUB: LEGOBATMAN 0x00425af0
-static i32 AnimFrameFraction_00425af0(AnimObjView *obj, i32 anim, f32 *out) {
+// FUNCTION: LEGOBATMAN 0x00425af0
+static __declspec(noinline) i32 AnimFrameFraction_00425af0(AnimObjView *obj,
+                                                           i32 anim, f32 *out) {
   f32 *cur = AnimPlaying((char *)obj + 8, anim, 1, 1);
-  if (cur != 0) {
-    f32 end = NuAnimEndFrame(obj->model->anims[anim]);
-    f32 start = AnimListFrame(obj->model, anim, 0);
-    if (!(1.0f > start)) {
-      f32 last = AnimListFrame(obj->model, anim, 1);
-      if (last == 1.0f) {
-        return 0;
-      }
-      if (end > start) {
-        end = start;
-      }
-      if (last < end) {
-        last = end;
-      }
-      if (*cur > last) {
-        *out = 1.0f;
-        return 1;
-      }
-      if (*cur != last) {
-        *out = (*cur - last) / (end - last) - 1.0f;
-        return 1;
-      }
-      *out = 0.0f;
-      return 1;
+  f32 end;
+  f32 start;
+  f32 last;
+  if (cur == 0) {
+    return 0;
+  }
+  end = NuAnimEndFrame(obj->model->anims[anim]);
+  start = AnimListFrame(obj->model, anim, 0);
+  if (start < 1.0f) {
+    return 0;
+  }
+  last = AnimListFrame(obj->model, anim, 1);
+  if (last < 1.0f) {
+    return 0;
+  }
+  if (start > end) {
+    start = end;
+  }
+  if (last > end) {
+    last = end;
+  }
+  if (start >= last) {
+    return 0;
+  }
+  if (*cur <= start) {
+    *out = 1.0f;
+    return 1;
+  }
+  if (*cur <= last) {
+    *out = 1.0f - (*cur - start) / (last - start);
+    return 1;
+  }
+  *out = 0.0f;
+  return 1;
+}
+
+// GLOBAL: LEGOBATMAN 0x00a96020
+extern f32 g_unk00a96020;
+f32 NuFmod(f32 a, f32 b);
+void NuMtxSetTranslation(Unk424a20Mtx *m, nuvec_s *v);
+
+// FUNCTION: LEGOBATMAN 0x00425c60
+static __declspec(noinline) void FUN_00425c60(GameObject_s *obj, i32 reflect) {
+  f32 scale;
+  nuvec_s scaling;
+  Unk424a20Mtx matrix;
+  Unk424a20Mtx reflected;
+  u16 angle;
+  i32 model;
+  i32 locator;
+
+  scale = At<f32>(obj, 0x998);
+  scaling.x = scaling.y = scaling.z = scale;
+  model = At<i16>(obj, 0x9d2);
+  angle = 0;
+  if (((Unk424a20World *)WORLD)->f2b04[0xd7].active != 0) {
+    angle =
+        (u16)((f64)NuFmod(g_unk00a96020, 0.4f) / 0.4000000059604645 * 65536.0);
+  } else if (((Unk424a20World *)WORLD)->f2b04[0xd8].active == 0 &&
+             ((Unk424a20World *)WORLD)->f2b04[0xd9].active != 0) {
+    angle = (u16)((f64)NuFmod(g_unk00a96020, 3.0f) / 3.0 * 65536.0);
+  }
+  locator = At<i8>(At<char *>(At<char *>(obj, 0x54), 0x24), 0x208);
+  if (At<u8>(obj, 0x9db) == 0x5d &&
+      ((Unk424a20World *)WORLD)->f2b04[model].active != 0 && locator != -1 &&
+      At<i32>(At<char *>(obj, 0x50), 0x14 + locator * 4) != 0) {
+    NuMtxSetTranslation(&matrix, &At<nuvec_s>(obj, 0xbc8 + locator * 0x40));
+    NuMtxPreRotateY(&matrix, angle);
+    NuMtxPreScale(&matrix, &scaling);
+    Draw3DObjectMtx(0, model, &matrix);
+    if (reflect != 0 &&
+        MatrixReflection(&matrix, At<u8>(obj, 0x15c3), At<f32>(obj, 0x1548),
+                         ((Unk424a20World *)WORLD)->f12c->fd0,
+                         &reflected) != 0) {
+      NuRndrStartReflectionRender(0);
+      Draw3DObjectMtx(0, model, &reflected);
+      NuRndrEndReflectionRender();
     }
   }
-  return 0;
 }
 
 // Keeps the register-convention statics above alive until their real callers
 // are matched.
+void Unk_Caller_0041d2c0(NUMTX *m, i32 x, i32 y) {
+  MtxSetRotationXY_0041d2c0(m, x, y);
+}
+i32 Unk_Caller_00425560(AnimObjView *o, i32 a, f32 *out) {
+  return AnimFrameFraction_00425560(o, a, out);
+}
+i32 Unk_Caller_00425af0(AnimObjView *o, i32 a, f32 *out) {
+  return AnimFrameFraction_00425af0(o, a, out);
+}
+void Unk_Caller_00420700(char *o) { FUN_00420700(o); }
+i32 Unk_Caller_00420770(i32 i, char *o, f32 *p) {
+  return FUN_00420770(i, o, p);
+}
+void Unk_Caller_00424630(i32 *out, i32 a, i32 b, i32 c, char *obj, i32 d,
+                         i32 *out2) {
+  FUN_00424630(out, a, b, c, obj, d, out2);
+}
+void Unk_Caller_00425c60(GameObject_s *o, i32 r) { FUN_00425c60(o, r); }
 void Unk_Caller_00420680(char *obj) { FUN_00420680(obj); }
 void Unk_Caller_0041e110(GameObject_s *obj) { InitCreatureModelFlags(obj); }
 void Unk_Caller_0041e790(char *obj, i32 arg) { FUN_0041e790(obj, arg); }
