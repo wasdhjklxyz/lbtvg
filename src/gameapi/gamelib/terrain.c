@@ -1962,7 +1962,52 @@ void NewScan(NUVEC *position, i32 terrain_mask, i32 scan_platforms) {
         local_max_z = max_z - group->origin.z;
         local_min_x = min_x - group->origin.x;
         local_min_z = min_z - group->origin.z;
-        for (remaining = count; remaining > 0; --remaining, ++shapes) {
+        remaining = count;
+        while (remaining >= 4) {
+          {
+            TERRAIN_SHAPE *shape = shapes[0].shape;
+            if ((local_max_x >= shape->min_x && shape->max_x > local_min_x &&
+                 local_max_z >= shape->min_z && shape->max_z > local_min_z) &&
+                cursor < limit &&
+                TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
+              (cursor++)->shape = shape;
+              ++shape_count;
+            }
+          }
+          {
+            TERRAIN_SHAPE *shape = shapes[1].shape;
+            if ((local_max_x >= shape->min_x && shape->max_x > local_min_x &&
+                 local_max_z >= shape->min_z && shape->max_z > local_min_z) &&
+                cursor < limit &&
+                TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
+              (cursor++)->shape = shape;
+              ++shape_count;
+            }
+          }
+          {
+            TERRAIN_SHAPE *shape = shapes[2].shape;
+            if ((local_max_x >= shape->min_x && shape->max_x > local_min_x &&
+                 local_max_z >= shape->min_z && shape->max_z > local_min_z) &&
+                cursor < limit &&
+                TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
+              (cursor++)->shape = shape;
+              ++shape_count;
+            }
+          }
+          {
+            TERRAIN_SHAPE *shape = shapes[3].shape;
+            if ((local_max_x >= shape->min_x && shape->max_x > local_min_x &&
+                 local_max_z >= shape->min_z && shape->max_z > local_min_z) &&
+                cursor < limit &&
+                TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
+              (cursor++)->shape = shape;
+              ++shape_count;
+            }
+          }
+          shapes += 4;
+          remaining -= 4;
+        }
+        while (remaining > 0) {
           TERRAIN_SHAPE *shape = shapes->shape;
           if ((local_max_x >= shape->min_x && shape->max_x > local_min_x &&
                local_max_z >= shape->min_z && shape->max_z > local_min_z) &&
@@ -1971,6 +2016,8 @@ void NewScan(NUVEC *position, i32 terrain_mask, i32 scan_platforms) {
             (cursor++)->shape = shape;
             ++shape_count;
           }
+          ++shapes;
+          --remaining;
         }
         if (shape_count != 0) {
           group_header->header.shape_count = (i16)shape_count;
@@ -2086,7 +2133,52 @@ void NewScan(NUVEC *position, i32 terrain_mask, i32 scan_platforms) {
         local_max_z = max_z - group->origin.z;
         local_min_x = min_x - group->origin.x;
         local_min_z = min_z - group->origin.z;
-        for (remaining = count; remaining > 0; --remaining, ++shapes) {
+        remaining = count;
+        while (remaining >= 4) {
+          {
+            TERRAIN_SHAPE *shape = shapes[0].shape;
+            if ((local_max_x >= shape->min_x && shape->max_x > local_min_x &&
+                 local_max_z >= shape->min_z && shape->max_z > local_min_z) &&
+                cursor < limit &&
+                TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
+              (cursor++)->shape = shape;
+              ++shape_count;
+            }
+          }
+          {
+            TERRAIN_SHAPE *shape = shapes[1].shape;
+            if ((local_max_x >= shape->min_x && shape->max_x > local_min_x &&
+                 local_max_z >= shape->min_z && shape->max_z > local_min_z) &&
+                cursor < limit &&
+                TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
+              (cursor++)->shape = shape;
+              ++shape_count;
+            }
+          }
+          {
+            TERRAIN_SHAPE *shape = shapes[2].shape;
+            if ((local_max_x >= shape->min_x && shape->max_x > local_min_x &&
+                 local_max_z >= shape->min_z && shape->max_z > local_min_z) &&
+                cursor < limit &&
+                TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
+              (cursor++)->shape = shape;
+              ++shape_count;
+            }
+          }
+          {
+            TERRAIN_SHAPE *shape = shapes[3].shape;
+            if ((local_max_x >= shape->min_x && shape->max_x > local_min_x &&
+                 local_max_z >= shape->min_z && shape->max_z > local_min_z) &&
+                cursor < limit &&
+                TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
+              (cursor++)->shape = shape;
+              ++shape_count;
+            }
+          }
+          shapes += 4;
+          remaining -= 4;
+        }
+        while (remaining > 0) {
           TERRAIN_SHAPE *shape = shapes->shape;
           if ((local_max_x >= shape->min_x && shape->max_x > local_min_x &&
                local_max_z >= shape->min_z && shape->max_z > local_min_z) &&
@@ -2095,6 +2187,8 @@ void NewScan(NUVEC *position, i32 terrain_mask, i32 scan_platforms) {
             (cursor++)->shape = shape;
             ++shape_count;
           }
+          ++shapes;
+          --remaining;
         }
         if (shape_count != 0) {
           group_header->header.shape_count = (i16)shape_count;
@@ -6082,7 +6176,56 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement,
              group->bounds_max.y > local_min_y &&
              group->bounds_max.z > local_min_z)) {
           i32 remaining;
-          for (remaining = subset[0]; remaining > 0; --remaining, ++shapes) {
+          remaining = subset[0];
+          while (remaining >= 4) {
+            {
+              TERRAIN_SHAPE *shape = shapes[0].shape;
+              if ((local_max_x >= shape->min_x && shape->max_x > local_min_x &&
+                   local_max_z >= shape->min_z && shape->max_z > local_min_z &&
+                   local_max_y >= shape->min_y && shape->max_y > local_min_y) &&
+                  cursor < limit &&
+                  TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
+                (cursor++)->shape = shape;
+                ++shape_count;
+              }
+            }
+            {
+              TERRAIN_SHAPE *shape = shapes[1].shape;
+              if ((local_max_x >= shape->min_x && shape->max_x > local_min_x &&
+                   local_max_z >= shape->min_z && shape->max_z > local_min_z &&
+                   local_max_y >= shape->min_y && shape->max_y > local_min_y) &&
+                  cursor < limit &&
+                  TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
+                (cursor++)->shape = shape;
+                ++shape_count;
+              }
+            }
+            {
+              TERRAIN_SHAPE *shape = shapes[2].shape;
+              if ((local_max_x >= shape->min_x && shape->max_x > local_min_x &&
+                   local_max_z >= shape->min_z && shape->max_z > local_min_z &&
+                   local_max_y >= shape->min_y && shape->max_y > local_min_y) &&
+                  cursor < limit &&
+                  TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
+                (cursor++)->shape = shape;
+                ++shape_count;
+              }
+            }
+            {
+              TERRAIN_SHAPE *shape = shapes[3].shape;
+              if ((local_max_x >= shape->min_x && shape->max_x > local_min_x &&
+                   local_max_z >= shape->min_z && shape->max_z > local_min_z &&
+                   local_max_y >= shape->min_y && shape->max_y > local_min_y) &&
+                  cursor < limit &&
+                  TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
+                (cursor++)->shape = shape;
+                ++shape_count;
+              }
+            }
+            shapes += 4;
+            remaining -= 4;
+          }
+          while (remaining > 0) {
             TERRAIN_SHAPE *shape = shapes->shape;
             if ((local_max_x >= shape->min_x && shape->max_x > local_min_x &&
                  local_max_z >= shape->min_z && shape->max_z > local_min_z &&
@@ -6092,7 +6235,10 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement,
               (cursor++)->shape = shape;
               ++shape_count;
             }
+            ++shapes;
+            --remaining;
           }
+
           if (shape_count != 0) {
             group_header->header.shape_count = (i16)shape_count;
             group_header->header.terrain_group = (i16)(group_index);
@@ -6118,6 +6264,7 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement,
           i32 remaining;
           for (remaining = subset[0]; remaining > 0; --remaining, ++shapes) {
             TERRAIN_SHAPE *shape = shapes->shape;
+
             if (cursor < limit &&
                 TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask) &&
                 ((shape->vectors[0].x > local_min_x ||
@@ -6140,6 +6287,7 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement,
               ++shape_count;
             }
           }
+
           if (shape_count != 0) {
             group_header->header.shape_count = (i16)shape_count;
             group_header->header.terrain_group = (i16)(group_index);
@@ -6161,7 +6309,56 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement,
       local_min_y = min_y - group->origin.y;
       local_max_z = max_z - group->origin.z;
       local_min_z = min_z - group->origin.z;
-      for (remaining = subset[0]; remaining > 0; --remaining, ++shapes) {
+      remaining = subset[0];
+      while (remaining >= 4) {
+        {
+          TERRAIN_SHAPE *shape = shapes[0].shape;
+          if ((local_max_x >= shape->min_x && shape->max_x > local_min_x &&
+               local_max_z >= shape->min_z && shape->max_z > local_min_z &&
+               local_max_y >= shape->min_y && shape->max_y > local_min_y) &&
+              cursor < limit &&
+              TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
+            (cursor++)->shape = shape;
+            ++shape_count;
+          }
+        }
+        {
+          TERRAIN_SHAPE *shape = shapes[1].shape;
+          if ((local_max_x >= shape->min_x && shape->max_x > local_min_x &&
+               local_max_z >= shape->min_z && shape->max_z > local_min_z &&
+               local_max_y >= shape->min_y && shape->max_y > local_min_y) &&
+              cursor < limit &&
+              TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
+            (cursor++)->shape = shape;
+            ++shape_count;
+          }
+        }
+        {
+          TERRAIN_SHAPE *shape = shapes[2].shape;
+          if ((local_max_x >= shape->min_x && shape->max_x > local_min_x &&
+               local_max_z >= shape->min_z && shape->max_z > local_min_z &&
+               local_max_y >= shape->min_y && shape->max_y > local_min_y) &&
+              cursor < limit &&
+              TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
+            (cursor++)->shape = shape;
+            ++shape_count;
+          }
+        }
+        {
+          TERRAIN_SHAPE *shape = shapes[3].shape;
+          if ((local_max_x >= shape->min_x && shape->max_x > local_min_x &&
+               local_max_z >= shape->min_z && shape->max_z > local_min_z &&
+               local_max_y >= shape->min_y && shape->max_y > local_min_y) &&
+              cursor < limit &&
+              TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
+            (cursor++)->shape = shape;
+            ++shape_count;
+          }
+        }
+        shapes += 4;
+        remaining -= 4;
+      }
+      while (remaining > 0) {
         TERRAIN_SHAPE *shape = shapes->shape;
         if ((local_max_x >= shape->min_x && shape->max_x > local_min_x &&
              local_max_z >= shape->min_z && shape->max_z > local_min_z &&
@@ -6170,7 +6367,10 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement,
           (cursor++)->shape = shape;
           ++shape_count;
         }
+        ++shapes;
+        --remaining;
       }
+
       if (shape_count != 0) {
         group_header->header.shape_count = (i16)shape_count;
         group_header->header.terrain_group = (i16)(group_index);
@@ -6393,7 +6593,56 @@ void ScanTerrainHandel(i32 terrain_mask, i16 *handle) {
              group->bounds_max.y > local_min_y &&
              group->bounds_max.z > local_min_z)) {
           i32 remaining;
-          for (remaining = handle[0]; remaining > 0; --remaining, ++shapes) {
+          remaining = handle[0];
+          while (remaining >= 4) {
+            {
+              TERRAIN_SHAPE *shape = shapes[0].shape;
+              if ((local_max_x >= shape->min_x && shape->max_x > local_min_x &&
+                   local_max_z >= shape->min_z && shape->max_z > local_min_z &&
+                   local_max_y >= shape->min_y && shape->max_y > local_min_y) &&
+                  cursor < limit &&
+                  TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
+                (cursor++)->shape = shape;
+                ++shape_count;
+              }
+            }
+            {
+              TERRAIN_SHAPE *shape = shapes[1].shape;
+              if ((local_max_x >= shape->min_x && shape->max_x > local_min_x &&
+                   local_max_z >= shape->min_z && shape->max_z > local_min_z &&
+                   local_max_y >= shape->min_y && shape->max_y > local_min_y) &&
+                  cursor < limit &&
+                  TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
+                (cursor++)->shape = shape;
+                ++shape_count;
+              }
+            }
+            {
+              TERRAIN_SHAPE *shape = shapes[2].shape;
+              if ((local_max_x >= shape->min_x && shape->max_x > local_min_x &&
+                   local_max_z >= shape->min_z && shape->max_z > local_min_z &&
+                   local_max_y >= shape->min_y && shape->max_y > local_min_y) &&
+                  cursor < limit &&
+                  TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
+                (cursor++)->shape = shape;
+                ++shape_count;
+              }
+            }
+            {
+              TERRAIN_SHAPE *shape = shapes[3].shape;
+              if ((local_max_x >= shape->min_x && shape->max_x > local_min_x &&
+                   local_max_z >= shape->min_z && shape->max_z > local_min_z &&
+                   local_max_y >= shape->min_y && shape->max_y > local_min_y) &&
+                  cursor < limit &&
+                  TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
+                (cursor++)->shape = shape;
+                ++shape_count;
+              }
+            }
+            shapes += 4;
+            remaining -= 4;
+          }
+          while (remaining > 0) {
             TERRAIN_SHAPE *shape = shapes->shape;
             if ((local_max_x >= shape->min_x && shape->max_x > local_min_x &&
                  local_max_z >= shape->min_z && shape->max_z > local_min_z &&
@@ -6403,7 +6652,10 @@ void ScanTerrainHandel(i32 terrain_mask, i16 *handle) {
               (cursor++)->shape = shape;
               ++shape_count;
             }
+            ++shapes;
+            --remaining;
           }
+
           if (shape_count != 0) {
             group_header->header.shape_count = (i16)shape_count;
             group_header->header.terrain_group = (i16)(group_index);
@@ -6427,6 +6679,7 @@ void ScanTerrainHandel(i32 terrain_mask, i16 *handle) {
           i32 remaining;
           for (remaining = handle[0]; remaining > 0; --remaining, ++shapes) {
             TERRAIN_SHAPE *shape = shapes->shape;
+
             if (cursor < limit &&
                 TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask) &&
                 ((shape->vectors[0].x > local_min_x ||
@@ -6449,6 +6702,7 @@ void ScanTerrainHandel(i32 terrain_mask, i16 *handle) {
               ++shape_count;
             }
           }
+
           if (shape_count != 0) {
             group_header->header.shape_count = (i16)shape_count;
             group_header->header.terrain_group = (i16)(group_index);
@@ -6470,7 +6724,56 @@ void ScanTerrainHandel(i32 terrain_mask, i16 *handle) {
       local_min_y = min_y - group->origin.y;
       local_max_z = max_z - group->origin.z;
       local_min_z = min_z - group->origin.z;
-      for (remaining = handle[0]; remaining > 0; --remaining, ++shapes) {
+      remaining = handle[0];
+      while (remaining >= 4) {
+        {
+          TERRAIN_SHAPE *shape = shapes[0].shape;
+          if ((local_max_x >= shape->min_x && shape->max_x > local_min_x &&
+               local_max_z >= shape->min_z && shape->max_z > local_min_z &&
+               local_max_y >= shape->min_y && shape->max_y > local_min_y) &&
+              cursor < limit &&
+              TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
+            (cursor++)->shape = shape;
+            ++shape_count;
+          }
+        }
+        {
+          TERRAIN_SHAPE *shape = shapes[1].shape;
+          if ((local_max_x >= shape->min_x && shape->max_x > local_min_x &&
+               local_max_z >= shape->min_z && shape->max_z > local_min_z &&
+               local_max_y >= shape->min_y && shape->max_y > local_min_y) &&
+              cursor < limit &&
+              TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
+            (cursor++)->shape = shape;
+            ++shape_count;
+          }
+        }
+        {
+          TERRAIN_SHAPE *shape = shapes[2].shape;
+          if ((local_max_x >= shape->min_x && shape->max_x > local_min_x &&
+               local_max_z >= shape->min_z && shape->max_z > local_min_z &&
+               local_max_y >= shape->min_y && shape->max_y > local_min_y) &&
+              cursor < limit &&
+              TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
+            (cursor++)->shape = shape;
+            ++shape_count;
+          }
+        }
+        {
+          TERRAIN_SHAPE *shape = shapes[3].shape;
+          if ((local_max_x >= shape->min_x && shape->max_x > local_min_x &&
+               local_max_z >= shape->min_z && shape->max_z > local_min_z &&
+               local_max_y >= shape->min_y && shape->max_y > local_min_y) &&
+              cursor < limit &&
+              TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
+            (cursor++)->shape = shape;
+            ++shape_count;
+          }
+        }
+        shapes += 4;
+        remaining -= 4;
+      }
+      while (remaining > 0) {
         TERRAIN_SHAPE *shape = shapes->shape;
         if ((local_max_x >= shape->min_x && shape->max_x > local_min_x &&
              local_max_z >= shape->min_z && shape->max_z > local_min_z &&
@@ -6479,7 +6782,10 @@ void ScanTerrainHandel(i32 terrain_mask, i16 *handle) {
           (cursor++)->shape = shape;
           ++shape_count;
         }
+        ++shapes;
+        --remaining;
       }
+
       if (shape_count != 0) {
         group_header->header.shape_count = (i16)shape_count;
         group_header->header.terrain_group = (i16)(group_index);
