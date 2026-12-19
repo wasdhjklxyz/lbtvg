@@ -1429,6 +1429,11 @@ i32 NuMusic::SetAlbum(const char *name) {
   return handle;
 }
 
+// FUNCTION: LEGOBATMAN 0x005390c0
+i32 NuMusic::PlayTrack(u32 class_mask, u32 prepare_only) {
+  return PlayTrackI(class_mask, prepare_only);
+}
+
 // saga-pc calls PlayTrack(class_mask, 0), a wrapper that inlines to this.
 // from saga-pc nu2api/nusound_music.cpp
 // FUNCTION: LEGOBATMAN 0x005391f0
