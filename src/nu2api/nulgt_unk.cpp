@@ -2364,3 +2364,353 @@ void FUN_00726b80(NUVEC *axes, NUMTX *matrix, NUVEC *offset, f32 near_value,
     g_unk029f4634 += 6;
   }
 }
+
+void NuVecCross(nuvec_s *out, const nuvec_s *left, const nuvec_s *right);
+
+struct Unk7258f0Cyl {
+  f32 centre[3];
+  f32 axis[3];
+  f32 side[3];
+  f32 unk24;
+  f32 up[3];
+};
+
+// STUB: LEGOBATMAN 0x007258f0
+void FUN_007258f0(Unk7258f0Cyl *cylinder, NUMTX *matrix, NUVEC *offset) {
+  NUVEC axis[3];
+  u32 count = g_unk029f463c;
+  NUVEC4 v[32];
+  NUVEC4 centre;
+  NUVEC length;
+  NUVEC perp;
+  f32 scale;
+  f32 inv_length;
+  f32 dot2;
+  i32 i;
+
+  if (*(u8 *)cylinder & 1) {
+    if (count < 250) {
+      ((u32 *)g_unk029e3c58)[g_unk029f463c] = g_unk029f4634;
+      ((u32 *)g_unk029ee870)[g_unk029f463c] = 10;
+      g_unk029f463c++;
+    }
+    v[4].x = cylinder->centre[0];
+    v[4].y = cylinder->centre[1];
+    v[4].z = cylinder->centre[2];
+    v[4].w = 1.0f;
+    NuVec4MtxTransformVU0(&centre, &v[4], matrix);
+    v[0].x = cylinder->axis[0] + cylinder->centre[0];
+    v[0].y = cylinder->axis[1] + cylinder->centre[1];
+    v[0].z = cylinder->axis[2] + cylinder->centre[2];
+    v[0].w = 1.0f;
+    NuVec4MtxTransformVU0(&v[0], &v[0], matrix);
+    axis[0].x = v[0].x - centre.x;
+    axis[0].y = v[0].y - centre.y;
+    axis[0].z = v[0].z - centre.z;
+    v[1].x = cylinder->side[0] + cylinder->centre[0];
+    v[1].y = cylinder->side[1] + cylinder->centre[1];
+    v[1].z = cylinder->side[2] + cylinder->centre[2];
+    v[1].w = 1.0f;
+    NuVec4MtxTransformVU0(&v[1], &v[1], matrix);
+    axis[1].x = v[1].x - centre.x;
+    axis[1].y = v[1].y - centre.y;
+    axis[1].z = v[1].z - centre.z;
+    v[2].x = cylinder->up[0] + cylinder->centre[0];
+    v[2].y = cylinder->up[1] + cylinder->centre[1];
+    v[2].z = cylinder->up[2] + cylinder->centre[2];
+    v[2].w = 1.0f;
+    NuVec4MtxTransformVU0(&v[2], &v[2], matrix);
+    axis[2].x = v[2].x - centre.x;
+    axis[2].y = v[2].y - centre.y;
+    axis[2].z = v[2].z - centre.z;
+    length.x = axis[0].x;
+    length.y = axis[0].y;
+    length.z = axis[0].z;
+    NuVecCross(&perp, &axis[0], offset);
+    scale = perp.x * perp.x + perp.y * perp.y + perp.z * perp.z;
+    if (scale > 0.0f) {
+      scale = Unk726b80Fdiv(1.0f, NuFsqrt(scale));
+    }
+    perp.x *= scale;
+    perp.y *= scale;
+    perp.z *= scale;
+    inv_length =
+        length.x * length.x + length.y * length.y + length.z * length.z;
+    if (inv_length > 0.0f) {
+      inv_length = Unk726b80Fdiv(1.0f, NuFsqrt(inv_length));
+    } else {
+      inv_length = 0.0f;
+    }
+    scale = perp.x * axis[1].x + perp.y * axis[1].y + perp.z * axis[1].z;
+    dot2 = perp.x * axis[2].x + perp.y * axis[2].y + perp.z * axis[2].z;
+    dot2 = dot2 * dot2 + scale * scale;
+    scale = NuFsqrt(dot2);
+    for (i = 0; i < 10; i++) {
+      g_unk029f2b14 += 2;
+      switch (i) {
+      case 0:
+        v[0].x = perp.x * scale + length.x;
+        v[0].y = perp.y * scale + length.y;
+        v[0].z = perp.z * scale + length.z;
+        v[1].x = perp.x * scale - length.x;
+        v[1].y = perp.y * scale - length.y;
+        v[1].z = perp.z * scale - length.z;
+        break;
+      case 1:
+        v[0].x = perp.x * scale - length.x;
+        v[0].y = perp.y * scale - length.y;
+        v[0].z = perp.z * scale - length.z;
+        v[1].x = perp.x * scale * 0.707f - length.x -
+                 inv_length * length.x * scale * 0.707f;
+        v[1].y = perp.y * scale * 0.707f - length.y -
+                 inv_length * length.y * scale * 0.707f;
+        v[1].z = perp.z * scale * 0.707f - length.z -
+                 inv_length * length.z * scale * 0.707f;
+        break;
+      case 2:
+        v[0].x = perp.x * scale * 0.707f - length.x -
+                 inv_length * length.x * scale * 0.707f;
+        v[0].y = perp.y * scale * 0.707f - length.y -
+                 inv_length * length.y * scale * 0.707f;
+        v[0].z = perp.z * scale * 0.707f - length.z -
+                 inv_length * length.z * scale * 0.707f;
+        v[1].x = -length.x - scale * length.x * inv_length;
+        v[1].y = -length.y - scale * length.y * inv_length;
+        v[1].z = -length.z - scale * length.z * inv_length;
+        break;
+      case 3:
+        v[0].x = -length.x - scale * length.x * inv_length;
+        v[0].y = -length.y - scale * length.y * inv_length;
+        v[0].z = -length.z - scale * length.z * inv_length;
+        v[1].x = -length.x - perp.x * scale * 0.707f -
+                 inv_length * length.x * scale * 0.707f;
+        v[1].y = -length.y - perp.y * scale * 0.707f -
+                 inv_length * length.y * scale * 0.707f;
+        v[1].z = -length.z - perp.z * scale * 0.707f -
+                 inv_length * length.z * scale * 0.707f;
+        break;
+      case 4:
+        v[0].x = -length.x - perp.x * scale * 0.707f -
+                 inv_length * length.x * scale * 0.707f;
+        v[0].y = -length.y - perp.y * scale * 0.707f -
+                 inv_length * length.y * scale * 0.707f;
+        v[0].z = -length.z - perp.z * scale * 0.707f -
+                 inv_length * length.z * scale * 0.707f;
+        v[1].x = -length.x - perp.x * scale;
+        v[1].y = -length.y - perp.y * scale;
+        v[1].z = -length.z - perp.z * scale;
+        break;
+      case 5:
+        v[0].x = -length.x - perp.x * scale;
+        v[0].y = -length.y - perp.y * scale;
+        v[0].z = -length.z - perp.z * scale;
+        v[1].x = length.x - perp.x * scale;
+        v[1].y = length.y - perp.y * scale;
+        v[1].z = length.z - perp.z * scale;
+        break;
+      case 6:
+        v[0].x = length.x - perp.x * scale;
+        v[0].y = length.y - perp.y * scale;
+        v[0].z = length.z - perp.z * scale;
+        v[1].x = length.x - perp.x * scale * 0.707f +
+                 scale * length.x * inv_length * 0.707f;
+        v[1].y = length.y - perp.y * scale * 0.707f +
+                 scale * length.y * inv_length * 0.707f;
+        v[1].z = length.z - perp.z * scale * 0.707f +
+                 scale * length.z * inv_length * 0.707f;
+        break;
+      case 7:
+        v[0].x = length.x - perp.x * scale * 0.707f +
+                 scale * length.x * inv_length * 0.707f;
+        v[0].y = length.y - perp.y * scale * 0.707f +
+                 scale * length.y * inv_length * 0.707f;
+        v[0].z = length.z - perp.z * scale * 0.707f +
+                 scale * length.z * inv_length * 0.707f;
+        v[1].x = length.x + scale * length.x * inv_length;
+        v[1].y = length.y + scale * length.y * inv_length;
+        v[1].z = length.z + scale * length.z * inv_length;
+        break;
+      case 8:
+        v[0].x = length.x + scale * length.x * inv_length;
+        v[0].y = length.y + scale * length.y * inv_length;
+        v[0].z = length.z + scale * length.z * inv_length;
+        v[1].x = perp.x * scale * 0.707f + length.x +
+                 scale * length.x * inv_length * 0.707f;
+        v[1].y = perp.y * scale * 0.707f + length.y +
+                 scale * length.y * inv_length * 0.707f;
+        v[1].z = perp.z * scale * 0.707f + length.z +
+                 scale * length.z * inv_length * 0.707f;
+        break;
+      case 9:
+        v[0].x = perp.x * scale * 0.707f + length.x +
+                 scale * length.x * inv_length * 0.707f;
+        v[0].y = perp.y * scale * 0.707f + length.y +
+                 scale * length.y * inv_length * 0.707f;
+        v[0].z = perp.z * scale * 0.707f + length.z +
+                 scale * length.z * inv_length * 0.707f;
+        v[1].x = length.x + perp.x * scale;
+        v[1].y = length.y + perp.y * scale;
+        v[1].z = length.z + perp.z * scale;
+        break;
+      }
+      v[0].x += centre.x;
+      v[0].y += centre.y;
+      v[0].z += centre.z;
+      v[1].x += centre.x;
+      v[1].y += centre.y;
+      v[1].z += centre.z;
+      v[2].x = v[0].x + offset->x * 5.0;
+      v[2].y = v[0].y + offset->y * 5.0;
+      v[2].z = v[0].z + offset->z * 5.0;
+      v[3].x = v[1].x + offset->x * 5.0;
+      v[3].y = v[1].y + offset->y * 5.0;
+      v[3].z = v[1].z + offset->z * 5.0;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 0].x = v[0].x;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 0].y = v[0].y;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 0].z = v[0].z;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 1].x = v[2].x;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 1].y = v[2].y;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 1].z = v[2].z;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 2].x = v[3].x;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 2].y = v[3].y;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 2].z = v[3].z;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 3].x = v[0].x;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 3].y = v[0].y;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 3].z = v[0].z;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 4].x = v[3].x;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 4].y = v[3].y;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 4].z = v[3].z;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 5].x = v[1].x;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 5].y = v[1].y;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 5].z = v[1].z;
+      g_unk029f4634 += 6;
+    }
+  } else {
+    if (count < 250) {
+      ((u32 *)g_unk029e3c58)[g_unk029f463c] = g_unk029f4634;
+      ((u32 *)g_unk029ee870)[g_unk029f463c] = 4;
+      g_unk029f463c++;
+    }
+    v[4].x = cylinder->centre[0];
+    v[4].y = cylinder->centre[1];
+    v[4].z = cylinder->centre[2];
+    v[4].w = 1.0f;
+    NuVec4MtxTransformVU0(&centre, &v[4], matrix);
+    v[0].x = cylinder->axis[0] + cylinder->centre[0];
+    v[0].y = cylinder->axis[1] + cylinder->centre[1];
+    v[0].z = cylinder->axis[2] + cylinder->centre[2];
+    v[0].w = 1.0f;
+    NuVec4MtxTransformVU0(&v[0], &v[0], matrix);
+    axis[0].x = v[0].x - centre.x;
+    axis[0].y = v[0].y - centre.y;
+    axis[0].z = v[0].z - centre.z;
+    v[1].x = cylinder->side[0] + cylinder->centre[0];
+    v[1].y = cylinder->side[1] + cylinder->centre[1];
+    v[1].z = cylinder->side[2] + cylinder->centre[2];
+    v[1].w = 1.0f;
+    NuVec4MtxTransformVU0(&v[1], &v[1], matrix);
+    axis[1].x = v[1].x - centre.x;
+    axis[1].y = v[1].y - centre.y;
+    axis[1].z = v[1].z - centre.z;
+    v[2].x = cylinder->up[0] + cylinder->centre[0];
+    v[2].y = cylinder->up[1] + cylinder->centre[1];
+    v[2].z = cylinder->up[2] + cylinder->centre[2];
+    v[2].w = 1.0f;
+    NuVec4MtxTransformVU0(&v[2], &v[2], matrix);
+    axis[2].x = v[2].x - centre.x;
+    axis[2].y = v[2].y - centre.y;
+    axis[2].z = v[2].z - centre.z;
+    length.x = axis[0].x;
+    length.y = axis[0].y;
+    length.z = axis[0].z;
+    NuVecCross(&perp, &axis[0], offset);
+    scale = perp.x * perp.x + perp.y * perp.y + perp.z * perp.z;
+    if (scale > 0.0f) {
+      scale = Unk726b80Fdiv(1.0f, NuFsqrt(scale));
+    }
+    perp.x *= scale;
+    perp.y *= scale;
+    perp.z *= scale;
+    inv_length =
+        length.x * length.x + length.y * length.y + length.z * length.z;
+    if (inv_length > 0.0f) {
+      inv_length = Unk726b80Fdiv(1.0f, NuFsqrt(inv_length));
+    } else {
+      inv_length = 0.0f;
+    }
+    scale = perp.x * axis[1].x + perp.y * axis[1].y + perp.z * axis[1].z;
+    dot2 = perp.x * axis[2].x + perp.y * axis[2].y + perp.z * axis[2].z;
+    dot2 = dot2 * dot2 + scale * scale;
+    scale = NuFsqrt(dot2);
+    perp.x *= scale;
+    perp.y *= scale;
+    perp.z *= scale;
+    for (i = 0; i < 4; i++) {
+      switch (i) {
+      case 0:
+        v[0].x = perp.x + length.x;
+        v[0].y = perp.y + length.y;
+        v[0].z = perp.z + length.z;
+        v[1].x = perp.x - length.x;
+        v[1].y = perp.y - length.y;
+        v[1].z = perp.z - length.z;
+        break;
+      case 1:
+        v[0].x = perp.x - length.x;
+        v[0].y = perp.y - length.y;
+        v[0].z = perp.z - length.z;
+        v[1].x = -length.x - perp.x;
+        v[1].y = -length.y - perp.y;
+        v[1].z = -length.z - perp.z;
+        break;
+      case 2:
+        v[0].x = -length.x - perp.x;
+        v[0].y = -length.y - perp.y;
+        v[0].z = -length.z - perp.z;
+        v[1].x = length.x - perp.x;
+        v[1].y = length.y - perp.y;
+        v[1].z = length.z - perp.z;
+        break;
+      case 3:
+        v[0].x = length.x - perp.x;
+        v[0].y = length.y - perp.y;
+        v[0].z = length.z - perp.z;
+        v[1].x = perp.x + length.x;
+        v[1].y = perp.y + length.y;
+        v[1].z = perp.z + length.z;
+        break;
+      }
+      v[0].x += centre.x;
+      v[0].y += centre.y;
+      v[0].z += centre.z;
+      v[1].x += centre.x;
+      v[1].y += centre.y;
+      v[1].z += centre.z;
+      v[2].x = v[0].x + offset->x * 5.0;
+      v[2].y = v[0].y + offset->y * 5.0;
+      v[2].z = v[0].z + offset->z * 5.0;
+      v[3].x = v[1].x + offset->x * 5.0;
+      v[3].y = v[1].y + offset->y * 5.0;
+      v[3].z = v[1].z + offset->z * 5.0;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 0].x = v[0].x;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 0].y = v[0].y;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 0].z = v[0].z;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 1].x = v[2].x;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 1].y = v[2].y;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 1].z = v[2].z;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 2].x = v[3].x;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 2].y = v[3].y;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 2].z = v[3].z;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 3].x = v[0].x;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 3].y = v[0].y;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 3].z = v[0].z;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 4].x = v[3].x;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 4].y = v[3].y;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 4].z = v[3].z;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 5].x = v[1].x;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 5].y = v[1].y;
+      ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 5].z = v[1].z;
+      g_unk029f4634 += 6;
+    }
+  }
+}
