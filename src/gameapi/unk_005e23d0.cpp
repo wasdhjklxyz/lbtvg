@@ -311,7 +311,7 @@ void FUN_005e49d0(char *p) {
     w.z = *(f32 *)(s + 0xc);
     NuVecAdd(&o, &v, &w);
     if (NewRayCastScaleYMask(&w, &v, 0.0f, 1.0f, 0,
-                             g_unk00aca1f0 | g_unk009623b4 | 0x5f)) {
+                             g_unk009623b4 | g_unk00aca1f0 | 0x5f)) {
       i32 t = (i8)NewRayCastGetImpactTerrainType();
       if (ClimbTypes[t].flags & 0x10000) {
         *(u32 *)(p + 0x1c) |= 1;
