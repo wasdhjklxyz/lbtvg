@@ -339,24 +339,24 @@ f32 NuVecNorm(NUVEC *out, NUVEC *v);
 void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
 #define U64_PAIR(x) (x)
 
-// STUB: LEGOBATMAN 0x00596960
+// FUNCTION: LEGOBATMAN 0x00596960
 i32 APIObjectCollision(GameObject_s *first, GameObject_s *second) {
-  NUVEC first_component;
+  f32 force;
   NUVEC normal;
+  f32 first_speed;
   i32 unused;
   f32 value;
-  f32 radius_sum;
   f32 first_dot;
-  f32 first_speed;
-  f32 second_radius;
-  f32 force;
+  i32 already_touching;
   f32 first_weight;
   f32 second_weight;
-  i32 already_touching;
+  i32 second_radius;
   NUVEC *first_position = &first->v98;
   NUVEC *second_position = &second->v98;
-  f32 second_speed;
+  NUVEC first_component;
   f32 second_dot;
+  f32 second_speed;
+  f32 radius_sum;
   NUVEC second_component;
   NUVEC average;
   if ((U64_PAIR(first->collide_with) & U64_PAIR(second->collide_mask)) != 0 ||
@@ -368,10 +368,12 @@ i32 APIObjectCollision(GameObject_s *first, GameObject_s *second) {
   U64_PAIR(first->collide_with) |= U64_PAIR(second->collide_mask);
   U64_PAIR(second->collide_with) |= U64_PAIR(first->collide_mask);
   second_radius = second->scaled_radius;
-  radius_sum = first->scaled_radius + second_radius;
+  radius_sum = first->scaled_radius + second->scaled_radius;
   value = radius_sum;
   if (value > 0.0f) {
-    first_weight = first->scaled_radius / value * 2.0f;
+    f32 temp13;
+    temp13 = first->scaled_radius;
+    first_weight = temp13 / value * 2.0f;
     second_weight = 2.0f - first_weight;
   } else {
     first_weight = second_weight = 1.0f;

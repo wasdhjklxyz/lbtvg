@@ -534,7 +534,7 @@ i32 FUN_005d0910(char *obj) {
     } else {
       *(f32 *)(obj + 0x1444) = -0.375f;
     }
-    if (g_unk008510a4 > *(volatile f32 *)(obj + 0x98c)) {
+    if (g_unk008510a4 < *(f32 *)(obj + 0x98c)) {
       *(f32 *)(obj + 0x1444) =
           *(f32 *)(obj + 0x98c) * 2.0f * *(f32 *)(obj + 0x1444);
     }

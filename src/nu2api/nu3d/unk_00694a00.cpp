@@ -84,23 +84,21 @@ struct ShaderParamTableView {
   PC_SHADER_PARAMETER_LOCAL params[1];
 };
 
-// STUB: LEGOBATMAN 0x00694370
+// FUNCTION: LEGOBATMAN 0x00694370
 void PC_SHADER_PARAMETER_LOCAL::SetValuesByType(i32 first_element, i32 count,
                                                 const f32 *values) {
   PC_SHADER_PARAMETER_LOCAL *p = this;
   switch ((i32)(p->metadata << 4) >> 28) {
   case 1:
     p->SetValues(first_element, count, values);
-    break;
+    return;
   case 2:
     p->SetClassValues(first_element, count, values);
-    break;
-  case 3:
-    p->SetTransposedMatrixValues(first_element, count, values);
-    break;
-  case 4:
     return;
-  default:
+  case 3:
+    p->FUN_00694140(first_element, count, values);
+    return;
+  case 4:
     return;
   }
 }

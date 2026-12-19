@@ -487,16 +487,16 @@ f32 NuPow(f32 x, f32 y) {
 }
 
 // from saga-pc nu2api/numath_includes.cpp
-// STUB: LEGOBATMAN 0x00691790
+// FUNCTION: LEGOBATMAN 0x00691790
 void NuMtxGetPerspectiveD3D(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear,
                             f32 *zFar) {
   f32 Q = mtx->m22;
   *zNear = -mtx->m32 / Q;
   *zFar = (*zNear * Q) / (Q - 1.0f);
   *aspect = mtx->m11 / mtx->m00;
-  f32 x = 1.0f;
-  f32 y = x / mtx->m11;
-  *fovy = NuAtan2(y, x) * 360.0f / (f32)3.141592653589793;
+  f32 angle = NuAtan2D(1.0f / mtx->m11, 1.0f);
+  f32 degrees = angle * 9.58738019107841e-05;
+  *fovy = (degrees * 360.0f) / 3.1415927410125732;
 }
 
 // from saga-pc nu2api/numath_includes.cpp

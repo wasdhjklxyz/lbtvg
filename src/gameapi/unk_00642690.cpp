@@ -60,14 +60,13 @@ struct Unk00ad1080 {
 
 // STUB: LEGOBATMAN 0x00642b00
 Unk00ad1080 *FUN_00642b00(void *key) {
-  i32 i = 0;
-  Unk00ad1080 *arr = (Unk00ad1080 *)g_unk00ad1080;
-  if (key == 0) {
+  if (!key)
     return 0;
-  }
-  for (; i < 1; i++) {
-    if (arr[i].active && (arr[i].p[0] == key || arr[i].p[1] == key)) {
-      return &arr[i];
+  for (int i = 0; i < 2; i++) {
+    if (g_unk00ad1080[i].active &&
+        ((*(void **)((char *)&g_unk00ad1080[i] + 0x10) == key ||
+          *(void **)((char *)&g_unk00ad1080[i] + 0x14) == key))) {
+      return (Unk00ad1080 *)((char *)&g_unk00ad1080[0] + i * 0x20);
     }
   }
   return 0;
