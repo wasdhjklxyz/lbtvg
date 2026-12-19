@@ -8,11 +8,312 @@
 #include "batman_types.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
+#include <stdlib.h>
 
 static i32 NuASin(f32 sin);
 
+struct ANIMPACKET_s;
+struct CHARACTERMODEL_s;
+struct nupad_s;
+struct GameObject_s;
+extern f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target,
+                        i32 source);
+extern f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
+extern i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
+// JOBJ-BEGIN
+struct JPad;
+struct JModelData;
+struct JModel;
+struct JGameChar;
+struct JCharData;
+struct JSock;
+struct JSockSys;
+struct JWorld;
+struct JNearest;
+struct JBolt;
+struct JForce;
+struct JObj;
+struct JPad {
+  u32 pad0[10];
+  f32 input_magnitude; // 0x28
+  u32 pad2c[4];
+  f32 waggle_magnitude; // 0x3c
+};
+struct JModelData {
+  u32 pad0[26];
+  void *anim68; // 0x68
+  void *anim6c; // 0x6c
+  void *anim70; // 0x70
+  u32 pad74[36];
+  void *anim104; // 0x104
+  u32 pad108[7];
+  void *anim124; // 0x124
+};
+struct JModel {
+  u32 pad0[3];
+  JModelData *model_data_b; // 0xc
+  u32 pad10[1];
+  void *poi[0x40]; // 0x14
+};
+struct JGameChar {
+  u32 pad0[41];
+  f32 idle_speed;   // 0xa4
+  f32 tiptoe_speed; // 0xa8
+  f32 walk_speed;   // 0xac
+  f32 run_speed;    // 0xb0
+  u32 padb4[3];
+  f32 jump_speed;    // 0xc0
+  f32 jump_duration; // 0xc4
+  u32 padc8[1];
+  f32 second_jump_speed; // 0xcc
+  u32 padd0[27];
+  u32 flags_13c; // 0x13c
+  u32 pad140[1];
+  u32 flags_144; // 0x144
+  u32 flags_148; // 0x148
+  u32 pad14c[43];
+  i8 streak_joints[0x20][2]; // 0x1f8
+};
+struct JCharData {
+  u32 pad0[1];
+  u32 model_flags; // 0x4
+  u32 pad8[7];
+  JGameChar *game_character; // 0x24
+  u32 pad28[2];
+  f32 collision_radius; // 0x30
+  u32 pad34[2];
+  f32 model_scale; // 0x3c
+};
+struct JSock {
+  u32 pad0[26];
+  u16 flags; // 0x68
+  u8 pad6a;
+  u8 pad6b;
+  u32 pad6c[2];
+  f32 mid_force_inner_radius; // 0x74
+  f32 mid_force_outer_radius; // 0x78
+  f32 vertical_scale;         // 0x7c
+  u32 pad80[65];
+};
+struct JSockSys {
+  JSock *socks; // 0x0
+};
+struct JWorld {
+  u32 pad0[2675];
+  JSockSys *sock_sys; // 0x29cc
+};
+struct JNearest {
+  JObj *owner; // 0x0
+};
+struct JBolt {
+  u32 pad0[1];
+  void *owner; // 0x4
+  u32 pad8[32];
+  nuvec_s position; // 0x88
+  u32 pad94[6];
+  nuvec_s direction; // 0xac
+};
+struct JForce {
+  u32 pad0[4];
+  nuvec_s file_position; // 0x10
+  u32 pad1c[21];
+  f32 horizontal_range; // 0x70
+};
+struct JObj {
+  u32 pad0[20];
+  JModel *character_model;   // 0x50
+  JCharData *character_data; // 0x54
+  u16 movement_facing_angle; // 0x58
+  u16 facing_angle;          // 0x5a
+  nuvec_s position;          // 0x5c
+  f32 velocity_x;            // 0x68
+  f32 velocity_y;            // 0x6c
+  f32 velocity_z;            // 0x70
+  u32 pad74[3];
+  nuvec_s collision_position; // 0x80
+  u32 pad8c[60];
+  f32 unknown_17c; // 0x17c
+  u32 pad180[24];
+  f32 unknown_1e0; // 0x1e0
+  u32 pad1e4[5];
+  u32 flags_1f8; // 0x1f8
+  u32 flags_1fc; // 0x1fc
+  u32 pad200[7];
+  f32 unknown_21c; // 0x21c
+  u32 pad220[9];
+  u8 pad244;
+  u8 pad245;
+  u16 movement_angle; // 0x246
+  u32 pad248[1];
+  u8 player_index; // 0x24c
+  u8 b24d;         // 0x24d
+  u8 pad24e;
+  u8 pad24f;
+  u32 pad250[1];
+  u8 pad254;
+  u8 pad255;
+  u8 pad256;
+  u8 dead;               // 0x257
+  u8 origin_joint_ready; // 0x258
+  u8 pad259;
+  u8 pad25a;
+  u8 pad25b;
+  u32 pad25c[66];
+  JNearest *nearest_opponent;  // 0x364
+  f32 nearest_opponent_metric; // 0x368
+  u32 pad36c[321];
+  u8 pad870;
+  i8 sock_index; // 0x871
+  u8 pad872;
+  u8 pad873;
+  u32 pad874[1];
+  nuvec_s sock_midpoint; // 0x878
+  u32 pad884[4];
+  u16 sock_pitch;   // 0x894
+  u16 sock_heading; // 0x896
+  u8 pad898;
+  u8 pad899;
+  u8 candidate_count; // 0x89a
+  u8 pad89b;
+  u32 pad89c[3];
+  f32 unknown_8a8; // 0x8a8
+  u32 pad8ac[1];
+  f32 unknown_8b0; // 0x8b0
+  u32 pad8b4[1];
+  f32 unknown_8b8; // 0x8b8
+  u32 pad8bc[39];
+  nuvec_s ai_update_position; // 0x958
+  u32 pad964[5];
+  f32 f978; // 0x978
+  u32 pad97c[4];
+  f32 context_timer; // 0x98c
+  u32 pad990[2];
+  f32 context_duration; // 0x998
+  u32 pad99c[3];
+  JObj *force_target; // 0x9a8
+  u32 blowup_target;  // 0x9ac
+  u32 b9b0;           // 0x9b0
+  u32 pad9b4[5];
+  u8 pad9c8;
+  u8 pad9c9;
+  u16 start_angle; // 0x9ca
+  u32 pad9cc[1];
+  i16 context_animation; // 0x9d0
+  u8 pad9d2;
+  u8 pad9d3;
+  u8 pad9d4;
+  u8 turn_direction; // 0x9d5
+  u8 pad9d6;
+  u8 landing_followup; // 0x9d7
+  u8 combo_stage;      // 0x9d8
+  u8 context_phase;    // 0x9d9
+  u8 pad9da;
+  u8 character_context; // 0x9db
+  u8 pad9dc;
+  u8 pad9dd;
+  u8 pad9de;
+  u8 b9df; // 0x9df
+  u8 b9e0; // 0x9e0
+  u8 pad9e1;
+  u8 pad9e2;
+  u8 pad9e3;
+  u32 context_flags; // 0x9e4
+  u32 pad9e8[96];
+  u32 glow_pending; // 0xb68
+  u32 padb6c[3];
+  f32 glow_radius; // 0xb78
+  u32 padb7c[1];
+  u8 padb80;
+  u8 padb81;
+  u8 padb82;
+  u8 glow_pending_kind; // 0xb83
+  u32 padb84[325];
+  u8 vehicle_orientation[0x40]; // 0x1098
+  f32 current_speed_mul;        // 0x10d8
+  f32 current_speed_bias;       // 0x10dc
+  u32 pad10e0[19];
+  JPad *pad; // 0x112c
+  u32 pad1130[2];
+  void *incoming_part; // 0x1138
+  void *blocked_part;  // 0x113c
+  u32 pad1140[6];
+  JObj *takeover_source; // 0x1158
+  u32 pad115c[16];
+  JObj *block_attacker;   // 0x119c
+  JObj *incoming_melee;   // 0x11a0
+  JObj *incoming_special; // 0x11a4
+  JBolt *incoming_bolt;   // 0x11a8
+  void *blocked_bolt;     // 0x11ac
+  u32 pad11b0[2];
+  u32 p11b8; // 0x11b8
+  u32 pad11bc[3];
+  f32 f11c8; // 0x11c8
+  u32 pad11cc[6];
+  f32 f11e4; // 0x11e4
+  u32 pad11e8[28];
+  f32 thrust_effect_scale; // 0x1258
+  u32 pad125c[39];
+  u16 current_input_angle; // 0x12f8
+  u8 pad12fa;
+  u8 pad12fb;
+  u8 pad12fc;
+  u8 pad12fd;
+  u16 alternate_animation; // 0x12fe
+  u32 pad1300[3];
+  u32 flags_130c;          // 0x130c
+  u32 flags_1310;          // 0x1310
+  u8 effect_noise[4];      // 0x1314
+  u8 blocked_attack_stage; // 0x1318
+  u8 block_latch;          // 0x1319
+  u8 b131a;                // 0x131a
+  u8 pad131b;
+  u8 b131c; // 0x131c
+  u8 pad131d;
+  u8 pad131e;
+  u8 pad131f;
+  u32 pad1320[1];
+  u8 pad1324;
+  u8 in_narrow_socket; // 0x1325
+  u8 pad1326;
+  u8 pad1327;
+  u8 b1328; // 0x1328
+  u8 b1329; // 0x1329
+  u8 pad132a;
+  u8 pad132b;
+  u32 pad132c[56];
+  u32 flags_140c; // 0x140c
+  u32 pad1410[1];
+  u32 flags_1414; // 0x1414
+  u32 pad1418[2];
+  u8 use_action; // 0x1420
+  u8 pad1421;
+  u8 pad1422;
+  u8 pad1423;
+  u32 pad1424[7];
+  nuvec_s target_velocity; // 0x1440
+  u32 pad144c[84];
+  u16 w159c; // 0x159c
+  u8 pad159e;
+  u8 pad159f;
+  u32 pad15a0[4];
+  i16 id; // 0x15b0
+  u8 pad15b2;
+  u8 pad15b3;
+  u32 pad15b4[3];
+  u8 unknown_15c0; // 0x15c0
+  u8 pad15c1;
+  u8 movement_mode; // 0x15c2
+  u8 pad15c3;
+  u32 pad15c4[17];
+  nuvec_s launch_origin; // 0x1608
+  u32 pad1614[11];
+  u16 jump_anim; // 0x1640
+  u32 pad1642[1];
+};
+// JOBJ-END
+
 // STUB: LEGOBATMAN 0x004b7cf0
-i16 Jumping_AcosFromSin(f32 s) { return -NuASin(s) + 0x4000; }
+i16 Jumping_AcosFromSin(f32 s) { return 0x4000 - (i16)NuASin(s); }
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x004b7f00
@@ -60,10 +361,11 @@ struct Unk4b8340Vec {
   void Scale(Unk4b8340Vec *out, f32 s);
 };
 
-// STUB: LEGOBATMAN 0x004b8300
+// FUNCTION: LEGOBATMAN 0x004b8300
 void Unk4b8340Vec::Scale(Unk4b8340Vec *out, f32 s) {
   __declspec(align(16)) Unk4b8340Vec unused;
-  out->x = x * s + unused.x * 0.0f;
+  unused.x = 0.0f;
+  out->x = x * s;
   out->y = y * s;
   out->z = z * s;
 }
@@ -77,6 +379,15 @@ struct ThisRet {
 };
 // FUNCTION: LEGOBATMAN 0x004b8370
 void *ThisRet::Self() { return this; }
+
+// STUB: LEGOBATMAN 0x004b8380
+void FUN_004b8380(Unk4b8340Vec *out, f32 s, Unk4b8340Vec *v) {
+  __declspec(align(16)) Unk4b8340Vec unused;
+  unused.x = 0.0f;
+  out->x = v->x * s;
+  out->y = v->y * s;
+  out->z = v->z * s;
+}
 
 // FUNCTION: LEGOBATMAN 0x004b83c0
 f32 InverseLerpFactor(f32 a, f32 b, f32 c) {
@@ -197,42 +508,79 @@ struct Unk4b8420Obj {
 };
 extern int VehicleArea;
 extern nuvec_s v001;
+extern i32 HIGHGAMEOBJECT;
+extern "C" void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
+extern "C" void NuVecSub(f32 *out, f32 *a, f32 *b);
+extern "C" void NuVecInvMtxRotate(nuvec_s *out, nuvec_s *v, void *m);
+extern "C" void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, void *m);
+extern "C" nuvec_s *NuSpecialGetDrawPos(void *special);
+void SetHeadTarget(GameObject_s *object, nuvec_s *target, i8 flag, f32 a, f32 b,
+                   f32 c);
+void SetWeaponIn(GameObject_s *object);
+void FUN_005f44e0(JObj *object, i32 mode);
+JObj *FUN_004016b3(JObj *object, f32 range, f32 a, i32 b, i32 c, i32 d);
+JObj *FUN_00401ed8(JObj *object, f32 range, i32 arc);
+u32 FUN_005dd240(JObj *object, f32 range, f32 a, f32 b, i32 mode, i32 c, i32 d,
+                 i32 e, i32 f, i32 g, i32 h);
+u16 GamePad_InputAngle(GameObject_s *object, void *pad);
+f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+extern "C" i32 NuAtan2D(f32 dx, f32 dy);
+i32 RotDiff(u16 current, u16 target);
+// GLOBAL: LEGOBATMAN 0x00965618
+extern i32 g_unk00965618;
+// GLOBAL: LEGOBATMAN 0x00aca8f8
+extern i32 g_unk00aca8f8;
+// GLOBAL: LEGOBATMAN 0x009cb070
+extern f32 g_unk009cb070;
+// GLOBAL: LEGOBATMAN 0x00ac7384
+extern f32 g_unk00ac7384;
+// GLOBAL: LEGOBATMAN 0x009cb060
+extern f32 g_unk009cb060;
 extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 
-// STUB: LEGOBATMAN 0x004b8420
-int FUN_004b8420(Unk4b8420Obj *o) {
-  nuvec_s vec;
-  if (VehicleArea != 0 || !(o->f1fc & 0x80) || o->b9db == 0x33)
+// FUNCTION: LEGOBATMAN 0x004b8420
+static i32 FUN_004b8420(JObj *object) {
+  nuvec_s direction;
+  f32 delta;
+  f32 threshold;
+  f32 delta_x;
+  f32 delta_z;
+  if (VehicleArea != 0 || (object->flags_1fc & 0x80) == 0 ||
+      object->character_context == 0x33) {
     return 0;
-  if (o->b9db == 0 && o->f54->f24->fc4 * 0.5 > o->f98c)
-    return 0;
-  if (!(0.0f < o->f112c->f28) && o->f68 == 0.0f && o->f70 == 0.0f)
-    return 0;
-  if (o->b24d & 2)
-    return 0;
-  if (o->b15c0 == 0)
-    return 0;
-  if (NuSinApprox(0x8000) > (double)o->f8b8)
-    return 0;
-  if (NuSinApprox(0x6000) <= (double)o->f8b8)
-    return 0;
-  f32 a = o->f17c - o->f21c;
-  f32 b = o->f1e0 / 0.21;
-  if (b * 0.035 > a)
-    return 0;
-  if (0.0f < o->f112c->f28) {
-    NuVecRotateY(&vec, &v001, o->s5a);
-  } else {
-    vec.x = o->f68;
-    vec.y = 0.0f;
-    vec.z = o->f70;
-    NuVecNorm(&vec, &vec);
   }
-  f32 c = o->f8b0 - o->f64;
-  f32 d = o->f8a8 - o->f5c;
-  if (c * vec.z + d * vec.x <= 0.0)
+  if (object->character_context == 0 &&
+      object->context_timer <
+          object->character_data->game_character->jump_duration * 0.5) {
     return 0;
-  return 1;
+  }
+  if (!(object->pad->input_magnitude > 0.0f) && object->velocity_x == 0.0f &&
+      object->velocity_z == 0.0f) {
+    return 0;
+  }
+  if ((object->b24d & 2) != 0 || object->unknown_15c0 == 0) {
+    return 0;
+  }
+  if (!(object->unknown_8b8 > NuSinApprox(0x8000)) ||
+      !(object->unknown_8b8 < NuSinApprox(0x6000))) {
+    return 0;
+  }
+  delta = object->unknown_17c - object->unknown_21c;
+  threshold = object->unknown_1e0 / (f64)0.21f;
+  if (!(delta > threshold * (f64)0.035f)) {
+    return 0;
+  }
+  if (object->pad->input_magnitude > 0.0f) {
+    NuVecRotateY(&direction, &v001, object->facing_angle);
+  } else {
+    direction.x = object->velocity_x;
+    direction.y = 0.0f;
+    direction.z = object->velocity_z;
+    NuVecNorm(&direction, &direction);
+  }
+  delta_x = object->unknown_8b0 - object->position.z;
+  delta_z = object->unknown_8a8 - object->position.x;
+  return delta_x * direction.z + delta_z * direction.x > 0.0;
 }
 
 // FUNCTION: LEGOBATMAN 0x004b8690
@@ -282,6 +630,120 @@ extern nuvec_s g_unkab056c;
 extern "C" void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target,
                         f32 rate);
 
+// STUB: LEGOBATMAN 0x004b92d0
+f32 FUN_004b92d0(JObj *object) {
+  JWorld *world = (JWorld *)WorldInfo_CurrentlyActive();
+  JSock *sock;
+  f32 inner;
+  f32 outer;
+  f32 amount;
+  i32 index;
+  if (world->sock_sys == NULL) {
+    return 0.0f;
+  }
+  index = object->sock_index;
+  if (index == -1) {
+    return 0.0f;
+  }
+  sock = &world->sock_sys->socks[index];
+  if ((u8)object->candidate_count > 1) {
+    return 0.0f;
+  }
+  inner = sock->mid_force_inner_radius;
+  outer = sock->mid_force_outer_radius;
+  amount = 0.0f;
+  if (sock->flags & 2) {
+    f32 dy;
+    f32 ratio;
+    if (object->movement_mode != 4 && inner > 0.0f && outer > 0.0f) {
+      dy = object->sock_midpoint.y - object->position.y;
+      if (dy * dy >= inner * inner) {
+        f32 a = dy;
+        *(u32 *)&a &= 0x7fffffff;
+        ratio = (a - inner) / (outer - inner);
+        object->target_velocity.y +=
+            (dy * object->character_data->game_character->run_speed) * ratio;
+        return ratio;
+      }
+    }
+  } else {
+    i32 planar = sock->flags & 4;
+    f32 ratio;
+    if (inner > 0.0f && outer > 0.0f) {
+      nuvec_s delta;
+      f32 distance_squared;
+      f32 inner_squared = inner * inner;
+      if (planar != 0) {
+        delta.x = object->sock_midpoint.x - object->position.x;
+        delta.y = 0.0f;
+        delta.z = object->sock_midpoint.z - object->position.z;
+        distance_squared = delta.x * delta.x + delta.z * delta.z;
+      } else {
+        NuVecSub((f32 *)&delta, (f32 *)&object->sock_midpoint,
+                 (f32 *)&object->position);
+        distance_squared =
+            delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
+      }
+      if (distance_squared >= inner_squared) {
+        f32 inverse;
+        f32 speed;
+        ratio = (NuFsqrt(distance_squared) - inner) / (outer - inner);
+        if (ratio > 3.0f) {
+          ratio = 3.0f;
+        }
+        if (ratio >= 0.0f) {
+          if (planar == 0 && sock->vertical_scale != 1.0f) {
+            if (object->movement_mode == 4) {
+              NuVecInvMtxRotate(&delta, &delta, object->vehicle_orientation);
+              delta.y *= 1.0f / sock->vertical_scale;
+              NuVecMtxRotate(&delta, &delta, object->vehicle_orientation);
+            } else {
+              i32 pitch = RotDiff(0, object->sock_pitch);
+              i32 yaw = RotDiff(0, object->sock_heading);
+              NuVecRotateY(&delta, &delta, -yaw);
+              NuVecRotateX(&delta, &delta, -pitch);
+              delta.y *= 1.0f / sock->vertical_scale;
+              NuVecRotateX(&delta, &delta, pitch);
+              NuVecRotateY(&delta, &delta, yaw);
+            }
+          }
+          inverse = 1.0f / NuFsqrt(distance_squared);
+          delta.x *= inverse;
+          if (planar == 0) {
+            delta.y *= inverse;
+          }
+          delta.z *= inverse;
+          speed = object->character_data->game_character->run_speed * ratio;
+          object->target_velocity.x += delta.x * speed;
+          if (planar == 0) {
+            object->target_velocity.y += delta.y * speed;
+          }
+          object->target_velocity.z += delta.z * speed;
+          amount = ratio;
+        }
+      }
+      if (planar == 0) {
+        return amount;
+      }
+    }
+    if ((sock->flags & 8) != 0 &&
+        object->position.y >= object->sock_midpoint.y) {
+      JCharData *data = object->character_data;
+      f32 ceiling = data->model_scale * data->collision_radius * 3.0 +
+                    object->sock_midpoint.y;
+      f32 vertical;
+      if (object->position.y < ceiling) {
+        vertical = (object->position.y - object->sock_midpoint.y) /
+                   (ceiling - object->sock_midpoint.y);
+      } else {
+        vertical = 1.0f;
+      }
+      object->target_velocity.y -= vertical * data->game_character->run_speed;
+    }
+  }
+  return amount;
+}
+
 // FUNCTION: LEGOBATMAN 0x004b9810
 void FUN_004b9810(Unk4b9810Obj *o, i32 unused, Unk4b9810Obj **out) {
   nuvec_s v;
@@ -325,14 +787,24 @@ void FUN_004b9810(Unk4b9810Obj *o, i32 unused, Unk4b9810Obj **out) {
   o->f1268 = 0.0f;
 }
 
-// STUB: LEGOBATMAN 0x004b9c60
-static f32 Jump_ScaleValue(JumpScalePlayer *p, f32 x) {
-  x = x * p->f54->f24->fb0 / 3.0;
-  if (p->f112c->f28 <= (p->f54->f24->fac + p->f54->f24->fa8) * 0.5)
-    return x;
-  if (p->f112c->f28 <= (p->f54->f24->fb0 + p->f54->f24->fac) * 0.5)
-    return x + x;
-  return 3.0 * x;
+// FUNCTION: LEGOBATMAN 0x004b9c60
+static f32 MovementWalkingSpeedPC(JObj *object, f32 scale) {
+  f32 speed = (object->character_data->game_character->run_speed * scale) / 3.0;
+  if (object->pad->input_magnitude <=
+      (object->character_data->game_character->tiptoe_speed +
+       object->character_data->game_character->walk_speed) *
+          0.5) {
+    return speed;
+  }
+  if (object->pad->input_magnitude <=
+      (object->character_data->game_character->walk_speed +
+       object->character_data->game_character->run_speed) *
+          0.5) {
+    speed += speed;
+  } else {
+    speed *= 3.0;
+  }
+  return speed;
 }
 
 struct Unk4b9f70Player {
@@ -394,7 +866,7 @@ i32 qrand(void);
 static void FUN_004b9d10(Obj4b9d10 *p) {
   if (p->f9db != 0xff && p->f9db != 0x3a)
     return;
-  if (!(1.0f <= g_unk00a95fa4))
+  if (g_unk00a95fa4 < 1.0f)
     return;
   if (p->f24c == 0xff)
     return;
@@ -404,27 +876,27 @@ static void FUN_004b9d10(Obj4b9d10 *p) {
     return;
   nuvec_s pos = p->f8a8;
   nuvec_s *v = &p->f8b4;
-  f32 r = (f32)qrand() * (p->f1e0 / g_unk00851098);
+  f32 r = (f32)qrand() * (p->f1e0 / 65535.0);
   pos.y = (p->f8a8.y - p->f1e0 * 0.5) + r;
   if (g_unk0085ca18 < v->y)
     return;
-  if (!(g_unk0085ca14 <= v->y))
+  if (g_unk0085ca14 > v->y)
     return;
   nuvec_s n;
   NuVecNorm(&n, v);
-  f32 dot = p->f1294 * n.z + p->f128c * n.x;
-  f32 a = dot < 0 ? -dot : dot;
+  f32 a = p->f1294 * n.z + p->f128c * n.x;
+  *(u32 *)&a &= 0x7fffffff;
   Inner4b9d10 *in = p->f54->f24;
-  f32 lim = in->fb0 * g_unk008569b0;
-  if (a <= lim) {
+  f32 lim = in->fb0 * 0.125;
+  if (lim < a) {
     f32 t = (a - lim) / (in->fb0 - lim);
-    if (t > 1.0f)
+    if (1.0f < t)
       t = 1.0f;
     GameAudio_PlaySfxAndSetVolume(0xbc, &pos, t);
   }
-  if (in->fb0 * g_unk00851b98 <= a) {
+  if (in->fb0 * 0.666 < a) {
     NewBuzzFrames(*p->f112c, 2, 0);
-  } else if (!(in->fb0 * g_unk00858a78 > a)) {
+  } else if (in->fb0 * 0.333 < a) {
     NewBuzzFrames(*p->f112c, 1, 0);
   }
 }
@@ -481,45 +953,45 @@ i32 FUN_00631c30(Unk631c30Obj *o);
 extern i32 g_unk00acb850;
 
 // STUB: LEGOBATMAN 0x004ba060
-f32 FUN_004ba060(Unk4ba060Obj *obj, f32 x) {
-  if (FUN_00631c30((Unk631c30Obj *)obj) == 0 && obj->b9db != 0x36 &&
-      obj->b9db != 0x3a) {
-    if ((obj->f1fc & 0x80) != 0 && (g_unk00acb850 == 0 || obj->b1325 != 0) &&
-        (obj->f1414 & 0x8000000) == 0) {
-      if (x < obj->p54->p24->fa4) {
-        x = obj->p54->p24->fa4;
-      }
+f32 FUN_004ba060(GameObject_s *go, f32 x) {
+  JObj *obj = (JObj *)go;
+  if (FUN_00631c30((Unk631c30Obj *)obj) == 0 &&
+      obj->character_context != 0x36 && obj->character_context != 0x3a) {
+    if ((obj->flags_1fc & 0x80) == 0 ||
+        (g_unk00acb850 != 0 && obj->in_narrow_socket == 0) ||
+        (obj->flags_1414 & 0x8000000) != 0) {
+      x = InverseLerpFactor(x, obj->character_data->game_character->idle_speed,
+                            obj->character_data->game_character->run_speed) *
+          obj->character_data->game_character->run_speed;
     } else {
-      x = InverseLerpFactor(x, obj->p54->p24->fa4, obj->p54->p24->fb0) *
-          obj->p54->p24->fb0;
+      if (x < obj->character_data->game_character->idle_speed) {
+        x = obj->character_data->game_character->idle_speed;
+      }
     }
   } else {
-    x = obj->p54->p24->fb0;
+    x = obj->character_data->game_character->run_speed;
   }
   if (x < 0.0f) {
     x = 0.0f;
   }
-  return x / obj->p54->p24->fb0;
+  return x / obj->character_data->game_character->run_speed;
 }
 
-// STUB: LEGOBATMAN 0x004bc3b0
+// FUNCTION: LEGOBATMAN 0x004bc3b0
 void Jump_AvgPlayerValue() {
-  i32 n;
-  AvgView *p;
+  i32 count = 0;
   g_9cb05c = 0.0f;
-  p = (AvgView *)Player[0];
-  n = 0;
-  if (p != 0 && (p->b1fc & 0x80)) {
-    n = 1;
-    g_9cb05c = 0.0 + p->f10d8;
+  if (Player[0] != NULL && (((JObj *)Player[0])->flags_1fc & 0x80) != 0) {
+    g_9cb05c = (f32)((f64)((JObj *)Player[0])->current_speed_mul + 0.0);
+    count = 1;
   }
-  p = (AvgView *)Player[1];
-  if (p != 0 && (p->b1fc & 0x80)) {
-    n++;
-    g_9cb05c = p->f10d8 + g_9cb05c;
+  if (Player[1] != NULL && (((JObj *)Player[1])->flags_1fc & 0x80) != 0) {
+    g_9cb05c =
+        (f32)((f64)((JObj *)Player[1])->current_speed_mul + (f64)g_9cb05c);
+    ++count;
   }
-  if (n > 1) {
-    g_9cb05c = 1.0f / n * g_9cb05c;
+  if (count > 1) {
+    g_9cb05c = (f32)((1.0 / (f64)count) * (f64)g_9cb05c);
   }
 }
 
@@ -536,7 +1008,6 @@ struct Unk4bc450Obj {
 };
 extern f32 g_unk00942e38;
 extern f32 g_unk009cb05c;
-extern "C" void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
 extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 extern "C" void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
@@ -546,18 +1017,21 @@ static inline void Unk4bc450Set(nuvec_s *v, f32 x, f32 y, f32 z) {
   v->z = z;
 }
 
-// STUB: LEGOBATMAN 0x004bc450
-f32 FUN_004bc450(Unk4bc450Obj *o) {
-  f32 zero = 0.0f;
-  nuvec_s v;
-  if (o->b871 != 0xff && g_unk00942e38 != zero) {
-    f32 t = g_unk00942e38 * g_unk009cb05c;
-    Unk4bc450Set(&v, zero, zero, (o->f10dc + 1.0) * t);
-    NuVecRotateX(&v, &v, o->s894);
-    NuVecRotateY(&v, &v, o->s896);
-    NuVecAdd(&o->pos, &o->pos, &v);
+// FUNCTION: LEGOBATMAN 0x004bc450
+f32 ForceAlongSock(GameObject_s *go) {
+  JObj *object = (JObj *)go;
+  nuvec_s force;
+  f32 speed = 0.0f;
+  if (object->sock_index != -1 && g_unk00942e38 != 0.0f) {
+    speed = g_unk00942e38 * g_unk009cb05c;
+    speed = (f32)((1.0 + object->current_speed_bias) * speed);
+    force.x = force.y = 0.0f;
+    force.z = speed;
+    NuVecRotateX(&force, &force, object->sock_pitch);
+    NuVecRotateY(&force, &force, object->sock_heading);
+    NuVecAdd(&object->target_velocity, &object->target_velocity, &force);
   }
-  return zero;
+  return speed;
 }
 
 struct Unk4bc530Obj {
@@ -743,10 +1217,11 @@ extern f32 g_942e40;
 void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
 void FUN_005a2f40(GameObject_s *object);
 
-// STUB: LEGOBATMAN 0x004bd3b0
+// FUNCTION: LEGOBATMAN 0x004bd3b0
 static void Jump_StartSfx(SfxView *o) {
-  o->s9d0 = o->s162c;
+  i16 anim = o->s162c;
   o->b9db = 0x2a;
+  o->s9d0 = anim;
   o->f998 = g_942e40;
   o->f98c = g_942e40;
   o->f990 = o->f98c;
@@ -767,25 +1242,26 @@ struct TurnView {
 extern TurnView *Player[];
 i32 RotDiff(u16 current, u16 target);
 
-// STUB: LEGOBATMAN 0x004bdb80
-void Jump_TurnCheck(TurnView *o, i32 *out, i32 flag) {
-  if (o == Player[0] || o == Player[1]) {
-    if (!(NuFabs(o->p112c[0x3c / 4]) > 0.25f)) {
+// FUNCTION: LEGOBATMAN 0x004bdb80
+static void IsTurnRequested(JObj *object, u16 input_angle, i32 *turn,
+                            i32 finish_turn) {
+  if (object == (JObj *)Player[0] || object == (JObj *)Player[1]) {
+    f32 waggle = object->pad->waggle_magnitude;
+    f32 magnitude;
+    *(u32 *)&magnitude = *(u32 *)&waggle & 0x7fffffff;
+    if (magnitude > 0.25f) {
       return;
     }
   }
-  i32 d = RotDiff(o->u246, 0);
-  if (d < 0) {
-    d = -d;
+  if (abs(RotDiff(object->movement_angle, input_angle)) < 0x71c7) {
+    return;
   }
-  if (d >= 0x71c7) {
-    *out = 1;
-    if (o->b9db == 0x36) {
-      if (flag == 0) {
-        *out = 0;
-      }
-      o->f1310 |= 0x10;
+  *turn = 1;
+  if (object->character_context == 0x36) {
+    if (finish_turn == 0) {
+      *turn = 0;
     }
+    object->flags_1310 |= 0x10;
   }
 }
 
@@ -803,45 +1279,43 @@ struct Unk4be500Obj {
   u8 b1314[4];
 };
 
-// STUB: LEGOBATMAN 0x004be500
-void FUN_004be500(Unk4be500Obj *o) {
-  f32 a;
-  if (o->b9db == 0x70) {
-    a = 1.0f;
+// FUNCTION: LEGOBATMAN 0x004be500
+static void FUN_004be500(GameObject_s *go) {
+  JObj *object = (JObj *)go;
+  JPad *pad = object->pad;
+  f32 speed;
+  i32 i;
+  if (object->character_context == 0x70) {
+    speed = 1.0f;
   } else {
-    f32 t = FUN_004ba060((Unk4ba060Obj *)o, ((f32 *)o->p112c)[0x28 / 4]);
-    a = 1.0f;
-    if (1.0f >= t) {
-      a = t;
+    speed = FUN_004ba060(go, pad->input_magnitude);
+    if (speed > 1.0f) {
+      speed = 1.0f;
     }
   }
-  a = a + a * 0.75;
-  if (o->b9db == 0x70) {
-    a = a * 1.75;
+  speed = speed * 0.75 + 0.75;
+  if (object->character_context == 0x70) {
+    speed = speed * 1.75;
   }
-  f32 target;
-  if (a > o->f1258) {
-    target = 8.0f;
-  } else {
-    target = 3.0f;
-  }
-  o->f1258 = SeekValF(o->f1258, target, a);
-  for (i32 i = 0; i < 4; i++) {
-    o->b1314[i] = (u8)(qrand() >> 8);
+  object->thrust_effect_scale =
+      SeekValF(object->thrust_effect_scale, speed,
+               object->thrust_effect_scale < speed ? 8.0f : 3.0f);
+  for (i = 0; i < 4; ++i) {
+    object->effect_noise[i] = (u8)(qrand() >> 8);
   }
 }
 
-// STUB: LEGOBATMAN 0x004be600
-void SetupPlayerState2c(SetupView *o) {
-  if (o->b9db != 0x2c) {
-    Player_ClearContext((GameObject_s *)o, 1);
-    Player_ResetContexts((GameObject_s *)o);
-    V3I p = o->pos;
-    o->v958 = p;
-    o->v1608 = p;
-    o->b9db = 0x2c;
-    o->b9d9 = 0;
+// FUNCTION: LEGOBATMAN 0x004be600
+void StartLaunch(GameObject_s *go) {
+  JObj *object = (JObj *)go;
+  if (object->character_context == 0x2c) {
+    return;
   }
+  Player_ClearContext(go, 1);
+  Player_ResetContexts(go);
+  object->character_context = 0x2c;
+  object->context_phase = 0;
+  object->launch_origin = object->ai_update_position = object->position;
 }
 
 struct Unk004bf280Ref {
@@ -901,57 +1375,54 @@ struct Unk4bf140Obj {
   u32 f140c;
 };
 
-// STUB: LEGOBATMAN 0x004bf140
-static u32 FUN_004bf140(Unk4bf140Obj *o, Unk4bf140Obj *other) {
-  u8 t;
-  if ((o->f1fc & 1) && (o->f1fc & 0x1000) && o->b257 == 0 && o->b24d != 0 &&
-      (other == NULL || o != other) && o->b24c == 0xff &&
-      (o->f140c & 0x80000000) == 0 &&
-      FUN_005dfb50((struct Obj005dfb50 *)o) == 0 &&
-      *(i32 *)(*(char **)(o->p50 + 0xc) + 0x104) != 0) {
-    t = o->b9db;
-    if (t != 0x39 && t != 0x3c && t != 0x3b && t != 0x17 && t != 0x41 &&
-        t != 0xf && t != 0x68 && t != 0x47 && t != 0x46 && t != 0x6b &&
-        t != 0x6c) {
-      Unk4bf140Mid *m = o->p54;
-      if ((m->f4 & 0x10) == 0) {
-        Unk4bf140Lim *l = m->p24;
-        if ((l->f13c & 0x8000) == 0 && (CInfo[(i8)t].flags & 0x8000) == 0) {
-          return ~(l->f144 >> 0x15) & 1;
-        }
-      }
-    }
+// FUNCTION: LEGOBATMAN 0x004bf140
+static u32 FUN_004bf140(GameObject_s *go, GameObject_s *owner) {
+  JObj *target = (JObj *)go;
+  i8 context;
+  JGameChar *data;
+  if ((target->flags_1fc & 1) == 0 || (target->flags_1fc & 0x1000) == 0 ||
+      target->dead != 0 || target->b24d == 0 ||
+      (owner != NULL && go == owner) || target->player_index != 0xff ||
+      (target->flags_140c & 0x80000000) != 0 ||
+      FUN_005dfb50((Obj005dfb50 *)target) != 0 ||
+      target->character_model->model_data_b->anim104 == NULL) {
+    return 0;
   }
-  return 0;
+  context = target->character_context;
+  if (context == 0x39 || context == 0x3c || context == 0x3b ||
+      context == 0x17 || context == 0x41 || context == 0xf || context == 0x68 ||
+      context == 0x47 || context == 0x46 || context == 0x6b ||
+      context == 0x6c || (target->character_data->model_flags & 0x10) != 0) {
+    return 0;
+  }
+  data = target->character_data->game_character;
+  if ((data->flags_13c & 0x8000) != 0 || (CInfo[context].flags & 0x8000) != 0) {
+    return 0;
+  }
+  return (data->flags_144 & 0x200000) == 0;
 }
 
-// STUB: LEGOBATMAN 0x004bf280
-static i32 Unk_004bf280(Unk004bf280View *o, Unk004bf280View *other) {
-  if (!FUN_0042f410((Unk0042f410Obj *)o)) {
+// FUNCTION: LEGOBATMAN 0x004bf280
+static i32 Unk_004bf280(GameObject_s *go, GameObject_s *owner) {
+  JObj *target = (JObj *)go;
+  i8 context;
+  u32 flags;
+  if (!FUN_0042f410((Unk0042f410Obj *)target) ||
+      (owner != NULL && go == owner) || target->player_index != 0xff ||
+      (target->flags_140c & 0x80000000) != 0 ||
+      FUN_005dfb50((Obj005dfb50 *)target) != 0) {
     return 0;
   }
-  if (other && o == other) {
+  flags = target->character_data->game_character->flags_13c;
+  if ((flags & 0x40) != 0) {
     return 0;
   }
-  if (o->b24c != 0xff) {
+  context = target->character_context;
+  if (context == 0x3c || context == 0xf || context == 0x68 || context == 0x47 ||
+      context == 0x46 || context == 0x6b || context == 0x6c) {
     return 0;
   }
-  if (o->f140c & 0x80000000) {
-    return 0;
-  }
-  if (FUN_005dfb50((Obj005dfb50 *)o)) {
-    return 0;
-  }
-  u32 f = o->p54->ext->f13c;
-  if (f & 0x40) {
-    return 0;
-  }
-  u8 c = o->b9db;
-  if (c == 0x3c || c == 0xf || c == 0x68 || c == 0x47 || c == 0x46 ||
-      c == 0x6b || c == 0x6c) {
-    return 0;
-  }
-  return ~(f >> 15) & 1;
+  return (flags & 0x8000) == 0;
 }
 
 struct Unk4bf8c0Obj {
@@ -1033,37 +1504,36 @@ extern f32 *_AnimPlaying(void *packet, i32 anim, i32 target, i32 source);
 extern f32 _AnimListFrame(void *model, i32 anim, i32 frame);
 extern f32 FRAMETIME;
 
-// STUB: LEGOBATMAN 0x004bfd50
-static void FUN_004bfd50(Unk4bfe50Obj *o) {
-  if (o->b9db != 0x3f) {
+// FUNCTION: LEGOBATMAN 0x004bfd50
+static void BeastCrushCode(JObj *object) {
+  f32 *frame;
+  f32 event;
+  if (object->character_context != 0x3f) {
     return;
   }
-  f32 t = o->f98c - FRAMETIME;
-  o->f98c = t;
-  if (t >= 0.0f) {
-    bool c = (o->f9e4 & 0x40) != 0;
-    o->b9db = 0xff;
-    if (c) {
+  object->context_timer -= FRAMETIME;
+  if (object->context_timer <= 0.0f) {
+    object->character_context = 0xff;
+    if ((object->context_flags & 0x40) != 0) {
       return;
     }
   } else {
-    f32 *a = _AnimPlaying((char *)o + 8, o->s9d0, 1, 0);
-    if (a == NULL) {
+    frame = AnimPlaying((ANIMPACKET_s *)((u8 *)object + 8),
+                        object->context_animation, 1, 0);
+    if (frame == NULL) {
       return;
     }
-    f32 fr = _AnimListFrame(o->p50, o->s9d0, 0);
-    if (fr < 1.0f) {
-      return;
-    }
-    if (*a < fr) {
+    event = AnimListFrame((CHARACTERMODEL_s *)object->character_model,
+                          object->context_animation, 0);
+    if (!(event >= 1.0f && *frame >= event)) {
       return;
     }
   }
-  if (o->f9a8) {
-    KillGameObject(o->f9a8, 2, 0);
+  if (object->force_target != NULL) {
+    KillGameObject((GameObject_s *)object->force_target, 2, 0);
   }
-  o->f1310 &= ~4;
-  o->f9e4 |= 0x40;
+  object->flags_1310 &= ~4;
+  object->context_flags |= 0x40;
 }
 
 // FUNCTION: LEGOBATMAN 0x004bfe50
@@ -1077,6 +1547,151 @@ void FUN_004bfe50(Unk4bfe50Obj *o) {
       o->f9e4 &= ~0x40;
     }
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x004c0630
+JObj *FUN_004c0630(JObj *object, f32 range, i32 arc) {
+  f32 range2 = range * range;
+  nuvec_s forward;
+  nuvec_s delta;
+  f32 nearest_distance;
+  JObj *nearest;
+  JObj *target;
+  i32 i;
+  if (object->pad->input_magnitude > 0.0f) {
+    NuVecRotateY(&forward, &v001,
+                 GamePad_InputAngle((GameObject_s *)object, object->pad));
+  }
+  nearest_distance = 1.0e8f;
+  nearest = NULL;
+  target = (JObj *)Obj;
+  for (i = 0; i < HIGHGAMEOBJECT; ++i, ++target) {
+    f32 distance;
+    if (target == object || (target->flags_1fc & 1) == 0 ||
+        (target->flags_1fc & 0x1000) == 0 || target->dead != 0 ||
+        (((u8 *)target)[0x1f8] & 1) != 0 || target->character_context == 0x3b ||
+        target->character_context == 0x39 ||
+        target->character_context == 0x3c ||
+        (target->character_data->game_character->flags_13c & 0x8000) != 0 ||
+        (CInfo[(i8)target->character_context].flags & 0x8000) != 0 ||
+        (object->takeover_source != NULL &&
+         target == object->takeover_source)) {
+      continue;
+    }
+    if (g_unk00965618 == 0 && (object->flags_1414 & 0x4000) == 0 &&
+        (target->flags_1414 & 0x4000) != 0) {
+      continue;
+    }
+    distance = NuVecDistSqr(&target->position, &object->position, &delta);
+    if (distance < range2 &&
+        !(object->pad->input_magnitude > 0.0f &&
+          forward.x * delta.x + forward.z * delta.z < 0.0f)) {
+      if (arc != 0) {
+        u16 angle = NuAtan2D(target->position.x - object->position.x,
+                             target->position.z - object->position.z);
+        i32 difference = RotDiff(object->facing_angle, angle);
+        if (difference < -arc || difference > arc) {
+          continue;
+        }
+      }
+      if (distance < nearest_distance) {
+        nearest = target;
+        nearest_distance = distance;
+      }
+    }
+  }
+  g_unk009cb060 = nearest_distance;
+  return nearest;
+}
+
+// FUNCTION: LEGOBATMAN 0x004c0900
+static i32 FUN_004c0900(JObj *object, f32 range, i32 update_heading, i32 mode) {
+  i32 searched = 0;
+  i32 result = 0;
+  object->force_target = NULL;
+  object->blowup_target = 0;
+  object->b9b0 = 0;
+  if ((object->flags_1fc & 0x80) != 0 && mode == 0 &&
+      object->pad->input_magnitude > 0.0f) {
+    object->force_target = FUN_004016b3(object, range, 0.0f, 0, 0, 1);
+    if (object->force_target != NULL) {
+      result = 1;
+    }
+    searched = 1;
+  }
+  if (g_unk00aca8f8 == 0 && object->force_target == NULL &&
+      object->nearest_opponent != NULL &&
+      object->nearest_opponent_metric < range) {
+    object->force_target = object->nearest_opponent->owner;
+    g_unk009cb070 = object->nearest_opponent_metric;
+    result = 1;
+    goto finished;
+  }
+  if ((object->flags_1fc & 0x80) != 0) {
+    if (!searched) {
+      object->force_target = FUN_004016b3(object, range, 0.0f, 0, 0, 1);
+      if (object->force_target != NULL) {
+        result = 1;
+      }
+    }
+    if (object->force_target == NULL) {
+      object->blowup_target =
+          FUN_005dd240(object, range, 0.0f, 0.0f, mode, 0, 0, 0, 0x42, 1, 0);
+      if (object->blowup_target != 0) {
+        g_unk009cb070 = g_unk00ac7384;
+        result = 4;
+        goto finished;
+      }
+      object->force_target = FUN_00401ed8(object, range, 0x2000);
+      if (object->force_target != NULL) {
+        g_unk009cb070 = g_unk009cb060;
+        result = 2;
+        goto finished;
+      }
+    }
+    if (!result && !searched) {
+      object->force_target = FUN_004016b3(object, range, 0.0f, 0, 0, 1);
+      if (object->force_target != NULL) {
+        result = 1;
+      }
+    }
+  } else if ((object->flags_140c & 0x400) != 0 || object->use_action == 5) {
+    object->blowup_target =
+        FUN_005dd240(object, range, 0.0f, 0.0f, mode, 0, 0, 0, 0x42, 1, 0);
+    if (object->blowup_target != 0) {
+      g_unk009cb070 = g_unk00ac7384;
+      result = 4;
+    }
+  }
+finished:
+  if (update_heading != 0 && object->force_target == NULL &&
+      object->pad->input_magnitude > 0.0f &&
+      (object->flags_130c & 0x800000) != 0) {
+    object->facing_angle = object->current_input_angle;
+  }
+  return result;
+}
+
+// FUNCTION: LEGOBATMAN 0x004c0be0
+static void FUN_004c0be0(JObj *object, JBolt *bolt, i32 bolt_id, i32 flags) {
+  if ((object->flags_1f8 & 0x40000) != 0 && object->player_index != 0xff) {
+    return;
+  }
+  if ((object->character_data->model_flags & 0x2000) != 0) {
+    NewBuzzFrames((u32 *)object->pad->pad0[0], 1, 0);
+  } else {
+    NewBuzzFrames((u32 *)object->pad->pad0[0], 2, 0);
+  }
+  object->b1328 = (u8)bolt_id;
+  object->b131a = (u8)flags;
+  object->flags_140c |= 0x8000;
+  if (bolt != NULL) {
+    object->b1329 = ((u8 *)bolt)[0xfe];
+  }
+  if (object->character_data->game_character->flags_148 & 0x4000) {
+    SetWeaponIn((GameObject_s *)object);
+  }
+  FUN_005f44e0(object, 1);
 }
 
 // FUNCTION: LEGOBATMAN 0x004c0cb0
@@ -1260,31 +1875,6 @@ struct Unk4c11f0 {
   u16 f1640;
 };
 
-// STUB: LEGOBATMAN 0x004c11f0
-void FUN_004c11f0(Unk4c11f0 *p, i32 flag) {
-  u16 v = p->f1640;
-  p->f98c = 0.0f;
-  p->f9e4 &= 0xfff6afff;
-  p->f978 = 0.0f;
-  p->f9d0 = v;
-  p->f131c = 0;
-  p->f9db = 0;
-  p->f9df = 0;
-  p->f9e0 = 2;
-  p->f11b8 = 0;
-  if (flag == 0 && p->a->b->f124 != 0) {
-    p->f9e4 &= 0xffff7fff;
-    p->f6c = p->d->c->f0c0;
-    p->f9d0 = 0x49;
-    PlayJumpSfx(p, 0);
-  } else {
-    p->f9db = 0xff;
-  }
-  if (p->d->c->f22b == 2) {
-    PlayJumpSfx(p, 1);
-  }
-}
-
 void ResetAnimPacket(void *packet, i32 animation);
 
 struct Unk4c1990C {
@@ -1346,36 +1936,55 @@ struct Unk4c1650Obj {
 extern f32 FRAMETIME;
 void FUN_0063a620(char *obj);
 
-// STUB: LEGOBATMAN 0x004c1650
-void FUN_004c1650(Unk4c1650Obj *o, i32 flag) {
-  f32 r;
-  if (o->b9db == 9) {
-    f32 t = FRAMETIME + o->f98c;
-    o->f98c = t;
-    if (t >= o->f98c) {
-      if (flag != 0) {
-        FUN_0063a620((char *)o);
-      } else {
-        o->b9db = 0xff;
-      }
-      r = 1.0f;
-    } else {
-      r = o->f98c / o->f998;
-    }
-    if (o->b9d5 == 1) {
-      u16 d = (u16)(r * -32768.0);
-      i16 v = o->f9ca - d;
-      o->f246 = v;
-      o->f5a = (u16)v;
-      o->f58 = (u16)v;
-    } else {
-      u16 d = (u16)(r * 32768.0);
-      i16 v = o->f9ca - d;
-      o->f246 = v;
-      o->f5a = (u16)v;
-      o->f58 = (u16)v;
-    }
+// FUNCTION: LEGOBATMAN 0x004c11f0
+void FUN_004c11f0(GameObject_s *go, i32 fall) {
+  JObj *object = (JObj *)go;
+  object->context_animation = object->jump_anim;
+  object->context_timer = 0.0f;
+  object->context_flags &= 0xfff6afff;
+  object->f978 = 0.0f;
+  object->b131c = 0;
+  object->character_context = 0;
+  object->b9df = 0;
+  object->b9e0 = 2;
+  object->p11b8 = 0;
+  if (fall == 0 && object->character_model->model_data_b->anim124 != 0) {
+    object->context_flags &= 0xffff7fff;
+    object->velocity_y = object->character_data->game_character->jump_speed;
+    object->context_animation = 0x49;
+    PlayJumpSfx(object, 0);
+  } else {
+    object->character_context = 0xff;
   }
+  if (((u8 *)object->character_data->game_character)[0x22b] == 2) {
+    PlayJumpSfx(object, 1);
+  }
+}
+
+// STUB: LEGOBATMAN 0x004c1650
+void ComboRotateCode(GameObject_s *go, i32 action_held) {
+  JObj *object = (JObj *)go;
+  f32 fraction;
+  if (object->character_context != 9) {
+    return;
+  }
+  object->context_timer = FRAMETIME + object->context_timer;
+  if (object->context_timer >= object->context_timer) {
+    if (action_held != 0) {
+      FUN_0063a620((char *)object);
+    } else {
+      object->character_context = 0xff;
+    }
+    fraction = 1.0f;
+  } else {
+    fraction = object->context_timer / object->context_duration;
+  }
+  if (object->turn_direction == 1) {
+    object->movement_angle = object->start_angle - (i16)(fraction * -32768.0);
+  } else {
+    object->movement_angle = object->start_angle - (i16)(fraction * 32768.0);
+  }
+  object->facing_angle = object->movement_facing_angle = object->movement_angle;
 }
 // write it here
 
@@ -1414,32 +2023,35 @@ i32 Unk4c1900::run() {
   FUN_005f7d90(p, p->f80, m, 10, 0.0f);
 }
 
-// STUB: LEGOBATMAN 0x004c1990
-static void FUN_004c1990(Unk4c1990 *p, i32 flag) {
-  p->f6c = p->a->c->fcc;
-  p->f9e4 &= 0xfffeffff;
-  p->f9db = 0;
-  p->f9df = 2;
-  if (flag) {
-    p->f9d0 = 0xc;
-    p->f9e4 |= 0x2000;
+// FUNCTION: LEGOBATMAN 0x004c1990
+static void FUN_004c1990(GameObject_s *go, i32 variant) {
+  JObj *object = (JObj *)go;
+  object->velocity_y =
+      object->character_data->game_character->second_jump_speed;
+  object->context_flags &= 0xfffeffff;
+  object->character_context = 0;
+  object->b9df = 2;
+  if (variant) {
+    object->context_animation = 0xc;
+    object->context_flags |= 0x2000;
   } else {
-    p->f9d0 = 0x12;
-    p->f9e4 &= 0xffffdfff;
+    object->context_animation = 0x12;
+    object->context_flags &= 0xffffdfff;
   }
-  p->f130c |= 0x400000;
-  p->f98c = 0.0f;
-  p->f11e4 = 0.0f;
-  p->f9e4 &= 0xfff76fff;
-  p->f11c8 = 0.0f;
-  *((u8 *)p + 0x24d) = 0;
-  p->f159c = 0;
-  p->f11b8 = 0;
-  PlayJumpSfx(p, 2);
-  ResetAnimPacket((u8 *)p + 8, p->f9d0);
-  p->f978 = 0.0f;
-  if (*((u8 *)p + 0x1fc) & 0x80)
-    p->f140c |= 0x8000;
+  object->flags_130c |= 0x400000;
+  object->context_timer = 0.0f;
+  object->f11e4 = 0.0f;
+  object->context_flags &= 0xfff76fff;
+  object->f11c8 = 0.0f;
+  object->b24d = 0;
+  object->w159c = 0;
+  object->p11b8 = 0;
+  PlayJumpSfx(object, 2);
+  ResetAnimPacket((u8 *)object + 8, object->context_animation);
+  object->f978 = 0.0f;
+  if ((object->flags_1fc & 0x80) != 0) {
+    object->flags_140c |= 0x8000;
+  }
 }
 
 struct Unk4c1a90Obj {
@@ -1471,47 +2083,47 @@ i32 FUN_0063a200(Unk63a200Obj *obj);
 extern f32 g_unk008514cc;
 
 // STUB: LEGOBATMAN 0x004c1a90
-i32 FUN_004c1a90(Unk4c1a90Obj *o) {
-  Unk4c1a90Obj *p;
+i32 FUN_004c1a90(JObj *o) {
+  JObj *p;
   if (FUN_0063a200((Unk63a200Obj *)o) != 0) {
-    p = o->p11a8;
-    o->b9db = 0xc;
-    o->b1319 = 0;
+    p = (JObj *)o->incoming_bolt;
+    o->character_context = 0xc;
+    o->block_latch = 0;
     if (p != NULL) {
-      o->p11ac = p;
-      o->p113c = NULL;
+      o->blocked_bolt = p;
+      o->blocked_part = NULL;
     } else {
-      o->p11ac = NULL;
-      p = o->p1138;
+      o->blocked_bolt = NULL;
+      p = (JObj *)o->incoming_part;
       if (p != NULL) {
-        o->p113c = p;
+        o->blocked_part = p;
       } else {
-        p = o->p11a4;
+        p = o->incoming_special;
         if (p != NULL) {
-          o->p113c = NULL;
-          o->f130c |= 0x80000000;
-          o->f98c = g_unk008514cc;
-          o->p119c = p;
-          o->b1318 = p->b9d0;
+          o->blocked_part = NULL;
+          o->flags_130c |= 0x80000000;
+          o->context_timer = g_unk008514cc;
+          o->block_attacker = p;
+          o->blocked_attack_stage = (u8)p->context_animation;
           return 1;
         }
-        p = o->p11a0;
+        p = o->incoming_melee;
         if (p != NULL) {
-          o->f98c = g_unk008514cc;
-          o->p119c = p;
-          o->p113c = NULL;
-          o->b1318 = p->b9d8 + 1;
+          o->context_timer = g_unk008514cc;
+          o->block_attacker = p;
+          o->blocked_part = NULL;
+          o->blocked_attack_stage = p->combo_stage + 1;
           return 1;
         }
-        o->p113c = NULL;
+        o->blocked_part = NULL;
       }
     }
-    o->f98c = g_unk00851124;
-    o->p119c = NULL;
-    o->b1318 = 0;
+    o->context_timer = g_unk00851124;
+    o->block_attacker = NULL;
+    o->blocked_attack_stage = 0;
     return 1;
   }
-  o->b9db = 0xff;
+  o->character_context = 0xff;
   return 0;
 }
 
@@ -1552,19 +2164,49 @@ struct JumpTgtView {
 extern i32 HIGHGAMEOBJECT;
 extern HighObjView *g_ab364c;
 
-// STUB: LEGOBATMAN 0x004c17e0
-static HighObjView *FindGrabber(JumpTgtView *self) {
-  JumpTgtInner *in = self->f50->p;
-  if (in->f68 != 0 || in->f6c != 0 || in->f70 != 0) {
-    HighObjView *o = g_ab364c;
-    for (i32 i = 0; i < HIGHGAMEOBJECT; i++, o++) {
-      if ((void *)o != (void *)self && (o->f1fc & 0x1000) && o->b257 == 0 &&
-          o->b9db == 5 && !(o->b9e4 & 0xc) && o->f9a8 == self) {
-        return o;
-      }
+// FUNCTION: LEGOBATMAN 0x004c17e0
+static JObj *BlockFindAttack(JObj *object) {
+  i32 i;
+  JObj *candidate;
+  JModelData *animations = object->character_model->model_data_b;
+  if (animations->anim68 == NULL && animations->anim6c == NULL &&
+      animations->anim70 == NULL) {
+    return NULL;
+  }
+  candidate = (JObj *)Obj;
+  for (i = 0; i < HIGHGAMEOBJECT; ++i, ++candidate) {
+    if (candidate != object && (candidate->flags_1fc & 0x1000) != 0 &&
+        candidate->dead == 0 && candidate->character_context == 5 &&
+        (candidate->context_flags & 0xc) == 0 &&
+        candidate->force_target == object) {
+      return candidate;
     }
   }
-  return 0;
+  return NULL;
+}
+
+// FUNCTION: LEGOBATMAN 0x004c1870
+static JObj *BlockFindSpecialAttack(JObj *object) {
+  i32 i;
+  JObj *candidate;
+  JModelData *animations;
+  if ((object->character_data->model_flags & 8) == 0) {
+    return NULL;
+  }
+  animations = object->character_model->model_data_b;
+  if (animations->anim68 == NULL && animations->anim6c == NULL &&
+      animations->anim70 == NULL) {
+    return NULL;
+  }
+  candidate = (JObj *)Obj;
+  for (i = 0; i < HIGHGAMEOBJECT; ++i, ++candidate) {
+    if (candidate != object && (candidate->flags_1fc & 0x1000) != 0 &&
+        candidate->dead == 0 && candidate->character_context == 0x26 &&
+        candidate->force_target == object) {
+      return candidate;
+    }
+  }
+  return NULL;
 }
 
 struct JumpAnimView {
@@ -1605,6 +2247,57 @@ extern u16 g_9363fc;
 extern f32 g_965604;
 extern f32 g_965608;
 
+i32 FaceOpponent(GameObject_s *object, nuvec_s *position);
+
+// FUNCTION: LEGOBATMAN 0x004c2000
+static void FUN_004c2000(JObj *object) {
+  i32 previous_animation = object->context_animation;
+  JBolt *bolt = object->incoming_bolt;
+  nuvec_s perpendicular = bolt->direction;
+  f32 side;
+  f32 duration;
+  NuVecRotateY(&perpendicular, &perpendicular, 0x4000);
+  if ((object->flags_130c & 0x4000) != 0) {
+    object->context_animation =
+        object->alternate_animation == 0x26 ? 0x4f : 0x26;
+  } else {
+    side = (object->collision_position.x - bolt->position.x) * perpendicular.x +
+           (object->collision_position.z - bolt->position.z) * perpendicular.z;
+    if (side < 0.0f) {
+      object->context_animation = 0x4f;
+    } else {
+      object->context_animation = 0x26;
+    }
+  }
+  object->alternate_animation = object->context_animation;
+  if (((void **)object->character_model
+           ->model_data_b)[object->context_animation] != 0) {
+    duration =
+        AnimDuration((i16)object->id, object->context_animation, 0.0f, 0.0f, 0);
+    object->context_timer = duration;
+    if (duration > 0.0f) {
+      object->character_context = 0x25;
+      object->blowup_target = 0;
+      object->b9b0 = 0;
+      object->landing_followup = 0;
+      ResetAnimPacket((u8 *)object + 8, -1);
+      if (object->context_animation == 0x58 &&
+          object->pad->input_magnitude > 0.0f) {
+        object->force_target = 0;
+      } else {
+        object->force_target = (JObj *)bolt->owner;
+        if (FaceOpponent((GameObject_s *)object, 0)) {
+          object->movement_angle = object->facing_angle;
+          object->movement_facing_angle = object->facing_angle;
+        }
+      }
+    }
+  }
+  if (object->character_context != 0x25) {
+    object->context_animation = previous_animation;
+  }
+}
+
 // STUB: LEGOBATMAN 0x004c22a0
 void Jump_GetSpeeds(f32 *pa, f32 *pc, SpdView *o) {
   if (o->p54->p24->f13c & 0x1000) {
@@ -1627,57 +2320,63 @@ void Jump_GetSpeeds(f32 *pa, f32 *pc, SpdView *o) {
 extern "C" {
 void NuVecSub(f32 *out, f32 *a, f32 *b);
 void NuVecAddScale(f32 *v, f32 *v0, f32 *v1, f32 k);
-i32 NuAtan2D(f32 dx, f32 dy);
 f32 NuVecXZDist(f32 *v0, f32 *v1, f32 *d);
 }
 extern f32 FRAMETIME;
 extern double g_unk00851018;
 
-// STUB: LEGOBATMAN 0x004c36a0
+// FUNCTION: LEGOBATMAN 0x004c36a0
 void Jump_CalcLaunchVel(f32 *out, f32 *p, f32 *q, f32 *r, f32 spd, f32 grav) {
   nuvec_s cur;
-  f32 t[3];
+  f32 horizontal[3];
   f32 d[3];
-  f32 m, v, dist, dy;
-  volatile f32 raw;
-  i32 a;
+  f32 time;
+  f32 vertical_delta;
+  f32 vertical_speed;
+  u16 angle;
+  volatile f32 xz;
   i32 i;
   cur = *(nuvec_s *)q;
   for (i = 3; i != 0; i--) {
-    t[0] = p[0];
-    t[1] = 0.0f;
-    t[2] = p[2];
-    NuVecSub(d, (f32 *)&cur, t);
-    m = NuVecMag((nuvec_s *)d) / spd;
-    NuVecAddScale((f32 *)&cur, q, r, m);
+    horizontal[0] = p[0];
+    horizontal[1] = 0.0f;
+    horizontal[2] = p[2];
+    NuVecSub(d, (f32 *)&cur, horizontal);
+    time = NuVecMag((nuvec_s *)d) / spd;
+    NuVecAddScale((f32 *)&cur, q, r, time);
   }
-  raw = NuVecXZDist((f32 *)&cur, p, 0);
-  dist = raw / spd;
-  v = cur.y - p[1];
-  v = dy / (dist + FRAMETIME) - dist * (grav * 0.5);
-  a = (u16)NuAtan2D(cur.x - p[0], cur.z - p[2]);
-  out[0] = NuSinApprox((u16)a) * spd;
-  out[1] = v;
-  out[2] = NuSinApprox((u16)a + 0x4000) * spd;
+  xz = NuVecXZDist((f32 *)&cur, p, 0);
+  time = xz / spd;
+  vertical_delta = cur.y - p[1];
+  vertical_speed = vertical_delta / (FRAMETIME + time) - grav * 0.5 * time;
+  angle = NuAtan2D(cur.x - p[0], cur.z - p[2]);
+  out[0] = spd * NuSinApprox(angle);
+  out[1] = vertical_speed;
+  out[2] = spd * NuSinApprox(angle + 0x4000);
 }
 
 // STUB: LEGOBATMAN 0x004c3830
-static i32 FUN_004c3830(JumpAnimView *self, i32 id, i32 *idp, i32 *out) {
-  if (self->b258 == 0 || (self->f130c & 0x20000000) == 0) {
+static i32 GetBladeJoints(JObj *object, i32 blade, i32 joints[2],
+                          i32 *streak_blade) {
+  i32 local_blade;
+  if (object->origin_joint_ready == 0 ||
+      (object->flags_130c & 0x20000000) == 0) {
     return 0;
   }
-  if (idp == 0) {
-    idp = &id;
+  if (streak_blade == NULL) {
+    streak_blade = &local_blade;
   }
-  *idp = id;
-  out[0] = self->f54->p24->a[id * 2];
-  if (out[0] != -1 && self->f50->f14[out[0]] != 0) {
-    out[1] = self->f54->p24->a[*idp * 2 + 1];
-    if (out[1] != -1 && self->f50->f14[out[1]] != 0) {
-      return 1;
-    }
+  *streak_blade = blade;
+  joints[0] = object->character_data->game_character->streak_joints[blade][0];
+  if (joints[0] == -1 || object->character_model->poi[joints[0]] == NULL) {
+    return 0;
   }
-  return 0;
+  joints[1] =
+      object->character_data->game_character->streak_joints[*streak_blade][1];
+  if (joints[1] == -1 || object->character_model->poi[joints[1]] == NULL) {
+    return 0;
+  }
+  return 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x004c38c0
@@ -1949,7 +2648,7 @@ i32 FUN_004c56e0(char *obj) {
 }
 #undef JF
 
-// STUB: LEGOBATMAN 0x004c5830
+// FUNCTION: LEGOBATMAN 0x004c5830
 static void Unk_PlaySfx59(char *obj) {
   FUN_005a0300(GameAudio_GetSfxId(0x59), obj, (nuvec_s *)(obj + 0x80), 0);
 }
@@ -1995,6 +2694,33 @@ extern f32 g_unk00851344;
 struct Unk4c6e90V3 {
   i32 a, b, c;
 };
+// STUB: LEGOBATMAN 0x004c69f0
+static void FUN_004c69f0(JObj *object, u8 *animation, JForce *force) {
+  object->flags_130c |= 0x100000;
+  if (animation != NULL) {
+    object->glow_pending = (u32)animation;
+    object->glow_pending_kind = 1;
+    if (force != NULL) {
+      object->glow_radius = force->horizontal_range;
+    } else {
+      object->glow_radius = 1.0f;
+    }
+    SetHeadTarget((GameObject_s *)object, NuSpecialGetDrawPos(animation + 4), 2,
+                  2.0f, 5.0f, 10.0f);
+  } else {
+    object->glow_pending = (u32)force;
+    object->glow_pending_kind = 0;
+    if (force != NULL) {
+      SetHeadTarget((GameObject_s *)object, &force->file_position, 2, 2.0f,
+                    5.0f, 10.0f);
+    }
+  }
+  if (force != NULL) {
+    SetHeadTarget((GameObject_s *)object, &force->file_position, 2, 2.0f, 5.0f,
+                  10.0f);
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x004c6e90
 void FUN_004c6e90(Unk4c6e90Obj *obj, f32 *out, f32 *p) {
   char *o = (char *)obj;
@@ -2079,4 +2805,33 @@ void FUN_004c6fa0(Unk4c6fa0Obj *obj, i32 arg) {
     FUN_0040147e(obj, arg);
     break;
   }
+}
+
+i32 Unk_InlineUser_jumping_unk(JObj *o, i32 a, i32 *b, i32 *c) {
+  BeastCrushCode(o);
+  FUN_004be500((GameObject_s *)o);
+  Jump_StartSfx((SfxView *)o);
+  FUN_004b9d10((Obj4b9d10 *)o);
+  if (FUN_004bf140((GameObject_s *)o, (GameObject_s *)b))
+    return 6;
+  if (Unk_004bf280((GameObject_s *)o, (GameObject_s *)b))
+    return 5;
+  FUN_004c1990((GameObject_s *)o, a);
+  FUN_004c2000(o);
+  FUN_004c0630(o, 1.0f, a);
+  FUN_004c0900(o, 1.0f, a, a);
+  FUN_004c4d10((Unk4c4d10 *)o, a);
+  Unk_PlaySfx59((char *)o);
+  FUN_004b8420(o);
+  FUN_004c69f0(o, (u8 *)b, (JForce *)c);
+  FUN_004c0be0(o, (JBolt *)b, a, a);
+  FUN_004b92d0(o);
+  if (MovementWalkingSpeedPC(o, 1.0f) > 0.0f)
+    return 4;
+  IsTurnRequested(o, (u16)a, b, a);
+  if (BlockFindAttack(o) != NULL)
+    return 2;
+  if (BlockFindSpecialAttack(o) != NULL)
+    return 3;
+  return GetBladeJoints(o, a, b, c);
 }
