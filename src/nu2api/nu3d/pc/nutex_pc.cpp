@@ -118,8 +118,9 @@ static void PCSpecialTransposeMatrix(NUMTX *out, NUMTX *matrix) {
 }
 
 // Keeps PCSpecialTransposeMatrix alive, emitted out-of-line with the original's
-// convention (out->ecx, matrix->eax), until its real caller (0x6f1720, in
-// unk_006f3b70.cpp, claimed by #139) is matched.
+// convention (out->ecx, matrix->eax). Its real caller (0x6f1720) is matched in
+// unk_006f3b70.cpp against a second static copy; this stand-in goes when the
+// two files become the one translation unit they were.
 void Unk_InlineUser_006e4320(NUMTX *out, NUMTX *matrix) {
   PCSpecialTransposeMatrix(out, matrix);
 }
