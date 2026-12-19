@@ -133,6 +133,7 @@ struct Unk006f0bb0Obj {
   u32 count;
   Unk006f0bb0Item **items;
 };
+// GLOBAL: LEGOBATMAN 0x00b109bc
 extern i32 *g_unk_00b109bc;
 
 // FUNCTION: LEGOBATMAN 0x006f0bb0
@@ -251,6 +252,7 @@ extern void BeginUnk009d58f4Section(void);
 extern void EndUnk009d58f4Section(void);
 extern "C" void PCDeviceReleaseTexture(void *texture);
 char *Unk_006930b0(u32 index);
+// GLOBAL: LEGOBATMAN 0x029dcde8
 extern Unk6f0f50Arg *g_unk029dcde8[100];
 
 // FUNCTION: LEGOBATMAN 0x006f0f50
@@ -575,19 +577,32 @@ void FUN_00732a40(int a, int b);
 void FUN_00733f50(void);
 void FUN_007216d0(void);
 i32 NuThreadCreateCriticalSection(void);
+// GLOBAL: LEGOBATMAN 0x029f4018
 extern int g_unk029f4018;
+// GLOBAL: LEGOBATMAN 0x029f44c0
 extern int g_unk029f44c0;
+// GLOBAL: LEGOBATMAN 0x029f452c
 extern int g_unk029f452c;
+// GLOBAL: LEGOBATMAN 0x029f45f8
 extern int g_unk029f45f8;
+// GLOBAL: LEGOBATMAN 0x029f44e0
 extern void *g_unk029f44e0;
+// GLOBAL: LEGOBATMAN 0x029f4514
 extern char g_unk029f4514[];
+// GLOBAL: LEGOBATMAN 0x029dcac4
 extern int g_unk029dcac4;
+// GLOBAL: LEGOBATMAN 0x029f4490
 extern unsigned int g_unk029f4490;
+// GLOBAL: LEGOBATMAN 0x029f4498
 extern int g_unk029f4498;
 struct Unk006f16d0Cursor;
+// GLOBAL: LEGOBATMAN 0x029f3d18
 extern Unk006f16d0Cursor *g_unk029f3d18;
+// GLOBAL: LEGOBATMAN 0x029ee87c
 extern int g_unk029ee87c;
+// GLOBAL: LEGOBATMAN 0x029f45f4
 extern int g_unk029f45f4;
+// GLOBAL: LEGOBATMAN 0x00b05ffc
 extern char g_unk00b05ffc[];
 
 // FUNCTION: LEGOBATMAN 0x006f1440
@@ -743,7 +758,9 @@ DLMtx *NuCameraGetViewportMtx(void);
 void NuMtxSetScale(DLMtx *m, DLVec *s);
 void NuMtxSetTranslation(DLMtx *m, DLVec *v);
 void PCSpecialTransposeMatrix(DLMtx *out, DLMtx *matrix);
+// GLOBAL: LEGOBATMAN 0x009a1a24
 extern f32 g_unk009a1a18, g_unk009a1a1c, g_unk009a1a20, g_unk009a1a24;
+// GLOBAL: LEGOBATMAN 0x029de388
 extern DLMtx g_unk029de348, g_unk029de388;
 
 // STUB: LEGOBATMAN 0x006f1720
@@ -949,8 +966,11 @@ extern NUCAMERA global_camera;
 struct Unk6f1e80Vp {
   char pad[0x80];
 };
+// GLOBAL: LEGOBATMAN 0x009a6f50
 extern Unk6f1e80Vp g_unk009a6f50;
+// GLOBAL: LEGOBATMAN 0x009a7010
 extern NUMTX g_unk009a7010;
+// GLOBAL: LEGOBATMAN 0x009a7050
 extern NUMTX g_unk009a7050;
 void FUN_0072ffc0(i32 a, i32 b);
 void FUN_0071a710(Unk6f1e80Vp *out);
@@ -977,6 +997,7 @@ struct Unk6f1ed0Cam {
 };
 void FUN_0072ffc0(Unk6f1ed0Cam *a, i32 b);
 extern "C" void PCDeviceSetTransform(i32 state, const void *matrix);
+// GLOBAL: LEGOBATMAN 0x009a6f10
 extern NUMTX g_unk009a6f10;
 
 // FUNCTION: LEGOBATMAN 0x006f1ed0
@@ -1014,12 +1035,218 @@ NUMTX *NuCameraGetClippingMtx(void);
 
 i32 NuCameraClipTestExtents(NUVEC *, NUVEC *, NUMTX *, f32, i32);
 
+void NuMtxMul(NUMTX *m, NUMTX *m0, NUMTX *m1);
+// GLOBAL: LEGOBATMAN 0x009696f0
+extern NUMTX NuMtxSetIdentityTemplate;
+
+struct NUVEC4BLOCK {
+  f32 x[4];
+  f32 y[4];
+  f32 z[4];
+};
+
+// GLOBAL: LEGOBATMAN 0x009a2008
+extern i32 PCClipExtentsEnabled;
+// GLOBAL: LEGOBATMAN 0x009d6c68
+extern i32 PCClipUseSSE;
+// GLOBAL: LEGOBATMAN 0x009a2020
+extern u32 ClipOutcodeMask32[4];
+// GLOBAL: LEGOBATMAN 0x009a2030
+extern u32 ClipOutcodeMask16[4];
+// GLOBAL: LEGOBATMAN 0x009a2040
+extern u32 ClipOutcodeMask1[4];
+// GLOBAL: LEGOBATMAN 0x009a2050
+extern u32 ClipOutcodeMask2[4];
+// GLOBAL: LEGOBATMAN 0x009a2060
+extern u32 ClipOutcodeMask8[4];
+// GLOBAL: LEGOBATMAN 0x009a2070
+extern u32 ClipOutcodeMask4[4];
+// GLOBAL: LEGOBATMAN 0x009a2080
+extern f32 ClipOutcodeMinusOne[4];
+// GLOBAL: LEGOBATMAN 0x009a20a0
+extern f32 ClipFarLimits[4];
+// GLOBAL: LEGOBATMAN 0x029e640c
+extern f32 zx;
+// GLOBAL: LEGOBATMAN 0x029f3414
+extern f32 zy;
+// GLOBAL: LEGOBATMAN 0x02995e00
+extern NUMTX clip_test_mtx;
+// GLOBAL: LEGOBATMAN 0x029dcf80
+extern NUVEC4BLOCK ClipCornerBlocks[2];
+// GLOBAL: LEGOBATMAN 0x029dd000
+extern NUVEC4BLOCK ClipTransformedBlocks[2];
+// GLOBAL: LEGOBATMAN 0x00b06000
+extern u32 clip_outcode_workspace_prefix[8];
+
+// STUB: LEGOBATMAN 0x006f20c0
+void NuVecMtxTransformBlock(NUVEC *out, NUVEC *vectors, NUMTX *matrix,
+                            i32 count) {
+  i32 index;
+
+  for (index = 0; index < count; ++index) {
+    out->x = vectors->x * matrix->m00 + vectors->y * matrix->m10 +
+             vectors->z * matrix->m20 + matrix->m30;
+    out->y = vectors->x * matrix->m01 + vectors->y * matrix->m11 +
+             vectors->z * matrix->m21 + matrix->m31;
+    out->z = vectors->x * matrix->m02 + vectors->y * matrix->m12 +
+             vectors->z * matrix->m22 + matrix->m32;
+    out++;
+    vectors++;
+  }
+}
+
+// 0x006f22c0 is hand-written SSE assembly (explicit push/pop of esi, edi, ebx,
+// ecx, edx around a movaps loop): it cannot live in src/ (no inline asm).
+void PCVecMtxTransformClipBlocks(NUVEC4BLOCK *destination, NUVEC4BLOCK *source,
+                                 NUMTX *matrix, i32 count, u32 *outcodes);
+
+#define CLIP_CODE(code, v, far_clip)                                           \
+  {                                                                            \
+    if ((v).z < global_camera.near_clip)                                       \
+      (code) |= 0x20;                                                          \
+    if ((v).z > (far_clip))                                                    \
+      (code) |= 0x10;                                                          \
+    if ((v).x < -(v).z * zx)                                                   \
+      (code) |= 1;                                                             \
+    if ((v).x > (v).z * zx)                                                    \
+      (code) |= 2;                                                             \
+    if ((v).y < -(v).z * zy)                                                   \
+      (code) |= 8;                                                             \
+    if ((v).y > (v).z * zy)                                                    \
+      (code) |= 4;                                                             \
+  }
+
+// STUB: LEGOBATMAN 0x006f2490
+i32 NuCameraClipTestExtents(NUVEC *min, NUVEC *max, NUMTX *world, f32 far_clip,
+                            i32 clip_screen) {
+  NUVEC corners[8];
+  NUVEC transformed[8];
+  u8 codes[8];
+  i32 i;
+
+  if (PCClipExtentsEnabled == 0) {
+    return 1;
+  }
+  if (clip_screen != 0) {
+    Unk006e40d0();
+    for (;;) {
+    }
+  }
+  if (far_clip == 0.0f) {
+    far_clip = global_camera.far_clip_override != 0.0f
+                   ? global_camera.far_clip_override
+                   : global_camera.far_clip;
+  }
+  if (world == 0 || world == &NuMtxSetIdentityTemplate) {
+    clip_test_mtx = g_unk009a6ed0;
+  } else {
+    NuMtxMul(&clip_test_mtx, world, &g_unk009a6ed0);
+  }
+
+  ClipFarLimits[3] = far_clip;
+  ClipFarLimits[2] = far_clip;
+  ClipFarLimits[1] = far_clip;
+  ClipFarLimits[0] = far_clip;
+  if (PCClipUseSSE == 0) {
+    corners[0].x = min->x;
+    corners[0].y = min->y;
+    corners[0].z = min->z;
+    corners[1].x = max->x;
+    corners[1].y = max->y;
+    corners[1].z = max->z;
+    corners[2].x = min->x;
+    corners[2].y = min->y;
+    corners[2].z = max->z;
+    corners[3].x = max->x;
+    corners[3].y = max->y;
+    corners[3].z = min->z;
+    corners[4].x = min->x;
+    corners[4].y = max->y;
+    corners[4].z = min->z;
+    corners[5].x = min->x;
+    corners[5].y = max->y;
+    corners[5].z = max->z;
+    corners[6].x = max->x;
+    corners[6].y = min->y;
+    corners[6].z = min->z;
+    corners[7].x = max->x;
+    corners[7].y = min->y;
+    corners[7].z = max->z;
+    NuVecMtxTransformBlock(transformed, corners, &clip_test_mtx, 8);
+    memset(codes, 0, sizeof(codes));
+    for (i = 0; i < 8; i += 4) {
+      CLIP_CODE(codes[i], transformed[i], far_clip);
+      CLIP_CODE(codes[i + 1], transformed[i + 1], far_clip);
+      CLIP_CODE(codes[i + 2], transformed[i + 2], far_clip);
+      CLIP_CODE(codes[i + 3], transformed[i + 3], far_clip);
+    }
+    if ((codes[0] & codes[1] & codes[2] & codes[3] & codes[4] & codes[5] &
+         codes[6] & codes[7]) != 0) {
+      return 0;
+    }
+    return (codes[0] | codes[1] | codes[2] | codes[3] | codes[4] | codes[5] |
+            codes[6] | codes[7]) != 0
+               ? 2
+               : 1;
+  } else {
+    u32 *outcode = clip_outcode_workspace_prefix;
+    ClipCornerBlocks[0].x[0] = min->x;
+    ClipCornerBlocks[0].y[0] = min->y;
+    ClipCornerBlocks[0].z[0] = min->z;
+    ClipCornerBlocks[0].x[1] = max->x;
+    ClipCornerBlocks[0].y[1] = max->y;
+    ClipCornerBlocks[0].z[1] = max->z;
+    ClipCornerBlocks[0].x[2] = min->x;
+    ClipCornerBlocks[0].y[2] = min->y;
+    ClipCornerBlocks[0].z[2] = max->z;
+    ClipCornerBlocks[0].x[3] = max->x;
+    ClipCornerBlocks[0].y[3] = max->y;
+    ClipCornerBlocks[0].z[3] = min->z;
+    ClipCornerBlocks[1].x[0] = min->x;
+    ClipCornerBlocks[1].y[0] = max->y;
+    ClipCornerBlocks[1].z[0] = min->z;
+    ClipCornerBlocks[1].x[1] = min->x;
+    ClipCornerBlocks[1].y[1] = max->y;
+    ClipCornerBlocks[1].z[1] = max->z;
+    ClipCornerBlocks[1].x[2] = max->x;
+    ClipCornerBlocks[1].y[2] = min->y;
+    ClipCornerBlocks[1].z[2] = min->z;
+    ClipCornerBlocks[1].x[3] = max->x;
+    ClipCornerBlocks[1].y[3] = min->y;
+    ClipCornerBlocks[1].z[3] = max->z;
+    PCVecMtxTransformClipBlocks(ClipTransformedBlocks, ClipCornerBlocks,
+                                &clip_test_mtx, 8, outcode);
+    if ((clip_outcode_workspace_prefix[0] & clip_outcode_workspace_prefix[1] &
+         clip_outcode_workspace_prefix[2] & clip_outcode_workspace_prefix[3] &
+         clip_outcode_workspace_prefix[4] & clip_outcode_workspace_prefix[5] &
+         clip_outcode_workspace_prefix[6] & clip_outcode_workspace_prefix[7]) !=
+        0) {
+      return 0;
+    }
+    return (clip_outcode_workspace_prefix[0] |
+            clip_outcode_workspace_prefix[1] |
+            clip_outcode_workspace_prefix[2] |
+            clip_outcode_workspace_prefix[3] |
+            clip_outcode_workspace_prefix[4] |
+            clip_outcode_workspace_prefix[5] |
+            clip_outcode_workspace_prefix[6] |
+            clip_outcode_workspace_prefix[7]) != 0
+               ? 2
+               : 1;
+  }
+}
+
 #include "../numath/nutrig_unk.h"
 i32 FUN_0073c990(f32 v);
+// GLOBAL: LEGOBATMAN 0x00851018
 extern f64 g_unk00851018;
+// GLOBAL: LEGOBATMAN 0x029d1278
 extern f32 g_unk029d1278;
+// GLOBAL: LEGOBATMAN 0x00b0bab0
 extern f32 g_unk00b0bab0;
+// GLOBAL: LEGOBATMAN 0x00b0baf8
 extern f32 g_unk00b0baf8;
+// GLOBAL: LEGOBATMAN 0x00b1bf6c
 extern f32 g_unk00b1bf6c;
 
 // FUNCTION: LEGOBATMAN 0x006f2c30
@@ -1449,6 +1676,7 @@ struct Unk006f3890Tex {
   int f80;
   char pad84[0x90 - 0x84];
 };
+// GLOBAL: LEGOBATMAN 0x029dd080
 extern Unk006f3890Tex g_Unk029dd080[16];
 Unk006f3890Tex *NuTextureGetDimensions(i32 tex_id);
 
@@ -1471,6 +1699,7 @@ extern u32 g_unk009d0a10;
 // GLOBAL: LEGOBATMAN 0x009d0a14
 extern u32 g_unk009d0a14;
 
+// GLOBAL: LEGOBATMAN 0x009d0a18
 extern i32 g_unk009d0a18;
 
 static inline nueffecttex_s *MakeFx6f38d0(u32 div, i32 levels, i32 usage) {
@@ -1691,6 +1920,7 @@ struct VtxElem {
 };
 extern "C" void PCDeviceCreateVertexDeclaration(const VtxElem *elements,
                                                 void **decl);
+// GLOBAL: LEGOBATMAN 0x029dcc40
 extern void *g_unk029dcc40;
 void FUN_006ea690(void);
 void FUN_006f4b90(void);
@@ -1712,6 +1942,7 @@ struct Unk6f49e0Vp {
   f32 MaxZ;
 };
 extern Unk6f49e0Vp g_nutex_viewport;
+// GLOBAL: LEGOBATMAN 0x029dcc24
 extern i32 g_unk029dcc24;
 void Unk_006e40d0(void);
 void Unk_006ea580(i32 *width, i32 *height);
@@ -1719,25 +1950,45 @@ extern "C" void NuVpSubmit(const void *viewport);
 
 extern "C" void PCDeviceCreateVertexShader(const u32 *function, void **shader);
 extern "C" void PCDeviceCreatePixelShader(const u32 *function, void **shader);
+// GLOBAL: LEGOBATMAN 0x008933b0
 extern u32 g_unk008933b0[];
+// GLOBAL: LEGOBATMAN 0x00894a68
 extern u32 g_unk00894a68[];
+// GLOBAL: LEGOBATMAN 0x00893be0
 extern u32 g_unk00893be0[];
+// GLOBAL: LEGOBATMAN 0x00895a20
 extern u32 g_unk00895a20[];
+// GLOBAL: LEGOBATMAN 0x00895830
 extern u32 g_unk00895830[];
+// GLOBAL: LEGOBATMAN 0x009a18f0
 extern VtxElem g_unk009a18f0[];
+// GLOBAL: LEGOBATMAN 0x029f1b04
 extern void *g_unk029f1b04;
+// GLOBAL: LEGOBATMAN 0x029f1b08
 extern void *g_unk029f1b08;
+// GLOBAL: LEGOBATMAN 0x029f1b0c
 extern void *g_unk029f1b0c;
+// GLOBAL: LEGOBATMAN 0x029f1b14
 extern void *g_unk029f1b14;
+// GLOBAL: LEGOBATMAN 0x029f1b18
 extern void *g_unk029f1b18;
+// GLOBAL: LEGOBATMAN 0x029f1b1c
 extern void *g_unk029f1b1c;
+// GLOBAL: LEGOBATMAN 0x029f1b20
 extern void *g_unk029f1b20;
+// GLOBAL: LEGOBATMAN 0x029f1b24
 extern void *g_unk029f1b24;
+// GLOBAL: LEGOBATMAN 0x029f1b28
 extern void *g_unk029f1b28;
+// GLOBAL: LEGOBATMAN 0x029f1b2c
 extern void *g_unk029f1b2c;
+// GLOBAL: LEGOBATMAN 0x029f1b30
 extern void *g_unk029f1b30;
+// GLOBAL: LEGOBATMAN 0x029f1b34
 extern void *g_unk029f1b34;
+// GLOBAL: LEGOBATMAN 0x029f1b38
 extern nueffecttex_s *g_nuInstSurfGeomUnk029f1b38;
+// GLOBAL: LEGOBATMAN 0x029f1b3c
 extern nueffecttex_s *g_nuInstSurfGeomUnk029f1b3c;
 
 struct Unk6f3d80Tex {
@@ -1760,9 +2011,13 @@ public:
   void FUN_0052b150(char *target, int filter);
   void FUN_0052b200();
 };
+// GLOBAL: LEGOBATMAN 0x009d0fbc
 extern Unk6f3d80Tex *g_unk009d0fbc;
+// GLOBAL: LEGOBATMAN 0x009a227c
 extern f32 g_unk009a2288, g_unk009a2284, g_unk009a2280, g_unk009a227c;
+// GLOBAL: LEGOBATMAN 0x00b0980c
 extern u32 g_unk00b09808, g_unk00b0980c;
+// GLOBAL: LEGOBATMAN 0x029de3c8
 extern char g_unk029de3c8;
 extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data,
                                                  u32 count);
@@ -1849,8 +2104,11 @@ struct Unk006f4920Arg {
   i32 count;
   u32 count2;
 };
+// GLOBAL: LEGOBATMAN 0x029f1b10
 extern i32 g_unk029f1b10;
+// GLOBAL: LEGOBATMAN 0x029f3ec8
 extern i32 g_unk029f3ec8;
+// GLOBAL: LEGOBATMAN 0x029f3ecc
 extern i32 g_unk029f3ecc;
 void FUN_006e8fc0(i32 a, i32 b, i32 c, i32(__stdcall *fn)(void *));
 i32 __stdcall FUN_006f3fe0(void *a);
@@ -1925,7 +2183,9 @@ struct UnkIBufVtbl {
 struct UnkIBuf {
   UnkIBufVtbl *vtbl;
 };
+// GLOBAL: LEGOBATMAN 0x029dcc44
 extern UnkIBuf *g_unk029dcc44;
+// GLOBAL: LEGOBATMAN 0x029dcc48
 extern UnkIBuf *g_unk029dcc48;
 extern "C" void PCDeviceReleaseTexture(void *texture);
 extern "C" void PCDeviceCreateIndexBuffer(u32 size, u32 usage, i32 format,
@@ -1953,10 +2213,14 @@ struct Unk006f4a80Tex {
   char pad1c[0x18];
   i32 f30;
 };
+// GLOBAL: LEGOBATMAN 0x029ddd94
 extern Unk006f4a80Surf g_unk029dddd0, g_unk029ddd94;
+// GLOBAL: LEGOBATMAN 0x00adf68c
 extern i32 g_unkadf68c;
 
+// GLOBAL: LEGOBATMAN 0x029dcc28
 extern u32 *g_unk029dcc28;
+// GLOBAL: LEGOBATMAN 0x029dcc2c
 extern void *g_unk029dcc2c;
 extern "C" void NuVpSubmit(const void *viewport);
 
@@ -2132,10 +2396,15 @@ struct VpDevViewF {
   i32 x, y, width, height;
   f32 f[12];
 };
+// GLOBAL: LEGOBATMAN 0x029e3ae0
 extern VpDevViewF vpCurrent_29e3ae0;
+// GLOBAL: LEGOBATMAN 0x029edbb0
 extern VpDevViewF vpDevice_29edbb0;
+// GLOBAL: LEGOBATMAN 0x029de424
 extern i32 vport_inval_29de424;
+// GLOBAL: LEGOBATMAN 0x029f3f74
 extern i32 g_unk029f3f74;
+// GLOBAL: LEGOBATMAN 0x029f3f78
 extern i32 g_unk029f3f78;
 void FUN_006ed9a0(void);
 
@@ -2147,8 +2416,8 @@ void NuDebrisViewportInit_006f5500(void) {
   vpDevice_29edbb0.f[1] = 1.0f;
   vpDevice_29edbb0.f[2] = 0.5f;
   vpDevice_29edbb0.f[3] = 0.5f;
-  vpDevice_29edbb0.width = w << 4;
   vpDevice_29edbb0.height = h << 4;
+  vpDevice_29edbb0.width = w << 4;
   vpDevice_29edbb0.f[4] = 0.0f;
   vpDevice_29edbb0.f[5] = 0.0f;
   vpDevice_29edbb0.x = 0;
@@ -2198,6 +2467,7 @@ struct PartPacket_s {
     PartList_s *display_list;
   } *material;
 };
+// GLOBAL: LEGOBATMAN 0x00b102c8
 extern u8 g_unkb102c8[];
 void FUN_006f4d60(PartList_s *list, void *state);
 
@@ -2231,11 +2501,17 @@ struct Unk006f6660Entry {
   i32 a;
   i32 b;
 };
+// GLOBAL: LEGOBATMAN 0x00b1ba88
 extern Unk006f6660Entry g_unk00b1ba88[8];
+// GLOBAL: LEGOBATMAN 0x009a1e5c
 extern i32 g_unk009a1e5c;
+// GLOBAL: LEGOBATMAN 0x009a1e60
 extern i32 g_unk009a1e60;
+// GLOBAL: LEGOBATMAN 0x009a1e64
 extern i32 g_unk009a1e64;
+// GLOBAL: LEGOBATMAN 0x029dcdb8
 extern i32 g_unk029dcdb8;
+// GLOBAL: LEGOBATMAN 0x029dcdbc
 extern i32 g_unk029dcdbc;
 
 struct Unk006f6410Obj {
@@ -2255,8 +2531,11 @@ extern "C" void PCDeviceSetVertexDeclaration(i32);
 void FUN_006964a0(char *, Unk006f6410Obj *);
 void FUN_006930d0(char *);
 void FUN_006efba0(Unk006f6410Obj *);
+// GLOBAL: LEGOBATMAN 0x029dcbf4
 extern Unk006f6410Obj *g_unk029dcbf4;
+// GLOBAL: LEGOBATMAN 0x0094e324
 extern u8 g_unk0094e324;
+// GLOBAL: LEGOBATMAN 0x009d6b64
 extern i32 g_unk009d6b64;
 
 // STUB: LEGOBATMAN 0x006f6410
@@ -2578,9 +2857,13 @@ struct Unk6f6d20Ent {
   i32 q;
   char pad[0x90 - 12];
 };
+// GLOBAL: LEGOBATMAN 0x029dd0fc
 extern Unk6f6d20Ent g_unk029dd0fc[16];
+// GLOBAL: LEGOBATMAN 0x029dcc24
 extern i32 g_unk029dcc24;
+// GLOBAL: LEGOBATMAN 0x029dcc28
 extern u32 *g_unk029dcc28;
+// GLOBAL: LEGOBATMAN 0x00adf68c
 extern u32 g_unk00adf68c;
 
 // FUNCTION: LEGOBATMAN 0x006f6d20
@@ -2620,6 +2903,7 @@ struct Unk6f6e20Tex {
   i32 f34;
   char pad38[0];
 };
+// GLOBAL: LEGOBATMAN 0x009a228c
 extern u8 g_unk009a228c;
 extern void FUN_006e47f0(void *tex);
 
@@ -2679,9 +2963,12 @@ void FUN_006f6e20(void) {
 struct Unk6f6f50Tex {
   char pad[0x38];
 };
+// GLOBAL: LEGOBATMAN 0x009a18e8
 extern u32 g_unk009a18e8;
+// GLOBAL: LEGOBATMAN 0x009a18ec
 extern u32 g_unk009a18ec;
 extern Unk6f6f50Tex g_unk00b10ad8_v[32];
+// GLOBAL: LEGOBATMAN 0x029dcc0c
 extern Unk6f6f50Tex *g_unk029dcc0c;
 extern void FUN_006ffb10(u32 a, u32 b);
 extern void FUN_006e4eb0(Unk6f6f50Tex *t, u32 w, u32 h, i32 l, i32 a, i32 b,
@@ -2889,6 +3176,7 @@ i32 FUN_006fa630(Unk006fa630Src *src) {
 }
 
 struct nushaderprogram_s;
+// GLOBAL: LEGOBATMAN 0x029f3e2c
 extern nushaderprogram_s *g_unk029f3e2c;
 extern "C" void PCDeviceStretchRect(void *src, const void *src_rect, void *dst,
                                     const void *dst_rect, i32 filter);
