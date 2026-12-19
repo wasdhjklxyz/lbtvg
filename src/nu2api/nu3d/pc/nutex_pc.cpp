@@ -90,8 +90,8 @@ struct NuPostFilterGen {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-// STUB: LEGOBATMAN 0x006e4320
-void PCSpecialTransposeMatrix(NUMTX *out, NUMTX *matrix) {
+// FUNCTION: LEGOBATMAN 0x006e4320
+static void PCSpecialTransposeMatrix(NUMTX *out, NUMTX *matrix) {
   f32 saved;
   out->m00 = matrix->m00;
   saved = matrix->m01;
@@ -115,6 +115,13 @@ void PCSpecialTransposeMatrix(NUMTX *out, NUMTX *matrix) {
   out->m23 = matrix->m32;
   out->m32 = saved;
   out->m33 = matrix->m33;
+}
+
+// Keeps PCSpecialTransposeMatrix alive, emitted out-of-line with the original's
+// convention (out->ecx, matrix->eax), until its real caller (0x6f1720, in
+// unk_006f3b70.cpp, claimed by #139) is matched.
+void Unk_InlineUser_006e4320(NUMTX *out, NUMTX *matrix) {
+  PCSpecialTransposeMatrix(out, matrix);
 }
 
 extern i32 g_unk009d1018;
