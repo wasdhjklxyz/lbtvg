@@ -1094,17 +1094,17 @@ void FUN_00487050(void *unused, Unk487050Obj *o) {
   }
 }
 
-// STUB: LEGOBATMAN 0x004870b0
-static f32 FUN_004870b0(Unk004870b0Obj *o) {
+// FUNCTION: LEGOBATMAN 0x004870b0
+static f32 GizForce_GetHeight(Unk004870b0Obj *o) {
   if (o != 0 && o->inner != 0) {
     f32 lo = g_unk00851344;
     f32 hi = g_unk008515ec;
     for (Unk004870b0Node *n = o->inner->list; n != 0; n = n->next) {
       Unk004870b0Vec mn, mx;
       NuSpecialGetBounds(n->special, &mn, &mx);
-      if (mn.z > mx.y)
-        lo = mx.y;
-      if (hi < mx.y)
+      if (mn.y < lo)
+        lo = mn.y;
+      if (mx.y > hi)
         hi = mx.y;
     }
     return hi - lo;
@@ -1131,7 +1131,7 @@ void GizForce_AddToStack(GfForce *force) {
       force->group->count < 8) {
     if (force->group->count != 0) {
       GfForce *previous = force->group->forces[force->group->count - 1];
-      force->group->height += FUN_004870b0((Unk004870b0Obj *)previous);
+      force->group->height += GizForce_GetHeight((Unk004870b0Obj *)previous);
     }
     force->group->forces[force->group->count] = force;
     ++force->group->count;

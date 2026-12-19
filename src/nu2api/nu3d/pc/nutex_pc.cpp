@@ -90,8 +90,8 @@ struct NuPostFilterGen {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-// STUB: LEGOBATMAN 0x006e4320
-void PCSpecialTransposeMatrix(NUMTX *out, NUMTX *matrix) {
+// FUNCTION: LEGOBATMAN 0x006e4320
+static void PCSpecialTransposeMatrix(NUMTX *out, NUMTX *matrix) {
   f32 saved;
   out->m00 = matrix->m00;
   saved = matrix->m01;
@@ -115,6 +115,14 @@ void PCSpecialTransposeMatrix(NUMTX *out, NUMTX *matrix) {
   out->m23 = matrix->m32;
   out->m32 = saved;
   out->m33 = matrix->m33;
+}
+
+// Keeps PCSpecialTransposeMatrix alive, emitted out-of-line with the original's
+// convention (out->ecx, matrix->eax). Its real caller (0x6f1720) is matched in
+// unk_006f3b70.cpp against a second static copy; this stand-in goes when the
+// two files become the one translation unit they were.
+void Unk_InlineUser_006e4320(NUMTX *out, NUMTX *matrix) {
+  PCSpecialTransposeMatrix(out, matrix);
 }
 
 extern i32 g_unk009d1018;
@@ -1505,18 +1513,31 @@ i32 NuQFntNextGlyph32(NUTEXBMP *bitmap, i32 count, f32 *x, f32 *y, f32 *width) {
   return exhausted;
 }
 
-void PCGraphicsError(...);
+// saga-pc nu3d_pc_includes.cpp: the print is compiled out; the store through
+// a pointer to its own local emits nothing but keeps the call, and lets the
+// compiler see the callee clobbers no registers.
+static void PCGraphicsError(...) {
+  i32 length;
+  i32 *out = &length;
+  *out = 0;
+}
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-// STUB: LEGOBATMAN 0x006e7a30
-i32 NuQFntMapAdd(VUCHARIDX *map, i32 slot, u16 unicode, u16 index) {
+// FUNCTION: LEGOBATMAN 0x006e7a30
+static i32 NuQFntMapAdd(VUCHARIDX *map, i32 slot, u16 unicode, u16 index) {
   if (slot > 808 || slot < 0) {
     PCGraphicsError();
   }
   map[slot].unicode = unicode;
   map[slot].index = index;
   return slot + 1;
+}
+
+// Keeps NuQFntMapAdd alive (emitted out-of-line) until 0x6e7bf0 is matched.
+i32 Unk_InlineUser_006e7a30(VUCHARIDX *map, i32 slot, u16 c, u16 g) {
+  slot = NuQFntMapAdd(map, slot, c, g);
+  return NuQFntMapAdd(map, slot, g, c);
 }
 
 // name is a pairing hint (saga-pc-guess): verify

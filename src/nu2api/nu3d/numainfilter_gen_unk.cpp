@@ -113,35 +113,63 @@ static void SetGlobalsAndCall(V3_6d *a0, V3_6d *a1, V3_6d *a2, V3_6d *a3,
   FUN_006eaf90(a0, a1, a2, a3, a4, a5);
 }
 
-// STUB: LEGOBATMAN 0x006fd3a0
-static void NuVec4AbsInline(f32 *dst, f32 *src) {
-  dst[0] = NuFabs(src[0]);
-  dst[1] = NuFabs(src[1]);
-  dst[2] = NuFabs(src[2]);
-  dst[3] = NuFabs(src[3]);
-}
-
 // FUNCTION: LEGOBATMAN 0x006fd500
-void AnimQuatNegate(f32 *q) {
+static void AnimQuatNegate(f32 *q) {
   _mm_store_ps(q, _mm_sub_ps(_mm_setzero_ps(), _mm_load_ps(q)));
 }
 
-// STUB: LEGOBATMAN 0x006fd520
-static f32 Vec4Dot(f32 *a, f32 *o) {
+// FUNCTION: LEGOBATMAN 0x006fd520
+static f32 Vec4Dot(const f32 *a, const f32 *o) {
   __m128 b = _mm_mul_ps(_mm_load_ps(o), _mm_load_ps(a));
   __m128 t = _mm_add_ps(_mm_shuffle_ps(b, b, 0x4e), b);
   t = _mm_add_ss(_mm_shuffle_ps(t, t, 0xb1), t);
   return t.m128_f32[0];
 }
 
-// STUB: LEGOBATMAN 0x006fd5e0
-void VuVecNormaliseSse(f32 *out, f32 *src_) {
+// FUNCTION: LEGOBATMAN 0x006fd560
+// from saga-pc nu2api/nu3d_includes.cpp
+static void AnimQuatAlign(f32 *quat, const f32 *reference) {
+  if (Vec4Dot(reference, quat) < 0.0f) {
+    AnimQuatNegate(quat);
+  }
+}
+
+// Keeps AnimQuatAlign (and Vec4Dot) alive, emitted out-of-line with the
+// original's convention, until its real caller is matched.
+void Unk_InlineUser_006fd560(f32 *quat, const f32 *reference) {
+  AnimQuatAlign(quat, reference);
+}
+
+// FUNCTION: LEGOBATMAN 0x006fd5b0
+// from saga-pc nu2api/nu3d_includes.cpp (AnimQuatLerp)
+static void AnimQuatLerp(f32 *out, const f32 *a, const f32 *b, f32 fraction) {
+  _mm_store_ps(out,
+               _mm_add_ps(_mm_mul_ps(_mm_sub_ps(_mm_load_ps(b), _mm_load_ps(a)),
+                                     _mm_set1_ps(fraction)),
+                          _mm_load_ps(a)));
+}
+
+// Keeps AnimQuatLerp alive, emitted out-of-line with the original's
+// convention, until its real caller is matched.
+void Unk_InlineUser_006fd5b0(f32 *out, const f32 *a, const f32 *b,
+                             f32 fraction) {
+  AnimQuatLerp(out, a, b, fraction);
+}
+
+// FUNCTION: LEGOBATMAN 0x006fd5e0
+static void VuVecNormaliseSse(f32 *out, f32 *src_) {
   __m128 v = _mm_load_ps(src_);
   __m128 sq = _mm_mul_ps(v, v);
   __m128 t = _mm_add_ps(_mm_shuffle_ps(sq, sq, 0x4e), sq);
   t = _mm_add_ps(_mm_shuffle_ps(t, t, 0xb1), t);
   __m128 inv = _mm_div_ss(_mm_load_ps((f32 *)&vumtx_identity), _mm_sqrt_ss(t));
   _mm_store_ps(out, _mm_mul_ps(_mm_shuffle_ps(inv, inv, 0), v));
+}
+
+// Keeps VuVecNormaliseSse alive, emitted out-of-line with the original's
+// convention, until its real caller is matched.
+void Unk_InlineUser_006fd5e0(f32 *out, f32 *src_) {
+  VuVecNormaliseSse(out, src_);
 }
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -153,12 +181,29 @@ static void NuVecMinInline(f32 *out, f32 *a, f32 *b);
 // FUNCTION: LEGOBATMAN 0x006fd7a0
 static void NuVecMaxInline(f32 *out, f32 *a, f32 *b);
 
-// STUB: LEGOBATMAN 0x006fd7b0
+// FUNCTION: LEGOBATMAN 0x006fd7b0
 static void NuMtxCopyRaw(f32 *dst, f32 *src) {
-  for (i32 i = 0; i < 16; i++) {
-    dst[i] = src[i];
-  }
+  dst[0] = src[0];
+  dst[1] = src[1];
+  dst[2] = src[2];
+  dst[3] = src[3];
+  dst[4] = src[4];
+  dst[5] = src[5];
+  dst[6] = src[6];
+  dst[7] = src[7];
+  dst[8] = src[8];
+  dst[9] = src[9];
+  dst[10] = src[10];
+  dst[11] = src[11];
+  dst[12] = src[12];
+  dst[13] = src[13];
+  dst[14] = src[14];
+  dst[15] = src[15];
 }
+
+// Keeps NuMtxCopyRaw alive, emitted out-of-line with the original's convention,
+// until its real caller is matched.
+void Unk_InlineUser_006fd7b0(f32 *dst, f32 *src) { NuMtxCopyRaw(dst, src); }
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x006fd810
@@ -200,20 +245,6 @@ struct VuVec { // size 0x10
 
 /* Unit-length copy of a direction, as a point (w = 1). */
 static inline void VuVecNormalise(VuVec &destination, VuVec &source);
-
-// name is a pairing hint (saga-pc-guess): verify
-// from saga-pc nu2api/nu3d_includes.cpp
-// STUB: LEGOBATMAN 0x006fd880
-static void VisibilityTransformFour(NUVEC4 *out, NUVEC *point, NUMTX *matrix) {
-  out->x = matrix->m10 * point->y + point->x * matrix->m00 +
-           matrix->m20 * point->z + matrix->m30;
-  out->y = matrix->m01 * point->x + matrix->m11 * point->y +
-           matrix->m21 * point->z + matrix->m31;
-  out->z = matrix->m02 * point->x + matrix->m12 * point->y +
-           matrix->m22 * point->z + matrix->m32;
-  out->w = matrix->m03 * point->x + matrix->m13 * point->y +
-           matrix->m23 * point->z + matrix->m33;
-}
 
 struct Vec3Scale {
   f32 x, y, z;
@@ -365,7 +396,7 @@ u32 *PCGraphicsEffectTextureSampler(UnkGraphicsRenderTexture *texture);
 void PCGraphicsSetSamplerTuple(u32 stage, const u32 *tuple);
 void PCGraphicsBindEffectTexture(UnkGraphicsRenderTexture *texture, u32 stage);
 extern u32 PCDeviceSamplerInvalidation[][2];
-// STUB: LEGOBATMAN 0x006fde60
+// FUNCTION: LEGOBATMAN 0x006fde60
 // from saga-pc nu2api/nu3d_includes.cpp
 static void Nu3dIncludesBindEffectTexture(UnkGraphicsRenderTexture *texture,
                                           u32 stage) {
@@ -377,6 +408,12 @@ static void Nu3dIncludesBindEffectTexture(UnkGraphicsRenderTexture *texture,
     }
   }
   PCGraphicsBindEffectTexture(texture, stage);
+}
+
+// Keeps Nu3dIncludesBindEffectTexture alive (emitted out-of-line with its
+// custom convention) until its real caller is matched.
+void Unk_InlineUser_006fde60(UnkGraphicsRenderTexture *texture, u32 stage) {
+  Nu3dIncludesBindEffectTexture(texture, stage);
 }
 
 struct Unk006fe540Shaders {

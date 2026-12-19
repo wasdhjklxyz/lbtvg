@@ -2909,7 +2909,11 @@ void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m) {
 
 // STUB: LEGOBATMAN 0x006849f0
 // 100/100 bytes but the v->y line multiplies v0->z from memory instead of
-// loading it first; operand/temp order not found.
+// loading it first; operand/temp order not found. 2026-12-19: x87.md
+// -(B)+A rule tried on the v->y row - does NOT fix it (ours ends up with
+// v0->z backwards vs the original: fmul-mem in v->y + fld in v->z, where
+// the original loads v0->z in v->y and uses it as the fmul mem operand in
+// v->z). Same CSE/operand-order class as 0x6886d0; parked.
 void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a) {
   f32 c = NuSinApprox(a + 0x4000);
   f32 s = NuSinApprox(a);

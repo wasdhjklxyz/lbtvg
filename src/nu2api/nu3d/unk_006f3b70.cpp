@@ -869,13 +869,40 @@ DLMtx *NuCameraGetScissorMtx(void);
 DLMtx *NuCameraGetViewportMtx(void);
 void NuMtxSetScale(DLMtx *m, DLVec *s);
 void NuMtxSetTranslation(DLMtx *m, DLVec *v);
-void PCSpecialTransposeMatrix(DLMtx *out, DLMtx *matrix);
+// The original's 0x6e4320 (annotated in pc/nutex_pc.cpp, where its address
+// lies): a static of the TU this caller came from, so it takes its arguments
+// in ecx/eax. A second copy here gives the call below that convention.
+static void PCSpecialTransposeMatrix(DLMtx *out, DLMtx *matrix) {
+  f32 saved;
+  out->m[0] = matrix->m[0];
+  saved = matrix->m[1];
+  out->m[1] = matrix->m[4];
+  out->m[4] = saved;
+  saved = matrix->m[2];
+  out->m[2] = matrix->m[8];
+  out->m[8] = saved;
+  saved = matrix->m[3];
+  out->m[3] = matrix->m[12];
+  out->m[12] = saved;
+  out->m[5] = matrix->m[5];
+  saved = matrix->m[6];
+  out->m[6] = matrix->m[9];
+  out->m[9] = saved;
+  saved = matrix->m[7];
+  out->m[7] = matrix->m[13];
+  out->m[13] = saved;
+  out->m[10] = matrix->m[10];
+  saved = matrix->m[11];
+  out->m[11] = matrix->m[14];
+  out->m[14] = saved;
+  out->m[15] = matrix->m[15];
+}
 // GLOBAL: LEGOBATMAN 0x009a1a24
 extern f32 g_unk009a1a18, g_unk009a1a1c, g_unk009a1a20, g_unk009a1a24;
 // GLOBAL: LEGOBATMAN 0x029de388
 extern DLMtx g_unk029de348, g_unk029de388;
 
-// STUB: LEGOBATMAN 0x006f1720
+// FUNCTION: LEGOBATMAN 0x006f1720
 void *DisplayListCreateGeomTransformPS(DLVari *buffer, DLMtx *matrix,
                                        void *material, void *geometry,
                                        void *existing) {
