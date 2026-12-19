@@ -673,23 +673,25 @@ i32 DebrisPreCheckCollisions(void *position, f32 radius) {
   numspherecolldata = 0;
   numtoruscolldata = 0;
   while (key != NULL) {
-    i32 key_index = key->allocation_index;
     i32 effect_index = key->effect_index;
+    i32 handle = key->allocation_index;
     DebKeyView2 *previous = key->previous;
+    i32 ki = handle;
     if (debtab[effect_index] == NULL) {
-      DebFreeInstantly(&key_index);
+      DebFreeInstantly(&handle);
+      ki = handle;
       key->allocation_index = -1;
     }
     if (key->finite != 0) {
-      if (DebrisSingleCollisionCheckScaleYFlag(key_index, position, radius,
-                                               1.0f, 3) != 0) {
-        spherecolldata[numspherecolldata].key_index = key_index;
+      if (DebrisSingleCollisionCheckScaleYFlag(ki, position, radius, 1.0f, 3) !=
+          0) {
+        spherecolldata[numspherecolldata].key_index = ki;
         spherecolldata[numspherecolldata++].flags =
             debtab[effect_index]->collision_flags;
       }
-      if (DebrisSingleTorusCollisionCheckScaleYFlag(key_index, position, radius,
-                                                    1.0f, 3) != 0) {
-        toruscolldata[numtoruscolldata].key_index = key_index;
+      if (DebrisSingleTorusCollisionCheckScaleYFlag(ki, position, radius, 1.0f,
+                                                    3) != 0) {
+        toruscolldata[numtoruscolldata].key_index = ki;
         toruscolldata[numtoruscolldata++].flags =
             debtab[effect_index]->collision_flags;
       }
@@ -1005,8 +1007,9 @@ extern i32 edanim_page_used[8];
 extern i32 edanim_page_on[8];
 extern RiaScene *edanim_page_scene[8];
 
-// STUB: LEGOBATMAN 0x0057fac0
-// does not compile yet: C2011: 'nuinstanim_s' : 'struct' type redefinition
+// parked 0x0057fac0 edanimUpdateObjects (saga body differs from LB1: no
+// video-mode divide, i16 angles) does not compile yet: C2011: 'nuinstanim_s' :
+// 'struct' type redefinition
 #if 0
 // from saga gameapi/gameliball.cpp
 void edanimUpdateObjects(f32 elapsed) {
@@ -1290,11 +1293,10 @@ void FUN_00561840(i8 page, i32 arg);
 extern void *edgra_page_terrain[8];
 
 // from saga-pc gameapi/gameliball.cpp
-// STUB: LEGOBATMAN 0x00580330
+// FUNCTION: LEGOBATMAN 0x00580330
 void edgraStartPage(i8 page) {
   i32 i;
   void *saved_terrain;
-  nugscn_s *scene;
   nuhspecial_s special;
   if (!edgra_page_used[page] || !edgra_page_scene[page] ||
       edgra_page_on[page]) {
@@ -1318,15 +1320,16 @@ void edgraStartPage(i8 page) {
         count = 0x3000 - edgra_units_used;
       }
       if (count > 0) {
-        scene = (nugscn_s *)edgra_page_scene[page];
-        special.scene = scene;
-        if (scene->display_list == NULL) {
-          special.special = &scene->specials[GrassClumps[i].special_index];
+        special.scene = (nugscn_s *)edgra_page_scene[page];
+        if (special.scene->display_list == NULL) {
+          special.special =
+              &special.scene->specials[GrassClumps[i].special_index];
           special.display_special = NULL;
         } else {
           special.special = NULL;
           special.display_special =
-              &scene->display_list->specials[GrassClumps[i].special_index];
+              &special.scene->display_list
+                   ->specials[GrassClumps[i].special_index];
         }
         if (GrassClumps[i].kind == 2 || GrassClumps[i].kind == 3) {
           NuFadeObjCreateMtx((FadeSource *)&special,
@@ -1470,197 +1473,192 @@ i32 edgraLoadPage(char *path, struct nugscn_s *scene, void *terrain,
   if (EdFileOpen(path, 0)) {
     EdFileSetReadWrongEndianess(1);
     version = EdFileReadInt();
-    do {
-      if (version < 1 || version > 9)
-        break;
-      {
-        if (version >= 9) {
-          edgra_global_fadein = EdFileReadFloat();
-          edgra_global_fadeout = EdFileReadFloat();
-        } else {
-          edgra_global_fadein = 15.0f;
-          edgra_global_fadeout = 25.0f;
-        }
-        clump_count = EdFileReadInt();
-        if (clump_count + edgra_clumps_used > EdgraMaxClumps) {
-          clump_count = EdgraMaxClumps - edgra_clumps_used;
-        }
-        matrix_count = version >= 8 ? EdFileReadInt() : 0x3000;
-        vector_cursor = edbits_editmode == 1 && edgra_vecbuffer != NULL
-                            ? (u32)edgra_vecbuffer
-                            : matrix_base + matrix_count * 64;
-        slot = 0;
-        for (file_index = 0; file_index < clump_count; ++file_index) {
-          EdgraClumpView *clump;
-          char name[20];
-          i32 skipped_individuals;
-          i32 individual;
-          i32 element;
-          while (GrassClumps[slot].element_count != 0 &&
-                 slot < EdgraMaxClumps) {
-            ++slot;
-          }
-          clump = &GrassClumps[slot];
-          EdFileRead(name, sizeof(name));
-          clump->special_index = edbitsFindSpecialByName(name, scene);
-          clump->element_count = EdFileReadInt();
-          clump->position.x = EdFileReadFloat();
-          clump->position.y = EdFileReadFloat();
-          clump->position.z = EdFileReadFloat();
-          clump->size = EdFileReadFloat();
-          clump->wind = EdFileReadFloat();
-          if (version >= 2) {
-            clump->flags = EdFileReadInt();
-          } else {
-            clump->flags = 1;
-          }
-          if (version >= 3) {
-            clump->bend_height = EdFileReadFloat();
-          } else {
-            clump->bend_height = 1.0f;
-          }
-          clump->page = (u8)page;
-          if (version >= 5) {
-            clump->area_shape = (u8)EdFileReadChar();
-            clump->distribution = (u8)EdFileReadChar();
-          } else {
-            clump->area_shape = 1;
-            clump->distribution = 1;
-          }
-          if (version >= 6) {
-            clump->kind = (u8)EdFileReadChar();
-          } else {
-            clump->kind = 1;
-          }
-          if (version >= 4) {
-            clump->seed = EdFileReadInt();
-            clump->min_model_size = EdFileReadFloat();
-            clump->max_model_size = EdFileReadFloat();
-          } else {
-            clump->seed = 0;
-            clump->min_model_size = 0.2f;
-            clump->max_model_size = 1.7625f;
-          }
-          if (version >= 5) {
-            clump->rotation_z = EdFileReadShort();
-            clump->rotation_y = EdFileReadShort();
-          } else {
-            clump->rotation_z = 0;
-            clump->rotation_y = 0;
-          }
-          if (version >= 6) {
-            clump->near_distance = EdFileReadFloat();
-            clump->far_distance = EdFileReadFloat();
-          } else {
-            clump->near_distance = 15.0f;
-            clump->far_distance = 25.0f;
-          }
-          if (version >= 7) {
-            clump->follow_terrain = (u8)EdFileReadChar();
-            clump->follow_slope = (u8)EdFileReadChar();
-            clump->terrain_offset = EdFileReadFloat();
-          } else if (clump->kind == 1) {
-            clump->follow_terrain = 0;
-            clump->terrain_offset = 0.0f;
-            clump->follow_slope = 0;
-            clump->far_distance = clump->near_distance = 20.0f;
-          } else if (clump->kind == 2) {
-            clump->follow_terrain = 1;
-            clump->follow_slope = 1;
-            clump->terrain_offset = 0.05f;
-          } else if (clump->kind == 3) {
-            clump->follow_terrain = 0;
-            clump->follow_slope = 0;
-            clump->terrain_offset = 0.0f;
-          }
-          if (version >= 6 && clump->kind == 3) {
-            individual = 0;
-            skipped_individuals = 0;
-            if (edgra_ind_clumps_used == EdgraMaxIndividualClumps) {
-              skipped_individuals = clump->element_count;
-              clump->element_count = 0;
-            } else {
-              while (IndGrassClumpsUsed[individual] != 0) {
-                ++individual;
-              }
-              clump->individual_index = (i16)individual;
-              IndGrassClumpsUsed[individual] = 1;
-              if (clump->element_count > EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP) {
-                skipped_individuals =
-                    clump->element_count - EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP;
-                clump->element_count = EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP;
-              }
-              for (element = 0; element < clump->element_count; ++element) {
-                GetIndGrassClumpInline(individual, element)->position.x =
-                    EdFileReadFloat();
-                GetIndGrassClumpInline(individual, element)->position.y =
-                    EdFileReadFloat();
-                GetIndGrassClumpInline(individual, element)->position.z =
-                    EdFileReadFloat();
-                GetIndGrassClumpInline(individual, element)->scale =
-                    EdFileReadFloat();
-                GetIndGrassClumpInline(individual, element)->rotation_z =
-                    EdFileReadShort();
-                GetIndGrassClumpInline(individual, element)->rotation_y =
-                    EdFileReadShort();
-              }
-            }
-            for (element = 0; element < skipped_individuals; ++element) {
-              EdFileReadFloat();
-              EdFileReadFloat();
-              EdFileReadFloat();
-              EdFileReadFloat();
-              EdFileReadShort();
-              EdFileReadShort();
-            }
-          }
-          clump->vector_buffer = (NUVEC *)vector_cursor;
-          if (version >= 8) {
-            edgra_page_vectors_valid[page] = 1;
-            for (element = 0; element < clump->element_count; ++element) {
-              clump->vector_buffer[element].x = EdFileReadFloat();
-              clump->vector_buffer[element].y = EdFileReadFloat();
-              clump->vector_buffer[element].z = EdFileReadFloat();
-            }
-          } else {
-            edgra_page_vectors_valid[page] = 0;
-          }
-          if (clump->element_count < 4) {
-            clump->element_count = 4;
-          }
-          if (clump->special_index == -1) {
-            clump->element_count = 0;
-          }
-          if (file_index % edgra_clumpthin != 0 && edbits_editmode == 0) {
-            clump->element_count = 0;
-          } else if (edgra_elementthin != 1 && edbits_editmode == 0) {
-            clump->element_count =
-                (edgra_elementthin - 1 + clump->element_count) /
-                edgra_elementthin;
-          }
-          if (clump->element_count > 0) {
-            ++edgra_clumps_used;
-            vector_cursor += clump->element_count * sizeof(NUVEC);
-            edgra_last_clump_in_buffer = slot;
-            edgra_free_vecbuffer = (void *)vector_cursor;
-          }
-        }
-        EdFileSetReadWrongEndianess(0);
-        EdFileClose();
-        {
-          void *saved_terrain = CurTerr;
-          if (edgra_page_vectors_valid[page]) {
-            CurTerr = terrain;
-            FUN_00561840(page, 0);
-            CurTerr = saved_terrain;
-          }
-        }
-        if (edbits_editmode != 1 || edgra_vecbuffer == NULL) {
-          buffer->addr = vector_cursor;
-        }
-        return page;
+    if (version <= 9 && version >= 1) {
+      if (version >= 9) {
+        edgra_global_fadein = EdFileReadFloat();
+        edgra_global_fadeout = EdFileReadFloat();
+      } else {
+        edgra_global_fadein = 15.0f;
+        edgra_global_fadeout = 25.0f;
       }
-    } while (0);
+      clump_count = EdFileReadInt();
+      if (clump_count + edgra_clumps_used > EdgraMaxClumps) {
+        clump_count = EdgraMaxClumps - edgra_clumps_used;
+      }
+      matrix_count = version >= 8 ? EdFileReadInt() : 0x3000;
+      vector_cursor = edbits_editmode == 1 && edgra_vecbuffer != NULL
+                          ? (u32)edgra_vecbuffer
+                          : matrix_base + matrix_count * 64;
+      slot = 0;
+      for (file_index = 0; file_index < clump_count; ++file_index) {
+        EdgraClumpView *clump;
+        char name[20];
+        i32 skipped_individuals;
+        i32 individual;
+        i32 element;
+        while (GrassClumps[slot].element_count != 0 && slot < EdgraMaxClumps) {
+          ++slot;
+        }
+        clump = &GrassClumps[slot];
+        EdFileRead(name, sizeof(name));
+        clump->special_index = edbitsFindSpecialByName(name, scene);
+        clump->element_count = EdFileReadInt();
+        clump->position.x = EdFileReadFloat();
+        clump->position.y = EdFileReadFloat();
+        clump->position.z = EdFileReadFloat();
+        clump->size = EdFileReadFloat();
+        clump->wind = EdFileReadFloat();
+        if (version >= 2) {
+          clump->flags = EdFileReadInt();
+        } else {
+          clump->flags = 1;
+        }
+        if (version >= 3) {
+          clump->bend_height = EdFileReadFloat();
+        } else {
+          clump->bend_height = 1.0f;
+        }
+        clump->page = (u8)page;
+        if (version >= 5) {
+          clump->area_shape = (u8)EdFileReadChar();
+          clump->distribution = (u8)EdFileReadChar();
+        } else {
+          clump->area_shape = 1;
+          clump->distribution = 1;
+        }
+        if (version >= 6) {
+          clump->kind = (u8)EdFileReadChar();
+        } else {
+          clump->kind = 1;
+        }
+        if (version >= 4) {
+          clump->seed = EdFileReadInt();
+          clump->min_model_size = EdFileReadFloat();
+          clump->max_model_size = EdFileReadFloat();
+        } else {
+          clump->seed = 0;
+          clump->min_model_size = 0.2f;
+          clump->max_model_size = 1.7625f;
+        }
+        if (version >= 5) {
+          clump->rotation_z = EdFileReadShort();
+          clump->rotation_y = EdFileReadShort();
+        } else {
+          clump->rotation_z = 0;
+          clump->rotation_y = 0;
+        }
+        if (version >= 6) {
+          clump->near_distance = EdFileReadFloat();
+          clump->far_distance = EdFileReadFloat();
+        } else {
+          clump->near_distance = 15.0f;
+          clump->far_distance = 25.0f;
+        }
+        if (version >= 7) {
+          clump->follow_terrain = (u8)EdFileReadChar();
+          clump->follow_slope = (u8)EdFileReadChar();
+          clump->terrain_offset = EdFileReadFloat();
+        } else if (clump->kind == 1) {
+          clump->follow_terrain = 0;
+          clump->terrain_offset = 0.0f;
+          clump->follow_slope = 0;
+          clump->far_distance = clump->near_distance = 20.0f;
+        } else if (clump->kind == 2) {
+          clump->follow_terrain = 1;
+          clump->follow_slope = 1;
+          clump->terrain_offset = 0.05f;
+        } else if (clump->kind == 3) {
+          clump->follow_terrain = 0;
+          clump->follow_slope = 0;
+          clump->terrain_offset = 0.0f;
+        }
+        if (version >= 6 && clump->kind == 3) {
+          individual = 0;
+          skipped_individuals = 0;
+          if (edgra_ind_clumps_used == EdgraMaxIndividualClumps) {
+            skipped_individuals = clump->element_count;
+            clump->element_count = 0;
+          } else {
+            while (IndGrassClumpsUsed[individual] != 0) {
+              ++individual;
+            }
+            clump->individual_index = (i16)individual;
+            IndGrassClumpsUsed[individual] = 1;
+            if (clump->element_count > EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP) {
+              skipped_individuals =
+                  clump->element_count - EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP;
+              clump->element_count = EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP;
+            }
+            for (element = 0; element < clump->element_count; ++element) {
+              GetIndGrassClumpInline(individual, element)->position.x =
+                  EdFileReadFloat();
+              GetIndGrassClumpInline(individual, element)->position.y =
+                  EdFileReadFloat();
+              GetIndGrassClumpInline(individual, element)->position.z =
+                  EdFileReadFloat();
+              GetIndGrassClumpInline(individual, element)->scale =
+                  EdFileReadFloat();
+              GetIndGrassClumpInline(individual, element)->rotation_z =
+                  EdFileReadShort();
+              GetIndGrassClumpInline(individual, element)->rotation_y =
+                  EdFileReadShort();
+            }
+          }
+          for (element = 0; element < skipped_individuals; ++element) {
+            EdFileReadFloat();
+            EdFileReadFloat();
+            EdFileReadFloat();
+            EdFileReadFloat();
+            EdFileReadShort();
+            EdFileReadShort();
+          }
+        }
+        clump->vector_buffer = (NUVEC *)vector_cursor;
+        if (version >= 8) {
+          edgra_page_vectors_valid[page] = 1;
+          for (element = 0; element < clump->element_count; ++element) {
+            clump->vector_buffer[element].x = EdFileReadFloat();
+            clump->vector_buffer[element].y = EdFileReadFloat();
+            clump->vector_buffer[element].z = EdFileReadFloat();
+          }
+        } else {
+          edgra_page_vectors_valid[page] = 0;
+        }
+        if (clump->element_count < 4) {
+          clump->element_count = 4;
+        }
+        if (clump->special_index == -1) {
+          clump->element_count = 0;
+        }
+        if (file_index % edgra_clumpthin != 0 && edbits_editmode == 0) {
+          clump->element_count = 0;
+        } else if (edgra_elementthin != 1 && edbits_editmode == 0) {
+          clump->element_count =
+              (edgra_elementthin - 1 + clump->element_count) /
+              edgra_elementthin;
+        }
+        if (clump->element_count > 0) {
+          ++edgra_clumps_used;
+          vector_cursor += clump->element_count * sizeof(NUVEC);
+          edgra_last_clump_in_buffer = slot;
+          edgra_free_vecbuffer = (void *)vector_cursor;
+        }
+      }
+      EdFileSetReadWrongEndianess(0);
+      EdFileClose();
+      {
+        void *saved_terrain = CurTerr;
+        if (edgra_page_vectors_valid[page]) {
+          CurTerr = terrain;
+          FUN_00561840(page, 0);
+          CurTerr = saved_terrain;
+        }
+      }
+      if (edbits_editmode != 1 || edgra_vecbuffer == NULL) {
+        buffer->addr = vector_cursor;
+      }
+      return page;
+    }
     EdFileSetReadWrongEndianess(0);
     EdFileClose();
     return -1;
@@ -1668,8 +1666,9 @@ i32 edgraLoadPage(char *path, struct nugscn_s *scene, void *terrain,
   return -1;
 }
 
-// STUB: LEGOBATMAN 0x00580ce0
-// does not compile yet: C2065: 'DEBRIS_INFO' : undeclared identifier
+// parked 0x00580ce0 UpdateTotalPtls (takes its argument in esi; inexpressible
+// without inline asm) does not compile yet: C2065: 'DEBRIS_INFO' : undeclared
+// identifier
 #if 0
 // from saga-pc gameapi/gameliball.cpp
 void UpdateTotalPtls(DEBRIS_INFO *effect) {
@@ -2082,9 +2081,9 @@ void TerrainPlatformOldUpdate(void) {
   }
 }
 
-// STUB: LEGOBATMAN 0x00581ec0
-// does not compile yet: C2146: syntax error : missing ';' before identifier
-// 'scan_words'
+// parked 0x00581ec0 PlatformChecks (needs terrain.c types: TerrainQuery_s,
+// CurTrackInfo, TERRAIN_GROUP) does not compile yet: C2146: syntax error :
+// missing ';' before identifier 'scan_words'
 #if 0
 // from saga gameapi/gameliball.cpp
 i32 PlatformChecks(i32 count, NUVEC *movement) {
@@ -2252,9 +2251,9 @@ i32 PlatformChecks(i32 count, NUVEC *movement) {
     }
 #endif
 
-// STUB: LEGOBATMAN 0x005829c0
-// does not compile yet: C2146: syntax error : missing ';' before identifier
-// 'scan_words'
+// parked 0x005829c0 NewTerrainScaleYMask (needs terrain.c types and ~12
+// callees) does not compile yet: C2146: syntax error : missing ';' before
+// identifier 'scan_words'
 #if 0
 // from saga gameapi/gameliball.cpp
 extern "C" void NewTerrainScaleYMask(NUVEC *position, NUVEC *movement, u8 *hit_flags, i32 object_index, f32 radius, f32 collision_radius,
