@@ -238,8 +238,8 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 void AddScaledFiniteShotDebrisEffect(i32 *key, i32 effect, NUVEC *position,
                                      NUVEC *orientation, NUVEC *momentum,
                                      i32 count, f32 scale);
-void DebFreeInstantly(void *key);
-void rtlDynamicFree(i32 handle);
+void DebFreeInstantly(i32 *key);
+extern "C" void rtlDynamicFree(i32 handle);
 
 extern "C" i32 NewRayCast(NUVEC *position, NUVEC *movement, f32 radius,
                           i32 scan_flags);
@@ -564,7 +564,7 @@ void KillPart(PART_s *part, i32 reason) {
     return;
   part->flags148 &= ~1;
   if ((part->flags10c & 0x20000) != 0 && part->debris_key != NULL)
-    DebFreeInstantly(part->debris_key);
+    DebFreeInstantly((i32 *)part->debris_key);
   if (part->lighting_template != NULL) {
     rtlDynamicFree(*part->lighting_template);
     *part->lighting_template = -1;
