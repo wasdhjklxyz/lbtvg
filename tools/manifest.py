@@ -621,6 +621,10 @@ LAYOUT_EXEMPT = {
         "6 matched functions in 3 runs of the exe with 83 functions of 5 other files between them",
     "src/nu2api/numath/nuvec_unk.cpp":
         "205 matched functions in 2 runs of the exe with 1 functions of 1 other file between them",
+    "src/nu2api/nuportal_unk.cpp":
+        "36 matched functions in 3 runs of the exe with 328 functions of 12 other files between them"
+        " (its statics VisibilityAbsoluteFour 0x6fd3a0 and VisibilityTransformFour 0x6fd880 sit among"
+        " numainfilter's helpers; they only take the original's register convention beside their callers)",
     "src/nu2api/nusound/nusound3_include_unk.cpp":
         "15 matched functions in 2 runs of the exe with 12 functions of 4 other files between them",
 }
