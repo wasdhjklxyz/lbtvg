@@ -409,21 +409,30 @@ def fetch_claims(path=None):
 
 
 def claimed(funcs, claims):
-    """{addr: (issue, login)} of claimed functions; the oldest claim wins."""
+    """{addr: (issue, login)} of claimed functions; the oldest claim wins.
+    A claimed file covers its own annotated functions and the unannotated ones
+    that follow one of them, not every address between its first and last:
+    one stray function would otherwise claim the files in between."""
     starts = sorted(funcs)
-    files = defaultdict(list)
+    files, owner = defaultdict(list), {}
     for f in list(ROOT.glob("src/**/*.c")) + list(ROOT.glob("src/**/*.cpp")):
-        files[f.relative_to(ROOT).as_posix()] += [int(a, 16) for _, a in ANNOT.findall(f.read_text(errors="ignore"))]
+        name = f.relative_to(ROOT).as_posix()
+        for _, a in ANNOT.findall(f.read_text(errors="ignore")):
+            files[name].append(int(a, 16))
+            owner[int(a, 16)] = name
     out = {}
     for n, who, text in sorted(claims or ()):
-        spans = [(int(lo, 16), int(hi, 16) if hi else int(lo, 16) + 1) for lo, hi in CLAIM_SPAN.findall(text)]
-        spans += [(min(files[f]), max(files[f]) + 1) for f in CLAIM_FILE.findall(text) if files.get(f)]
-        for lo, hi in spans:
+        spans = [(int(lo, 16), int(hi, 16) if hi else int(lo, 16) + 1, None) for lo, hi in CLAIM_SPAN.findall(text)]
+        spans += [(min(files[f]), max(files[f]) + 1, f) for f in CLAIM_FILE.findall(text) if files.get(f)]
+        for lo, hi, name in spans:
             i = bisect.bisect_right(starts, lo) - 1
             if i >= 0 and lo < starts[i] + max(funcs[starts[i]][0], 1):
                 lo = starts[i]  # an address inside a function claims all of it
+            last = name  # file of the nearest annotated function before this one
             for a in starts[bisect.bisect_left(starts, lo):bisect.bisect_left(starts, hi)]:
-                out.setdefault(a, (n, who))
+                last = owner.get(a, last)
+                if name is None or last == name:
+                    out.setdefault(a, (n, who))
     return out
 
 
