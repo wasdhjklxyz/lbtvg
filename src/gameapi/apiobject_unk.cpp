@@ -52,7 +52,8 @@ struct ANIMPACKET_s {
   u8 blend_target_reversed; // 0x3d
   u8 current_reversed;      // 0x3e
   u8 pad_0x3f;
-  u16 pad_0x40;
+  u8 event_mask; // 0x40
+  u8 pad_0x41;
   union {
     i16 overlay_animation; // -1 when no overlay is active
     u16 frame;
@@ -120,15 +121,18 @@ struct APICHARDATA {
 };
 
 struct APICHARACTERSYS_s {
-  i32 character_count; // 0x00
-  u32 pad04;
+  i32 character_count;       // 0x00
+  i32 model_capacity;        // 0x04
   i32 model_id_capacity;     // 0x08
   i32 permanent_model_count; // 0x0c
   i32 loaded_model_count;    // 0x10
-  u32 pad14;
+  i32 animation_capacity;    // 0x14
   APICHARACTERMODEL *models; // 0x18
   i16 *playermodelids;       // 0x1c
   APICHARDATA *char_data;    // 0x20
+  void *animations;          // 0x24
+  u32 pad28[(0x34 - 0x28) / 4];
+  void *set_creature_lights; // 0x34
 };
 
 // GLOBAL: LEGOBATMAN 0x00a94740
@@ -162,17 +166,38 @@ void SetAnimBlendMode(i32 mode) { AnimBlendMode = mode; }
 i32 GetAnimBlendMode(void) { return AnimBlendMode; }
 
 struct APIOBJECT {
-  u8 pad000[0x1fc];
+  u32 pad000[0x80 / 4];
+  NUVEC collision_position; // 0x80
+  u32 pad8c[(0x1dc - 0x8c) / 4];
+  f32 bounds_radius;      // 0x1dc
+  f32 bounds_half_height; // 0x1e0
+  u32 pad1e4;
+  unsigned __int64 collision_identity_mask; // 0x1e8
+  unsigned __int64 collision_contact_mask;  // 0x1f0
+  u32 pad1f8;
   u32 flags; // 0x1fc, bit 0 = in use
-  u8 pad200[0x259 - 0x200];
+  u32 pad200[(0x230 - 0x200) / 4];
+  f32 view_distance; // 0x230
+  u32 pad234;
+  f32 max_view_height;         // 0x238
+  f32 min_view_height;         // 0x23c
+  f32 ai_visibility_extension; // 0x240
+  u32 pad244[(0x258 - 0x244) / 4];
+  u8 pad258;
   u8 index; // 0x259
+  u8 pad25a[0x264 - 0x25a];
+  APIOBJECT *collision_link;                 // 0x264
+  unsigned __int64 collision_exclusion_mask; // 0x268
 };
 
 struct APIOBJECTSYS_s {
   u32 object_size;                    // 0x00
   APIOBJECT *objects;                 // 0x04
   unsigned __int64 line_of_sight[64]; // 0x08
-  u8 pad208[0x218 - 0x208];
+  i32 los_cursor_source;              // 0x208
+  i32 los_cursor_target;              // 0x20c
+  u32 los_flags;                      // 0x210
+  u32 pad214;
 };
 
 void *AISysBufferAlloc(variptr_u *buf, variptr_u *buf_end, u32 size);
@@ -259,6 +284,7 @@ void NuVecScale(NUVEC *dst, NUVEC *src, f32 scale);
 f32 APIObjectSafeDivide(f32 a, f32 b);
 
 void NuVecAdd(NUVEC *dst, const NUVEC *a, const NUVEC *b);
+void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/apiobject.c
@@ -307,6 +333,158 @@ i32 QuickNewRayCast(NUVEC *position, NUVEC *movement, f32 radius,
 }
 
 // from saga-pc gameapi/apiobject.c
+// FUNCTION: LEGOBATMAN 0x00596400
+void APIObjectLOSChecks(APIOBJECTSYS_s *system, i32 checks, i32 source_count,
+                        APIOBJECT **sources, i32 target_count,
+                        APIOBJECT **targets, f32 ray_step) {
+  i32 source_visible;
+  i32 target_visible;
+  i32 initial_target;
+  i32 initial_source;
+  APIOBJECT *target;
+  APIOBJECT *source;
+  i32 target_index;
+  i32 source_index;
+  NUVEC difference;
+  f32 distance_squared;
+  f32 source_range;
+  f32 target_range;
+  if (system == NULL || checks == 0 || source_count == 0 || target_count == 0) {
+    goto done;
+  }
+  if (system->los_cursor_source >= source_count) {
+    system->los_cursor_source = 0;
+    ++system->los_cursor_target;
+  }
+  if (system->los_cursor_target >= target_count) {
+    system->los_cursor_target = 0;
+  }
+  initial_target = system->los_cursor_target;
+  initial_source = system->los_cursor_source;
+  do {
+    target = targets[system->los_cursor_target];
+    target_index = target->index;
+    do {
+      source = sources[system->los_cursor_source];
+      source_index = source->index;
+      NuVecSub(&difference, &target->collision_position,
+               &source->collision_position);
+      distance_squared =
+          difference.z * difference.z +
+          (difference.x * difference.x + difference.y * difference.y);
+      source_range = source->view_distance + target->ai_visibility_extension;
+      target_range = target->view_distance + source->ai_visibility_extension;
+      if ((source->flags & 0x200)) {
+        source_visible = 1;
+      } else if (((source->flags & 0x4000) || (target->flags & 0x4000)) &&
+                 (system->line_of_sight[source_index] &
+                  ((unsigned __int64)1 << target->index)) != 0 &&
+                 distance_squared < source_range * source_range) {
+        source_visible = 1;
+      } else if (distance_squared < source_range * source_range &&
+                 difference.y - target->bounds_half_height <
+                     source->max_view_height &&
+                 difference.y + target->bounds_half_height >
+                     source->min_view_height) {
+        source_visible = 1;
+      } else {
+        source_visible = 0;
+      }
+      if ((target->flags & 0x200)) {
+        target_visible = 1;
+      } else if (((target->flags & 0x4000) || (source->flags & 0x4000)) &&
+                 (system->line_of_sight[target_index] &
+                  ((unsigned __int64)1 << source->index)) != 0 &&
+                 distance_squared < target_range * target_range) {
+        target_visible = 1;
+      } else if (distance_squared < target_range * target_range &&
+                 -difference.y - source->bounds_half_height <
+                     target->max_view_height &&
+                 source->bounds_half_height - difference.y >
+                     target->min_view_height) {
+        target_visible = 1;
+      } else {
+        target_visible = 0;
+      }
+      if ((source_visible | target_visible) != 0) {
+        if ((system->los_flags & 1) || (target->flags & 0x400) ||
+            (source->flags & 0x400)) {
+          if (source_visible != 0) {
+            system->line_of_sight[source_index] |= (unsigned __int64)1
+                                                   << target_index;
+          } else {
+            system->line_of_sight[source_index] &=
+                ~((unsigned __int64)1 << target_index);
+          }
+          if (target_visible != 0) {
+            system->line_of_sight[target_index] |= (unsigned __int64)1
+                                                   << source_index;
+          } else {
+            system->line_of_sight[target_index] &=
+                ~((unsigned __int64)1 << source_index);
+          }
+        } else if (QuickNewRayCast(&source->collision_position, &difference,
+                                   0.0f, 0, 100.0f, ray_step) == 0) {
+          if (source_visible != 0) {
+            system->line_of_sight[source_index] |= (unsigned __int64)1
+                                                   << target_index;
+          } else {
+            system->line_of_sight[source_index] &=
+                ~((unsigned __int64)1 << target_index);
+          }
+          if (target_visible != 0) {
+            system->line_of_sight[target_index] |= (unsigned __int64)1
+                                                   << source_index;
+          } else {
+            system->line_of_sight[target_index] &=
+                ~((unsigned __int64)1 << source_index);
+          }
+        } else {
+          if (source_visible != 0 && (source->flags & 0x400)) {
+            system->line_of_sight[source_index] |= (unsigned __int64)1
+                                                   << target_index;
+          } else {
+            system->line_of_sight[source_index] &=
+                ~((unsigned __int64)1 << target_index);
+          }
+          if (target_visible != 0 && (target->flags & 0x400)) {
+            system->line_of_sight[target_index] |= (unsigned __int64)1
+                                                   << source_index;
+          } else {
+            system->line_of_sight[target_index] &=
+                ~((unsigned __int64)1 << source_index);
+          }
+        }
+      } else {
+        system->line_of_sight[target_index] &=
+            ~((unsigned __int64)1 << source_index);
+        system->line_of_sight[source_index] &=
+            ~((unsigned __int64)1 << target_index);
+      }
+      ++system->los_cursor_source;
+      --checks;
+      if (checks == 0) {
+        goto done;
+      }
+      if (initial_source == system->los_cursor_source &&
+          initial_target == system->los_cursor_target) {
+        goto done;
+      }
+    } while (system->los_cursor_source < source_count);
+    system->los_cursor_source = 0;
+    ++system->los_cursor_target;
+    if (system->los_cursor_target >= target_count) {
+      system->los_cursor_target = 0;
+    }
+    if (system->los_cursor_source == initial_source &&
+        initial_target == system->los_cursor_target) {
+      goto done;
+    }
+  } while (checks != 0);
+done:;
+}
+
+// from saga-pc gameapi/apiobject.c
 // FUNCTION: LEGOBATMAN 0x005968b0
 void APIObjectVelocities(GameObject_s *object) {
   f32 horizontal_squared;
@@ -336,7 +514,6 @@ extern f32 MINFORCEAPART;
 extern f32 MAXFORCEAPART;
 f32 NuVecDot(NUVEC *a, NUVEC *b);
 f32 NuVecNorm(NUVEC *out, NUVEC *v);
-void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
 #define U64_PAIR(x) (x)
 
 // FUNCTION: LEGOBATMAN 0x00596960
@@ -535,6 +712,75 @@ static void FUN_00596f10(Unk596f10Obj *a, Unk596f10Obj *b) {
     b->f70 = -a->f70;
     b->f200 = b->f68;
     b->f208 = b->f70;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00597a90
+void APIObjectCollisions(i32 count, APIOBJECT **objects, NUVEC *minimums,
+                         NUVEC *maximums,
+                         i32 (*collide)(APIOBJECT *, APIOBJECT *)) {
+  i32 outer;
+  i32 inner;
+  APIOBJECT **first;
+  APIOBJECT **second;
+  NUVEC *first_min;
+  NUVEC *first_max;
+  NUVEC *second_min;
+  NUVEC *second_max;
+  NUVEC *second_position;
+  NUVEC *first_position;
+  f32 dx;
+  f32 dy;
+  f32 dz;
+  f32 distance_squared;
+  f32 radius;
+  if (collide == NULL) {
+    return;
+  }
+  for (outer = 1, second = objects + outer, second_min = minimums + outer,
+      second_max = maximums + outer;
+       outer < count; ++outer, ++second, ++second_min, ++second_max) {
+    second_position = &(*second)->collision_position;
+    for (inner = 0, first = objects + inner, first_min = minimums + inner,
+        first_max = maximums + inner;
+         inner < outer; ++inner, ++first, ++first_min, ++first_max) {
+      if ((*first)->collision_link == *second ||
+          (*second)->collision_link == *first) {
+        goto no_collision;
+      }
+      if (((unsigned __int64)1 << (*second)->index) &
+          (*first)->collision_exclusion_mask) {
+        goto no_collision;
+      }
+      if (((unsigned __int64)1 << (*first)->index) &
+          (*second)->collision_exclusion_mask) {
+        goto no_collision;
+      }
+      if (first_min->x > second_max->x || first_max->x < second_min->x ||
+          first_min->z > second_max->z || first_max->z < second_min->z ||
+          first_min->y > second_max->y || first_max->y < second_min->y) {
+        goto no_collision;
+      }
+      first_position = &(*first)->collision_position;
+      dx = second_position->x - first_position->x;
+      dy = second_position->y - first_position->y;
+      dz = second_position->z - first_position->z;
+      if ((*first)->bounds_radius != (*first)->bounds_half_height ||
+          (*second)->bounds_radius != (*second)->bounds_half_height) {
+        dy = ((*second)->bounds_radius + (*first)->bounds_radius) /
+             ((*second)->bounds_half_height + (*first)->bounds_half_height) *
+             dy;
+      }
+      radius = (*second)->bounds_radius + (*first)->bounds_radius;
+      distance_squared = dx * dx + dy * dy + dz * dz;
+      if (distance_squared < radius * radius) {
+        collide(*first, *second);
+        continue;
+      }
+    no_collision:
+      (*first)->collision_contact_mask &= ~(*second)->collision_identity_mask;
+      (*second)->collision_contact_mask &= ~(*first)->collision_identity_mask;
+    }
   }
 }
 
@@ -994,6 +1240,62 @@ i16 FindAnimIX(CHARACTERDATA *character, char *name) {
   return -1;
 }
 
+struct ANIMLOCATOR_s {
+  u32 pad00[3];
+  u16 pad0c;
+  i8 playback_rate; // 0x0e
+  u8 pad0f;
+  u32 pad10;
+  f32 blend_out_time; // 0x14
+};
+
+// GLOBAL: LEGOBATMAN 0x02a14db0
+f32 animduration_blendouttime;
+
+// FUNCTION: LEGOBATMAN 0x0059a110
+f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
+                 f32 end_frame, i32 subtract_blend_out) {
+  i16 model_id;
+  APICHARACTERMODEL *model;
+  ANIMLOCATOR_s *animation_info;
+  f32 duration;
+  if (character_id < 0 || character_id >= apicharsys->character_count) {
+    return 0.0f;
+  }
+  if (animation < 0 || animation >= apicharsys->model_id_capacity) {
+    return 0.0f;
+  }
+  model_id = apicharsys->playermodelids[character_id];
+  if (model_id == -1) {
+    return 0.0f;
+  }
+  model = &apicharsys->models[model_id];
+  if (model->model_data_b[animation] == NULL) {
+    return 0.0f;
+  }
+  duration = NuAnimEndFrame(model->model_data_b[animation]);
+  if (start_frame >= 1.0f && duration > start_frame) {
+    if (end_frame >= 1.0f && duration > end_frame && end_frame > start_frame) {
+      duration = end_frame - start_frame;
+    } else {
+      duration -= start_frame;
+    }
+  } else if (end_frame >= 1.0f && duration > end_frame &&
+             end_frame > start_frame) {
+    duration = end_frame - 1.0f;
+  } else {
+    duration -= 1.0f;
+  }
+  animation_info = (ANIMLOCATOR_s *)model->model_data_a[animation];
+  duration = (f32)((1.0 / ((f64)animation_info->playback_rate / 30.0)) *
+                   (f64)(1.0f / 30.0f) * duration);
+  animduration_blendouttime = animation_info->blend_out_time;
+  if (subtract_blend_out) {
+    duration -= animduration_blendouttime;
+  }
+  return duration;
+}
+
 struct NUHGOBJ {
   u8 pad000[0x190];
   i32 render_count; // 0x190
@@ -1017,39 +1319,21 @@ i32 MakeLayerList_Index(CHARACTERMODEL_s *model, i16 *layers, u32 mask) {
 }
 
 // TCS layout, from saga-pc legoapi/items/base/apiobject.h
-typedef struct CHARACTERANIM_CONFIG { // size 0x4c
-  char *name;                         // 0x00
-  u32 flags;                          // 0x04
-  i16 action_id;                      // 0x08
-  u8 load_group;                      // 0x0a
-  u8 priority;                        // 0x0b
-  u8 minimum_repetitions;             // 0x0c
-  u8 maximum_repetitions;             // 0x0d
-  u8 unknown_0e[2];                   // 0x0e
-  f32 blend_in_time;                  // 0x10
-  f32 blend_out_time;                 // 0x14
-  f32 playback_rate;                  // 0x18
-  f32 movement_speed;                 // 0x1c
-  f32 movement_rate_cap;              // 0x20
-  f32 action_speed;                   // 0x24
-
-  union { // size 0x10
-
-    struct {             // size 0x10
-      f32 event_frame_1; // 0x28
-      f32 event_frame_2; // 0x2c
-      f32 event_frame_3; // 0x30
-      f32 event_frame_4; // 0x34
-    };
-
-    f32 event_frames[4];
-  }; // 0x28
-
-  f32 stop_frame;         // 0x38
-  NUVEC root_translation; // 0x3c
-  u16 misc_flags;         // 0x48
-  u8 locator;             // 0x4a
-  u8 unknown_4b;          // 0x4b
+typedef struct CHARACTERANIM_CONFIG {
+  char *name;             // 0x00
+  u32 flags;              // 0x04
+  i16 action_id;          // 0x08
+  u8 load_group;          // 0x0a
+  u8 priority;            // 0x0b
+  u8 minimum_repetitions; // 0x0c
+  u8 maximum_repetitions; // 0x0d
+  i8 playback_rate;       // 0x0e
+  i8 movement_rate_cap;   // 0x0f
+  f32 blend_in_time;      // 0x10
+  f32 blend_out_time;     // 0x14
+  f32 movement_speed;     // 0x18
+  u32 pad1c[2];           // 0x1c
+  u8 event_frames[4];     // 0x24
 } CHARACTERANIM_CONFIG;
 
 // TCS layout, from saga-pc legoapi/items/base/apiobject.h
@@ -1292,6 +1576,347 @@ f32 GetAnimTimeRandom(CHARACTERMODEL_s *model, i32 animation) {
          1.0f;
 }
 
+// STUB: LEGOBATMAN 0x0059a890
+static f32 UpdateAnimTimer(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
+                           i16 animation, f32 time, f32 frame_step,
+                           f32 movement_speed, i32 report_events, u8 *reversed,
+                           i32 backwards, f32 backwards_multiplier) {
+  f32 rate = model->animation_configs[animation]->playback_rate;
+  f32 reference_speed = model->animation_configs[animation]->movement_speed;
+  f32 end_frame;
+  if (reference_speed > 0.0f) {
+    f32 rate_cap;
+    rate *= movement_speed / reference_speed;
+    rate_cap = model->animation_configs[animation]->movement_rate_cap;
+    if (rate < 0.0f) {
+      if (rate_cap < 0.0f && rate < rate_cap) {
+        rate = rate_cap;
+      }
+    } else if (rate_cap > 0.0f && rate > rate_cap) {
+      rate = rate_cap;
+    }
+  }
+  if (*reversed != 0) {
+    rate *= (frame_step * backwards_multiplier) / -30.0;
+  } else {
+    rate *= frame_step / 30.0;
+  }
+  time += rate;
+  end_frame = NuAnimEndFrame(model->model_data_b[animation]);
+  if (rate < 0.0f) {
+    if (report_events) {
+      packet->flags |= 0x08;
+    }
+    if (time < 1.0f) {
+      if ((model->animation_configs[animation]->flags & 2) != 0) {
+        if (end_frame > 1.0f) {
+          while (time < 1.0f) {
+            time += end_frame - 1.0;
+          }
+        } else {
+          time = 1.0f;
+        }
+        if (report_events) {
+          packet->flags |= 0x02;
+        }
+        if (*reversed != 0) {
+          if (backwards == 0) {
+            *reversed = 0;
+          }
+        } else if (backwards != 0 &&
+                   (model->animation_configs[animation]->flags & 0x80) != 0) {
+          *reversed = 1;
+        }
+      } else {
+        time = 1.0f;
+        if (report_events) {
+          packet->flags |= 0x01;
+        }
+      }
+    }
+  } else {
+    if (time > end_frame) {
+      if ((model->animation_configs[animation]->flags & 2) != 0) {
+        if (end_frame > 1.0f) {
+          while (time > end_frame) {
+            time -= end_frame - 1.0;
+          }
+        } else {
+          time = 1.0f;
+        }
+        if (report_events) {
+          packet->flags |= 0x02;
+        }
+        if (*reversed != 0) {
+          if (backwards == 0) {
+            *reversed = 0;
+          }
+        } else if (backwards != 0 &&
+                   (model->animation_configs[animation]->flags & 0x80) != 0) {
+          *reversed = 1;
+        }
+      } else {
+        time = end_frame;
+        if (report_events) {
+          packet->flags |= 0x01;
+        }
+      }
+    }
+  }
+  return time;
+}
+
+// STUB: LEGOBATMAN 0x0059ab00
+void UpdateAnimPacket(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
+                      f32 frame_step, f32 movement_speed, f32 blend_step,
+                      f32 backwards_multiplier) {
+  i32 backwards = 0;
+  i32 interrupted_reversed = 0;
+  i32 interrupted = 0;
+  i32 paused;
+  i32 force_restart;
+  i32 index;
+  i32 event;
+  f32 time;
+  f32 event_frame;
+  if (movement_speed < 0.0f) {
+    backwards = 1;
+    movement_speed = -movement_speed;
+  }
+
+  if (model == NULL || packet == NULL) {
+    return;
+  }
+
+  paused = packet->flags & 0x10;
+  force_restart = packet->flags & 0x80;
+  packet->flags = 0;
+  packet->event_mask = 0;
+  if (packet->blending != 0) {
+    packet->previous_time = packet->blend_target_time;
+  } else {
+    packet->previous_time = packet->current_time;
+  }
+  if (frame_step == 0.0f) {
+    packet->flags |= 0x20;
+    return;
+  }
+
+  if (packet->overlay_animation == -1) {
+    i32 transition = 0;
+    if (packet->blending != 0) {
+      if (packet->requested_animation != -1 &&
+          packet->requested_animation != packet->blend_animation_b &&
+          model->model_data_b[packet->requested_animation] != NULL &&
+          model->animation_configs[packet->requested_animation]
+                  ->blend_in_time == 0.0f) {
+        packet->animation_index = packet->requested_animation;
+        if (backwards != 0 &&
+            model->model_data_b[packet->animation_index] != NULL &&
+            (model->animation_configs[packet->animation_index]->flags & 0x80) !=
+                0) {
+          packet->current_reversed = 1;
+          packet->current_time =
+              NuAnimEndFrame(model->model_data_b[packet->animation_index]);
+        } else {
+          packet->current_reversed = 0;
+          packet->current_time = 1.0f;
+        }
+        packet->blending = 0;
+        packet->previous_time = packet->current_time;
+        packet->flags |= 0x04;
+      } else {
+        packet->blend_elapsed += blend_step;
+        if (packet->blend_elapsed >= packet->blend_duration) {
+          packet->blending = 0;
+          packet->animation_index = packet->blend_animation_b;
+          packet->current_time = packet->blend_target_time;
+          packet->current_reversed = packet->blend_target_reversed;
+          packet->flags |= 0x40;
+        } else if (AnimBlendMode == 1 &&
+                   packet->requested_animation != packet->blend_animation_b &&
+                   model->model_data_b[packet->requested_animation] != NULL) {
+          if (packet->blend_elapsed < packet->blend_duration * 0.5f) {
+            packet->previous_animation = packet->blend_animation_a;
+            interrupted_reversed = (i8)packet->blend_source_reversed;
+            interrupted = 1;
+          } else {
+            packet->previous_animation = packet->blend_animation_b;
+            interrupted_reversed = (i8)packet->blend_target_reversed;
+            packet->blend_source_time = packet->blend_target_time;
+            interrupted = 1;
+          }
+          transition = 1;
+        }
+      }
+    } else if (packet->requested_animation == packet->previous_animation &&
+               !(force_restart != 0 &&
+                 packet->requested_animation == packet->animation_index &&
+                 model->model_data_b[packet->animation_index] != NULL)) {
+      packet->animation_index = packet->requested_animation;
+      packet->blending = 0;
+    } else {
+      transition = 1;
+    }
+    if (transition) {
+      if (packet->previous_animation != -1 &&
+          packet->requested_animation != -1 &&
+          model->model_data_b[packet->previous_animation] != NULL &&
+          model->model_data_b[packet->requested_animation] != NULL &&
+          model->animation_configs[packet->previous_animation]->blend_out_time >
+              blend_step &&
+          model->animation_configs[packet->requested_animation]->blend_in_time >
+              blend_step) {
+        packet->blending = 1;
+        packet->blend_animation_a = packet->previous_animation;
+        packet->blend_source_reversed = (u8)interrupted_reversed;
+        packet->blend_animation_b = packet->requested_animation;
+        if (interrupted == 0) {
+          packet->blend_source_time = packet->current_time;
+        }
+        packet->blend_source_reversed = packet->current_reversed;
+        if ((model->animation_configs[packet->blend_animation_a]->flags & 2) !=
+                0 &&
+            (model->animation_configs[packet->blend_animation_b]->flags & 2) !=
+                0 &&
+            model->animation_configs[packet->blend_animation_a]
+                    ->playback_rate ==
+                model->animation_configs[packet->blend_animation_b]
+                    ->playback_rate &&
+            NuAnimEndFrame(model->model_data_b[packet->blend_animation_a]) ==
+                NuAnimEndFrame(
+                    model->model_data_b[packet->blend_animation_b])) {
+          packet->blend_target_time = packet->blend_source_time;
+          if (backwards != 0 &&
+              model->model_data_b[packet->blend_animation_b] != NULL &&
+              (model->animation_configs[packet->blend_animation_b]->flags &
+               0x80) != 0) {
+            packet->blend_target_reversed = 1;
+          } else {
+            packet->blend_target_reversed = 0;
+          }
+        } else if (backwards != 0 &&
+                   model->model_data_b[packet->blend_animation_b] != NULL &&
+                   (model->animation_configs[packet->blend_animation_b]->flags &
+                    0x80) != 0) {
+          packet->blend_target_reversed = 1;
+          packet->blend_target_time =
+              NuAnimEndFrame(model->model_data_b[packet->blend_animation_b]);
+        } else {
+          packet->blend_target_reversed = 0;
+          packet->blend_target_time = 1.0f;
+        }
+        packet->blend_elapsed = 0.0f;
+        packet->blend_duration =
+            model->animation_configs[packet->blend_animation_b]->blend_in_time;
+        if (model->animation_configs[packet->blend_animation_a]
+                ->blend_out_time < packet->blend_duration) {
+          packet->blend_duration =
+              model->animation_configs[packet->blend_animation_a]
+                  ->blend_out_time;
+        }
+        packet->flags |= 0x04;
+      } else {
+        packet->animation_index = packet->requested_animation;
+        if (backwards != 0 &&
+            model->model_data_b[packet->animation_index] != NULL &&
+            (model->animation_configs[packet->animation_index]->flags & 0x80) !=
+                0) {
+          packet->current_reversed = 1;
+          packet->current_time =
+              NuAnimEndFrame(model->model_data_b[packet->animation_index]);
+        } else {
+          packet->current_reversed = 0;
+          packet->current_time = 1.0f;
+        }
+        packet->blending = 0;
+        packet->previous_time = packet->current_time;
+        packet->flags |= 0x04;
+      }
+    }
+  }
+
+  if (packet->overlay_animation != -1) {
+    if (model->model_data_b[packet->requested_animation] != NULL &&
+        model->model_data_b[packet->overlay_animation] != NULL) {
+      packet->blend_source_time = UpdateAnimTimer(
+          model, packet, packet->requested_animation, packet->blend_source_time,
+          frame_step, movement_speed, 0, &packet->blend_source_reversed,
+          backwards, backwards_multiplier);
+      packet->blend_target_time = UpdateAnimTimer(
+          model, packet, packet->overlay_animation, packet->blend_target_time,
+          frame_step, movement_speed, 1, &packet->blend_target_reversed,
+          backwards, backwards_multiplier);
+    }
+  } else if (packet->blending != 0) {
+    if (model->model_data_b[packet->blend_animation_a] != NULL &&
+        model->model_data_b[packet->blend_animation_b] != NULL) {
+      packet->blend_source_time = UpdateAnimTimer(
+          model, packet, packet->blend_animation_a, packet->blend_source_time,
+          frame_step, movement_speed, 0, &packet->blend_source_reversed,
+          backwards, backwards_multiplier);
+      packet->blend_target_time = UpdateAnimTimer(
+          model, packet, packet->blend_animation_b, packet->blend_target_time,
+          frame_step, movement_speed, 1, &packet->blend_target_reversed,
+          backwards, backwards_multiplier);
+    }
+  } else if (packet->animation_index != -1 &&
+             model->model_data_b[packet->animation_index] != NULL) {
+    if (paused != 0) {
+      frame_step = 0.0f;
+    }
+    packet->current_time = UpdateAnimTimer(
+        model, packet, packet->animation_index, packet->current_time,
+        frame_step, movement_speed, 1, &packet->current_reversed, backwards,
+        backwards_multiplier);
+  } else {
+    i32 requested_animation;
+
+    requested_animation = packet->requested_animation;
+    ResetAnimPacket(packet, -1);
+    packet->requested_animation = requested_animation;
+  }
+
+  if (packet->blending != 0 && MODOK(packet->blend_animation_b, model_data_b)) {
+    index = packet->blend_animation_b;
+    time = packet->blend_target_time;
+  } else if (packet->blending != 0 &&
+             MODOK(packet->blend_animation_a, model_data_b)) {
+    index = packet->blend_animation_a;
+    time = packet->blend_source_time;
+  } else if (packet->blending == 0 &&
+             MODOK(packet->animation_index, model_data_b)) {
+    index = packet->animation_index;
+    time = packet->current_time;
+  } else {
+    return;
+  }
+  for (event = 0; event < 4; event++) {
+    event_frame = (f32)model->animation_configs[index]->event_frames[event];
+    if (event_frame > 0.0f) {
+      if ((packet->flags & 8) == 0) {
+        if (event_frame < time) {
+          if (packet->previous_time > event_frame &&
+              ((packet->flags & 2) == 0 || packet->previous_time <= time)) {
+          } else {
+            packet->event_mask |= 1 << event;
+          }
+        } else if ((packet->flags & 2) != 0 && packet->previous_time > time &&
+                   packet->previous_time <= event_frame) {
+          packet->event_mask |= 1 << event;
+        }
+      } else {
+        if (event_frame > time ||
+            ((packet->flags & 2) != 0 && packet->previous_time < time)) {
+          if (packet->previous_time >= event_frame) {
+            packet->event_mask |= 1 << event;
+          }
+        }
+      }
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0059b220
 void AnimPacket_MiniToFull(MINIANIMPACKET_s *mini_packet,
                            ANIMPACKET_s *packet) {
@@ -1332,12 +1957,8 @@ void AnimPacket_FullToMini(ANIMPACKET_s *packet,
   mini_packet->requested_animation_id = packet->requested_animation;
 }
 
-void UpdateAnimPacket(CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
-                      f32 frame_step, f32 movement_speed, f32 blend_step,
-                      f32 extra);
-
 // FUNCTION: LEGOBATMAN 0x0059b310
-void UpdateMiniAnimPacket(CHARACTERMODEL_s *model,
+void UpdateMiniAnimPacket(CHARACTER_MODEL_LAYERS *model,
                           MINIANIMPACKET_s *mini_packet, f32 frame_step,
                           f32 movement_speed, f32 blend_step) {
   ANIMPACKET_s packet;
@@ -1660,12 +2281,15 @@ i32 ActionFromName(const char *name) {
     }
   }
 
-  if (APIExtraActionData != 0) {
-    EXTRAACTIONDATA_s *extra = APIExtraActionData;
-    while (extra->name != 0) {
-      if (NuStrICmp(extra->name, name) == 0)
-        return extra->action;
-      extra++;
+  if (APIExtraActionData != NULL) {
+    EXTRAACTIONDATA_s *extra;
+    extra = APIExtraActionData;
+    if (extra->name != NULL) {
+      do {
+        if (NuStrICmp(extra->name, name) == 0)
+          return extra->action;
+        ++extra;
+      } while (extra->name != NULL);
     }
   }
   return -1;
@@ -1699,7 +2323,7 @@ i32 NuFParGetWord(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 void NuStrLwr(char *dst, const char *src);
 void NuMemCpy(void *dst, const void *src, u32 n);
-void FUN_00595e80(char *file);
+void FUN_00595e80(...);
 
 // FUNCTION: LEGOBATMAN 0x0059c5a0
 CHARACTERDATA *ConfigureCharacterList(char *file, VARIPTR *buffer_start,
@@ -1816,4 +2440,60 @@ CHARACTERDATA *ConfigureCharacterList(char *file, VARIPTR *buffer_start,
   }
   FUN_00595e80(file);
   return NULL;
+}
+
+// FUNCTION: LEGOBATMAN 0x0059c910
+void APICharacterSysInit(VARIPTR *cursor, VARIPTR end, i32 character_count,
+                         i32 model_capacity, i32 model_id_capacity,
+                         i32 animation_capacity, APICHARDATA *characters,
+                         void *lights) {
+  i32 i;
+  APICHARACTERMODEL *model;
+  if (apicharsys != NULL) {
+    FUN_00595e80();
+  }
+  apicharsys = (APICHARACTERSYS_s *)((cursor->addr + 15) & ~15u);
+  cursor->addr = ((cursor->addr + 15) & ~15u) + sizeof(*apicharsys);
+  memset(apicharsys, 0, sizeof(*apicharsys));
+  apicharsys->character_count = character_count;
+  apicharsys->model_capacity = model_capacity;
+  apicharsys->model_id_capacity = model_id_capacity;
+  apicharsys->animation_capacity = animation_capacity;
+  if (apicharsys->model_capacity != 0) {
+    apicharsys->models = (APICHARACTERMODEL *)((cursor->addr + 3) & ~3u);
+    cursor->addr = (cursor->addr + 3) & ~3u;
+    cursor->addr += apicharsys->model_capacity * sizeof(*apicharsys->models);
+    memset(apicharsys->models, 0,
+           apicharsys->model_capacity * sizeof(*apicharsys->models));
+    for (i = 0; i < apicharsys->model_capacity; ++i) {
+      model = &apicharsys->models[i];
+      if (apicharsys->model_id_capacity != 0) {
+        model->model_data_a = (void **)((cursor->addr + 3) & ~3u);
+        cursor->addr = (cursor->addr + 3) & ~3u;
+        cursor->addr += apicharsys->model_id_capacity * sizeof(void *);
+        model->model_data_b = (void **)((cursor->addr + 3) & ~3u);
+        cursor->addr = (cursor->addr + 3) & ~3u;
+        cursor->addr += apicharsys->model_id_capacity * sizeof(void *);
+        model->model_data_c = (void **)((cursor->addr + 3) & ~3u);
+        cursor->addr = (cursor->addr + 3) & ~3u;
+        cursor->addr += apicharsys->model_id_capacity * sizeof(void *);
+      }
+      APICharacterModelReset(model);
+    }
+  }
+  if (apicharsys->character_count != 0) {
+    apicharsys->playermodelids = (i16 *)((cursor->addr + 3) & ~3u);
+    cursor->addr = (cursor->addr + 3) & ~3u;
+    cursor->addr += apicharsys->character_count * sizeof(i16);
+    memset(apicharsys->playermodelids, 0,
+           apicharsys->character_count * sizeof(i16));
+  }
+  if (apicharsys->animation_capacity != 0) {
+    apicharsys->animations = (void *)((cursor->addr + 3) & ~3u);
+    cursor->addr = (cursor->addr + 3) & ~3u;
+    cursor->addr += apicharsys->animation_capacity * 0x34;
+    memset(apicharsys->animations, 0, apicharsys->animation_capacity * 0x34);
+  }
+  apicharsys->char_data = characters;
+  apicharsys->set_creature_lights = lights;
 }
