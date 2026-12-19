@@ -21,7 +21,7 @@ extern i16 *g_soundMap;
 extern NUSOUNDINFO *g_soundInfo;
 extern "C" u32 *g_crc_table; // crc_unk.c
 
-// STUB: LEGOBATMAN 0x00558d90
+// FUNCTION: LEGOBATMAN 0x00558d90
 // close: block layout only; orig puts the map/flag "return -1" inline and
 // does not align the loop head, this moves it to the end and pads the loop.
 i32 GetSfxId(const char *name) {
@@ -31,21 +31,21 @@ i32 GetSfxId(const char *name) {
   if (info == 0)
     return -1;
   i16 *map = g_soundMap;
-  if (map != 0 && g_crc_table != 0) {
-    i32 index = map[CRC_ProcessStringIgnoreCase(name) & 0xff];
-    if (index != -1) {
-      do {
-        if (NuStrNICmp(name, info[index].sfx_name, 32) == 0) {
-          return index;
-        }
-        info = g_soundInfo;
-        index = info[index].next;
-      } while (index != -1);
-    }
+  if (map == 0)
     return -1;
-  } else {
+  if (g_crc_table == 0)
     return -1;
+  i32 index = map[CRC_ProcessStringIgnoreCase(name) & 0xff];
+  if (index != -1) {
+    do {
+      if (NuStrNICmp(name, info[index].sfx_name, 32) == 0) {
+        return index;
+      }
+      info = g_soundInfo;
+      index = info[index].next;
+    } while (index != -1);
   }
+  return -1;
 }
 
 #include "../numath/nuvec.h"

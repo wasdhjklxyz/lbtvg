@@ -203,17 +203,6 @@ static inline void VuVecNormalise(VuVec &destination, VuVec &source);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// STUB: LEGOBATMAN 0x006fd880
-static void VisibilityTransformFour(NUVEC4 *out, NUVEC *point, NUMTX *matrix) {
-  out->x = matrix->m10 * point->y + point->x * matrix->m00 +
-           matrix->m20 * point->z + matrix->m30;
-  out->y = matrix->m01 * point->x + matrix->m11 * point->y +
-           matrix->m21 * point->z + matrix->m31;
-  out->z = matrix->m02 * point->x + matrix->m12 * point->y +
-           matrix->m22 * point->z + matrix->m32;
-  out->w = matrix->m03 * point->x + matrix->m13 * point->y +
-           matrix->m23 * point->z + matrix->m33;
-}
 
 struct Vec3Scale {
   f32 x, y, z;
