@@ -90,6 +90,32 @@ struct NuPostFilterGen {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
+// STUB: LEGOBATMAN 0x006e4320
+void PCSpecialTransposeMatrix(NUMTX *out, NUMTX *matrix) {
+  f32 saved;
+  out->m00 = matrix->m00;
+  saved = matrix->m01;
+  out->m01 = matrix->m10;
+  out->m10 = saved;
+  saved = matrix->m02;
+  out->m02 = matrix->m20;
+  out->m20 = saved;
+  saved = matrix->m03;
+  out->m03 = matrix->m30;
+  out->m30 = saved;
+  out->m11 = matrix->m11;
+  saved = matrix->m12;
+  out->m12 = matrix->m21;
+  out->m21 = saved;
+  saved = matrix->m13;
+  out->m13 = matrix->m31;
+  out->m31 = saved;
+  out->m22 = matrix->m22;
+  saved = matrix->m23;
+  out->m23 = matrix->m32;
+  out->m32 = saved;
+  out->m33 = matrix->m33;
+}
 
 extern i32 g_unk009d1018;
 

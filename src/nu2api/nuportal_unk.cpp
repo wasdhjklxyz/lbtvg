@@ -45,7 +45,6 @@ void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
 // GLOBAL: LEGOBATMAN 0x029f2da0
 extern NUMTX VisibilityPrimaryAbsoluteMatrix;
 
-// FUNCTION: LEGOBATMAN 0x006fd880
 static void VisibilityTransformFour(NUVEC4 *out, NUVEC *point, NUMTX *matrix) {
   out->x = matrix->m10 * point->y + point->x * matrix->m00 +
            matrix->m20 * point->z + matrix->m30;

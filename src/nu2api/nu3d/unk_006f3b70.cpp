@@ -869,38 +869,11 @@ DLMtx *NuCameraGetScissorMtx(void);
 DLMtx *NuCameraGetViewportMtx(void);
 void NuMtxSetScale(DLMtx *m, DLVec *s);
 void NuMtxSetTranslation(DLMtx *m, DLVec *v);
-static void PCSpecialTransposeMatrix(DLMtx *out, DLMtx *matrix);
+void PCSpecialTransposeMatrix(DLMtx *out, DLMtx *matrix);
 // GLOBAL: LEGOBATMAN 0x009a1a24
 extern f32 g_unk009a1a18, g_unk009a1a1c, g_unk009a1a20, g_unk009a1a24;
 // GLOBAL: LEGOBATMAN 0x029de388
 extern DLMtx g_unk029de348, g_unk029de388;
-
-// FUNCTION: LEGOBATMAN 0x006e4320
-static void PCSpecialTransposeMatrix(NUMTX *out, NUMTX *matrix) {
-  f32 saved;
-  out->m00 = matrix->m00;
-  saved = matrix->m01;
-  out->m01 = matrix->m10;
-  out->m10 = saved;
-  saved = matrix->m02;
-  out->m02 = matrix->m20;
-  out->m20 = saved;
-  saved = matrix->m03;
-  out->m03 = matrix->m30;
-  out->m30 = saved;
-  out->m11 = matrix->m11;
-  saved = matrix->m12;
-  out->m12 = matrix->m21;
-  out->m21 = saved;
-  saved = matrix->m13;
-  out->m13 = matrix->m31;
-  out->m31 = saved;
-  out->m22 = matrix->m22;
-  saved = matrix->m23;
-  out->m23 = matrix->m32;
-  out->m32 = saved;
-  out->m33 = matrix->m33;
-}
 
 // STUB: LEGOBATMAN 0x006f1720
 void *DisplayListCreateGeomTransformPS(DLVari *buffer, DLMtx *matrix,
@@ -921,7 +894,7 @@ void *DisplayListCreateGeomTransformPS(DLVari *buffer, DLMtx *matrix,
   NuMtxSetTranslation(&g_unk029de348, &translation);
   buffer->p = (DLMtx *)(((u32)buffer->p + 3) & ~3u);
   result = buffer->p;
-  PCSpecialTransposeMatrix((NUMTX *)result, (NUMTX *)matrix);
+  PCSpecialTransposeMatrix(result, matrix);
   buffer->p = (DLMtx *)((u8 *)buffer->p + 0x40);
   return result;
 }
