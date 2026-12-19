@@ -126,23 +126,21 @@ char *Unk_FindItemByIds(i32 id) {
 // STUB: LEGOBATMAN 0x00641310
 i32 Unk_ItemMaskTest(char *item) {
   ItemTable *t = g_itemTable;
-  i32 i = 0;
-  i32 idx = -1;
-  char *p;
   i32 count = t->count;
+  i32 i = 0;
   if (count > 0) {
-    p = t->items;
-    for (; i < count; p += 0x50, i++) {
+    char *p = t->items;
+    do {
       if (p == item) {
-        idx = i;
+        if (i >= 0)
+          return (g_itemMask & (1u << i)) != 0;
         break;
       }
-    }
+      i++;
+      p += 0x50;
+    } while (i < count);
   }
-  if (idx < 0) {
-    return 0;
-  }
-  return (g_itemMask & (1 << idx)) != 0;
+  return 0;
 }
 
 extern u32 *g_unk00ad0c10;

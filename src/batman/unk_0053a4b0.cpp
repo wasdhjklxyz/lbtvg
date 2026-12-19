@@ -487,14 +487,12 @@ struct Unk539a60 {
 void Unk539a60::Release() {
   if (this != NULL && flag3f4 != 0) {
     g_unk02a17938(locka0);
-    i32 m = mode;
-    if (m == 2 && sub != NULL) {
+    if (mode == 2 && sub != NULL) {
       sub->vtbl->slot30(sub, 0, 0, 1);
     }
-    void(__stdcall * leave)(void *) = g_unk02a17934;
-    leave(locka0);
+    g_unk02a17934(locka0);
     flag3f4 = 0;
-    leave(lock88);
+    g_unk02a17934(lock88);
   }
 }
 

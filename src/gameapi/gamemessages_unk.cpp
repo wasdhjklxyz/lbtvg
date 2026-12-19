@@ -623,10 +623,10 @@ DETONATOR_s *Detonator_FindOldest(GameObject_s *owner, f32 range) {
     f32 oldest_time = -1.0f;
     DETONATOR_s *d = Detonator->detonators;
     for (i32 i = 0; i < Detonator->count; i++, d++) {
-      if ((d->flags & 1) && d->owner == owner && !(oldest_time > d->timer)) {
+      if ((d->flags & 1) && d->owner == owner && d->timer > oldest_time) {
         if (range < 0.0f || (d->flags & 2) ||
             NuVecDistSqr((nuvec_s *)((char *)d + 0xc),
-                         (nuvec_s *)((char *)owner + 0x80), 0) <= range) {
+                         (nuvec_s *)((char *)owner + 0x80), 0) > range) {
           oldest_time = d->timer;
           oldest = d;
         }
