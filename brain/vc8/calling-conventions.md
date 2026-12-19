@@ -65,3 +65,25 @@ Custom register conventions of statics, ebx/esi/edi arguments, and stack vs regi
 - [confirmed] **An arg in `ebx` proves the TU does not include common.h** (see the ebx
   rule): the oa* SDK client is its own TU, and its globals are the Mac's
   statics (FuncTable, InitFlag, PluginPath).
+- [confirmed] **"Called from another file" often means the static already exists there**:
+  when a register-convention static's only caller is a *matched* function in another
+  file, the static frequently already sits in that caller's TU as an *unannotated*
+  saga-body static (emitted, referenced). Annotate it there and delete the misplaced
+  stub — no stand-in needed. 0x6fd880 VisibilityTransformFour / 0x6fd3a0
+  VisibilityAbsoluteFour were already in nuportal_unk.cpp (callers 0x717f90/0x717d80).
+  **CAVEAT — the LAYOUT rule**: only annotate a static there if its address falls in
+  that file's range. 0x6fd880/0x6fd3a0 sit in *numainfilter's* range (0x6fcc80-0x7012f0)
+  while nuportal's other functions are 0x717xxx, so annotating them stretched nuportal's
+  matched range across 9 files and failed `make check`'s verify_layout. They were left
+  unannotated (still emitted for their callers). A static whose address is in another
+  file's range needs a LAYOUT_EXEMPT entry or a file-boundary fix before it can count.
+- [confirmed] **Static convention by frame shape** (nu3d SSE family, 2026-12-18): a
+  *no-frame* leaf static (starts straight into flds/fx, no `and esp,-16`) puts arg1 in
+  `ecx`, arg2 in `eax` (VisibilityAbsoluteFour, NuMtxCopyRaw). An *aligned-frame* static
+  (`push ebp; mov ebp,esp; and esp,-16`) puts arg1 on the **stack**, arg2 in `ecx`
+  (VuVecNormaliseSse out/src, AnimQuatAlign). 3-4 args: arg1->stack, arg2->ecx,
+  arg3->edx/eax (VisibilityTransformFour, AnimQuatLerp). **Param order decides which arg
+  lands where** — VuVecNormaliseSse matched only as `(out, src_)`, the mirror `(src_, out)`
+  flipped it. When a static is dropped, mark it `static` + add an unannotated
+  `Unk_InlineUser_<addr>` caller in the same TU (inlining-and-tu.md), then permute the
+  param order until the bytes match.
