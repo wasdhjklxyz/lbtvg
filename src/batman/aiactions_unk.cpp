@@ -3337,8 +3337,77 @@ void AlertSurroundingCreatures(GameObject_s *obj, nuvec_s *pos, i32 a);
 
 // GLOBAL: LEGOBATMAN 0x00ad695c
 extern Unk_AIPacketObj *(*GetNamedAPIObjectFn)(AISYS_s *sys, char *name);
-void GizActionNextLocator(AISYS_s *sys, AILOCATORSET_s *locator_set,
-                          i32 looping, i32 finish_at_end, i32 ignore_assigned);
+struct Unk6af250Obj;
+struct Unk6af250Arg;
+void FUN_006af250(Unk6af250Obj *obj, Unk6af250Arg *arg);
+
+// FUNCTION: LEGOBATMAN 0x0044cfb0
+// object arrives in edi (register convention: static with a same-TU caller)
+static void GizActionNextLocator(Unk_AIPacketObj *object, AISYS_s *sys,
+                                 AILOCATORSET_s *set, i32 looping,
+                                 i32 finish_at_end, i32 ignore_assigned) {
+  i32 passed_start = 0;
+  i32 current;
+  i32 direction;
+  i32 candidate;
+  AILOCATOR_s *locator;
+#define locators (((AssignLocatorAISys_s *)sys)->locators)
+  if (set == NULL || set->locator_count <= 1 || object == NULL)
+    return;
+  if (ignore_assigned != 0)
+    FUN_006af250((Unk6af250Obj *)sys, (Unk6af250Arg *)set);
+  locator = ((AIPACKET_s *)object->ai)->locator;
+  direction = (object->flags1fc & 0x100000) == 0 ? 1 : -1;
+  current = set->locator_count;
+  if (locator != NULL) {
+    i32 index;
+    for (index = 0; index < set->locator_count; ++index) {
+      if (&locators[set->locator_entries[index]] == locator) {
+        set->assigned[index] = 0xff;
+        current = index;
+        break;
+      }
+    }
+  }
+  if (current == set->locator_count)
+    current = qrand() / (0xffff / set->locator_count + 1);
+  candidate = current;
+  for (;;) {
+    i32 count = set->locator_count;
+    candidate += direction;
+    if (candidate >= count) {
+      if (finish_at_end != 0) {
+        ((AIPACKET_s *)object->ai)->locator = NULL;
+        return;
+      }
+      if (looping != 0) {
+        candidate = 0;
+      } else {
+        direction = -1;
+        object->flags1fc |= 0x100000;
+        candidate = count - 2;
+      }
+    } else if (candidate < 0) {
+      if (looping != 0) {
+        candidate = count - 1;
+      } else {
+        object->flags1fc &= ~0x100000;
+        candidate = 1;
+        direction = 1;
+      }
+    }
+    if (candidate == current) {
+      if (looping != 0 || ++passed_start > 1)
+        break;
+    } else if (ignore_assigned == 0 || set->assigned[candidate] == 0xff) {
+      break;
+    }
+  }
+  ((AIPACKET_s *)object->ai)->locator =
+      &locators[set->locator_entries[candidate]];
+  set->assigned[candidate] = object->b259;
+#undef locators
+}
 void AILocatorSet_AssignNearestLocator(AISYS_s *sys, AILOCATORSET_s *set,
                                        GameObject_s *target, f32 max_range,
                                        nuvec_s *reference_position,
@@ -3357,7 +3426,7 @@ void AILocatorSet_AssignRandomLocator(AISYS_s *sys, AILOCATORSET_s *set,
                                       f32 off_screen_radius,
                                       i32 ignore_assigned);
 
-// STUB: LEGOBATMAN 0x0046bdd0
+// FUNCTION: LEGOBATMAN 0x0046bdd0
 i32 Action_GetLocatorFromSet(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                              AIPACKET_s *packet, char **params, i32 param_count,
                              i32 first_time, f32 unused6) {
@@ -3481,8 +3550,8 @@ i32 Action_GetLocatorFromSet(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   target = object;
   if (use_player) {
     reference_position = &player->position;
-  } else if (use_opponent && object->opponent != NULL) {
-    reference_position = &object->opponent->position;
+  } else if (use_opponent && ((AIPACKET_s *)object->process290)->pe4 != NULL) {
+    reference_position = &((AIPACKET_s *)object->process290)->pe4->pos5c;
   } else {
     reference_position = &target->position;
   }
@@ -3500,8 +3569,8 @@ i32 Action_GetLocatorFromSet(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   }
 
   if (next) {
-    GizActionNextLocator(sys, locator_set, looping, finish_at_end,
-                         ignore_assigned);
+    GizActionNextLocator((Unk_AIPacketObj *)object, sys, locator_set, looping,
+                         finish_at_end, ignore_assigned);
   } else {
     if (random) {
       AILocatorSet_AssignRandomLocator(sys, locator_set, target, max_range,
