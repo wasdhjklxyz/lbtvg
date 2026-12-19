@@ -1242,8 +1242,8 @@ struct SockEdgeView {
   } e[1]; // 0x13c
 };
 
-// STUB: LEGOBATMAN 0x00680b60
-i32 FUN_00680b60(NUFPAR *parser) {
+// FUNCTION: LEGOBATMAN 0x00680b60
+i32 FUN_00680b60(NUFPAR *parser, void *) {
   SockEdgeView *v = (SockEdgeView *)sockpar_sock;
   v = (SockEdgeView *)sockpar_sock;
   ((SockEdgeView *)sockpar_sock)->e[((SockEdgeView *)sockpar_sock)->count].id =
