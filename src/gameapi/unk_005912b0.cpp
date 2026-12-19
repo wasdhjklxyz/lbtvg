@@ -493,9 +493,9 @@ extern i32 g_unk00a93df8;
 
 // STUB: LEGOBATMAN 0x005900a0
 i32 Unk_005900a0(i32 *out) {
-  Unk00590090Obj *e;
-  i32 ret = 0;
   *out = 0;
+  Unk00590090Obj *e;
+  i32 ret;
   NuThreadCriticalSectionBegin(*Unk_0058f9b0());
   while (((Unk0058ff70Obj *)Unk_0058f9b0())->Step()) {
   }

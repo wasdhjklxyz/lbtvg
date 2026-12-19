@@ -310,13 +310,14 @@ i32 FUN_005cfd10(char *obj) {
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x005cfd70
+// FUNCTION: LEGOBATMAN 0x005cfd70
 i32 Unk005cfd70(char *obj) {
-  i16 a;
-  if ((CInfo[*(i8 *)(obj + 0x9db)].flags & 8) != 0 &&
-      (a = g_unk009618d0) != -1 &&
-      (*(Unk005cfd70Res **)(obj + 0x50))->list[a] != 0) {
-    return 1;
+  if ((CInfo[*(i8 *)(obj + 0x9db)].flags & 8) != 0 && g_unk009618d0 != -1) {
+    char *p = *(char **)(obj + 0x50);
+    i32 *list = *(i32 **)(p + 0xc);
+    if (list[g_unk009618d0] != 0) {
+      return 1;
+    }
   }
   return 0;
 }

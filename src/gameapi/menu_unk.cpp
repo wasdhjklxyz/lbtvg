@@ -313,21 +313,21 @@ void MenuSetColours(u8 normal_r, u8 normal_g, u8 normal_b, u8 entry_r,
   MENUNORMALR = normal_r;
   MENUNORMALG = normal_g;
   g_unk00ad7350 = normal_b;
-  g_unk00ad7351 = entry_r;
-  MENUENTRYR = entry_g;
-  MENUENTRYG = entry_b;
+  MENUENTRYR = entry_r;
+  MENUENTRYG = entry_g;
+  MENUENTRYB = entry_b;
   g_unk00ad7352 = header_r;
   MENUHEADERR = header_g;
   MENUHEADERG = header_b;
   MENUHEADERB = warn_r;
   g_unk00ad7353 = warn_g;
   g_unk00ad7354 = warn_b;
-  g_unk00ad7355 = flash0_r;
-  MENUWARNR = flash0_g;
-  MENUWARNG = flash0_b;
-  MENUWARNB = flash1_r;
-  g_unk00ad7356 = flash1_g;
-  MENUFLASH0R = flash1_b;
+  MENUFLASH0R = flash0_r;
+  MENUFLASH0G = flash0_g;
+  MENUFLASH0B = flash0_b;
+  MENUFLASH1R = flash1_r;
+  MENUFLASH1G = flash1_g;
+  MENUFLASH1B = flash1_b;
 }
 
 // from saga legoapi/menus/screens/gamemenuall.cpp
