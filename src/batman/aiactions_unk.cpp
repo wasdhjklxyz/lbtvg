@@ -764,6 +764,169 @@ i32 Action_SnapToPosition(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
+// Position on a sock (spline) as filled by SetSockPostion; same layout as the
+// saga-pc SOCKPOSITION.
+struct SnapSockPos_s {
+  u8 unknown_00;
+  i8 sock_index;           // 0x01
+  i16 segment;             // 0x02
+  f32 ratio;               // 0x04
+  nuvec_s midpoint;        // 0x08
+  nuvec_s camera_position; // 0x14
+  u32 camera_rotation;     // 0x20
+  u16 midpoint_pitch;      // 0x24
+  u16 heading;             // 0x26
+  u32 unknown_28;
+  u32 unknown_2c;
+  u32 unknown_30;
+  u32 unknown_34;
+};
+
+struct SnapSock_s {
+  u32 unknown_00[12];
+  u16 length; // 0x30
+  u16 unknown_32;
+  u32 unknown_34[(0x184 - 0x34) / 4];
+};
+
+struct SnapSockSys_s {
+  SnapSock_s *socks; // 0x00
+};
+
+void SetSockPostion(SnapSockSys_s *system, SnapSockPos_s *position, u32 index,
+                    i32 segment, f32 ratio);
+void MoveSockPosition(SnapSockSys_s *system, SnapSockPos_s *source,
+                      f32 distance, SnapSockPos_s *out);
+extern "C" void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
+void NuVecRotateZ(nuvec_s *v, nuvec_s *v0, i32 a);
+i32 NuAngAdd(i32 a, i32 b);
+
+// STUB: LEGOBATMAN 0x00457ff0
+i32 Action_SnapToSockPosition(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                              AIPACKET_s *packet, char **params, i32 count,
+                              i32 first_time, f32 elapsed) {
+  GameObject_s *object = NULL;
+  SnapSockPos_s sock_position;
+  nuvec_s offset = {0.0f, 0.0f, 0.0f};
+  nuvec_s ring_offset;
+  f32 distance = 0.0f;
+  i32 party = 0;
+  i32 from_end = 0;
+  i32 sock_index = 0;
+  i32 index;
+  i32 spread;
+  i32 random_angle;
+  i32 heading;
+  f64 weighted_term;
+  f32 base_dx;
+  f32 base_dy;
+  f32 dx;
+  f32 dy;
+  char *value;
+
+  if (first_time != 0) {
+    if (packet != NULL && packet->pd0 != NULL && packet->pd0->obj != NULL)
+      object = packet->pd0->obj;
+    for (index = 0; index < count; ++index) {
+      if (NuStrIStr(params[index], "player1") != NULL ||
+          NuStrIStr(params[index], "player") != NULL) {
+        object = player;
+      } else if (NuStrIStr(params[index], "player2") != NULL) {
+        object = player2;
+      } else if (NuStrIStr(params[index], "party") != NULL) {
+        party = 1;
+      } else if ((value = NuStrIStr(params[index], "roty")) != NULL) {
+        AIParamToFloat(process, value + 5);
+      } else if ((value = NuStrIStr(params[index], "distance_from_end")) !=
+                 NULL) {
+        distance = AIParamToFloat(process, value + 18);
+        from_end = 1;
+      } else if ((value = NuStrIStr(params[index], "distance")) != NULL) {
+        distance = AIParamToFloat(process, value + 9);
+      } else if ((value = NuStrIStr(params[index], "sock")) != NULL) {
+        sock_index = (i32)AIParamToFloat(process, value + 5);
+      } else if ((value = NuStrIStr(params[index], "dx")) != NULL) {
+        AIParamToFloat(process, value + 3);
+      } else if ((value = NuStrIStr(params[index], "dy")) != NULL) {
+        AIParamToFloat(process, value + 3);
+      }
+    }
+    if (from_end != 0) {
+      sock_position.sock_index = -1;
+      if (g_unk00960894->sock_sys != NULL && (u32)sock_index <= 31u) {
+        SetSockPostion((SnapSockSys_s *)g_unk00960894->sock_sys, &sock_position,
+                       sock_index,
+                       ((SnapSockSys_s *)g_unk00960894->sock_sys)
+                               ->socks[sock_index]
+                               .length -
+                           1,
+                       1.0f);
+      }
+      if (sock_position.sock_index == -1)
+        return 1;
+    } else {
+      SetSockPostion((SnapSockSys_s *)g_unk00960894->sock_sys, &sock_position,
+                     sock_index, 0, 0.0f);
+      if (sock_position.sock_index == -1)
+        return 1;
+    }
+    MoveSockPosition((SnapSockSys_s *)g_unk00960894->sock_sys, &sock_position,
+                     distance, &sock_position);
+    weighted_term = (1.0 - (f64)NuRandFloat()) * 0.0;
+    base_dx = NuRandFloat() * 0.0 + weighted_term;
+    weighted_term = (1.0 - (f64)NuRandFloat()) * 0.0;
+    base_dy = NuRandFloat() * 0.0 + weighted_term;
+    heading = sock_position.heading;
+    random_angle = NuRand(NULL) % 65536;
+    for (index = 0, spread = 0; index < 8; ++index, spread += 65536) {
+      if (party != 0)
+        object = Player[index];
+      if (object != NULL && (object->flags1fc & 1) != 0 &&
+          (object->flags1fc & 0x1000) != 0) {
+        dx = base_dx;
+        dy = base_dy;
+        if (index > 1) {
+          ring_offset.x = 1.0f;
+          ring_offset.y = 0.0f;
+          ring_offset.z = 0.0f;
+          NuVecRotateZ(&ring_offset, &ring_offset,
+                       NuAngAdd(random_angle, spread / 3));
+          dx = ring_offset.x + base_dx;
+          dy = ring_offset.y + base_dy;
+        }
+        if (dx != 0.0f || dy != 0.0f) {
+          offset.x = dx;
+          offset.y = dy;
+          offset.z = 0.0f;
+          NuVecRotateX(&offset, &offset, sock_position.midpoint_pitch);
+          NuVecRotateY(&offset, &offset, NuAngAdd(heading, 0x8000));
+        } else {
+          offset.x = offset.y = offset.z = 0.0f;
+        }
+        NuVecAdd(&offset, &offset, &sock_position.midpoint);
+        object->position = offset;
+        nuvec_s *pp = &object->position;
+        object->v80 = *pp;
+        object->v98 = *pp;
+        object->u246 = heading;
+        object->yaw58 = heading;
+        object->facing_angle = heading;
+        plr_lastpos = object->v80;
+        object->v8c = object->v80;
+        ((Unk_AIPacketObj *)object)->respawn_pos = object->position;
+        ((Unk_AIPacketObj *)object)->last_safe_pos = object->position;
+        object->saved_position = object->position;
+        object->velocity = v000;
+        InitSurfaceInfo(object);
+        SetObjOnSurface(object, 0);
+      }
+      if (party == 0)
+        break;
+    }
+  }
+  return 1;
+}
+
 // FUNCTION: LEGOBATMAN 0x004586e0
 i32 Action_SetOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                        AIPACKET_s *packet, char **args, int argc, int flags,
@@ -2014,6 +2177,106 @@ i32 Action_AddPartDebris(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
+// PART view for GuidedMissile_Move (LB1 PART_s is 0x250 bytes; offsets from
+// the disassembly).
+struct Unk0045ef10Part {
+  nuvec_s mtx_rows[3]; // 0x00, transform rows
+  nuvec_s pad_rows;    // 0x24..0x30
+  nuvec_s position;    // 0x30
+  u8 pad3c[0x80 - 0x3c];
+  nuvec_s velocity; // 0x80
+  u8 pad8c[0xd8 - 0x8c];
+  GameObject_s *recipient; // 0xd8
+  u8 padd8[0xe8 - 0xdc];
+  f32 gravity; // 0xe8
+  u8 padec[0xfc - 0xec];
+  f32 scale_time; // 0xfc
+  u8 pad100[0x134 - 0x100];
+  i32 spin_rate; // 0x134
+  u8 pad138[0x13c - 0x138];
+  u16 rot_x; // 0x13c
+  u16 rot_y; // 0x13e
+  u16 rot_z; // 0x140
+  u8 pad142[0x148 - 0x142];
+  u32 active; // 0x148
+};
+
+// GLOBAL: LEGOBATMAN 0x0093b120
+extern f32 guided_speed;
+// GLOBAL: LEGOBATMAN 0x0093b124
+extern f32 guided_life;
+// GLOBAL: LEGOBATMAN 0x0093b128
+extern f32 guided_start_time;
+// GLOBAL: LEGOBATMAN 0x0093b12c
+extern i32 guided_rotate_speed;
+
+i32 NuAtan2D(f32 dx, f32 dy);
+i32 NuAngAdd(i32 a, i32 b);
+u16 SeekRot(u16 current, u16 target, f32 rate);
+extern "C" void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
+void NuMtxSetRotationX(void *m, i32 a);
+void NuMtxRotateY(void *m, i32 a);
+void NuMtxPreRotateY(void *m, i32 a);
+void NuMtxTranslate(void *m, nuvec_s *v);
+void NuMtxPreScale(void *m, nuvec_s *s);
+i32 ParticlesPerFrame(f32 particles_per_frame, f32 frame_time);
+i32 AddGameDebrisMom(void *system, i32 type, nuvec_s *position, i32 count,
+                     nuvec_s *momentum);
+
+// FUNCTION: LEGOBATMAN 0x0045ef10
+void GuidedMissile_Move(Unk0045ef10Part *part, f32 time) {
+  nuvec_s position;
+  nuvec_s scale;
+  GameObject_s *recipient = part->recipient;
+  if (part->scale_time > guided_life) {
+    part->spin_rate = (i32)SeekValF((f32)part->spin_rate, 0.0f, 2.0f);
+  } else if (recipient != NULL && part->scale_time > guided_start_time) {
+    nuvec_s direction;
+    i32 yaw;
+    i32 pitch;
+    NuVecSub(&direction, (nuvec_s *)((u8 *)recipient + 0x80), &part->position);
+    yaw = NuAtan2D(direction.x, direction.z);
+    NuVecRotateY(&direction, &direction, -yaw);
+    direction.y = *(f32 *)((u8 *)recipient + 0x84) + 0.5 - part->position.y;
+    pitch = -NuAtan2D(direction.y, direction.z);
+    part->rot_x = SeekRot(part->rot_x, (u16)pitch, 1.0f);
+    part->rot_y = SeekRot(part->rot_y, (u16)yaw, 3.0f);
+    part->spin_rate = guided_rotate_speed;
+  } else {
+    part->spin_rate = guided_rotate_speed;
+  }
+  f32 rotate_speed = (f32)part->spin_rate;
+  part->rot_z += (i32)(rotate_speed * FRAMETIME);
+  part->velocity.x = 0.0f;
+  part->velocity.y = 0.0f;
+  part->velocity.z = guided_speed;
+  NuVecRotateX(&part->velocity, &part->velocity, part->rot_x);
+  NuVecRotateY(&part->velocity, &part->velocity, part->rot_y);
+  {
+    position.x = part->position.x + part->velocity.x * time;
+    position.y =
+        part->position.y + part->velocity.y * time + part->gravity * time;
+    position.z = part->position.z + part->velocity.z * time;
+    NuMtxSetRotationX(part, NuAngAdd(part->rot_x, 0x4000));
+    NuMtxRotateY(part, part->rot_y);
+    NuMtxPreRotateY(part, part->rot_z);
+    NuMtxTranslate(part, &position);
+    if (part->scale_time < 0.2f) {
+      scale.x = scale.y = scale.z = part->scale_time / 0.2f;
+      NuMtxPreScale(part, &scale);
+    }
+    if ((part->active & 0x80) != 0) {
+      i32 count = ParticlesPerFrame(1.0f, FRAMETIME);
+      nuvec_s momentum;
+      momentum.x = -part->velocity.x;
+      momentum.y = -part->velocity.y;
+      momentum.z = -part->velocity.z;
+      AddGameDebrisMom(*(void **)((u8 *)WORLD + 0x138), 5, &position, count,
+                       &momentum);
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0045f9e0
 i32 Action_SetMaxMovementRange(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                AIPACKET_s *packet, char **args, int argc,
@@ -3076,6 +3339,191 @@ i32 Action_AssignLocatorInSet(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 }
 
 void AlertSurroundingCreatures(GameObject_s *obj, nuvec_s *pos, i32 a);
+
+// GLOBAL: LEGOBATMAN 0x00ad695c
+extern Unk_AIPacketObj *(*GetNamedAPIObjectFn)(AISYS_s *sys, char *name);
+void GizActionNextLocator(AISYS_s *sys, AILOCATORSET_s *locator_set,
+                          i32 looping, i32 finish_at_end, i32 ignore_assigned);
+void AILocatorSet_AssignNearestLocator(AISYS_s *sys, AILOCATORSET_s *set,
+                                       GameObject_s *target, f32 max_range,
+                                       nuvec_s *reference_position,
+                                       nuvec_s *second_position,
+                                       f32 off_screen_radius,
+                                       i32 ignore_assigned);
+void AILocatorSet_AssignFurthestLocator(AISYS_s *sys, AILOCATORSET_s *set,
+                                        GameObject_s *target, f32 max_range,
+                                        nuvec_s *reference_position,
+                                        nuvec_s *second_position,
+                                        f32 off_screen_radius,
+                                        i32 ignore_assigned);
+void AILocatorSet_AssignRandomLocator(AISYS_s *sys, AILOCATORSET_s *set,
+                                      GameObject_s *target, f32 max_range,
+                                      nuvec_s *reference_position,
+                                      f32 off_screen_radius,
+                                      i32 ignore_assigned);
+
+// STUB: LEGOBATMAN 0x0046bdd0
+i32 Action_GetLocatorFromSet(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                             AIPACKET_s *packet, char **params, i32 param_count,
+                             i32 first_time, f32 unused6) {
+  Unk_AIPacketObj *named;
+  AILOCATORSET_s *locator_set;
+  i32 ignore_assigned;
+  i32 next;
+  char *set_name;
+  i32 use_player;
+  i32 use_opponent;
+  i32 use_second_player;
+  i32 first;
+  i32 looping;
+  i32 finish_at_end;
+  i32 random;
+  i32 furthest;
+  f32 max_range;
+  f32 off_screen_radius;
+  i32 index;
+  GameObject_s *target;
+  nuvec_s *reference_position;
+  nuvec_s *second_position;
+  GameObject_s *object;
+  max_range = 0.0f;
+  off_screen_radius = 0.0f;
+  object = NULL;
+  random = 0;
+  next = 0;
+  use_player = 0;
+  use_opponent = 0;
+  furthest = 0;
+  use_second_player = 0;
+  looping = 0;
+  finish_at_end = 0;
+  ignore_assigned = -1;
+  first = 0;
+  set_name = NULL;
+  second_position = NULL;
+  if (first_time == 0)
+    return 1;
+
+  if (packet != NULL && packet->pd0 != NULL && packet->pd0->obj != NULL)
+    object = packet->pd0->obj;
+  locator_set = process->locator_set;
+
+  for (index = 0; index < param_count; ++index) {
+    char *value = NuStrIStr(params[index], "character=");
+    if (value != NULL) {
+      object = GetNamedAPIObjectFn != NULL &&
+                       (named = GetNamedAPIObjectFn(sys, value + 10)) != NULL
+                   ? named->obj
+                   : NULL;
+      continue;
+    }
+    value = NuStrIStr(params[index], "max_range=");
+    if (value != NULL) {
+      max_range = AIParamToFloat(process, value + 10);
+      continue;
+    }
+    value = NuStrIStr(params[index], "max_player_range=");
+    if (value != NULL) {
+      max_range = AIParamToFloat(process, value + 17);
+      use_player = 1;
+      continue;
+    }
+    value = NuStrIStr(params[index], "max_opponent_range=");
+    if (value != NULL) {
+      max_range = AIParamToFloat(process, value + 19);
+      use_opponent = 1;
+      continue;
+    }
+    value = NuStrIStr(params[index], "off_screen_radius=");
+    if (value != NULL) {
+      off_screen_radius = AIParamToFloat(process, value + 18);
+      continue;
+    }
+    value = NuStrIStr(params[index], "name=");
+    if (value != NULL) {
+      set_name = value + 5;
+      continue;
+    }
+
+    if (NuStrICmp(params[index], "random") == 0) {
+      random = 1;
+    } else if (NuStrICmp(params[index], "next") == 0) {
+      next = 1;
+    } else if (NuStrICmp(params[index], "first") == 0) {
+      first = 1;
+    } else if (NuStrICmp(params[index], "looping") == 0) {
+      looping = 1;
+    } else if (NuStrICmp(params[index], "finish_at_end") == 0) {
+      finish_at_end = 1;
+    } else if (NuStrICmp(params[index], "ignore_assigned=TRUE") == 0) {
+      ignore_assigned = 1;
+    } else if (NuStrICmp(params[index], "ignore_assigned=FALSE") == 0) {
+      ignore_assigned = 0;
+    } else if (NuStrICmp(params[index], "furthest_from_opponent") == 0) {
+      use_opponent = 1;
+      furthest = 1;
+    } else if (NuStrICmp(params[index], "furthest_from_either_player") == 0) {
+      furthest = 1;
+      use_player = use_second_player = 1;
+    } else if (NuStrICmp(params[index], "nearest_either_player") == 0) {
+      use_player = use_second_player = 1;
+    }
+  }
+
+  if (ignore_assigned == -1) {
+    if (next)
+      ignore_assigned = 0;
+    else
+      ignore_assigned = 1;
+  }
+  if (object == NULL)
+    return 1;
+  if (set_name != NULL)
+    locator_set = AIPathFindLocatorSet(g_unk00960894->aiSys2bf8, set_name);
+  if (locator_set == NULL)
+    return 1;
+
+  target = object;
+  if (use_player) {
+    reference_position = &player->position;
+  } else if (use_opponent && object->opponent != NULL) {
+    reference_position = &object->opponent->position;
+  } else {
+    reference_position = &target->position;
+  }
+  if (use_second_player && player2 != NULL)
+    second_position = &player2->position;
+
+  if (first) {
+    if (locator_set->locator_count != 0) {
+      ((AIPACKET_s *)((Unk_AIPacketObj *)object)->ai)->locator =
+          &((AssignLocatorAISys_s *)sys)
+               ->locators[locator_set->locator_entries[0]];
+      locator_set->assigned[0] = target->b259;
+    }
+    return 1;
+  }
+
+  if (next) {
+    GizActionNextLocator(sys, locator_set, looping, finish_at_end,
+                         ignore_assigned);
+  } else {
+    if (random) {
+      AILocatorSet_AssignRandomLocator(sys, locator_set, target, max_range,
+                                       reference_position, off_screen_radius,
+                                       ignore_assigned);
+    } else if (furthest) {
+      AILocatorSet_AssignFurthestLocator(sys, locator_set, target, max_range,
+                                         reference_position, second_position,
+                                         off_screen_radius, ignore_assigned);
+    } else {
+      AILocatorSet_AssignNearestLocator(sys, locator_set, target, max_range,
+                                        reference_position, second_position,
+                                        off_screen_radius, ignore_assigned);
+    }
+  }
+  return 1;
+}
 
 // FUNCTION: LEGOBATMAN 0x0046c630
 i32 Action_AlertCreatures(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -4607,6 +5055,71 @@ i32 Action_SetDefaultMovementRange(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 
 void Unk005d52f0(i32 id);
 
+// STUB: LEGOBATMAN 0x0045fdf0
+i32 Action_SetScaleOverride(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                            AIPACKET_s *packet, char **params, i32 num_params,
+                            i32 first_time, f32 elapsed) {
+  GameObject_s *object;
+  f32 minimum = 1000000000.0f;
+  f32 maximum = 1000000000.0f;
+  f32 time = 0.0f;
+  f32 target = 1000000000.0f;
+  f32 random;
+  char *value;
+  i32 index;
+
+  if (packet == NULL || packet->pd0 == NULL || packet->pd0->obj == NULL)
+    return 1;
+  object = packet->pd0->obj;
+  if (first_time) {
+    for (index = 0; index < num_params; index++) {
+      if (NuStrICmp(params[index], "reset") == 0) {
+        target = 1000000000.0f;
+      } else if ((value = NuStrIStr(params[index], "min=")) != NULL) {
+        minimum = AIParamToFloat(process, value + 4);
+      } else if ((value = NuStrIStr(params[index], "max=")) != NULL) {
+        maximum = AIParamToFloat(process, value + 4);
+      } else if ((value = NuStrIStr(params[index], "time")) != NULL) {
+        value += NuStrLen("time") + 1;
+        time = AIParamToFloat(process, value);
+      } else {
+        target = AIParamToFloat(process, params[index]);
+      }
+    }
+    if (time != 0.0f) {
+      if (minimum != 1000000000.0 && maximum != 1000000000.0) {
+        random = NuRandFloat();
+        target = (1.0f - random) * minimum + random * maximum;
+      }
+      if (*(f32 *)((u8 *)object + 0x1560) == 1000000000.0)
+        *(f32 *)((u8 *)object + 0x1560) = object->f152c;
+      process->action_data_4 = time;
+      process->action_data_5 =
+          (target - *(f32 *)((u8 *)object + 0x1560)) / time;
+    } else {
+      if (minimum != 1000000000.0 && maximum != 1000000000.0) {
+        random = NuRandFloat();
+        *(f32 *)((u8 *)object + 0x1560) =
+            (1.0f - random) * minimum + random * maximum;
+      } else {
+        *(f32 *)((u8 *)object + 0x1560) = target;
+      }
+      return 1;
+    }
+  }
+  if (process->action_data_4 > 0.0f) {
+    if (process->action_data_4 > FRAMETIME) {
+      *(f32 *)((u8 *)object + 0x1560) += FRAMETIME * process->action_data_5;
+      process->action_data_4 -= FRAMETIME;
+      return 0;
+    }
+    *(f32 *)((u8 *)object + 0x1560) +=
+        process->action_data_5 * process->action_data_4;
+    process->action_data_4 = 0.0f;
+  }
+  return 1;
+}
+
 // FUNCTION: LEGOBATMAN 0x00461140
 i32 Action_SetHintComplete(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                            AIPACKET_s *packet, char **args, int argc, int flags,
@@ -5253,6 +5766,224 @@ extern f32 ObstacleCamBlendOutTime;
 // GLOBAL: LEGOBATMAN 0x00acb690
 extern f32 ObstacleCamTime;
 extern i32 MiniCutCam;
+
+struct CameraCutPickup_s {
+  u8 pad0[8];
+  nuvec_s position; // 0x8
+};
+struct CameraCutMtx_s {
+  u8 pad0[0x30];
+  nuvec_s translation; // 0x30
+};
+CameraCutMtx_s *FUN_007163a0(void);
+void FUN_006171a0(nuvec_s *camera, nuvec_s *target, i32 zero, f32 start,
+                  f32 end, f32 blend_in, f32 blend_out, i32 follow, i32 zero2,
+                  i32 borders);
+
+// STUB: LEGOBATMAN 0x00465d60
+i32 Action_CameraCut(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                     AIPACKET_s *packet, char **params, i32 param_count,
+                     i32 first_time, f32 elapsed) {
+  char *target_object;
+  char *target_blowup;
+  f32 end;
+  i32 use_current_camera;
+  char *camera_locator;
+  i32 relative_rotation;
+  u16 relative_yrot;
+  i32 rotation_y;
+  f32 range;
+  i32 rotation_x;
+  i32 borders;
+  i32 follow_target;
+  f32 blend_out;
+  f32 blend_in;
+  f32 start;
+  nuvec_s camera_position;
+  nuvec_s target_position;
+  nuvec_s camera_delta;
+  nuhspecial_s special;
+  char *target_locator;
+  char *value;
+  nuvec_s *target;
+  AILOCATOR_s *locator;
+  GameObject_s *object;
+  char *target_character;
+  i32 index;
+
+  target_locator = NULL;
+  start = 0.0f;
+  end = 30.0f;
+  blend_in = 0.0f;
+  follow_target = 0;
+  blend_out = 0.0f;
+  use_current_camera = 0;
+  borders = 1;
+  target_position.x = 1000000000.0f;
+  target_character = NULL;
+  target_position.y = 1000000000.0f;
+  target_object = NULL;
+  target_position.z = 1000000000.0f;
+  target_blowup = NULL;
+  camera_position.x = 1000000000.0f;
+  camera_locator = NULL;
+  camera_position.y = 1000000000.0f;
+  rotation_y = 0;
+  camera_position.z = 1000000000.0f;
+  rotation_x = 0;
+  object = NULL;
+  camera_delta.x = 0.0f;
+  relative_rotation = 0;
+  camera_delta.y = 0.0f;
+  relative_yrot = 0;
+  camera_delta.z = 0.0f;
+  range = 1.0f;
+  if (first_time != 0) {
+    for (index = 0; index < param_count; ++index) {
+      if (NuStrICmp("Reset", params[index]) == 0) {
+        FUN_006171a0(NULL, NULL, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+        return 1;
+      } else if (NuStrICmp("use_current_campos", params[index]) == 0) {
+        use_current_camera = 1;
+      } else if ((value = NuStrIStr(params[index], "start_time=")) != NULL) {
+        start = AIParamToFloat(process, value + 11);
+      } else if (NuStrICmp("end_time=infinite", params[index]) == 0) {
+        end = 1000000000.0f;
+      } else if ((value = NuStrIStr(params[index], "end_time=")) != NULL) {
+        end = AIParamToFloat(process, value + 9);
+      } else if ((value = NuStrIStr(params[index], "blend_in_time=")) != NULL) {
+        blend_in = AIParamToFloat(process, value + 14);
+      } else if ((value = NuStrIStr(params[index], "blend_out_time=")) !=
+                 NULL) {
+        blend_out = AIParamToFloat(process, value + 15);
+      } else if ((value = NuStrIStr(params[index], "tgt_locator=")) != NULL) {
+        target_locator = value + 12;
+      } else if ((value = NuStrIStr(params[index], "tgt_character=")) != NULL) {
+        target_character = value + 14;
+      } else if ((value = NuStrIStr(params[index], "tgt_obj=")) != NULL) {
+        target_object = value + 8;
+      } else if ((value = NuStrIStr(params[index], "tgt_blowup=")) != NULL) {
+        target_blowup = value + 11;
+      } else if ((value = NuStrIStr(params[index], "tgt_pickup=")) != NULL) {
+        CameraCutPickup_s *pickup = (CameraCutPickup_s *)GizmoPickup_FindByName(
+            (WORLDINFO_s *)g_unk00960894, value + 11);
+        if (pickup != NULL)
+          target_position = pickup->position;
+      } else if ((value = NuStrIStr(params[index], "cam_locator=")) != NULL) {
+        camera_locator = value + 12;
+      } else if ((value = NuStrIStr(params[index], "range=")) != NULL) {
+        range = AIParamToFloat(process, value + 6);
+      } else if ((value = NuStrIStr(params[index], "roty=")) != NULL) {
+        rotation_y =
+            (i32)((i32)AIParamToFloat(process, value + 5) * 182.04444885253906);
+      } else if ((value = NuStrIStr(params[index], "rotx=")) != NULL) {
+        rotation_x = (i32)(-(i32)AIParamToFloat(process, value + 5) *
+                           182.04444885253906);
+      } else if ((value = NuStrIStr(params[index], "relative_yrot=")) != NULL) {
+        relative_rotation = 1;
+        i16 rel = (i16)(-(i32)AIParamToFloat(process, value + 14));
+        relative_yrot = (u16)(i64)(rel * 182.04444885253906);
+      } else if (NuStrICmp(params[index], "FollowTgt") == 0) {
+        follow_target = 1;
+      } else if ((value = NuStrIStr(params[index], "dcampos_x=")) != NULL) {
+        camera_delta.x = AIParamToFloat(process, value + 10);
+      } else if ((value = NuStrIStr(params[index], "dcampos_y=")) != NULL) {
+        camera_delta.y = AIParamToFloat(process, value + 10);
+      } else if ((value = NuStrIStr(params[index], "dcampos_z=")) != NULL) {
+        camera_delta.z = AIParamToFloat(process, value + 10);
+      } else if ((value = NuStrIStr(params[index], "campos_x=")) != NULL) {
+        camera_position.x = AIParamToFloat(process, value + 9);
+      } else if ((value = NuStrIStr(params[index], "campos_y=")) != NULL) {
+        camera_position.y = AIParamToFloat(process, value + 9);
+      } else if ((value = NuStrIStr(params[index], "campos_z=")) != NULL) {
+        camera_position.z = AIParamToFloat(process, value + 9);
+      } else if ((value = NuStrIStr(params[index], "tgtpos_x=")) != NULL) {
+        target_position.x = AIParamToFloat(process, value + 9);
+      } else if ((value = NuStrIStr(params[index], "tgtpos_y=")) != NULL) {
+        target_position.y = AIParamToFloat(process, value + 9);
+      } else if ((value = NuStrIStr(params[index], "tgtpos_z=")) != NULL) {
+        target_position.z = AIParamToFloat(process, value + 9);
+      } else if (NuStrICmp("no_borders", params[index]) == 0) {
+        borders = 0;
+      }
+    }
+
+    target = NULL;
+    if (target_locator != NULL) {
+      locator = AIPathFindLocator(sys, target_locator);
+      if (locator == NULL)
+        return 1;
+      target = (nuvec_s *)((u8 *)locator + 0x10);
+    } else if (target_character != NULL) {
+      if (packet != NULL && packet->pd0 != NULL &&
+          NuStrICmp(target_character, "myself") == 0) {
+        object = packet->pd0->obj;
+      } else {
+        if (GetNamedAPIObjectFn == NULL)
+          return 1;
+        Unk_AIPacketObj *named = GetNamedAPIObjectFn(sys, target_character);
+        if (named == NULL)
+          return 1;
+        object = named->obj;
+      }
+      if (object == NULL)
+        return 1;
+      target = &object->v80;
+    } else if (target_object != NULL) {
+      if (NuSpecialFind(*(nugscn_s **)((u8 *)g_unk00960894 + 0x140), &special,
+                        target_object, 1) == 0)
+        return 1;
+      target = NuSpecialGetDrawPos(&special);
+    } else if (target_blowup != NULL) {
+      GIZMO_s *gizmo = GizmoFindByName(g_unk00960894->gizmoSys2b0c,
+                                       blowup_gizmotype_id, target_blowup);
+      if (gizmo == NULL)
+        return 1;
+      target = (nuvec_s *)((u8 *)gizmo->object + 0x58);
+    } else {
+      if (target_position.x == 1000000000.0 ||
+          target_position.y == 1000000000.0 ||
+          target_position.z == 1000000000.0)
+        return 1;
+      target = &target_position;
+    }
+    if (target == NULL)
+      return 1;
+
+    if (use_current_camera != 0) {
+      CameraCutMtx_s *matrix = FUN_007163a0();
+      if (matrix != NULL) {
+        camera_position = matrix->translation;
+        NuVecAdd(&camera_position, &camera_position, &camera_delta);
+        goto camera_ready;
+      }
+    } else {
+      if (camera_position.x != 1000000000.0 &&
+          camera_position.y != 1000000000.0 &&
+          camera_position.z != 1000000000.0)
+        goto camera_ready;
+      if (camera_locator != NULL) {
+        locator = AIPathFindLocator(sys, camera_locator);
+        if (locator != NULL) {
+          camera_position = *(nuvec_s *)((u8 *)locator + 0x10);
+          goto camera_ready;
+        }
+      }
+    }
+    if (object != NULL && relative_rotation != 0)
+      rotation_y = *(u16 *)((u8 *)object + 0x5a) + (i16)relative_yrot;
+    camera_position.x = 0.0f;
+    camera_position.y = 0.0f;
+    camera_position.z = range;
+    NuVecRotateX(&camera_position, &camera_position, rotation_x);
+    NuVecRotateY(&camera_position, &camera_position, rotation_y);
+    NuVecAdd(&camera_position, &camera_position, target);
+  camera_ready:
+    FUN_006171a0(&camera_position, target, 0, start, end, blend_in, blend_out,
+                 follow_target, 0, borders);
+  }
+  return 1;
+}
 
 // FUNCTION: LEGOBATMAN 0x004677c0
 i32 Action_EndCameraCut(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -6208,6 +6939,107 @@ i32 Action_SetBallooning(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
+// View of a TECHNO_s record as used by ChangeTechnoTarget.
+struct TechnoTgtView_s {
+  u8 pad0[0x82];
+  u8 movement;    // 0x82
+  u8 target_mode; // 0x83
+  u8 pad84[0x8b - 0x84];
+  u8 active : 1;  // 0x8b bit 0
+  u8 visible : 1; // 0x8b bit 1
+  u8 flags8b_b2 : 1;
+  u8 complete : 1; // 0x8b bit 3
+  u8 flags8b_hi : 4;
+  char target_name[16]; // 0x8c
+  u8 pad9c[0xb8 - 0x9c];
+  void *controlled_object; // 0xb8
+};
+
+void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
+i32 FUN_005a65a0(TechnoTgtView_s *techno);
+i32 Techno_FindOperator(void *object, void **pad, GameObject_s **out);
+i32 NuStrNCpy(char *dst, const char *src, i32 n);
+i32 NuStrCpy(char *dst, const char *src);
+
+// FUNCTION: LEGOBATMAN 0x00473810
+i32 GizAction_ChangeTechnoTgt(void *unused0, void *unused1, void *unused2,
+                              char **params, i32 count) {
+  void *old_controlled;
+  i32 old_complete;
+  i32 index;
+  GIZMO_s *gizmo;
+  TechnoTgtView_s *techno;
+  char *techno_name = NULL;
+  char *target_name = NULL;
+  char old_name[16] = "";
+  i32 target_kind = 0;
+  GameObject_s *operator_object = NULL;
+  u8 movement = 0xff;
+  for (index = 0; index < count; ++index) {
+    char *value = NuStrIStr(params[index], "techno=");
+    if (value != NULL) {
+      techno_name = value + NuStrLen("techno=");
+    } else if ((value = NuStrIStr(params[index], "target=")) != NULL) {
+      target_name = value + NuStrLen("target=");
+    } else if (NuStrICmp(value, "Move_Waggle") == 0) {
+      movement = 1;
+    } else if (NuStrICmp(value, "Move_Spin") == 0) {
+      movement = 2;
+    } else if (NuStrICmp(value, "Move_Horizontal") == 0) {
+      movement = 4;
+    } else if (NuStrICmp(value, "Move_Vertical") == 0) {
+      movement = 3;
+    } else if (NuStrICmp(value, "Move_Hold") == 0) {
+      movement = 0;
+    } else if (NuStrICmp(params[index], "GIZMO") == 0) {
+      target_kind = 3;
+    } else if (NuStrICmp(params[index], "HSPECIAL") == 0) {
+      target_kind = 2;
+    } else if (NuStrICmp(params[index], "CREATURE") == 0) {
+      target_kind = 1;
+    } else if (NuStrICmp(params[index], "NO_TARGET") == 0) {
+      target_kind = -1;
+    }
+  }
+  if (techno_name == NULL || (target_name == NULL && target_kind != -1))
+    return 0;
+  gizmo = GizmoFindByName(
+      g_unk00960894->gizmoSys2b0c,
+      GizmoGetTypeIDByName(g_unk00960894->gizmoSys2b0c, "Techno"), techno_name);
+  techno = (TechnoTgtView_s *)(gizmo != NULL ? gizmo->object : NULL);
+  if (techno == NULL)
+    return 0;
+  if (movement != 0xff)
+    techno->movement = movement;
+  if (target_kind == -1) {
+    Techno_FindOperator(techno->controlled_object, NULL, &operator_object);
+    techno->controlled_object = NULL;
+    NuStrCpy(techno->target_name, "");
+    techno->complete = 0;
+    techno->target_mode = 0;
+    if (operator_object != NULL)
+      operator_object->b9db = -1;
+  }
+  old_controlled = techno->controlled_object;
+  NuStrCpy(old_name, techno->target_name);
+  old_complete = techno->complete;
+  techno->controlled_object = NULL;
+  NuStrNCpy(techno->target_name, target_name, sizeof(techno->target_name));
+  techno->target_mode = (u8)target_kind;
+  techno->complete = 0;
+  GameCam_Blend(g_unk0095f624, 0.5f, 0.0f, 1);
+  if (FUN_005a65a0(techno) == 0) {
+    techno->target_mode = 0;
+    if (FUN_005a65a0(techno) == 0) {
+      NuStrCpy(techno->target_name, old_name);
+      techno->complete = old_complete;
+      techno->target_mode = (u8)target_kind;
+      techno->controlled_object = old_controlled;
+    }
+  }
+  return 1;
+}
+
 struct SOCK_s {
   u8 pad0[0x184];
 };
@@ -6563,6 +7395,225 @@ extern f32 g_unk0093b110;
 extern f32 g_unk0093b114;
 
 f32 NuRandFloat(void);
+
+// Locator record (AIPathFindLocator): position at +0x10, rotation at +0x1c,
+// route info at +0x20.
+struct GoToLocatorLoc_s {
+  u8 pad0[0x10];
+  nuvec_s position; // 0x10
+  i32 rotation;     // 0x1c
+  u8 path_info[4];  // 0x20
+};
+
+// GLOBAL: LEGOBATMAN 0x00ad6920
+extern i32 (*AIBigJumpToDestinationFn)(Unk_AIPacketObj *obj, nuvec_s *pos);
+f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+// GLOBAL: LEGOBATMAN 0x0099e294
+extern f32 ai_moveradius;
+
+// STUB: LEGOBATMAN 0x00474550
+i32 Action_GoToLocator(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                       AIPACKET_s *packet, char **params, i32 param_count,
+                       i32 first_time, f32 elapsed) {
+  GoToLocatorLoc_s *locator;
+  nuvec_s distance_vector;
+  f32 distance_squared;
+  f32 reach_distance;
+  i32 use_personal_name = 0;
+  i32 use_indexed_name = 0;
+  i32 random_locator_count = 0;
+  f32 minimum_time = 0.0f;
+  f32 maximum_time = 0.0f;
+  char locator_name[64];
+  i32 index;
+  GoToLocatorLoc_s *locator_2;
+  char *value;
+  GoToLocatorLoc_s *locator_3;
+
+  if (packet == NULL || packet->pd0 == NULL || packet->pd0->obj == NULL ||
+      packet->path_set == NULL || packet->path_node == NULL)
+    return 1;
+
+  if (first_time != 0) {
+    process->action_data_1 = 0;
+    process->action_data_3 = process->locator;
+
+    if (param_count != 0) {
+      for (index = 0; index < param_count; ++index) {
+        if (AIActionParseSpeedFn != NULL &&
+            AIActionParseSpeedFn(params[index], &packet->goal_speed_mode) != 0)
+          continue;
+
+        if (NuStrIStr(params[index], "name") != NULL ||
+            NuStrIStr(params[index], "teleport") != NULL) {
+          ++index;
+          if (index < param_count) {
+            if (use_indexed_name != 0 && packet->pd0->b24c != -1) {
+              sprintf(locator_name, "%s_%d", params[index],
+                      (i32)packet->pd0->b24c);
+            } else if (use_personal_name != 0 &&
+                       packet->pd0->character != NULL) {
+              sprintf(locator_name, "%s_%s", params[index],
+                      packet->pd0->character->file);
+            } else if (random_locator_count != 0) {
+              sprintf(locator_name, "%s_%d", params[index],
+                      NuRand(NULL) % random_locator_count);
+            } else {
+              sprintf(locator_name, params[index]);
+            }
+            process->action_data_3 = AIPathFindLocator(sys, locator_name);
+          }
+          if (NuStrIStr(params[index - 1], "teleport") != NULL) {
+            locator_2 = (GoToLocatorLoc_s *)process->action_data_3;
+            if (locator_2 == NULL)
+              return 1;
+            packet->pd0->pos5c = locator_2->position;
+            return 1;
+          }
+          continue;
+        }
+
+        if (NuStrIStr(params[index], "personal") != NULL) {
+          use_personal_name = 1;
+          continue;
+        }
+        if (NuStrIStr(params[index], "indexed") != NULL) {
+          use_indexed_name = 1;
+          continue;
+        }
+
+        value = NuStrIStr(params[index], "random");
+        if (value != NULL) {
+          random_locator_count = (i32)AIParamToFloatEx(
+              packet, process, value + NuStrLen("random") + 1);
+          continue;
+        }
+        value = NuStrIStr(params[index], "waittime");
+        if (value != NULL) {
+          process->action_timer = AIParamToFloatEx(
+              packet, process, value + NuStrLen("waittime") + 1);
+          continue;
+        }
+        value = NuStrIStr(params[index], "mintime");
+        if (value != NULL) {
+          minimum_time = AIParamToFloatEx(packet, process,
+                                          value + NuStrLen("mintime") + 1);
+          continue;
+        }
+        value = NuStrIStr(params[index], "maxtime");
+        if (value != NULL) {
+          maximum_time = AIParamToFloatEx(packet, process,
+                                          value + NuStrLen("maxtime") + 1);
+          continue;
+        }
+        value = NuStrIStr(params[index], "goalrange");
+        if (value != NULL) {
+          packet->movement_param = AIParamToFloatEx(
+              packet, process, value + NuStrLen("goalrange") + 1);
+          continue;
+        }
+
+        if (NuStrICmp(params[index], "on_ground") == 0) {
+          process->action_data_1 |= 1;
+        } else if (NuStrICmp(params[index], "xz_rangecheck") == 0) {
+          process->action_data_1 |= 2;
+        } else if (NuStrICmp(params[index], "face_opponent") == 0) {
+          process->action_data_1 |= 4;
+        } else if (NuStrICmp(params[index], "ignore_path") == 0) {
+          process->action_data_1 |= 8;
+        } else if (NuStrICmp(params[index], "must_reach_destination") == 0) {
+          process->action_data_1 |= 0x10;
+        } else if (NuStrICmp(params[index], "jump") == 0) {
+          process->action_data_1 |= 0x20;
+        } else {
+          packet->movement_param =
+              AIParamToFloatEx(packet, process, params[index]);
+        }
+      }
+    }
+
+    if (process->action_timer == 0.0f) {
+      if (maximum_time > minimum_time) {
+        process->action_timer =
+            NuRandFloat() * (maximum_time - minimum_time) + minimum_time;
+      } else {
+        process->action_timer = 0.01f;
+      }
+    }
+
+    locator_3 = (GoToLocatorLoc_s *)process->action_data_3;
+    if (locator_3 == NULL)
+      return 1;
+
+    if ((process->action_data_1 & 8) != 0) {
+      AIMoveInstruction(packet, &locator_3->position, 0.0f,
+                        (AIPATHINFO *)locator_3->path_info, 7,
+                        packet->movement_param);
+    } else {
+      AIMoveInstruction(packet, &locator_3->position, 0.0f,
+                        (AIPATHINFO *)locator_3->path_info, 1,
+                        packet->movement_param);
+    }
+
+    process->action_pos.x = 0.0f;
+    process->action_pos.y = 0.0f;
+    process->action_pos.z = 1.0f;
+    NuVecRotateY(&process->action_pos, &process->action_pos,
+                 locator_3->rotation);
+    NuVecAdd(&process->action_pos, &process->action_pos, &locator_3->position);
+    return 0;
+  }
+  locator = (GoToLocatorLoc_s *)process->action_data_3;
+  if (locator == NULL)
+    return 1;
+
+  if ((process->action_data_1 & 0x20) != 0)
+    packet->pd0->obj->p112c->buttons8 |= g_unk0095f728;
+
+  if ((process->action_data_1 & 8) != 0) {
+    AIMoveInstruction(packet, &locator->position, 0.0f,
+                      (AIPATHINFO *)locator->path_info, 7,
+                      packet->movement_param);
+  } else {
+    AIMoveInstruction(packet, &locator->position, 0.0f,
+                      (AIPATHINFO *)locator->path_info, 1,
+                      packet->movement_param);
+  }
+
+  if ((process->action_data_1 & 4) != 0 && packet->pe4 != NULL)
+    packet->look_target = &packet->pe4->pos5c;
+  if ((process->action_data_1 & 1) != 0 &&
+      ((GameObject_s *)packet->pd0)->b24d == 0)
+    return 0;
+
+  distance_squared =
+      (process->action_data_1 & 2) != 0
+          ? NuVecXZDistSqr(&packet->pos14c, &locator->position,
+                           &distance_vector)
+          : NuVecDistSqr(&packet->pos14c, &locator->position, &distance_vector);
+  reach_distance = packet->movement_param + ai_moveradius;
+  reach_distance =
+      elapsed * ((GameObject_s *)packet->pd0)->horizontal_velocity_magnitude +
+      reach_distance;
+  if (distance_squared < reach_distance * reach_distance) {
+    if ((process->action_data_1 & 4) == 0 || packet->pe4 == NULL)
+      packet->look_target = &process->action_pos;
+    if (process->action_timer > 0.0f) {
+      process->action_timer -= elapsed;
+      if (process->action_timer < 0.0f)
+        process->action_timer = 0.0f;
+    } else {
+      return 1;
+    }
+  } else if ((packet->movement_event_flags & 0x400000) != 0 &&
+             (process->action_data_1 & 0x10) != 0 &&
+             AIBigJumpToDestinationFn != NULL &&
+             AIBigJumpToDestinationFn(packet->pd0, &locator->position) != 0) {
+    return 1;
+  }
+  return 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x00474e00
 i32 Action_EngageBlowup(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -7259,6 +8310,120 @@ i32 Action_GoToLevelPath(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                         packet->movement_param);
     }
   }
+  return 0;
+}
+
+struct GoOrigNode_s {
+  u8 pad0[4];
+  nuvec_s pos; // 0x04
+  u8 pad10[0x14 - 0x10];
+  f32 radius_sqr; // 0x14
+  u8 pad18[0x2b - 0x18];
+  u8 runtime_flags; // 0x2b
+  u16 connection;   // 0x2c
+  u8 pad2e[0x5c - 0x2e];
+};
+
+struct GoOrigCnx_s {
+  u8 pad0[0x10];
+  u8 node_index0; // 0x10
+  u8 pad11;
+  i16 rotation; // 0x12
+  u8 pad14[0x1c - 0x14];
+  f32 horizontal_distance; // 0x1c
+  u8 pad20[0x28 - 0x20];
+};
+
+struct GoOrigPath_s {
+  u8 pad0[0x10];
+  u8 node_count; // 0x10
+  u8 flags;      // 0x11
+  u8 pad12[0x7c - 0x12];
+  GoOrigNode_s *nodes;      // 0x7c
+  GoOrigCnx_s *connections; // 0x80
+};
+
+struct GoOrigSysPathSys_s {
+  u8 pad0[8];
+  GoOrigPath_s *active_path; // 0x08
+};
+
+struct GoOrigSys_s {
+  u8 pad0[0x21c];
+  GoOrigSysPathSys_s *path_sys; // 0x21c
+  u8 pad220[0x224 - 0x220];
+  u8 *creatures; // 0x224
+};
+
+// FUNCTION: LEGOBATMAN 0x00462520
+i32 Action_GoToOriginalPath(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                            AIPACKET_s *packet, char **args, int argc,
+                            int flags, f32 time) {
+  nuvec_s difference;
+  if (packet == NULL || packet->pd0 == NULL || packet->pd0->obj == NULL)
+    return 1;
+  GameObject_s *obj = packet->pd0->obj;
+  GoOrigSys_s *gsys = (GoOrigSys_s *)sys;
+  if (gsys == NULL || gsys->path_sys == NULL || !(obj->flags1f8 & 0x400) ||
+      obj->b3c8 == 0xff)
+    return 0;
+  GoOrigPath_s *original_path =
+      *(GoOrigPath_s **)(gsys->creatures + packet->origin_index * 0xa8 + 0x30);
+  GoOrigPath_s *current_path = (GoOrigPath_s *)packet->path_set;
+  if (flags != 0) {
+    if (current_path == original_path)
+      return 1;
+    for (i32 i = 0; i < argc; i++) {
+      if (AIActionParseSpeedFn != NULL)
+        AIActionParseSpeedFn(args[i], &packet->goal_speed_mode);
+    }
+    current_path = (GoOrigPath_s *)packet->path_set;
+    *(void **)((u8 *)packet + 0x180) = NULL;
+    if (current_path == NULL)
+      return 0;
+    if (current_path != gsys->path_sys->active_path ||
+        packet->path_node == NULL || (original_path->flags & 2) == 0)
+      return 0;
+    for (i32 n = 0; n < original_path->node_count; n++) {
+      GoOrigNode_s *node = &original_path->nodes[n];
+      if (node->runtime_flags & 1) {
+        process->action_data_3 = node;
+        AISysCharacterSetPath(packet, (SetPathAIPath_s *)packet->path_set);
+        process->path_info.connection =
+            (AIPATHCNX_s *)&gsys->path_sys->active_path
+                ->connections[node->connection];
+        *(u16 *)((u8 *)process + 0x92) |= 1;
+        process->path_info.direction = 0;
+        GoOrigCnx_s *cnx = (GoOrigCnx_s *)process->path_info.connection;
+        GoOrigNode_s *target =
+            &((GoOrigPath_s *)process->path_info.path)->nodes[cnx->node_index0];
+        difference.x = node->pos.x - target->pos.x;
+        difference.z = node->pos.z - target->pos.z;
+        NuVecRotateY(&difference, &difference, -cnx->rotation);
+        process->path_info.dist =
+            difference.z /
+            ((GoOrigCnx_s *)process->path_info.connection)->horizontal_distance;
+        process->path_info.width = difference.x;
+        AIMoveInstruction(packet, &node->pos, 0.0f, &process->path_info, 1,
+                          packet->movement_param);
+        return 0;
+      }
+    }
+    return 1;
+  }
+  GoOrigNode_s *node = (GoOrigNode_s *)process->action_data_3;
+  if (node == NULL)
+    return 0;
+  f32 distance = NuVecXZDistSqr(&packet->pd0->pos5c, &node->pos, &difference);
+  if (distance < node->radius_sqr) {
+    memset(&packet->path_set, 0, 0x1c);
+    AISysCharacterSetPath(packet, (SetPathAIPath_s *)original_path);
+    AISysCharacterSetPathCnx(packet, &packet->pd0->pos5c,
+                             *(GoToLevelPathCnx_s **)((u8 *)packet + 0x1d4), 0);
+    return 1;
+  }
+  AIMoveInstruction(packet, &node->pos, 0.0f, &process->path_info, 1,
+                    packet->movement_param);
   return 0;
 }
 
