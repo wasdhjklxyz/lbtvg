@@ -1753,6 +1753,363 @@ extern i32 g_unk029f1a1c;
 extern u32 g_unk029f2d9c;
 extern i32 g_unk009a7278;
 
+// GLOBAL: LEGOBATMAN 0x029e3ad4
+extern i32 g_unk029e3ad4;
+// GLOBAL: LEGOBATMAN 0x029ee7f0
+extern i32 g_unk029ee7f0;
+// GLOBAL: LEGOBATMAN 0x029ee7f4
+extern f32 g_unk029ee7f4;
+// GLOBAL: LEGOBATMAN 0x029ee7f8
+extern f32 g_unk029ee7f8;
+// GLOBAL: LEGOBATMAN 0x029ee7fc
+extern f32 g_unk029ee7fc;
+// GLOBAL: LEGOBATMAN 0x029ee800
+extern f32 g_unk029ee800;
+// GLOBAL: LEGOBATMAN 0x009a7278
+extern i32 g_unk009a7278;
+// GLOBAL: LEGOBATMAN 0x009a7050
+extern NUMTX g_unk009a7050;
+// GLOBAL: LEGOBATMAN 0x009a6f90
+extern NUMTX g_unk009a6f90;
+// GLOBAL: LEGOBATMAN 0x029f3f74
+extern i32 g_unk029f3f74;
+// GLOBAL: LEGOBATMAN 0x029f3f78
+extern i32 g_unk029f3f78;
+extern i32 g_unk009a1e40;
+extern i32 g_unk009a1e44;
+// GLOBAL: LEGOBATMAN 0x029dcd34
+struct Unk029dcd34V {
+  f32 x, y, z;
+  u32 colour;
+  f32 u, v;
+};
+extern Unk029dcd34V **g_unk029dcd34;
+extern i32 g_unk029dcd40;
+extern i32 g_unk00b0bab8[];
+void Unk006ef3d0(i32 cs);
+void Unk006f5b20(i32 a, i32 b, void *c);
+extern u8 g_unk029dcc13;
+static void NuPrim2DAddCLRLocal(u32 c) {
+  if (g_unk029dcc13)
+    (*g_unk029dcd34)->colour = ((c >> 16) & 0xff) + ((c & 0xff) << 16) +
+                               (c & 0xff000000) + (c & 0xff00);
+  else
+    (*g_unk029dcd34)->colour = ((c >> 1) & 0x7f00) + ((c & 0xfe) << 15) +
+                               ((c >> 17) & 0x7f) + (c & 0xff000000);
+}
+void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
+void NuPrimFlushCount(void);
+void *NuScratchAlloc128(i32 size);
+extern "C" void NuScratchRelease(void);
+extern "C" void NuVec4MtxTransformVU0(nuvec4_s *out, nuvec4_s *in, numtx_s *m);
+void Unk_00691d80(NUVEC4 *out, NUVEC4 *input, f32 scale);
+void *FUN_00692930(void *dst, const void *src, unsigned int n);
+f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
+extern "C" f32 NuFsqrt(f32 f);
+
+// STUB: LEGOBATMAN 0x007228d0
+void FUN_007228d0(i32 paused) {
+  u8 *bytes;
+  i32 i;
+  i32 k;
+  f32 tex_v[4];
+  f32 tex_u[4];
+  u32 saved_seed;
+  NUVEC4 *vertices;
+  f32 aspect;
+  u32 colour;
+  i32 red;
+  i32 green;
+  i32 blue;
+  i32 alpha;
+  i32 blues[2];
+  i32 greens[2];
+  i32 reds[2];
+  i32 alphas[2];
+  f32 dx;
+  f32 dy;
+  f32 dz;
+  f32 remaining;
+  NUVEC perpendicular;
+  f32 length;
+  f32 step;
+  f32 width_scale;
+  f32 fraction;
+  f64 next_fraction;
+  f64 wobble_limit;
+  f32 offset_x;
+  f32 offset_y;
+  f32 wobble_x;
+  f32 wobble_y;
+  if (paused) {
+    NuLgtLaserCnt = g_unk029e3ad4;
+  }
+  if (g_unk029ee7f0 == 0 || NuLgtLaserCnt == 0) {
+    g_unk029e3ad4 = 0;
+    return;
+  }
+
+  tex_v[0] = g_unk029ee7f8;
+  tex_v[1] = g_unk029ee7f8;
+  tex_v[2] = g_unk029ee800;
+  tex_v[3] = g_unk029ee800;
+  saved_seed = g_unk009a7278;
+  vertices = (NUVEC4 *)NuScratchAlloc128(0x80);
+  g_unk009a6f90.m22 = 1.0f;
+  FUN_00692930(&g_unk009a7050, &g_unk009a7050, (unsigned int)&g_unk009a6f90);
+  aspect = (f32)g_unk029f3f74 / g_unk029f3f78;
+
+  for (i = 0; i < NuLgtLaserCnt; ++i) {
+    vertices[4].x = NuLgtLaserData[i].start.x;
+    vertices[4].y = NuLgtLaserData[i].start.y;
+    vertices[4].z = NuLgtLaserData[i].start.z;
+    vertices[4].w = 1.0f;
+    NuVec4MtxTransformVU0(&vertices[4], &vertices[4], &g_unk009a7050);
+    vertices[5].x = NuLgtLaserData[i].end.x;
+    vertices[5].y = NuLgtLaserData[i].end.y;
+    vertices[5].z = NuLgtLaserData[i].end.z;
+    vertices[5].w = 1.0f;
+    NuVec4MtxTransformVU0(&vertices[5], &vertices[5], &g_unk009a7050);
+    if (!(vertices[4].w >= 0.5f) && !(vertices[5].w >= 0.5f)) {
+      continue;
+    }
+
+    if (vertices[4].w < 0.5f) {
+      if (NuLgtLaserData[i].arc == 0) {
+        colour = NuLgtLaserData[i].colour;
+        bytes = (u8 *)&colour;
+        red = colour & 0xff;
+        green = (colour >> 8) & 0xff;
+        blue = bytes[2];
+        alpha = bytes[3];
+      } else {
+        red = (i32)((i32)(NuLgtLaserData[i].colour & 0xff) *
+                    (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w));
+        green = (i32)((((i32)NuLgtLaserData[i].colour >> 8) & 0xff) *
+                      (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w));
+        blue = (i32)((((i32)NuLgtLaserData[i].colour >> 16) & 0xff) *
+                     (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w));
+        alpha = (i32)((((i32)NuLgtLaserData[i].colour >> 24) & 0xff) *
+                      (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w));
+      }
+      vertices[6].x = (NuLgtLaserData[i].start.x - NuLgtLaserData[i].end.x) *
+                          (vertices[5].w - 0.5) /
+                          (vertices[5].w - vertices[4].w) +
+                      NuLgtLaserData[i].end.x;
+      vertices[6].y = (NuLgtLaserData[i].start.y - NuLgtLaserData[i].end.y) *
+                          (vertices[5].w - 0.5) /
+                          (vertices[5].w - vertices[4].w) +
+                      NuLgtLaserData[i].end.y;
+      vertices[6].z = (NuLgtLaserData[i].start.z - NuLgtLaserData[i].end.z) *
+                          (vertices[5].w - 0.5) /
+                          (vertices[5].w - vertices[4].w) +
+                      NuLgtLaserData[i].end.z;
+    } else {
+      colour = NuLgtLaserData[i].colour;
+      bytes = (u8 *)&colour;
+      red = colour & 0xff;
+      green = (colour >> 8) & 0xff;
+      blue = bytes[2];
+      alpha = bytes[3];
+      vertices[6].x = NuLgtLaserData[i].start.x;
+      vertices[6].y = NuLgtLaserData[i].start.y;
+      vertices[6].z = NuLgtLaserData[i].start.z;
+    }
+    vertices[6].w = 1.0f;
+
+    remaining = (vertices[6].x - NuLgtLaserData[i].end.x) *
+                    (vertices[6].x - NuLgtLaserData[i].end.x) +
+                (vertices[6].y - NuLgtLaserData[i].end.y) *
+                    (vertices[6].y - NuLgtLaserData[i].end.y) +
+                (vertices[6].z - NuLgtLaserData[i].end.z) *
+                    (vertices[6].z - NuLgtLaserData[i].end.z);
+    remaining = NuFsqrt(remaining);
+    if (vertices[5].w < 0.5f) {
+      vertices[7].x = (NuLgtLaserData[i].end.x - NuLgtLaserData[i].start.x) *
+                          (vertices[4].w - 0.5) /
+                          (vertices[4].w - vertices[5].w) +
+                      NuLgtLaserData[i].start.x;
+      vertices[7].y = (NuLgtLaserData[i].end.y - NuLgtLaserData[i].start.y) *
+                          (vertices[4].w - 0.5) /
+                          (vertices[4].w - vertices[5].w) +
+                      NuLgtLaserData[i].start.y;
+      vertices[7].z = (NuLgtLaserData[i].end.z - NuLgtLaserData[i].start.z) *
+                          (vertices[4].w - 0.5) /
+                          (vertices[4].w - vertices[5].w) +
+                      NuLgtLaserData[i].start.z;
+    } else {
+      vertices[7].x = NuLgtLaserData[i].end.x;
+      vertices[7].y = NuLgtLaserData[i].end.y;
+      vertices[7].z = NuLgtLaserData[i].end.z;
+    }
+    vertices[7].w = 1.0f;
+    NuVec4MtxTransformVU0(&vertices[4], &vertices[6], &g_unk009a7050);
+    Unk_00691d80(&vertices[4], &vertices[4], 1.0f / vertices[4].w);
+    NuVec4MtxTransformVU0(&vertices[5], &vertices[7], &g_unk009a7050);
+    Unk_00691d80(&vertices[5], &vertices[5], 1.0f / vertices[5].w);
+    if (vertices[4].x < 0.0f && vertices[5].x < 0.0f) {
+      continue;
+    }
+    if (vertices[4].x > (f32)g_unk029f3f74 &&
+        vertices[5].x > (f32)g_unk029f3f74) {
+      continue;
+    }
+    if (vertices[4].y < 0.0f && vertices[5].y < 0.0f) {
+      continue;
+    }
+    if (vertices[4].y > (f32)g_unk029f3f78 &&
+        vertices[5].y > (f32)g_unk029f3f78) {
+      continue;
+    }
+
+    perpendicular.x = (vertices[5].y - vertices[4].y) * aspect;
+    perpendicular.y = vertices[4].x - vertices[5].x;
+    perpendicular.z = 0.0f;
+    NuVecNorm(&perpendicular, &perpendicular);
+    static f32 height_scale = (f32)g_unk029f3f78 / 720.0;
+    perpendicular.x =
+        perpendicular.x *
+        (aspect * (NuLgtLaserData[i].width * 500.0) * height_scale);
+    perpendicular.y =
+        (NuLgtLaserData[i].width * 500.0) * height_scale * perpendicular.y;
+    dx = vertices[7].x - vertices[6].x;
+    vertices[7].x = dx;
+    dy = vertices[7].y - vertices[6].y;
+    vertices[7].y = dy;
+    dz = vertices[7].z - vertices[6].z;
+    vertices[7].z = dz;
+    vertices[7].w -= vertices[6].w;
+    length = dx * dx + dy * dy + dz * dz;
+    length = NuFsqrt(length);
+    if (!(length > 0.0f)) {
+      continue;
+    }
+
+    step = NuLgtLaserData[i].segment_length / length;
+    g_unk009a7278 = NuLgtLaserData[i].seed;
+    if (step > 1.0f) {
+      step = 1.0f;
+    }
+
+    tex_u[0] = tex_u[2] = g_unk029ee7f4;
+    tex_u[1] = tex_u[3] = g_unk029ee7fc;
+    vertices[4].x = vertices[6].x;
+    vertices[4].y = vertices[6].y;
+    vertices[4].z = vertices[6].z;
+    vertices[4].w = 1.0f;
+    NuVec4MtxTransformVU0(&vertices[4], &vertices[4], &g_unk009a7050);
+    width_scale = 1.0f / vertices[4].w;
+    Unk_00691d80(&vertices[4], &vertices[4], width_scale);
+    if (remaining < NuLgtLaserData[i].length) {
+      if (remaining < 0.0f) {
+        width_scale *= NuLgtLaserData[i].end_width_ratio;
+      } else {
+        width_scale +=
+            (NuLgtLaserData[i].end_width_ratio * width_scale - width_scale) *
+            (NuLgtLaserData[i].length - remaining) / NuLgtLaserData[i].length;
+      }
+    }
+    offset_x = width_scale * perpendicular.x;
+    offset_y = width_scale * perpendicular.y;
+    reds[0] = reds[1] = red;
+    greens[0] = greens[1] = green;
+    blues[0] = blues[1] = blue;
+    alphas[0] = alphas[1] = alpha;
+    vertices[1].x = vertices[4].x - offset_x;
+    vertices[1].y = vertices[4].y - offset_y;
+    vertices[3].x = vertices[4].x + offset_x;
+    vertices[3].y = vertices[4].y + offset_y;
+    vertices[1].z = vertices[4].z;
+    vertices[3].z = vertices[4].z;
+    remaining -= NuLgtLaserData[i].segment_length;
+
+    fraction = 0.0f;
+    wobble_limit = 1.0 - 1.5 * step;
+    while (fraction < 1.0f) {
+      next_fraction = fraction + step;
+      if (next_fraction >= 1.0f) {
+        if (NuLgtLaserData[i].arc) {
+          alphas[1] = 0;
+        }
+        vertices[5].x = vertices[7].x + vertices[6].x;
+        vertices[5].y = vertices[7].y + vertices[6].y;
+        vertices[5].z = vertices[7].z + vertices[6].z;
+        tex_u[0] = tex_u[2] =
+            g_unk029ee7fc +
+            (1.0f - fraction) * (g_unk029ee7f4 - g_unk029ee7fc) / step;
+      } else {
+        if (NuLgtLaserData[i].arc) {
+          alphas[1] = (i32)((1.0f - fraction - step) * alpha);
+        }
+        vertices[5].x = vertices[7].x * next_fraction + vertices[6].x;
+        vertices[5].y = vertices[7].y * next_fraction + vertices[6].y;
+        vertices[5].z = vertices[7].z * next_fraction + vertices[6].z;
+      }
+      vertices[5].w = 1.0f;
+      NuVec4MtxTransformVU0(&vertices[5], &vertices[5], &g_unk009a7050);
+      width_scale = 1.0f / vertices[5].w;
+      Unk_00691d80(&vertices[5], &vertices[5], width_scale);
+      if (remaining < NuLgtLaserData[i].length) {
+        if (remaining < 0.0f) {
+          width_scale *= NuLgtLaserData[i].end_width_ratio;
+        } else {
+          width_scale +=
+              (width_scale * NuLgtLaserData[i].end_width_ratio - width_scale) *
+              (NuLgtLaserData[i].length - remaining) / NuLgtLaserData[i].length;
+        }
+      }
+
+      if (fraction < wobble_limit && NuLgtLaserData[i].seed != 0) {
+        wobble_y = (f32)((NU_LGT_RAND() & 0xff) - 128);
+        wobble_x = wobble_y * perpendicular.x * NuLgtLaserData[i].width_wobble *
+                   width_scale;
+        wobble_y = wobble_y * perpendicular.y * NuLgtLaserData[i].width_wobble *
+                   width_scale;
+      } else {
+        wobble_x = wobble_y = 0.0f;
+      }
+      offset_x = width_scale * perpendicular.x;
+      offset_y = width_scale * perpendicular.y;
+      vertices[0].x = vertices[5].x - offset_x + wobble_x;
+      vertices[0].y = vertices[5].y - offset_y + wobble_y;
+      vertices[2].x = vertices[5].x + offset_x + wobble_x;
+      vertices[2].y = vertices[5].y + offset_y + wobble_y;
+      vertices[0].z = vertices[5].z;
+      vertices[2].z = vertices[5].z;
+      ++g_unk029dcd40;
+      Unk006ef3d0(0);
+      Unk006f5b20(13, 7, (void *)g_unk029ee7f0);
+      for (k = 0; k < 4; ++k) {
+        NuPrim2DAddCLRLocal(
+            (alphas[1 - (k & 1)] << 24) | ((blues[1 - (k & 1)] & 0xff) << 16) |
+            ((greens[1 - (k & 1)] & 0xff) << 8) | (reds[1 - (k & 1)] & 0xff));
+        Unk029dcd34V *vertex = *g_unk029dcd34;
+        vertex->u = tex_u[k];
+        vertex->v = tex_v[k];
+        NuPrim2DAddXYZ(vertices[k].x * ((f32)g_unk009a1e40 / g_unk029f3f74),
+                       vertices[k].y * ((f32)g_unk009a1e44 / g_unk029f3f78),
+                       vertices[k].z);
+      }
+      NuPrimFlushCount();
+      i32 restore = g_unk00b0bab8[--g_unk029dcd40];
+      Unk006ef3d0(restore);
+      vertices[1].x = vertices[0].x;
+      vertices[1].y = vertices[0].y;
+      vertices[1].z = vertices[0].z;
+      vertices[3].x = vertices[2].x;
+      vertices[3].y = vertices[2].y;
+      vertices[3].z = vertices[2].z;
+      alphas[0] = alphas[1];
+      fraction = (f32)next_fraction;
+      remaining -= NuLgtLaserData[i].segment_length;
+    }
+  }
+  g_unk009a7278 = saved_seed;
+  g_unk029e3ad4 = NuLgtLaserCnt;
+  NuLgtLaserCnt = 0;
+  NuScratchRelease();
+}
+
 // STUB: LEGOBATMAN 0x00723da0
 void FUN_00723da0(u8 t, u32 *a, u32 *b, u32 *c, f32 f4, f32 f5, f32 f6, f32 f7,
                   u32 col, u32 k9) {
@@ -1812,17 +2169,6 @@ extern "C" u8 NuPrim2DAddCLR(i32 minimum_unused, i32 maximum_unused,
   return (u8)MIN(255.0f, MAX(0.0f, value));
 }
 
-// GLOBAL: LEGOBATMAN 0x029ee7f0
-extern i32 g_unk029ee7f0;
-// GLOBAL: LEGOBATMAN 0x029ee7f4
-extern f32 g_unk029ee7f4;
-// GLOBAL: LEGOBATMAN 0x029ee7f8
-extern f32 g_unk029ee7f8;
-// GLOBAL: LEGOBATMAN 0x029ee7fc
-extern f32 g_unk029ee7fc;
-// GLOBAL: LEGOBATMAN 0x029ee800
-extern f32 g_unk029ee800;
-
 // FUNCTION: LEGOBATMAN 0x00722770
 extern "C" void NuLgtSetArcMat(i32 mat, f32 a, f32 b, f32 c, f32 d) {
   g_unk029ee7f4 = a;
@@ -1831,28 +2177,6 @@ extern "C" void NuLgtSetArcMat(i32 mat, f32 a, f32 b, f32 c, f32 d) {
   g_unk029ee7fc = c;
   g_unk029ee800 = d;
 }
-
-struct Unk029dcd34V {
-  f32 x, y, z;
-  u32 colour;
-  f32 u, v;
-};
-extern Unk029dcd34V **g_unk029dcd34;
-extern i32 g_unk029dcd40;
-extern i32 g_unk00b0bab8[];
-void Unk006ef3d0(i32 cs);
-void Unk006f5b20(i32 a, i32 b, void *c);
-extern u8 g_unk029dcc13;
-static void NuPrim2DAddCLRLocal(u32 c) {
-  if (g_unk029dcc13)
-    (*g_unk029dcd34)->colour = ((c >> 16) & 0xff) + ((c & 0xff) << 16) +
-                               (c & 0xff000000) + (c & 0xff00);
-  else
-    (*g_unk029dcd34)->colour = ((c >> 1) & 0x7f00) + ((c & 0xfe) << 15) +
-                               ((c >> 17) & 0x7f) + (c & 0xff000000);
-}
-void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
-void NuPrimFlushCount(void);
 
 // FUNCTION: LEGOBATMAN 0x00724040
 extern "C" void RenderPostClearScreen(void) {
@@ -1901,4 +2225,140 @@ void FUN_00725880(u32 *cursor) {
   g_unk029ee870 = (void *)((*cursor + 3) & ~3);
   *cursor = ((*cursor + 3) & ~3) + 0x7d0;
   memset(g_unk029ee870, 0, 0x7d0);
+}
+
+struct Unk726b80Vtx {
+  f32 x, y, z;
+};
+// GLOBAL: LEGOBATMAN 0x029f4634
+extern i32 g_unk029f4634;
+// GLOBAL: LEGOBATMAN 0x029f463c
+extern u32 g_unk029f463c;
+// GLOBAL: LEGOBATMAN 0x029f1968
+extern NUVEC g_unk029f1968[8];
+// GLOBAL: LEGOBATMAN 0x029f2b14
+extern i32 g_unk029f2b14;
+
+static f32 Unk726b80Fdiv(f32 a, f32 b) {
+  if (a == 0.0f || b == 0.0f)
+    return 0.0f;
+  return a / b;
+}
+
+// STUB: LEGOBATMAN 0x00726b80
+void FUN_00726b80(NUVEC *axes, NUMTX *matrix, NUVEC *offset, f32 near_value,
+                  f32 far_value) {
+  NUVEC4 v[32];
+  NUVEC4 centre;
+  NUVEC axis[3];
+  NUVEC local;
+  f32 scale[3];
+  i32 i;
+  Unk726b80Vtx *data = *(Unk726b80Vtx **)&g_unk029f4638;
+
+  v[4].x = axes[0].x;
+  v[4].y = axes[0].y;
+  v[4].z = axes[0].z;
+  v[4].w = 1.0f;
+  NuVec4MtxTransformVU0(&centre, &v[4], matrix);
+  v[0].x = axes[2].x + axes[0].x;
+  v[0].y = axes[2].y + axes[0].y;
+  v[0].z = axes[2].z + axes[0].z;
+  v[0].w = 1.0f;
+  NuVec4MtxTransformVU0(&v[0], &v[0], matrix);
+  axis[0].x = v[0].x - centre.x;
+  axis[0].y = v[0].y - centre.y;
+  axis[0].z = v[0].z - centre.z;
+  v[1].x = axes[1].x + axes[0].x;
+  v[1].y = axes[1].y + axes[0].y;
+  v[1].z = axes[1].z + axes[0].z;
+  v[1].w = 1.0f;
+  NuVec4MtxTransformVU0(&v[1], &v[1], matrix);
+  axis[1].x = v[1].x - centre.x;
+  axis[1].y = v[1].y - centre.y;
+  axis[1].z = v[1].z - centre.z;
+  v[2].x = axes[3].x + axes[0].x;
+  v[2].y = axes[3].y + axes[0].y;
+  v[2].z = axes[3].z + axes[0].z;
+  v[2].w = 1.0f;
+  NuVec4MtxTransformVU0(&v[2], &v[2], matrix);
+  axis[2].x = v[2].x - centre.x;
+  axis[2].y = v[2].y - centre.y;
+  axis[2].z = v[2].z - centre.z;
+  scale[0] = Unk726b80Fdiv(1.0f, NuFsqrt(axis[0].x * axis[0].x +
+                                         axis[0].y * axis[0].y +
+                                         axis[0].z * axis[0].z));
+  scale[1] = Unk726b80Fdiv(1.0f, NuFsqrt(axis[1].x * axis[1].x +
+                                         axis[1].y * axis[1].y +
+                                         axis[1].z * axis[1].z));
+  scale[2] = Unk726b80Fdiv(1.0f, NuFsqrt(axis[2].x * axis[2].x +
+                                         axis[2].y * axis[2].y +
+                                         axis[2].z * axis[2].z));
+  if (g_unk029f463c < 250) {
+    ((u32 *)g_unk029e3c58)[g_unk029f463c] = g_unk029f4634;
+    ((u32 *)g_unk029ee870)[g_unk029f463c] = 8;
+    g_unk029f463c++;
+  }
+  for (i = 0; i < 8; i++) {
+    g_unk029f2b14 += 2;
+    local.x = (g_unk029f1968[i].x * axis[0].x + g_unk029f1968[i].y * axis[0].y +
+               g_unk029f1968[i].z * axis[0].z) *
+              scale[0];
+    local.y = (g_unk029f1968[i].x * axis[1].x + g_unk029f1968[i].y * axis[1].y +
+               g_unk029f1968[i].z * axis[1].z) *
+              scale[1];
+    local.z = (g_unk029f1968[i].x * axis[2].x + g_unk029f1968[i].y * axis[2].y +
+               g_unk029f1968[i].z * axis[2].z) *
+              scale[2];
+    v[0].x = axis[0].x * local.x + axis[1].x * local.y + axis[2].x * local.z;
+    v[0].y = axis[0].y * local.x + axis[1].y * local.y + axis[2].y * local.z;
+    v[0].z = axis[0].z * local.x + axis[1].z * local.y + axis[2].z * local.z;
+    local.x = (g_unk029f1968[(i + 1) & 7].x * axis[0].x +
+               g_unk029f1968[(i + 1) & 7].y * axis[0].y +
+               g_unk029f1968[(i + 1) & 7].z * axis[0].z) *
+              scale[0];
+    local.y = (g_unk029f1968[(i + 1) & 7].x * axis[1].x +
+               g_unk029f1968[(i + 1) & 7].y * axis[1].y +
+               g_unk029f1968[(i + 1) & 7].z * axis[1].z) *
+              scale[1];
+    local.z = (g_unk029f1968[(i + 1) & 7].x * axis[2].x +
+               g_unk029f1968[(i + 1) & 7].y * axis[2].y +
+               g_unk029f1968[(i + 1) & 7].z * axis[2].z) *
+              scale[2];
+    v[1].x = axis[0].x * local.x + axis[1].x * local.y + axis[2].x * local.z;
+    v[1].y = axis[0].y * local.x + axis[1].y * local.y + axis[2].y * local.z;
+    v[1].z = axis[0].z * local.x + axis[1].z * local.y + axis[2].z * local.z;
+    v[0].x += centre.x;
+    v[0].y += centre.y;
+    v[0].z += centre.z;
+    v[1].x += centre.x;
+    v[1].y += centre.y;
+    v[1].z += centre.z;
+    v[2].x = v[0].x + offset->x * 5.0;
+    v[2].y = v[0].y + offset->y * 5.0;
+    v[2].z = v[0].z + offset->z * 5.0;
+    v[3].x = v[1].x + offset->x * 5.0;
+    v[3].y = v[1].y + offset->y * 5.0;
+    v[3].z = v[1].z + offset->z * 5.0;
+    data = *(Unk726b80Vtx **)&g_unk029f4638;
+    data[g_unk029f4634].x = v[0].x;
+    data[g_unk029f4634].y = v[0].y;
+    data[g_unk029f4634].z = v[0].z;
+    data[g_unk029f4634 + 1].x = v[2].x;
+    data[g_unk029f4634 + 1].y = v[2].y;
+    data[g_unk029f4634 + 1].z = v[2].z;
+    data[g_unk029f4634 + 2].x = v[3].x;
+    data[g_unk029f4634 + 2].y = v[3].y;
+    data[g_unk029f4634 + 2].z = v[3].z;
+    data[g_unk029f4634 + 3].x = v[0].x;
+    data[g_unk029f4634 + 3].y = v[0].y;
+    data[g_unk029f4634 + 3].z = v[0].z;
+    data[g_unk029f4634 + 4].x = v[3].x;
+    data[g_unk029f4634 + 4].y = v[3].y;
+    data[g_unk029f4634 + 4].z = v[3].z;
+    data[g_unk029f4634 + 5].x = v[1].x;
+    data[g_unk029f4634 + 5].y = v[1].y;
+    data[g_unk029f4634 + 5].z = v[1].z;
+    g_unk029f4634 += 6;
+  }
 }
