@@ -82,6 +82,229 @@ i32 GetSfxFlag15(i32 id) {
   return (g_soundInfo[id].pad4[0] >> 15) & 1;
 }
 
+struct SfxPlayInfo {
+  char *name;       // 0x00
+  u32 sample_flags; // 0x04
+  i32 pitch;        // 0x08
+  i8 priority;      // 0x0c
+  u8 pad0d[5];
+  i16 volume; // 0x12
+  u16 group;  // 0x14
+  u16 pad16;
+  f32 pan;             // 0x18
+  f32 pitch_rnd;       // 0x1c
+  f32 volume_rnd;      // 0x20
+  f32 falloff_near;    // 0x24
+  f32 falloff_far;     // 0x28
+  f32 buzz_timer;      // 0x2c
+  i32 rumble_strength; // 0x30
+  f32 rumble_sustain;  // 0x34
+  f32 rumble_release;  // 0x38
+  u8 pad3c[4];
+};
+
+struct SfxListenerView {
+  u8 pad0[0x20];
+  nuvec_s forward; // 0x20
+  f32 pad2c;
+  nuvec_s position; // 0x30
+};
+
+i32 GroupBuffer_GetSample(i32 group_id, i32 sequential);
+void *FUN_00533d90(void);
+extern "C" f32 numusicGetDuckVolume();
+unsigned int NuRandIntSeeded(unsigned int *seed);
+float NuRandFloatSeeded(unsigned int *seed);
+void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+void NuSoundPlay3dLoopSfx(const float *pos, int chan, int vol, int p4, int p5,
+                          float p6, int p7, float p8, float p9);
+void NuSoundUnk00535360(const float *pos, int chan, int vol, int p4, int p5,
+                        float p6, int p7, float p8, float p9, int p10);
+void NuSoundUnk00535470(int p1, int p2, int p3, int p4, int p5, float p6,
+                        int p7, float p8, float p9);
+void NuSoundUnk005352a0(int chan, int vol, int p3, int p4, float p5, int p6,
+                        float p7, float p8, int p9);
+void NuSoundUnk00535320(int p1, int p2, int p3, int p4, float p5, int p6,
+                        float p7, float p8);
+
+// GLOBAL: LEGOBATMAN 0x0094eaac
+extern f32 g_nuSoundFadeStart;
+// GLOBAL: LEGOBATMAN 0x0094eaa8
+extern f32 g_nuSoundFadeEnd;
+// GLOBAL: LEGOBATMAN 0x0095da18
+extern f32 g_masterVolume;
+// GLOBAL: LEGOBATMAN 0x0095da1c
+extern f32 g_audioFadeLevel;
+// GLOBAL: LEGOBATMAN 0x0095d914
+extern u32 g_nuSoundSeed;
+// GLOBAL: LEGOBATMAN 0x009e7bd8
+extern f32 g_nuSoundListenerPos[];
+// GLOBAL: LEGOBATMAN 0x00a2957c
+extern nuvec_s g_listenerLoopPosition;
+
+#define SFX_INFO(i) (((SfxPlayInfo *)g_soundInfo)[i])
+
+// from saga-pc gameapi/gameliball.cpp
+// STUB: LEGOBATMAN 0x00558f10
+// close: 1368 vs 1377 B; stack slots and register allocation differ
+void PlaySfxByIdEx(i32 sfx_id, nuvec_s *position, f32 volume, f32 pitch) {
+  SfxListenerView *listener;
+  i32 priority;
+  i32 sample_id;
+  i32 voice_volume;
+  i32 pitch_parameter;
+  i32 volume_left;
+  i32 volume_right;
+  i32 loop;
+  i32 rumble_strength;
+  f32 pan;
+  f32 buzz_timer;
+  f32 rumble_sustain;
+  f32 rumble_release;
+  f32 saved_fade_start = 0.0f;
+  f32 saved_fade_end = 0.0f;
+  f32 volume_scale;
+
+  if (sfx_id == -1) {
+    return;
+  }
+
+  if (g_soundInfo == 0 || (SFX_INFO(sfx_id).sample_flags & 0xc0000) != 0) {
+    return;
+  }
+
+  priority = SFX_INFO(sfx_id).priority;
+  if ((i16)SFX_INFO(sfx_id).group != -1) {
+    sfx_id = GroupBuffer_GetSample((i16)SFX_INFO(sfx_id).group,
+                                   (SFX_INFO(sfx_id).sample_flags >> 16) & 1);
+  }
+
+  sample_id = (i32)(SFX_INFO(sfx_id).sample_flags << 17) >> 17;
+  pitch_parameter = (i32)((f64)SFX_INFO(sfx_id).pitch * 3763.0 / 44100.0);
+  pan = SFX_INFO(sfx_id).pan;
+  buzz_timer = SFX_INFO(sfx_id).buzz_timer;
+  rumble_strength = SFX_INFO(sfx_id).rumble_strength;
+  rumble_sustain = SFX_INFO(sfx_id).rumble_sustain;
+  loop = (SFX_INFO(sfx_id).sample_flags >> 15) & 1;
+  rumble_release = SFX_INFO(sfx_id).rumble_release;
+
+  if (SFX_INFO(sfx_id).falloff_near != 0.0f ||
+      SFX_INFO(sfx_id).falloff_far != 0.0f) {
+    saved_fade_start = g_nuSoundFadeStart;
+    saved_fade_end = g_nuSoundFadeEnd;
+    g_nuSoundFadeStart = saved_fade_start * SFX_INFO(sfx_id).falloff_near * 0.5;
+    g_nuSoundFadeEnd = SFX_INFO(sfx_id).falloff_far * saved_fade_end / 15.0;
+  }
+
+  listener = (SfxListenerView *)FUN_00533d90();
+  if (((u32)position < (u32)g_nuSoundListenerPos ||
+       (u32)position > (u32)g_nuSoundListenerPos + 0x30) &&
+      position != NULL) {
+    if ((position->x - listener->position.x) *
+                (position->x - listener->position.x) +
+            (position->y - listener->position.y) *
+                (position->y - listener->position.y) +
+            (position->z - listener->position.z) *
+                (position->z - listener->position.z) >
+        g_nuSoundFadeEnd * g_nuSoundFadeEnd) {
+      if (SFX_INFO(sfx_id).falloff_near != 0.0f ||
+          SFX_INFO(sfx_id).falloff_far != 0.0f) {
+        g_nuSoundFadeStart = saved_fade_start;
+        g_nuSoundFadeEnd = saved_fade_end;
+      }
+      return;
+    }
+  }
+
+  if (pitch != 1.0f) {
+    pitch_parameter =
+        (i32)((f64)pitch * SFX_INFO(sfx_id).pitch * 3763.0 / 44100.0);
+  }
+  if (volume != 1.0f) {
+    if (volume > 1.0f) {
+      volume = 1.0f;
+    }
+    volume_scale = (f32)SFX_INFO(sfx_id).volume * volume;
+  } else {
+    volume_scale = (f32)SFX_INFO(sfx_id).volume;
+  }
+  if ((SFX_INFO(sfx_id).sample_flags & 0x400000) == 0) {
+    volume_scale *= g_audioFadeLevel;
+    volume_scale *= numusicGetDuckVolume();
+  }
+  voice_volume = (i32)(volume_scale * g_masterVolume);
+
+  if (SFX_INFO(sfx_id).pitch_rnd != 0.0f) {
+    f32 pitch_variation =
+        NuRandFloatSeeded(&g_nuSoundSeed) * SFX_INFO(sfx_id).pitch_rnd;
+    f32 pitch_scale;
+    if ((NuRandIntSeeded(&g_nuSoundSeed) & 1u) != 0) {
+      pitch_scale = 1.0f + pitch_variation;
+    } else {
+      pitch_scale = (f32)(1.0 - (f64)pitch_variation * 0.5);
+    }
+    pitch_parameter = (i32)(pitch_parameter * pitch_scale);
+    if ((SFX_INFO(sfx_id).sample_flags & 0x8000) != 0) {
+      pitch_parameter = -pitch_parameter;
+    }
+  }
+  if (SFX_INFO(sfx_id).volume_rnd != 0.0f) {
+    f32 volume_factor =
+        1.0f + NuRandFloatSeeded(&g_nuSoundSeed) * SFX_INFO(sfx_id).volume_rnd;
+    voice_volume = (i32)((f64)volume_factor * (f64)voice_volume);
+  }
+
+  if ((u32)sample_id <= 1599u) {
+    if (position != NULL) {
+      if (loop != 0) {
+        NuSoundPlay3dLoopSfx((const float *)position, sample_id, voice_volume,
+                             voice_volume, pitch_parameter, buzz_timer,
+                             rumble_strength, rumble_sustain, rumble_release);
+      } else if (priority != 0) {
+        NuSoundUnk00535360((const float *)position, sample_id, voice_volume,
+                           voice_volume, pitch_parameter, buzz_timer,
+                           rumble_strength, rumble_sustain, rumble_release,
+                           priority);
+      } else {
+        NuSoundUnk00535470((i32)position, sample_id, voice_volume, voice_volume,
+                           pitch_parameter, buzz_timer, rumble_strength,
+                           rumble_sustain, rumble_release);
+      }
+    } else {
+      volume_left =
+          pan < 0.0f ? voice_volume : (i32)((1.0f - pan) * voice_volume);
+      volume_right =
+          pan > 0.0f ? voice_volume : (i32)((1.0f + pan) * voice_volume);
+      if (loop != 0) {
+        listener = (SfxListenerView *)FUN_00533d90();
+        g_listenerLoopPosition = listener->position;
+        NuVecAdd(&g_listenerLoopPosition, &g_listenerLoopPosition,
+                 &listener->forward);
+        NuSoundPlay3dLoopSfx((const float *)&g_listenerLoopPosition, sample_id,
+                             volume_left, volume_right, pitch_parameter,
+                             buzz_timer, rumble_strength, rumble_sustain,
+                             rumble_release);
+      } else {
+        if (priority != 0) {
+          NuSoundUnk005352a0(sample_id, volume_left, volume_right,
+                             pitch_parameter, buzz_timer, rumble_strength,
+                             rumble_sustain, rumble_release, priority);
+        } else {
+          NuSoundUnk00535320(sample_id, volume_left, volume_right,
+                             pitch_parameter, buzz_timer, rumble_strength,
+                             rumble_sustain, rumble_release);
+        }
+      }
+    }
+  }
+
+  if (SFX_INFO(sfx_id).falloff_near != 0.0f ||
+      SFX_INFO(sfx_id).falloff_far != 0.0f) {
+    g_nuSoundFadeStart = saved_fade_start;
+    g_nuSoundFadeEnd = saved_fade_end;
+  }
+}
+
 // from saga legoapi/audio/sfx.cpp
 // FUNCTION: LEGOBATMAN 0x00559480
 void PlaySfxAndSetVolume(char *name, nuvec_s *position, f32 volume) {
@@ -338,7 +561,8 @@ typedef struct sfxent_s {
 extern char g_reverbBase[];
 extern char *g_reverbBufPtr;
 extern char g_audioCom2[];
-extern SFXENT *g_sfxEnts;
+// GLOBAL: LEGOBATMAN 0x00a0f9b8
+extern SFX_FILE_INFO *g_sfxFileInfo;
 extern i32 g_sfxEntIdx;
 extern i32 g_sfxFlag;
 extern char g_sfxClear[];
@@ -346,13 +570,14 @@ NUFPAR *NuFParCreate(char *filename);
 i32 NuFParGetLine(NUFPAR *parser);
 void NuFParInterpretWord(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
-void FUN_00534c90(SFXENT *e, i32 a, i32 b);
+void FUN_00534c90(SFX_FILE_INFO *e, i32 a, i32 b);
 void NuSoundUnk00535970(char *p, i32 n);
 void FUN_005360e0(void);
 
-// STUB: LEGOBATMAN 0x0055a2a0
+// FUNCTION: LEGOBATMAN 0x0055a2a0
 void LoadAudioConfig(char *filename, i32 a, i32 b) {
   NUFPAR *fpar;
+  i32 count;
   g_reverbBufPtr = g_reverbBase;
   num_reverb_defs = 0;
   fpar = NuFParCreate(filename);
@@ -366,17 +591,82 @@ void LoadAudioConfig(char *filename, i32 a, i32 b) {
     }
     NuFParDestroy(fpar);
   }
-  i32 off = g_sfxEntIdx * 28;
-  *(i32 *)(off + (i32)g_sfxEnts) = 0;
-  *(i32 *)(off + (i32)g_sfxEnts + 4) = 0;
-  *(i32 *)(off + (i32)g_sfxEnts + 8) = 0;
-  *(i32 *)(off + (i32)g_sfxEnts + 12) = -1;
-  FUN_00534c90(g_sfxEnts, a, b);
+  count = g_sfxEntIdx;
+  g_sfxFileInfo[count].filename = 0;
+  g_sfxFileInfo[count].pitch = 0;
+  g_sfxFileInfo[count].static_sample = 0;
+  g_sfxFileInfo[count].index = -1;
+  FUN_00534c90(g_sfxFileInfo, a, b);
   memset(g_sfxClear, 0, 0xc8);
   if (g_sfxFlag == 0) {
     NuSoundUnk00535970(g_sfxClear, 100);
   }
   FUN_005360e0();
+}
+
+// GLOBAL: LEGOBATMAN 0x00a28b44
+extern i32 g_sfxFileCount;
+// GLOBAL: LEGOBATMAN 0x00a28b40
+extern SFX_FILE_INFO *g_sfxFileTable;
+// GLOBAL: LEGOBATMAN 0x00a28b30
+extern i32 g_numSfxNames;
+// GLOBAL: LEGOBATMAN 0x00a0fa50
+extern char g_sfxFilenameSlots[][64];
+// GLOBAL: LEGOBATMAN 0x0095d918
+extern char g_sfxConfigFilename[];
+// GLOBAL: LEGOBATMAN 0x00a0f8f0
+extern u16 g_globalSfxBits[];
+// GLOBAL: LEGOBATMAN 0x009e9468
+extern u16 g_sfxBits[];
+extern "C" void CRC_Init(VARIPTR *cursor, VARIPTR end);
+void NuMemCpy(void *destination, const void *source, u32 count);
+
+// FUNCTION: LEGOBATMAN 0x0055a3b0
+void InitSfx(VARIPTR *cursor, VARIPTR end, const char *file) {
+  i32 i;
+  i32 sample;
+  cursor->addr = (cursor->addr + 3) & ~3u;
+  g_soundMap = (i16 *)cursor->void_ptr;
+  cursor->addr += 0x200;
+  g_sfxFileInfo = (SFX_FILE_INFO *)((cursor->addr + 3) & ~3u);
+  cursor->addr = ((cursor->addr + 3) & ~3u) + 1600 * sizeof(SFX_FILE_INFO);
+  memset(g_sfxFileInfo, 0, 1600 * sizeof(SFX_FILE_INFO));
+  g_soundInfo = (NUSOUNDINFO *)((cursor->addr + 3) & ~3u);
+  cursor->addr = ((cursor->addr + 3) & ~3u) + 1600 * sizeof(NUSOUNDINFO);
+  memset(g_soundInfo, 0, 1600 * sizeof(NUSOUNDINFO));
+  g_soundInfoDefaults = (SfxEntryView *)((cursor->addr + 3) & ~3u);
+  cursor->addr = ((cursor->addr + 3) & ~3u) + 1600 * sizeof(NUSOUNDINFO);
+  memset(g_soundInfoDefaults, 0, 1600 * sizeof(NUSOUNDINFO));
+  CRC_Init(cursor, end);
+  for (i = 0; i < 256; ++i) {
+    g_soundMap[i] = -1;
+  }
+  g_sfxEntIdx = 0;
+  g_soundNameIndex = 0;
+  for (i = 0; i < g_sfxFileCount; ++i) {
+    g_sfxFileInfo[i] = g_sfxFileTable[i];
+    g_sfxFileInfo[i].index = i;
+    NuStrCpy(g_sfxFilenameSlots[i], g_sfxFileInfo[i].filename);
+    ++g_sfxEntIdx;
+    ++g_numSfxNames;
+    g_sfxFileInfo[i].filename = g_sfxFilenameSlots[i];
+  }
+  g_sfxFileInfo[i].filename = 0;
+  g_sfxFileInfo[i].pitch = 0;
+  g_sfxFileInfo[i].static_sample = 0;
+  g_sfxFileInfo[i].index = -1;
+  NuStrCpy(g_sfxConfigFilename, file);
+  LoadAudioConfig((char *)file, (i32)cursor, end.addr);
+  memset(g_globalSfxBits, 0, 200);
+  if (g_soundInfo != 0) {
+    for (i = 0; i < g_soundNameIndex; ++i) {
+      if (g_soundInfo[i].pad4[0] & 0x20000) {
+        sample = ((i32)(g_soundInfo[i].pad4[0] << 17)) >> 17;
+        g_globalSfxBits[sample >> 4] |= (u16)(1 << (sample & 15));
+      }
+    }
+  }
+  NuMemCpy(g_sfxBits, g_globalSfxBits, 200);
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -1162,15 +1452,6 @@ void DebrisReserveTrashableSpace(VARIPTR *buffer, VARIPTR end, i32 chunk_count,
   }
 }
 
-struct SfxNode {
-  char pad0[4];
-  u32 key;
-  char pad8[0x58 - 8];
-  SfxNode *prev;
-  SfxNode *next;
-  u16 prio;
-};
-
 struct debris_chunk_control_s;
 struct debris_particle_chunk_s;
 extern i32 debris_setup_called;
@@ -1252,33 +1533,43 @@ void DebrisTrashableSetup(VARIPTR *buffer, VARIPTR *end) {
 }
 
 // STUB: LEGOBATMAN 0x0055d150
-void FUN_0055d150(SfxNode *n, SfxNode **head) {
-  n->next = 0;
-  n->prev = 0;
-  SfxNode *cur = *head;
-  if (cur == 0) {
-    *head = n;
+// close: all bytes but esi/edi swapped (orig: chunk priority in esi)
+void AddChunkToRenderStack(DEBRIS_RENDER_CHUNK *chunk,
+                           DEBRIS_RENDER_CHUNK **stack) {
+  DEBRIS_RENDER_CHUNK *current;
+  DEBRIS_RENDER_CHUNK *next;
+  chunk->next = NULL;
+  chunk->previous = NULL;
+  current = *stack;
+  if (current == NULL) {
+    *stack = chunk;
     return;
   }
-  SfxNode *nx = cur->next;
-  if (cur->prio < n->prio || (cur->prio == n->prio && cur->key >= n->key)) {
-    n->next = cur;
-    cur->prev = n;
-    *head = n;
+  next = current->next;
+  if (chunk->render_priority > current->render_priority) {
+    chunk->next = current;
+    current->previous = chunk;
+    *stack = chunk;
     return;
   }
-  while (nx != 0) {
-    if (!(nx->prio > n->prio || (nx->prio == n->prio && nx->key < n->key))) {
-      break;
-    }
-    cur = nx;
-    nx = nx->next;
+  if (chunk->render_priority == current->render_priority &&
+      (u32)chunk->effect <= (u32)current->effect) {
+    chunk->next = current;
+    current->previous = chunk;
+    *stack = chunk;
+    return;
   }
-  cur->next = n;
-  n->prev = cur;
-  if (nx != 0) {
-    n->next = nx;
-    nx->prev = n;
+  while (next != NULL && (chunk->render_priority < next->render_priority ||
+                          (chunk->render_priority == next->render_priority &&
+                           (u32)chunk->effect > (u32)next->effect))) {
+    current = next;
+    next = next->next;
+  }
+  current->next = chunk;
+  chunk->previous = current;
+  if (next != NULL) {
+    chunk->next = next;
+    next->previous = chunk;
   }
 }
 
@@ -1572,6 +1863,254 @@ DEBRISPARTICLE *GenDebIndexRadial(DEBRISKEY *key, DEBRIS_INFO *effect,
   return particle;
 }
 
+void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
+
+// FUNCTION: LEGOBATMAN 0x0055c210
+DEBRISPARTICLE *GenDebIndexRadialRotor(DEBRISKEY *key, DEBRIS_INFO *effect,
+                                       float time) {
+  if (key->particle_cursor >= key->particle_count) {
+    key->particle_cursor = 0;
+  }
+  if (effect->particle_type == 7) {
+    return NULL;
+  }
+  DEBRISPARTICLE *particle = &key->particle_chunks[key->particle_cursor / 32]
+                                  ->particles[key->particle_cursor % 32];
+  key->particle_cursor++;
+  particle->start_time = time;
+  key->emission_epoch = time;
+  particle->inverse_lifetime = 64.0 / effect->particle_lifetime;
+  NUVEC displacement;
+  NuVecScale(&displacement, &effect->emitter_velocity,
+             time - key->emission_time);
+  NuVecAdd(&displacement, &displacement, &effect->emitter_random_extent);
+  i32 angle_y = static_cast<i32>(displacement.y +
+                                 static_cast<f32>(key->emitter_rotation_x));
+  i32 angle_z = static_cast<i32>(displacement.z +
+                                 static_cast<f32>(key->emitter_rotation_y));
+  NUVEC vector;
+  vector.y = displacement.x;
+  vector.z = 0.0f;
+  vector.x = 0.0f;
+  FUN_00684ad0(&vector, &vector, angle_z);
+  NuVecRotateY(&vector, &vector, angle_y);
+  FUN_006928c0(&vector, &vector, &key->emitter_orientation);
+  particle->position.x = vector.x;
+  particle->position.y = vector.y;
+  particle->position.z = vector.z;
+  vector.y =
+      (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->momentum_random_x -
+       effect->momentum_random_x) +
+      effect->momentum_base;
+  vector.z = 0.0f;
+  vector.x = 0.0f;
+  FUN_00684ad0(&vector, &vector, angle_z);
+  NuVecRotateY(&vector, &vector, angle_y);
+  FUN_006928c0(&vector, &vector, &key->emitter_orientation);
+  particle->momentum.x = vector.x;
+  particle->momentum.y = vector.y;
+  particle->momentum.z = vector.z;
+  if (key->momentum_adjuster != NULL) {
+    key->momentum_adjuster(key, effect, particle);
+  }
+  particle->position.x += key->emission_position.x;
+  particle->position.y += key->emission_position.y;
+  particle->position.z += key->emission_position.z;
+  particle->momentum.x += key->momentum.x;
+  particle->momentum.y += key->momentum.y;
+  particle->momentum.z += key->momentum.z;
+  for (i32 trail = 0; trail < effect->trail_count; ++trail) {
+    if (key->particle_cursor >= key->particle_count) {
+      key->particle_cursor = 0;
+    }
+    DEBRISPARTICLE *copy = &key->particle_chunks[key->particle_cursor / 32]
+                                ->particles[key->particle_cursor % 32];
+    key->particle_cursor++;
+    *copy = *particle;
+    copy->start_time += static_cast<f32>(trail + 1) * effect->trail_time;
+  }
+  if (effect->native_data == NULL) {
+    FUN_006eea60(effect);
+  }
+  if (effect->rotor_speed_x == 0.0f) {
+    key->emitter_rotation_x = 0;
+  } else {
+    key->emitter_rotation_x +=
+        static_cast<i16>(static_cast<i32>(effect->rotor_speed_x));
+  }
+  if (effect->rotor_speed_y == 0.0f) {
+    key->emitter_rotation_y = 0;
+  } else {
+    key->emitter_rotation_y +=
+        static_cast<i16>(static_cast<i32>(effect->rotor_speed_y));
+  }
+  return particle;
+}
+
+extern "C" f32 NuSinApprox(i32 angle);
+extern "C" i32 NuASin(f32 sine);
+
+// FUNCTION: LEGOBATMAN 0x0055c540
+DEBRISPARTICLE *GenDebIndexImprovedRadial(DEBRISKEY *key, DEBRIS_INFO *effect,
+                                          float time) {
+  if (key->particle_cursor >= key->particle_count) {
+    key->particle_cursor = 0;
+  }
+  if (effect->particle_type == 7) {
+    return NULL;
+  }
+  DEBRISPARTICLE *particle = &key->particle_chunks[key->particle_cursor / 32]
+                                  ->particles[key->particle_cursor % 32];
+  key->particle_cursor++;
+  particle->start_time = time;
+  key->emission_epoch = time;
+  particle->inverse_lifetime = 64.0 / effect->particle_lifetime;
+  NUVEC displacement;
+  NuVecScale(&displacement, &effect->emitter_velocity,
+             time - key->emission_time);
+  NuVecAdd(&displacement, &displacement, &effect->emitter_random_extent);
+  i32 random_angle =
+      static_cast<i32>(NuRandFloatSeeded(&debrisseed) * 65536.0 - 32768.0);
+  f32 lower_sine =
+      NuSinApprox(static_cast<i32>(displacement.z - effect->rotor_speed_y));
+  f32 upper_sine =
+      NuSinApprox(static_cast<i32>(effect->rotor_speed_y + displacement.z));
+  f32 sine =
+      NuRandFloatSeeded(&debrisseed) * (upper_sine - lower_sine) + lower_sine;
+  i32 angle_z = static_cast<i16>(NuASin(sine));
+  i32 angle_y = static_cast<i32>(displacement.y) +
+                static_cast<i32>(static_cast<f32>(random_angle) *
+                                 effect->rotor_speed_x * 0.000030517578125);
+  NUVEC vector;
+  vector.x = displacement.x;
+  vector.z = 0.0f;
+  vector.y = 0.0f;
+  FUN_00684ad0(&vector, &vector, angle_z);
+  NuVecRotateY(&vector, &vector, angle_y);
+  FUN_006928c0(&vector, &vector, &key->emitter_orientation);
+  particle->position.x = vector.x;
+  particle->position.y = vector.y;
+  particle->position.z = vector.z;
+  vector.x =
+      (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->momentum_random_x -
+       effect->momentum_random_x) +
+      effect->momentum_base;
+  vector.z = 0.0f;
+  vector.y = 0.0f;
+  FUN_00684ad0(&vector, &vector, angle_z);
+  NuVecRotateY(&vector, &vector, angle_y);
+  FUN_006928c0(&vector, &vector, &key->emitter_orientation);
+  particle->momentum.x = vector.x;
+  particle->momentum.y = vector.y;
+  particle->momentum.z = vector.z;
+  if (key->momentum_adjuster != NULL) {
+    key->momentum_adjuster(key, effect, particle);
+  }
+  particle->position.x += key->emission_position.x;
+  particle->position.y += key->emission_position.y;
+  particle->position.z += key->emission_position.z;
+  particle->momentum.x += key->momentum.x;
+  particle->momentum.y += key->momentum.y;
+  particle->momentum.z += key->momentum.z;
+  for (i32 trail = 0; trail < effect->trail_count; ++trail) {
+    if (key->particle_cursor >= key->particle_count) {
+      key->particle_cursor = 0;
+    }
+    DEBRISPARTICLE *copy = &key->particle_chunks[key->particle_cursor / 32]
+                                ->particles[key->particle_cursor % 32];
+    key->particle_cursor++;
+    *copy = *particle;
+    copy->start_time += static_cast<f32>(trail + 1) * effect->trail_time;
+  }
+  if (effect->native_data == NULL) {
+    FUN_006eea60(effect);
+  }
+  return particle;
+}
+
+// FUNCTION: LEGOBATMAN 0x0055c890
+DEBRISPARTICLE *GenDebIndexRadialStar(DEBRISKEY *key, DEBRIS_INFO *effect,
+                                      float time) {
+  if (key->particle_cursor >= key->particle_count) {
+    key->particle_cursor = 0;
+  }
+  if (effect->particle_type == 7) {
+    return NULL;
+  }
+  DEBRISPARTICLE *particle = &key->particle_chunks[key->particle_cursor / 32]
+                                  ->particles[key->particle_cursor % 32];
+  key->particle_cursor++;
+  particle->start_time = time;
+  key->emission_epoch = time;
+  particle->inverse_lifetime = 64.0 / effect->particle_lifetime;
+  NUVEC vector;
+  i32 angle_y = static_cast<i32>(
+      (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->rotor_speed_x -
+       effect->rotor_speed_x) +
+      effect->emitter_random_extent.y);
+  i32 angle_z = static_cast<i32>(
+      (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->rotor_speed_y -
+       effect->rotor_speed_y) +
+      effect->emitter_random_extent.z);
+  if (effect->scale_in_time != 0.0f &&
+      effect->scale_in_time > globaltime - key->last_update_time) {
+    vector.y = (globaltime - key->last_update_time) / effect->scale_in_time *
+               effect->emitter_random_extent.x;
+  } else {
+    vector.y = effect->emitter_random_extent.x;
+  }
+  i32 segment_angle = 0x10000 / effect->radial_segments;
+  f32 fraction =
+      static_cast<f32>((angle_y + 0x10000) % segment_angle) / segment_angle;
+  i32 phase = static_cast<i32>(fraction * 32768.0);
+  fraction = 1.0f - NuSinApprox(phase);
+  fraction = (1.0f - effect->radial_floor) * fraction + effect->radial_floor;
+  vector.y = fraction * vector.y;
+  vector.z = 0.0f;
+  vector.x = 0.0f;
+  FUN_00684ad0(&vector, &vector, angle_z);
+  NuVecRotateY(&vector, &vector, angle_y);
+  FUN_006928c0(&vector, &vector, &key->emitter_orientation);
+  particle->position.x = vector.x;
+  particle->position.y = vector.y;
+  particle->position.z = vector.z;
+  vector.y =
+      (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->momentum_random_x -
+       effect->momentum_random_x) +
+      effect->momentum_base;
+  vector.z = 0.0f;
+  vector.x = 0.0f;
+  FUN_00684ad0(&vector, &vector, angle_z);
+  NuVecRotateY(&vector, &vector, angle_y);
+  FUN_006928c0(&vector, &vector, &key->emitter_orientation);
+  particle->momentum.x = vector.x;
+  particle->momentum.y = vector.y;
+  particle->momentum.z = vector.z;
+  if (key->momentum_adjuster != NULL) {
+    key->momentum_adjuster(key, effect, particle);
+  }
+  particle->position.x += key->emission_position.x;
+  particle->position.y += key->emission_position.y;
+  particle->position.z += key->emission_position.z;
+  particle->momentum.x += key->momentum.x;
+  particle->momentum.y += key->momentum.y;
+  particle->momentum.z += key->momentum.z;
+  for (i32 trail = 0; trail < effect->trail_count; ++trail) {
+    if (key->particle_cursor >= key->particle_count) {
+      key->particle_cursor = 0;
+    }
+    DEBRISPARTICLE *copy = &key->particle_chunks[key->particle_cursor / 32]
+                                ->particles[key->particle_cursor % 32];
+    key->particle_cursor++;
+    *copy = *particle;
+    copy->start_time += static_cast<f32>(trail + 1) * effect->trail_time;
+  }
+  if (effect->native_data == NULL) {
+    FUN_006eea60(effect);
+  }
+  return particle;
+}
+
 extern i32 debris_sort_this_stack;
 
 extern struct debris_render_chunk_s *ParticleChunkRenderStack[5];
@@ -1605,44 +2144,49 @@ void RemoveParticleChunkFromRenderStack(struct debris_render_chunk_s *chunk) {
 }
 
 extern i32 g_unk0095df3c;
-extern i32 g_unk00a28cd8;
-extern SfxNode *g_unk009f79a4[5];
 
-// STUB: LEGOBATMAN 0x0055d280
-void FUN_0055d280() {
-  if (--g_unk0095df3c > 0)
+// FUNCTION: LEGOBATMAN 0x0055d280
+void SortDebrisRenderStack(void) {
+  i32 stack_index;
+  i32 start;
+  DEBRIS_RENDER_CHUNK *chunk;
+  if (--g_unk0095df3c > 0) {
     return;
-  i32 idx = g_unk00a28cd8;
-  g_unk0095df3c = 6;
-  i32 start = idx;
-  if (g_unk009f79a4[idx] == 0) {
-    do {
-      idx++;
-      if (idx >= 5)
-        idx = 0;
-    } while (idx != start && g_unk009f79a4[idx] == 0);
-    g_unk00a28cd8 = idx;
   }
-  SfxNode **slot = &g_unk009f79a4[idx];
-  SfxNode *cur = *slot;
-  if (cur == 0)
-    return;
-  do {
-    SfxNode *nx = cur->next;
-    if (nx == 0)
-      goto end;
-    if (cur->prio < nx->prio || (cur->prio == nx->prio && cur->key > nx->key)) {
-      SfxNode *n2 = nx;
-      if (n2 != 0) {
-        RemoveChunkFromRenderStack((DEBRIS_RENDER_CHUNK *)n2,
-                                   (DEBRIS_RENDER_CHUNK **)slot);
-        FUN_0055d150(n2, slot);
+  g_unk0095df3c = 6;
+  stack_index = debris_sort_this_stack;
+  start = stack_index;
+  if (ParticleChunkRenderStack[stack_index] == NULL) {
+    do {
+      if (++stack_index >= 5) {
+        stack_index = 0;
       }
-      goto end;
+      if (stack_index == start) {
+        break;
+      }
+    } while (ParticleChunkRenderStack[stack_index] == NULL);
+    debris_sort_this_stack = stack_index;
+  }
+  chunk = ParticleChunkRenderStack[stack_index];
+  while (chunk != NULL) {
+    DEBRIS_RENDER_CHUNK *next = chunk->next;
+    if (next == NULL) {
+      return;
     }
-    cur = nx;
-  } while (cur != 0);
-end:;
+    if (chunk->render_priority < next->render_priority ||
+        (chunk->render_priority == next->render_priority &&
+         (u32)chunk->effect > (u32)next->effect)) {
+      break;
+    }
+    chunk = chunk->next;
+  }
+  if (chunk != NULL) {
+    chunk = chunk->next;
+    if (chunk != NULL) {
+      RemoveChunkFromRenderStack(chunk, &ParticleChunkRenderStack[stack_index]);
+      AddChunkToRenderStack(chunk, &ParticleChunkRenderStack[stack_index]);
+    }
+  }
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -1850,76 +2394,97 @@ void DebrisTypesReleaseDmaData(void) {
   }
 }
 
-struct StrobeChunkView {
-  void *chunk;
-  void *owner;
-  i32 flag;
-  char pad0c[0x58 - 0xc];
-  StrobeChunkView *prev;
-  StrobeChunkView *next;
-  char pad60[4];
-};
-
-struct StrobeKeyView {
-  char pad0[0x2e];
-  char kind;
-  char pad2f[0x2f1 - 0x2f];
-  char group;
-};
-
-extern StrobeChunkView *g_unk00a28b14;
-extern f32 g_unk00a28c78;
-extern f32 g_unk00a28c7c;
-
-// STUB: LEGOBATMAN 0x0055dab0
-void FUN_0055dab0(StrobeKeyView *key) {
+// FUNCTION: LEGOBATMAN 0x0055d780
+void DebFreeChunksInstantly(i32 *handle) {
+  DEBRIS_INFO *effect;
   i32 i;
-  while (g_unk00a28c74 != 0)
-    Sleep(1);
-  g_unk00a28c74 = 1;
-  for (i = 0; i < debrischunksglass + debrischunks; ++i) {
-    StrobeChunkView *e = &g_unk00a28b14[i];
-    if (e->flag == 0 && e->owner == key) {
-      DEBRIS_CHUNK_CONTROL *control;
-      DEBRIS_CHUNK_CONTROL **link;
-      i32 group;
-      RemoveAnyChunkControls((DEBRIS_PARTICLE_CHUNK *)e->chunk);
-      control = freechunkcontrols[freechunkcontrolsptr];
-      *(void **)control = g_unk00a28b14[i].chunk;
-      control = freechunkcontrols[freechunkcontrolsptr];
-      if (key->kind == 7)
-        control->active = 9;
-      else
-        control->active = 2;
-      freechunkcontrols[freechunkcontrolsptr]->owner = 0;
-      control = freechunkcontrols[freechunkcontrolsptr];
-      if (key->group == 4) {
-        control->expiry_time = g_unk00a28c7c;
-        group = 1;
+  i32 panel_time;
+  DEBRIS_CHUNK_CONTROL *control;
+  if (debkeydata[*handle].effect_index == 0) {
+    return;
+  }
+  effect = debtab[debkeydata[*handle].effect_index];
+  if (debkeydata[*handle].allocated_chunk_count == 0) {
+    return;
+  }
+  FUN_0055bb40();
+  for (i = 0; i < debkeydata[*handle].allocated_chunk_count; ++i) {
+    RemoveAnyChunkControls(debkeydata[*handle].particle_chunks[i]);
+    freechunkcontrols[freechunkcontrolsptr]->particle_chunk =
+        debkeydata[*handle].particle_chunks[i];
+    if (effect->particle_type == 7) {
+      freechunkcontrols[freechunkcontrolsptr]->active = 9;
+    } else {
+      freechunkcontrols[freechunkcontrolsptr]->active = 2;
+    }
+    freechunkcontrols[freechunkcontrolsptr]->owner = NULL;
+    if (effect->time_group == 4) {
+      freechunkcontrols[freechunkcontrolsptr]->expiry_time = panelglobaltime;
+      panel_time = 1;
+    } else {
+      freechunkcontrols[freechunkcontrolsptr]->expiry_time = globaltime;
+      panel_time = 0;
+    }
+    control = freechunkcontrols[freechunkcontrolsptr];
+    AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
+    ++freechunkcontrolsptr;
+  }
+  g_unk00a28c74 = 0;
+  for (i = 0; i < debrischunks + debrischunksglass; ++i) {
+    if (ParticleChunkToRender[i].particle_chunk ==
+        debkeydata[*handle].particle_chunks[0]) {
+      if (debkeydata[*handle].visible != 0) {
+        RemoveChunkFromRenderStack(
+            &ParticleChunkToRender[i],
+            &ParticleChunkRenderStack[effect->time_group]);
+      }
+      ParticleChunkToRender[i].particle_chunk = NULL;
+      ParticleChunkToRender[i].effect = NULL;
+    }
+  }
+  for (i = 0; i < debkeydata[*handle].allocated_chunk_count; ++i) {
+    debkeydata[*handle].particle_chunks[i] = NULL;
+  }
+  debkeydata[*handle].particle_count = 0;
+  debkeydata[*handle].allocated_chunk_count = 0;
+  debkeydata[*handle].previous_particle_count = 0;
+  debkeydata[*handle].previous_allocated_chunk_count = 0;
+  debkeydata[*handle].controlled_chunk_count = 0;
+  debkeydata[*handle].particle_cursor = 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x0055dab0
+void DebFreeOrphansInstantly(DEBRIS_INFO *effect) {
+  i32 i;
+  i32 panel_time;
+  DEBRIS_CHUNK_CONTROL *control;
+  FUN_0055bb40();
+  for (i = 0; i < debrischunks + debrischunksglass; ++i) {
+    if (ParticleChunkToRender[i].key == NULL &&
+        ParticleChunkToRender[i].effect == effect) {
+      RemoveAnyChunkControls(ParticleChunkToRender[i].particle_chunk);
+      freechunkcontrols[freechunkcontrolsptr]->particle_chunk =
+          ParticleChunkToRender[i].particle_chunk;
+      if (effect->particle_type == 7) {
+        freechunkcontrols[freechunkcontrolsptr]->active = 9;
       } else {
-        control->expiry_time = g_unk00a28c78;
-        group = 0;
+        freechunkcontrols[freechunkcontrolsptr]->active = 2;
       }
-      link = &debris_chunk_control_stack[group];
-      while (*link != NULL && control->expiry_time > (*link)->expiry_time)
-        link = &(*link)->next;
-      control->next = *link;
-      *link = control;
-      freechunkcontrolsptr++;
-      e = &g_unk00a28b14[i];
-      if (((StrobeChunkView **)g_unk009f79a4)[key->group] == e) {
-        ((StrobeChunkView **)g_unk009f79a4)[key->group] = e->next;
-        if (e->next != 0)
-          e->next->prev = 0;
-      } else if (e->prev != 0) {
-        e->prev->next = e->next;
-        if (e->next != 0)
-          e->next->prev = e->prev;
+      freechunkcontrols[freechunkcontrolsptr]->owner = NULL;
+      if (effect->time_group == 4) {
+        freechunkcontrols[freechunkcontrolsptr]->expiry_time = panelglobaltime;
+        panel_time = 1;
+      } else {
+        freechunkcontrols[freechunkcontrolsptr]->expiry_time = globaltime;
+        panel_time = 0;
       }
-      e->prev = 0;
-      e->next = 0;
-      g_unk00a28b14[i].chunk = 0;
-      g_unk00a28b14[i].owner = 0;
+      control = freechunkcontrols[freechunkcontrolsptr];
+      AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
+      ++freechunkcontrolsptr;
+      RemoveChunkFromRenderStack(&ParticleChunkToRender[i],
+                                 &ParticleChunkRenderStack[effect->time_group]);
+      ParticleChunkToRender[i].particle_chunk = NULL;
+      ParticleChunkToRender[i].effect = NULL;
     }
   }
   g_unk00a28c74 = 0;
@@ -2326,10 +2891,306 @@ void DebrisDrawCalculateClipBoxes(DEBRIS_INFO *effect, DEBRISKEY *key) {
   DebrisMtxCopyPrivate(&key->clip_matrix, &matrix);
 }
 
+void LinkDmaParticalSets(struct debris_particle_chunk_s **chunks, i32 count);
+extern i16 *freedebkeys;
+
+// from saga-pc gameapi/gameliball.cpp
+// STUB: LEGOBATMAN 0x0055e860
+// close: 2234 vs 2338 B; loop entry guard / register allocation differ
+void DebrisProcessControlChunks(i32 panel_time) {
+  const f32 now = panel_time == 1 ? panelglobaltime : globaltime;
+  DEBRIS_CHUNK_CONTROL *control;
+  i32 i;
+
+  FUN_0055bb40();
+  control = debris_chunk_control_stack[panel_time];
+  for (; control != NULL && control->expiry_time <= now;
+       control = debris_chunk_control_stack[panel_time]) {
+    debris_chunk_control_stack[panel_time] = control->next;
+    control->next = NULL;
+
+    if (control->active == 5) {
+      DEBRIS_INFO *effect = debtab[control->effect_index];
+      if (effect != NULL) {
+        DEBRISPARTICLE *particle =
+            &control->particle_chunk->particles[control->particle_index];
+        f32 old_term = particle->momentum.y * control->collision_time;
+        f32 bounce = particle->momentum.y +
+                     effect->gravity * control->collision_time * 2.0f;
+        f32 new_term;
+        f32 height;
+        f32 first;
+        f32 second;
+        bounce = -control->restitution * bounce;
+        particle->momentum.y =
+            bounce - effect->gravity * control->collision_time * 2.0f;
+        new_term = particle->momentum.y * control->collision_time;
+        height = particle->position.y - (new_term - old_term);
+        particle->position.y = height;
+        height -= control->collision_plane;
+        if (SolveQuadratic(effect->gravity, particle->momentum.y, height,
+                           &first, &second) != 0) {
+          if (MAX(first, second) < effect->particle_lifetime) {
+            const f32 interval = MAX(first, second) - control->collision_time;
+            control->collision_time = MAX(first, second);
+            if (!(interval <= 0.02f)) {
+              control->expiry_time += interval;
+              AddChunkControlToStack(control,
+                                     &debris_chunk_control_stack[panel_time]);
+              continue;
+            }
+          }
+        }
+      }
+      freechunkcontrols[--freechunkcontrolsptr] = control;
+      control->particle_chunk = NULL;
+      continue;
+    }
+
+    if (control->active == 6) {
+      NUVEC normal = {1.0f, 0.0f, 0.0f};
+      DEBRISPARTICLE *particle =
+          &control->particle_chunk->particles[control->particle_index];
+      f32 value;
+      f32 old_x;
+      f32 old_z;
+      f32 new_z;
+      NuVecRotateY(&normal, &normal, control->rotation_y);
+      value = particle->momentum.x * normal.x + particle->momentum.z * normal.z;
+      value = -(value * (control->restitution + 1.0));
+      old_x = particle->momentum.x * control->collision_time;
+      old_z = particle->momentum.z * control->collision_time;
+      particle->momentum.x = value * normal.x + particle->momentum.x;
+      value = value * normal.z + particle->momentum.z;
+      particle->momentum.z = value;
+      new_z = value * control->collision_time;
+      value = particle->momentum.x * control->collision_time;
+      particle->position.x = particle->position.x - (value - old_x);
+      particle->position.z = particle->position.z - (new_z - old_z);
+      freechunkcontrols[--freechunkcontrolsptr] = control;
+      control->particle_chunk = NULL;
+      continue;
+    }
+
+    if (control->active == 3) {
+      --freedebchkptr;
+      freedebchunks[freedebchkptr] = control->particle_chunk;
+      for (i = 0; i < 32; ++i) {
+        control->particle_chunk->particles[i].start_time = 10000000000.0f;
+        control->particle_chunk->particles[i].inverse_lifetime = 128.0f;
+      }
+      freechunkcontrols[--freechunkcontrolsptr] = control;
+      control->particle_chunk = NULL;
+      continue;
+    }
+
+    if (control->active == 8) {
+      --freedebchkptrg;
+      freedebchunksglass[freedebchkptrg] = control->particle_chunk;
+      for (i = 0; i < 12; ++i) {
+        control->particle_chunk->particles[i].start_time = 10000000000.0f;
+        control->particle_chunk->particles[i].inverse_lifetime = 128.0f;
+      }
+      freechunkcontrols[--freechunkcontrolsptr] = control;
+      control->particle_chunk = NULL;
+      continue;
+    }
+
+    if (control->active == 2) {
+      LinkDmaParticalSets(&control->particle_chunk, 1);
+      control->active = 3;
+      control->expiry_time += 0.1f;
+      AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
+      continue;
+    }
+
+    if (control->active == 9) {
+      LinkDmaParticalSets(&control->particle_chunk, 1);
+      control->active = 8;
+      control->expiry_time += 0.1f;
+      AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
+      continue;
+    }
+
+    if (control->active == 0 || control->active == 7) {
+      for (i = 0; i < debrischunks + debrischunksglass; ++i) {
+        if (ParticleChunkToRender[i].particle_chunk ==
+            control->particle_chunk) {
+          RemoveChunkFromRenderStack(
+              &ParticleChunkToRender[i],
+              &ParticleChunkRenderStack[ParticleChunkToRender[i]
+                                            .effect->time_group]);
+          ParticleChunkToRender[i].particle_chunk = NULL;
+          ParticleChunkToRender[i].effect = NULL;
+          ParticleChunkToRender[i].key = NULL;
+          break;
+        }
+      }
+      control->expiry_time += 0.1f;
+      if (control->active == 0) {
+        control->active = 2;
+      } else if (control->active == 7) {
+        control->active = 9;
+      }
+      AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
+      continue;
+    }
+
+    if (control->active == 1) {
+      DEBRIS_INFO *effect = debtab[control->owner->effect_index];
+      i32 chunk_index = 0;
+      for (i = 0; i < control->owner->allocated_chunk_count; ++i) {
+        if (control->owner->particle_chunks[i] == control->particle_chunk) {
+          chunk_index = i;
+          break;
+        }
+      }
+      for (i = chunk_index; i < control->owner->allocated_chunk_count - 1;
+           ++i) {
+        control->owner->particle_chunks[i] =
+            control->owner->particle_chunks[i + 1];
+      }
+      control->owner
+          ->particle_chunks[control->owner->allocated_chunk_count - 1] = NULL;
+      --control->owner->allocated_chunk_count;
+      --control->owner->previous_allocated_chunk_count;
+      --control->owner->controlled_chunk_count;
+
+      if (control->owner->allocated_chunk_count > 0) {
+        if (effect->particle_type == 7) {
+          control->owner->particle_count -= 12;
+          control->owner->previous_particle_count -= 12;
+          if (control->owner->particle_cursor > (chunk_index + 1) * 12) {
+            control->owner->particle_cursor -= 12;
+          }
+        } else {
+          control->owner->particle_count -= 32;
+          control->owner->previous_particle_count -= 32;
+          if (control->owner->particle_cursor > (chunk_index + 1) * 32) {
+            control->owner->particle_cursor -= 32;
+          }
+        }
+      } else {
+        control->owner->particle_count = 0;
+        control->owner->previous_particle_count = 0;
+      }
+      if (control->owner->allocated_chunk_count > 0) {
+        LinkDmaParticalSets(control->owner->particle_chunks,
+                            control->owner->allocated_chunk_count);
+      } else {
+        for (i = 0; i < 8; ++i) {
+          if (effect->particle_keys[i] != -1 &&
+              &debkeydata[effect->particle_keys[i]] == control->owner) {
+            control->owner->effect_index = 0;
+            control->owner->allocation_index = -1;
+            --freedebkeyptr;
+            freedebkeys[freedebkeyptr] = effect->particle_keys[i];
+            effect->particle_keys[i] = -1;
+          }
+        }
+        control->owner->particle_chunks[0] = NULL;
+      }
+
+      if (chunk_index == 0) {
+        for (i = 0; i < debrischunks + debrischunksglass; ++i) {
+          if (ParticleChunkToRender[i].particle_chunk ==
+              control->particle_chunk) {
+            ParticleChunkToRender[i].particle_chunk =
+                control->owner->particle_chunks[0];
+            if (control->owner->allocated_chunk_count == 0) {
+              RemoveChunkFromRenderStack(
+                  &ParticleChunkToRender[i],
+                  &ParticleChunkRenderStack[effect->time_group]);
+              ParticleChunkToRender[i].effect = NULL;
+              ParticleChunkToRender[i].key = NULL;
+            }
+            break;
+          }
+        }
+      }
+
+      control->expiry_time += 0.1f;
+      control->active = effect->particle_type == 7 ? 9 : 2;
+      AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
+      continue;
+    }
+  }
+  g_unk00a28c74 = 0;
+}
+
 extern f32 g_debrisSetterF32;
 
 // FUNCTION: LEGOBATMAN 0x0055f190
 void SetDebrisF32(f32 v) { g_debrisSetterF32 = v; }
+
+struct debris_part_header_s {
+  char pad0[0x14];
+  f32 last_render_time; // 0x14
+};
+
+// from saga-pc gameapi/gameliball.cpp
+// STUB: LEGOBATMAN 0x0055f1a0
+// close: 875 vs 963 B; float spill temps and register allocation differ
+void DebrisTimeSlip(i32 group) {
+  DEBRIS_CHUNK_CONTROL *control;
+  i32 i;
+  i32 chunk_index;
+  i32 particle_index;
+  i32 glass;
+  if (group == 0) {
+    globaltime = debris_render_global_time;
+    for (control = debris_chunk_control_stack[0]; control != NULL;
+         control = control->next) {
+      control->expiry_time -= 800.0;
+    }
+  } else if (group == 1) {
+    panelglobaltime = debris_render_panel_time;
+    for (control = debris_chunk_control_stack[1]; control != NULL;
+         control = control->next) {
+      control->expiry_time -= 800.0;
+    }
+  }
+  for (i = 0; i < maxdebkeys; ++i) {
+    DEBRIS_INFO *effect = debtab[debkeydata[i].effect_index];
+    if ((effect->time_group == 4 && group == 1) ||
+        (effect->time_group != 4 && group == 0)) {
+      glass = effect->particle_type == 7;
+      debkeydata[i].last_update_time -= 800.0;
+      debkeydata[i].emission_epoch -= 800.0;
+      debkeydata[i].emission_time -= 800.0;
+      debkeydata[i].previous_emission_time -= 800.0;
+      debkeydata[i].emission_end_time -= 800.0;
+      for (chunk_index = 0; chunk_index < 32; ++chunk_index) {
+        if (debkeydata[i].particle_chunks[chunk_index] != NULL) {
+          if (glass) {
+            for (particle_index = 0; particle_index < 12; ++particle_index) {
+              debkeydata[i]
+                  .particle_chunks[chunk_index]
+                  ->particles[particle_index]
+                  .start_time -= 800.0f;
+            }
+          } else {
+            for (particle_index = 0; particle_index < 32; ++particle_index) {
+              debkeydata[i]
+                  .particle_chunks[chunk_index]
+                  ->particles[particle_index]
+                  .start_time -= 800.0f;
+            }
+          }
+        }
+      }
+    }
+  }
+  for (i = 1; i < debinf_count; ++i) {
+    if (debtab[i] != NULL && ((debtab[i]->time_group == 4 && group == 1) ||
+                              (debtab[i]->time_group != 4 && group == 0))) {
+      debtab[i]->last_render_time -= 800.0;
+      if (debtab[i]->native_data != NULL) {
+        debtab[i]->native_data->last_render_time -= 800.0;
+      }
+    }
+  }
+}
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
