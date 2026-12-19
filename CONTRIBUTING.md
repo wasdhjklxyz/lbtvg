@@ -35,8 +35,7 @@ functions, an address range, or a source file. `make next`, the
 [progress map](https://lb1.dev/) and its
 [todo list](https://lb1.dev/todo.md) skip or mark what's claimed.
 
-- Your PR says `Closes #<claim>` in its description; the claim closes within
-  a minute of the merge.
+- Your PR says `Closes #<claim>`; merging it closes the claim.
 - 14 quiet days marks it stale, 3 more frees it. Any comment keeps it.
 - `make next` sees claims live. The map and todo list pick up new ones only
   when main changes, so check the

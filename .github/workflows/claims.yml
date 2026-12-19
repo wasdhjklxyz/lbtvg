@@ -1,46 +1,32 @@
 # Claims (#6) are issues labelled `claim`.
-# - finish (every push to main, and hourly): a claim whose `Closes #N` PR has
-#   merged is closed. GitHub does that itself only when whoever merges may
-#   close issues: a human can, but auto-merge merges as the merge App
-#   (Contents + Pull requests only) or as the Actions token, and neither
-#   closes anything (#21 stayed open after #44, #127 after #164). The App's
-#   merge is a push to main, so the claim closes within the minute; the hourly
-#   run, which GitHub starts every few hours in practice, covers the Actions
-#   token's merges, which start no workflow. Closing with the Actions token
-#   doesn't start progress.yml either, so finish starts it to take the claim
-#   off the map.
+# - finish (hourly; GitHub starts it every few hours): a claim whose
+#   `Closes #N` PR has merged is closed. GitHub does that itself when whoever
+#   merges may close issues: a human, or the merge App with Issues
+#   read/write (pr.yml). This is for the rest: auto-merge enabled with the
+#   Actions token when no App is set up (#21 stayed open after #44), or with
+#   an App that lacks Issues (#127 after #164).
 # - expire (daily): one quiet for 14 days is marked stale and closed 3 days
 #   later, so abandoned work frees itself; any comment resets the clock.
 # Pull requests are never touched.
 name: claims
 
 on:
-  push:
-    branches: [main]
   schedule:
     - cron: "17 4 * * *"
     - cron: "23 * * * *"
   workflow_dispatch:
 
-permissions: {}
+permissions:
+  issues: write
+  pull-requests: read
 
 jobs:
   finish:
     runs-on: ubuntu-latest
-    permissions:
-      issues: write
-      pull-requests: read
-      actions: write # start progress.yml
-    # one at a time; a run looks at every open claim, so a queued one that a
-    # newer push replaces loses nothing
-    concurrency:
-      group: claims-finish
-      cancel-in-progress: false
     steps:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          closed=0
           # shellcheck disable=SC2016 # $owner/$name are GraphQL variables
           gh api graphql -F owner="${GITHUB_REPOSITORY%/*}" -F name="${GITHUB_REPOSITORY#*/}" -f query='
             query($owner: String!, $name: String!) {
@@ -50,21 +36,14 @@ jobs:
                     nodes { number merged } } } } } }' \
             --jq '.data.repository.issues.nodes[]
                   | [.number, ([.closedByPullRequestsReferences.nodes[] | select(.merged) | .number][0])]
-                  | select(.[1] != null) | @tsv' > finished
+                  | select(.[1] != null) | @tsv' |
           while IFS=$'\t' read -r claim pr; do
             gh issue close "$claim" -R "$GITHUB_REPOSITORY" -r completed -c "Finished in #$pr."
-            closed=$((closed + 1))
-          done < finished
-          if [ "$closed" != 0 ]; then
-            gh workflow run progress.yml -R "$GITHUB_REPOSITORY"
-          fi
+          done
 
   expire:
-    if: github.event_name != 'push' && github.event.schedule != '23 * * * *'
+    if: github.event.schedule != '23 * * * *'
     runs-on: ubuntu-latest
-    permissions:
-      issues: write
-      pull-requests: read
     steps:
       - uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11.0.0
         with:

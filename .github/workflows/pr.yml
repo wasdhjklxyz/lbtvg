@@ -13,10 +13,11 @@
 # allowed under Settings > Actions > Policies.
 # Auto-merge is enabled with a GitHub App's token when the repo has variable
 # MERGE_APP_CLIENT_ID and secret MERGE_APP_PRIVATE_KEY (an App installed on
-# this repo only, Contents + Pull requests read/write). Its merges start the
-# push workflows (check, progress, and claims, which closes the `Closes #N`
-# claims: GitHub doesn't for a merger that can't close issues); the Actions
-# token's merges start nothing. Without the App it falls back to that token.
+# this repo only: Contents, Pull requests and Issues read/write). Its merges
+# start the push workflows (check, progress) and, with Issues, close
+# `Closes #N` claims; the Actions token's merges start nothing and close
+# nothing (claims.yml picks those up). Without the App it falls back to that
+# token.
 name: pr
 
 on:
@@ -51,6 +52,7 @@ jobs:
           private-key: ${{ secrets.MERGE_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-pull-requests: write
+          permission-issues: write # the merge closes the PR's `Closes #N` claim
 
       - id: paths
         uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
