@@ -466,7 +466,7 @@ i32 ClampPositiveF32(f32 x) {
   return *(i32 *)&x;
 }
 
-// STUB: LEGOBATMAN 0x00695df0
+// FUNCTION: LEGOBATMAN 0x00695df0
 // from saga-pc nu2api/nushaderobject.cpp
 static void PCShaderSamplerWrap(i32 u_mode, u32 stage, i32 v_mode) {
   switch (u_mode) {
@@ -497,6 +497,12 @@ static void PCShaderSamplerWrap(i32 u_mode, u32 stage, i32 v_mode) {
     PCDeviceSetSamplerState(stage, 2, 1);
     break;
   }
+}
+
+// Keeps PCShaderSamplerWrap alive, emitted out-of-line with the original's
+// convention, until its real caller (0x6964a0) is matched.
+void Unk_InlineUser_00695df0(i32 u_mode, u32 stage, i32 v_mode) {
+  PCShaderSamplerWrap(u_mode, stage, v_mode);
 }
 
 // FUNCTION: LEGOBATMAN 0x00695ea0
