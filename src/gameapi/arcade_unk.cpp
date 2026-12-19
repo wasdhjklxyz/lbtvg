@@ -382,25 +382,48 @@ void Arcade_PadLight(i32 p) {
 
 // STUB: LEGOBATMAN 0x00648850
 void FUN_00648850(i32 p, i32 *out, i32 value) {
-  if ((p == 0 || p == 1) && (g_unk0093f4f4[g_unk0093f550].flags & 4)) {
+  i32 p2;
+  i32 *out_local2 = out;
+  i32 p22 = p;
+  ArcPlayer *value22;
+  i32 *out_local = out_local2;
+  i32 value_local2;
+  i32 value_local = value_local2;
+  value_local2 = value;
+  p2 = p22;
+  if (!(((p2 == 0 || p2 == 1) && (g_unk0093f4f4[g_unk0093f550].flags & 4)))) {
+  } else {
     if (Players_BothActive()) {
-      if (Player[p] && Player[p]->b88 &&
-          Player[p]->b88->count >= g_unk0093f4f4[g_unk0093f550].threshold) {
-        Arcade_AwardPoint(p, 0, 0);
-        if (Player[0] && Player[0]->b88) {
-          Player[0]->b88->count = 0;
+      if (Player[p2] && Player[p2]->b88 &&
+          Player[p2]->b88->count >= g_unk0093f4f4[g_unk0093f550].threshold) {
+        ArcPlayer *temp5;
+        ArcPlayer *temp7;
+        ArcPlayer *value29;
+        Arcade_AwardPoint(p2, 0, 0);
+        value22 = Player[0];
+        if (*Player && value22->b88) {
+          ArcPlayerB88 *temp3;
+          temp3 = value22->b88;
+
+          temp3->count = 0;
         }
-        if (Player[1] && Player[1]->b88) {
-          Player[1]->b88->count = 0;
+        temp5 = Player[1];
+        value29 = temp5;
+        if (value29 && value29->b88) {
+          value29->b88->count = 0;
         }
-        if (Player[p == 0] && Player[p == 0]->b88) {
-          Player[p == 0]->b88->f4 = 1.5f;
+        temp7 = Player[p2 == 0];
+        if (temp7 && Player[p2 == 0]->b88) {
+          ArcPlayerB88 *temp10;
+
+          temp10 = (Player[p2 == 0]->b88);
+          temp10->f4 = 1.5f;
         }
       }
     } else {
       i32 v = value;
       g_unk00966914 = 1.25f;
-      *out = v;
+      *out_local = value_local;
     }
   }
 }

@@ -45,19 +45,16 @@ struct Unk0064cdd0Entry {
 };
 extern Unk0064cdd0Entry *g_unk00ad1880;
 
-// STUB: LEGOBATMAN 0x0064cdd0
+// FUNCTION: LEGOBATMAN 0x0064cdd0
 Unk0064cdd0Entry *Unk_0064cdd0(i32 id) {
-  Unk0064cdd0Entry *e = g_unk00ad1880;
   i32 i = 0;
-  if (e->id != -1) {
-    i32 cur = e->id;
+  if (g_unk00ad1880->id != -1) {
     do {
-      if (cur == id) {
-        return &e[i];
+      if (g_unk00ad1880[i].id == id) {
+        return g_unk00ad1880 + i;
       }
       i++;
-      cur = e[i].id;
-    } while (cur != -1);
+    } while (g_unk00ad1880[i].id != -1);
   }
   return 0;
 }

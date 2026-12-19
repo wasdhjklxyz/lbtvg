@@ -910,7 +910,7 @@ extern u8 g_unk00ad7355, g_unk0099e3d7, g_unk0099e3d8, g_unk0099e3d9,
     g_unk00ad7356, g_unk0099e3da, g_unk00ad6970, g_unk00ad6971, g_unk00ad6972,
     g_unk00ad7351, g_unk0099e3d2, g_unk0099e3d3;
 
-// STUB: LEGOBATMAN 0x006c6480
+// FUNCTION: LEGOBATMAN 0x006c6480
 void _DrawMenuEntryEx(MENU *menu, char *text, u8 alpha) {
   MENU *view = menu;
   f32 scale;
@@ -926,13 +926,17 @@ void _DrawMenuEntryEx(MENU *menu, char *text, u8 alpha) {
   spacing = (view->item_spacing == 0.0f ? g_unk0099e3cc : view->item_spacing) *
             g_unk0099e3e0;
   if (view->item_offsets != NULL) {
+    f32 temp25;
+    f32 temp28;
+    f64 temp26;
+    temp25 = (f32)((f64)scale * g_unk0099e3dc);
+    temp28 = view->item_offset_scale;
+    temp26 = (f64)view->item_offsets[1];
     Text3DEx2(text,
               (f32)(view->draw_x +
                     (f64)view->item_offset_scale * (f64)*view->item_offsets),
-              (f32)(view->draw_y +
-                    (f64)view->item_offsets[1] * view->item_offset_scale),
-              view->draw_z, (f32)((f64)scale * g_unk0099e3dc), scale, scale,
-              g_unk00ad735c, 0, 0, 0, alpha >> 2);
+              (f32)(view->draw_y + temp26 * temp28), view->draw_z, temp25,
+              scale, scale, g_unk00ad735c, 0, 0, 0, alpha >> 2);
   }
   if (view->draw_item >= *(i16 *)((u8 *)view + 0xe) &&
       view->draw_item <= *(i16 *)((u8 *)view + 0x12)) {
@@ -965,7 +969,7 @@ void _DrawMenuEntryEx(MENU *menu, char *text, u8 alpha) {
     }
     if (view->item_offsets != NULL) {
       FUN_006c2fd0(text, view->draw_x, view->draw_y, view->draw_z,
-                   (f32)((f64)scale * g_unk0099e3dc), scale, scale,
+                   (f32)(g_unk0099e3dc * ((f64)scale)), scale, scale,
                    g_unk00ad735c, red.slot, green.slot, blue.slot, alpha);
     } else {
       MenuSmartTextEx(text, view->draw_x, view->draw_y, view->draw_z,

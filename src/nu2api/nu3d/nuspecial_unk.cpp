@@ -1261,8 +1261,7 @@ f32 NuQFntStringWidthUTF8Unk(QFntUtf8Unk *font, char *str) {
       w = font->glyphs[idx].width;
       break;
     }
-    f32 sp = font->spacing;
-    sum = w + sp + sum;
+    sum = font->spacing + (w + sum);
   }
   return g_NuSpecialF_009a6dc8 * sum * scale;
 }

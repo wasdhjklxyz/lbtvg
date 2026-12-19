@@ -300,8 +300,14 @@ void FUN_006d1200(CutEndInst_s *inst) {
     FUN_006ca890(inst->ia8);
   }
   g_unk029f3e01 = 0;
-  u8 *q = inst->p9c;
-  if (q != NULL && (i8)q[9] >= 0) {
+  {
+    u8 *q = inst->p9c;
+    if (q != NULL && (i8)q[9] >= 0) {
+      g_unk00ad7555 = 0;
+    }
+  }
+  // prevent scene from being considered dead
+  if (scene == NULL) {
     g_unk00ad7555 = 0;
   }
 }

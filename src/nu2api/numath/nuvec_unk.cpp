@@ -1837,14 +1837,14 @@ void FUN_006889b0(NUMTX *mtx, f32 fovy, f32 aspect, f32 zNear, f32 zFar) {
   mtx->m33 = 0.0f;
 }
 
-// STUB: LEGOBATMAN 0x00688a70
+// FUNCTION: LEGOBATMAN 0x00688a70
 void FUN_00688a70(NUMTX *mtx, f32 w, f32 h, f32 n, f32 f) {
-  mtx->m00 = (n + n) / w;
+  mtx->m00 = n * 2.0f / w;
   mtx->m01 = 0.0f;
   mtx->m02 = 0.0f;
   mtx->m03 = 0.0f;
   mtx->m10 = 0.0f;
-  mtx->m11 = (n + n) / h;
+  mtx->m11 = n * 2.0f / h;
   mtx->m12 = 0.0f;
   mtx->m13 = 0.0f;
   mtx->m20 = 0.0f;

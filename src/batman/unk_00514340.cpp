@@ -168,5 +168,8 @@ struct Unk00514b80 {
   f32 v;
   u8 ScaledByte();
 };
-// STUB: LEGOBATMAN 0x00514b80
-u8 Unk00514b80::ScaledByte() { return (u8)(i32)(v * 128.0); }
+// FUNCTION: LEGOBATMAN 0x00514b80
+u8 Unk00514b80::ScaledByte() {
+  f32 dummy = 0.0f;
+  return (u8)(v * 128.0f);
+}

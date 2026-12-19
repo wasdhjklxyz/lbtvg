@@ -393,7 +393,7 @@ void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 // Mac order between GameObjectToCameraDistances and PortalGameObject; saga
 // body, but Batman's origin is always position + previous_velocity * dt.
-// STUB: LEGOBATMAN 0x005bf1c0
+// FUNCTION: LEGOBATMAN 0x005bf1c0
 // All but two lines: `top` loads v80.y then fadds height; the original loads
 // height first (as it does for radius in collision_max.x/z). Swaps, locals,
 // chained stores, declaration order and later statements don't move it.
@@ -435,7 +435,7 @@ void GameObjectOrigin(GameObject_s *object) {
   } else {
     object->flags1f8 ^= 0x100;
     object->v80.x =
-        object->position.x + object->previous_velocity.x * FRAMETIME;
+        (object->previous_velocity.x * FRAMETIME) + object->position.x;
     object->v80.y =
         object->position.y + object->previous_velocity.y * FRAMETIME +
         (object->bottom1524 + object->top1528) * object->scale * 0.5f;
