@@ -122,16 +122,30 @@ static void NuVec4AbsInline(f32 *dst, f32 *src) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006fd500
-void AnimQuatNegate(f32 *q) {
+static void AnimQuatNegate(f32 *q) {
   _mm_store_ps(q, _mm_sub_ps(_mm_setzero_ps(), _mm_load_ps(q)));
 }
 
-// STUB: LEGOBATMAN 0x006fd520
-static f32 Vec4Dot(f32 *a, f32 *o) {
+// FUNCTION: LEGOBATMAN 0x006fd520
+static f32 Vec4Dot(const f32 *a, const f32 *o) {
   __m128 b = _mm_mul_ps(_mm_load_ps(o), _mm_load_ps(a));
   __m128 t = _mm_add_ps(_mm_shuffle_ps(b, b, 0x4e), b);
   t = _mm_add_ss(_mm_shuffle_ps(t, t, 0xb1), t);
   return t.m128_f32[0];
+}
+
+// FUNCTION: LEGOBATMAN 0x006fd560
+// from saga-pc nu2api/nu3d_includes.cpp
+static void AnimQuatAlign(f32 *quat, const f32 *reference) {
+  if (Vec4Dot(reference, quat) < 0.0f) {
+    AnimQuatNegate(quat);
+  }
+}
+
+// Keeps AnimQuatAlign (and Vec4Dot) alive, emitted out-of-line with the
+// original's convention, until its real caller is matched.
+void Unk_InlineUser_006fd560(f32 *quat, const f32 *reference) {
+  AnimQuatAlign(quat, reference);
 }
 
 // STUB: LEGOBATMAN 0x006fd5e0
@@ -365,7 +379,7 @@ u32 *PCGraphicsEffectTextureSampler(UnkGraphicsRenderTexture *texture);
 void PCGraphicsSetSamplerTuple(u32 stage, const u32 *tuple);
 void PCGraphicsBindEffectTexture(UnkGraphicsRenderTexture *texture, u32 stage);
 extern u32 PCDeviceSamplerInvalidation[][2];
-// STUB: LEGOBATMAN 0x006fde60
+// FUNCTION: LEGOBATMAN 0x006fde60
 // from saga-pc nu2api/nu3d_includes.cpp
 static void Nu3dIncludesBindEffectTexture(UnkGraphicsRenderTexture *texture,
                                           u32 stage) {
@@ -377,6 +391,12 @@ static void Nu3dIncludesBindEffectTexture(UnkGraphicsRenderTexture *texture,
     }
   }
   PCGraphicsBindEffectTexture(texture, stage);
+}
+
+// Keeps Nu3dIncludesBindEffectTexture alive (emitted out-of-line with its
+// custom convention) until its real caller is matched.
+void Unk_InlineUser_006fde60(UnkGraphicsRenderTexture *texture, u32 stage) {
+  Nu3dIncludesBindEffectTexture(texture, stage);
 }
 
 struct Unk006fe540Shaders {

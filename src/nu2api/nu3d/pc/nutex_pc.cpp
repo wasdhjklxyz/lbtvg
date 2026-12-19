@@ -1505,18 +1505,31 @@ i32 NuQFntNextGlyph32(NUTEXBMP *bitmap, i32 count, f32 *x, f32 *y, f32 *width) {
   return exhausted;
 }
 
-void PCGraphicsError(...);
+// saga-pc nu3d_pc_includes.cpp: the print is compiled out; the store through
+// a pointer to its own local emits nothing but keeps the call, and lets the
+// compiler see the callee clobbers no registers.
+static void PCGraphicsError(...) {
+  i32 length;
+  i32 *out = &length;
+  *out = 0;
+}
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-// STUB: LEGOBATMAN 0x006e7a30
-i32 NuQFntMapAdd(VUCHARIDX *map, i32 slot, u16 unicode, u16 index) {
+// FUNCTION: LEGOBATMAN 0x006e7a30
+static i32 NuQFntMapAdd(VUCHARIDX *map, i32 slot, u16 unicode, u16 index) {
   if (slot > 808 || slot < 0) {
     PCGraphicsError();
   }
   map[slot].unicode = unicode;
   map[slot].index = index;
   return slot + 1;
+}
+
+// Keeps NuQFntMapAdd alive (emitted out-of-line) until 0x6e7bf0 is matched.
+i32 Unk_InlineUser_006e7a30(VUCHARIDX *map, i32 slot, u16 c, u16 g) {
+  slot = NuQFntMapAdd(map, slot, c, g);
+  return NuQFntMapAdd(map, slot, g, c);
 }
 
 // name is a pairing hint (saga-pc-guess): verify
