@@ -434,7 +434,6 @@ struct SockSysBlock {
   void *data;
   i32 f4;
 };
-void _SockSysFindInScene(SockSysBlock *blk, void *scene);
 
 // FUNCTION: LEGOBATMAN 0x0067eb60
 SockSysBlock *FUN_0067eb60(u8 **cursor, u8 *end, void *scene) {
@@ -448,7 +447,7 @@ SockSysBlock *FUN_0067eb60(u8 **cursor, u8 *end, void *scene) {
   *cursor += 0x3080;
   blk->f4 = 0;
   memset(blk->data, 0, 0x3080);
-  _SockSysFindInScene(blk, scene);
+  SockSysFindInScene((SOCKSYS *)blk, (NUGSCN *)scene);
   return blk;
 }
 
@@ -2150,13 +2149,11 @@ i32 SockSysCamera(SOCKSYS *sock_sys, NUVEC *fallback_camera_position,
           NuVecSub(&scratch, camera_target, &candidate_camera);
         }
         NuVecNorm(&scratch, &scratch);
-        candidate_camera.x =
-            (f64)camera_target->x - sock->camera_distance_to_target * scratch.x;
-        candidate_camera.z =
-            (f64)camera_target->z - sock->camera_distance_to_target * scratch.z;
+        f32 *pd = &sock->camera_distance_to_target;
+        candidate_camera.x = (f64)camera_target->x - *pd * scratch.x;
+        candidate_camera.z = (f64)camera_target->z - *pd * scratch.z;
         if ((sock->flags & 0x2000) == 0) {
-          candidate_camera.y = (f64)camera_target->y -
-                               sock->camera_distance_to_target * scratch.y;
+          candidate_camera.y = (f64)camera_target->y - *pd * scratch.y;
         }
       } else {
         if (sock->camera_pullback_ratio != 0.0f) {
