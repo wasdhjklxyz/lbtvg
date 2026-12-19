@@ -15,8 +15,8 @@
 
 void FUN_006921e0(NUMTX *m, i32 *a);
 
-// STUB: LEGOBATMAN 0x005e7c20
-void FUN_005e7c20(i32 x, i32 y, NUMTX *m) {
+// FUNCTION: LEGOBATMAN 0x005e7c20
+static inline void BoltsMtxSetRotationXY(NUMTX *m, i32 x, i32 y) {
   i32 a[3];
   a[0] = x;
   a[1] = y;
@@ -178,46 +178,91 @@ BOLTTYPE_s GlobalBoltType_Default = {"null", 4.0f, 2.0f, 0.0f, 0.125f, 1.0f, 0.1
 
 #include "../nu2api/numath/numtx.h"
 
-typedef struct bolt_s {       // size 0x138
-  struct BOLTTYPE_s *type;    // 0x000
-  struct gameobject_s *owner; // 0x004
-  NUMTX orientation;          // 0x008
-  NUMTX effect_orientation;   // 0x048
-  NUVEC position;             // 0x088
-  NUVEC previous_position;    // 0x094
-  NUVEC velocity;             // 0x0a0
-  NUVEC direction;            // 0x0ac
-  NUVEC ray_end;              // 0x0b8
-  f32 scale;                  // 0x0c4
-  f32 time;                   // 0x0c8
-  f32 speed;                  // 0x0cc
-  f32 lifetime;               // 0x0d0
-  f32 radius;                 // 0x0d4
-  f32 collision_radius;       // 0x0d8
-  f32 ray_time;               // 0x0dc
-  f32 ray_radius;             // 0x0e0
-  f32 floor_height;           // 0x0e4
-  f32 reflection_height;      // 0x0e8
-  f32 acceleration_y;         // 0x0ec
-  u32 flags;                  // 0x0f0
-  u16 surface_x_rotation;     // 0x0f4
-  u16 surface_z_rotation;     // 0x0f6
-  u16 hit_flags;              // 0x0f8
+typedef struct nufpar_s NUFPAR;
+f32 NuFParGetFloat(NUFPAR *parser);
+i32 NuFParGetInt(NUFPAR *parser);
 
-  union { // size 0x2
-    i16 hit_platform;
-    u16 hit_platform_id;
-  }; // 0x0fa
+struct nufpar_s {
+  unsigned char pad0[0x910];
+  char *word_buf; // 0x910
+};
+struct nugscn_s;
+struct nuhspecial_s {
+  void *scene;
+  void *special;
+  void *display_special;
+};
 
-  i16 hit_debris;              // 0x0fc
-  i16 hit_part_debris;         // 0x0fe
-  u8 active;                   // 0x100
-  u8 type_id;                  // 0x101
-  u8 drawn;                    // 0x102
-  u8 index;                    // 0x103
-  i8 impact_surface;           // 0x104
-  i8 owner_surface;            // 0x105
-  u16 unknown_106;             // 0x106
+// The keyword parsers' view of a bolt type (PC layout).
+struct BoltTypeKw_s {
+  char name[16];                  // 0x00
+  f32 speed;                      // 0x10
+  f32 duration;                   // 0x14
+  f32 gravity;                    // 0x18
+  f32 radius;                     // 0x1c
+  f32 scale;                      // 0x20
+  f32 scaletime;                  // 0x24
+  i16 debris_shoot;               // 0x28
+  i16 debris_hit[3];              // 0x2a
+  i16 debris_moving[2];           // 0x30
+  i16 debris_moving_count[2];     // 0x34
+  i16 part_hit;                   // 0x38
+  u8 damage;                      // 0x3a
+  i8 reflect_type;                // 0x3b
+  i32 rand_angle;                 // 0x3c
+  void (*fn[5])(struct bolt_s *); // 0x40, callbacks (BoltSys_FixUpBoltTypes)
+  u8 pad54[0x58 - 0x54];
+  unsigned __int64 flags; // 0x58
+  i16 sfx_shoot;          // 0x60
+  i16 sfx_hit;            // 0x62
+  f32 target_dist_near;   // 0x64, squared
+  f32 target_dist_mid;    // 0x68, squared
+  u16 target_deg_near;    // 0x6c
+  u16 target_deg_mid;     // 0x6e
+  u16 target_deg_far;     // 0x70
+  u8 pad72[0x74 - 0x72];
+  nuhspecial_s obj;          // 0x74
+  nuhspecial_s glow_obj;     // 0x80
+  nuhspecial_s ref_obj;      // 0x8c
+  nuhspecial_s ref_glow_obj; // 0x98
+  nuhspecial_s shadow_obj;   // 0xa4
+};
+
+struct BoltTypeKw_s;
+struct BoltObj_s;
+
+typedef struct bolt_s {        // size 0x138
+  struct BoltTypeKw_s *type;   // 0x000
+  struct BoltObj_s *owner;     // 0x004
+  NUMTX orientation;           // 0x008
+  NUMTX effect_orientation;    // 0x048
+  NUVEC position;              // 0x088
+  NUVEC previous_position;     // 0x094
+  NUVEC velocity;              // 0x0a0
+  NUVEC direction;             // 0x0ac
+  NUVEC ray_end;               // 0x0b8
+  f32 scale;                   // 0x0c4
+  f32 time;                    // 0x0c8
+  f32 speed;                   // 0x0cc
+  f32 lifetime;                // 0x0d0
+  f32 radius;                  // 0x0d4
+  f32 collision_radius;        // 0x0d8
+  f32 ray_time;                // 0x0dc
+  f32 ray_radius;              // 0x0e0
+  f32 floor_height;            // 0x0e4
+  f32 reflection_height;       // 0x0e8
+  f32 acceleration_y;          // 0x0ec
+  unsigned __int64 flags;      // 0x0f0
+  u32 hit_flags;               // 0x0f8
+  u16 surface_x_rotation;      // 0x0fc
+  u16 surface_z_rotation;      // 0x0fe
+  i16 hit_platform;            // 0x100
+  u8 active;                   // 0x102
+  u8 type_id;                  // 0x103
+  u8 drawn;                    // 0x104
+  u8 index;                    // 0x105
+  i8 impact_surface;           // 0x106
+  i8 owner_surface;            // 0x107
   NUVEC bounds_min;            // 0x108
   NUVEC bounds_max;            // 0x114
   NUVEC hit_normal;            // 0x120
@@ -243,9 +288,13 @@ i32 NewRayCastGetImpactTerrainType(void);
 void NewRayCastGetImpactNormal(NUVEC *normal);
 extern "C" void PlatOnOff(i32 index, i32 enabled);
 
-extern char g_unk00ac75c0[0x2700];
+// GLOBAL: LEGOBATMAN 0x00ac75c0
+extern BOLT g_unk00ac75c0[32];
+// GLOBAL: LEGOBATMAN 0x00ac9cc0
 extern i32 g_unk00ac9cc0;
+// GLOBAL: LEGOBATMAN 0x00ac9cd8
 extern f32 g_unk00ac9cd8;
+// GLOBAL: LEGOBATMAN 0x00ac9cdc
 extern f32 g_unk00ac9cdc;
 
 // FUNCTION: LEGOBATMAN 0x005e7ec0
@@ -256,60 +305,123 @@ extern "C" void Bolts_Reset() {
   g_unk00ac9cc0 = 0;
 }
 
-// STUB: LEGOBATMAN 0x005e7ef0
-static i32 Bolt_RayCastMove(char *obj, NUVEC *a, NUVEC *b) {
-  NUVEC sum;
-  NuVecAdd(&sum, b, a);
-  i32 plat = -1;
-  char *p4 = *(char **)(obj + 4);
-  if (p4 != 0) {
-    u16 pl = *(u16 *)(p4 + 0x15bc);
-    if ((i16)pl != -1) {
-      plat = (i16)pl;
-      PlatOnOff(plat, 0);
-    }
+struct BoltModel_s {
+  u8 pad0[0x14];
+  void *points_of_interest[1]; // 0x14
+};
+
+struct BoltGameChar_s {
+  u8 pad0[0x13c];
+  u32 flags_13c; // 0x13c
+  u8 pad140[0x148 - 0x140];
+  u32 flags_148; // 0x148
+  u8 pad14c[0x1ec - 0x14c];
+  i8 weapon_joints[4];       // 0x1ec
+  i8 weapon_shoot_joints[4]; // 0x1f0
+};
+
+struct BoltCharData_s {
+  u8 pad0[4];
+  u32 model_flags; // 0x04
+  u8 pad8[0x24 - 8];
+  BoltGameChar_s *game_character; // 0x24
+};
+
+struct BoltObj_s {
+  u8 pad0[0x50 - 0x0];
+  BoltModel_s *model;        // 0x50
+  BoltCharData_s *char_data; // 0x54
+  u8 pad58[0x68 - 0x58];
+  NUVEC velocity; // 0x68
+  u8 pad74[0x80 - 0x74];
+  NUVEC collision_position; // 0x80
+  u8 pad8c[0x1dc - 0x8c];
+  f32 bounds_radius;      // 0x1dc
+  f32 bounds_half_height; // 0x1e0
+  u8 pad1e4[0x1f8 - 0x1e4];
+  u32 flags_1f8; // 0x1f8
+  u32 flags_1fc; // 0x1fc
+  u8 pad200[0x24c - 0x200];
+  u8 player_index; // 0x24c
+  u8 pad24d[0x254 - 0x24d];
+  u8 model_draw_result; // 0x254
+  u8 pad255[0x257 - 0x255];
+  u8 dead; // 0x257
+  u8 pad258[0x9d0 - 0x258];
+  u16 context_animation; // 0x9d0
+  u8 pad9d2[0x9db - 0x9d2];
+  u8 character_context; // 0x9db
+  u8 pad9dc[0xb2c - 0x9dc];
+  NUVEC hand_position; // 0xb2c
+  u8 padb38[0xb98 - 0xb38];
+  NUMTX locator_matrices[16]; // 0xb98
+  u8 padf98[0x1108 - 0xf98];
+  NUVEC attack_target_position; // 0x1108
+  NUVEC attack_target_velocity; // 0x1114
+  u8 pad1120[0x11f4 - 0x1120];
+  f32 hit_cooldown[5]; // 0x11f4
+  u8 pad1208[0x130c - 0x1208];
+  u32 flags_130c; // 0x130c
+  u8 pad1310[0x131b - 0x1310];
+  u8 shot_flags; // 0x131b
+  u8 pad131c[0x1364 - 0x131c];
+  NUVEC script_target_position;          // 0x1364
+  NUVEC previous_script_target_position; // 0x1370
+  u8 pad137c[0x13b8 - 0x137c];
+  struct BoltObj_s *aim_target; // 0x13b8
+  u8 pad13bc[0x140c - 0x13bc];
+  u32 portal_flags; // 0x140c
+  u32 flags_1410;   // 0x1410
+  u8 pad1414[0x15bc - 0x1414];
+  i16 level_object_index; // 0x15bc
+  u8 pad15be[0x15c2 - 0x15be];
+  u8 movement_mode; // 0x15c2
+  u8 pad15c3[0x1648 - 0x15c3];
+};
+
+// FUNCTION: LEGOBATMAN 0x005e7ef0
+static i32 Bolt_RayCastPrivate(BOLT *bolt, NUVEC *start, NUVEC *movement) {
+  NUVEC end;
+  NuVecAdd(&end, start, movement);
+  BoltObj_s *owner = bolt->owner;
+  i32 platform = -1;
+  if (owner && owner->level_object_index != -1) {
+    platform = owner->level_object_index;
+    PlatOnOff(platform, 0);
   }
   i32 hit;
-  if (NewRayCastScaleYMask(b, a, 0.0f, 1.0f, 0, 0) != 0) {
-    *(i16 *)(obj + 0x100) = (i16)TerrainPlatId();
-    *(u8 *)(obj + 0x106) = (u8)NewRayCastGetImpactTerrainType();
-    NuVecAdd((NUVEC *)(obj + 0x12c), b, a);
-    NewRayCastGetImpactNormal((NUVEC *)(obj + 0x120));
+  if (NewRayCastScaleYMask(start, movement, 0.0f, 1.0f, 0, 0) != 0) {
+    bolt->hit_platform = (i16)TerrainPlatId();
+    bolt->impact_surface = (i8)NewRayCastGetImpactTerrainType();
+    NuVecAdd(&bolt->dogfight_hit_position, start, movement);
+    NewRayCastGetImpactNormal(&bolt->hit_normal);
     hit = 1;
   } else {
-    *(i16 *)(obj + 0x100) = -1;
-    *(u8 *)(obj + 0x106) = 0xff;
+    bolt->hit_platform = -1;
+    bolt->impact_surface = -1;
     hit = 0;
   }
-  if (plat != -1)
-    PlatOnOff(plat, 1);
-  *(f32 *)(obj + 0xb8) = sum.x;
-  *(f32 *)(obj + 0xbc) = sum.y;
-  *(f32 *)(obj + 0xc0) = sum.z;
+  if (platform != -1) {
+    PlatOnOff(platform, 1);
+  }
+  bolt->ray_end = end;
   IgnoreWallSplines = 0;
   return hit;
 }
 
-// STUB: LEGOBATMAN 0x005e7fe0
-static void Bolt_FillEnds(char *obj, NUVEC *out) {
-  NUVEC *pos = (NUVEC *)(obj + 0x88);
-  NUVEC half;
-  NUVEC rot;
-  out[1] = *pos;
-  if ((*(u32 *)(obj + 0xf0) & 0x200) == 0) {
-    half.x = 0.0f;
-    half.y = 0.0f;
-    half.z = *(f32 *)(obj + 0xd0) * 2.0f;
-    NuVecMtxRotate(&rot, &half, (NUMTX *)(obj + 8));
-    NuVecSub(&out[0], pos, &rot);
-    NuVecAdd(&out[2], pos, &rot);
+// FUNCTION: LEGOBATMAN 0x005e7fe0
+static void Bolt_GeneratePointsPrivate(BOLT *bolt, NUVEC *points) {
+  points[1] = bolt->position;
+  if (!(bolt->flags & 0x200)) {
+    NUVEC offset = {0, 0, bolt->collision_radius + bolt->collision_radius};
+    NuVecMtxRotate(&offset, &offset, &bolt->orientation);
+    NuVecSub(&points[0], &bolt->position, &offset);
+    NuVecAdd(&points[2], &bolt->position, &offset);
   }
 }
 
-// name is a pairing hint (saga-pc-guess): verify
-// from saga-pc legoapi/bolts.cpp
-// STUB: LEGOBATMAN 0x005e8060
-void Bolt_OrientationPrivate(BOLT *bolt) {
+// FUNCTION: LEGOBATMAN 0x005e8060
+static void Bolt_OrientationPrivate(BOLT *bolt) {
   u16 x;
   u16 y;
   FindAnglesXY(&bolt->direction, &x, &y);
@@ -319,40 +431,36 @@ void Bolt_OrientationPrivate(BOLT *bolt) {
   NuMtxRotateY(&bolt->orientation, y);
 }
 
-struct BoltSlot138 {
-  char pad0[0xf0];
-  u64 flags;
-  char padf8[0x102 - 0xf8];
-  u8 active;
-  char pad103[0x138 - 0x103];
-};
-extern BoltSlot138 g_ac75c0[32];
-extern i32 g_ac9cc0;
-
-// STUB: LEGOBATMAN 0x005e80d0
-BoltSlot138 *FUN_005e80d0() {
-  i32 idx = g_ac9cc0;
-  BoltSlot138 *r = 0;
-  i32 n = 0;
-  if (g_ac75c0[idx].active != 0) {
-    do {
-      if ((g_ac75c0[idx].flags & 8) == 0 || n >= 32) {
-        break;
-      }
-      idx++;
-      if (idx == 32) {
-        idx = 0;
-      }
-      n++;
-    } while (g_ac75c0[idx].active != 0);
-    g_ac9cc0 = idx;
-    if (n > 32) {
-      return r;
+// FUNCTION: LEGOBATMAN 0x005e80d0
+BOLT *Bolt_Alloc() {
+  BOLT *bolt = NULL;
+  i32 attempts = 0;
+  while (g_unk00ac75c0[g_unk00ac9cc0].active != 0 &&
+         (g_unk00ac75c0[g_unk00ac9cc0].flags & 8) != 0 && attempts < 32) {
+    if (++g_unk00ac9cc0 == 32) {
+      g_unk00ac9cc0 = 0;
     }
+    ++attempts;
   }
-  r = &g_ac75c0[idx];
-  g_ac9cc0 = (idx + 1) % 32;
-  return r;
+  if (attempts <= 32) {
+    bolt = &g_unk00ac75c0[g_unk00ac9cc0];
+    g_unk00ac9cc0 = (g_unk00ac9cc0 + 1) % 32;
+  }
+  return bolt;
+}
+
+// temporary same-TU callers so the statics take their register conventions
+static i32 Bolt_HitBlowupPrivate(BOLT *bolt, NUVEC *points, NUVEC *minimum,
+                                 NUVEC *maximum, f32 radius, u8 *hit_flags);
+void BoltsDummy(BOLT *b, NUVEC *p, NUVEC *q) {
+  Bolt_RayCastPrivate(b, p, q);
+  Bolt_RayCastPrivate(b, q, p);
+  Bolt_GeneratePointsPrivate(b, p);
+  Bolt_GeneratePointsPrivate(b, q);
+  Bolt_OrientationPrivate(b);
+  Bolt_OrientationPrivate(b + 1);
+  Bolt_HitBlowupPrivate(b, 0, 0, 0, 0.0f, 0);
+  Bolt_HitBlowupPrivate(b, p, q, q, 1.0f, 0);
 }
 
 // FUNCTION: LEGOBATMAN 0x005e81c0
@@ -363,26 +471,16 @@ void Bolt_Reflect(nuvec_s *normal, nuvec_s *dir, nuvec_s *out) {
   out->z = dir->z - normal->z * d;
 }
 
-struct Unk005e86d0Vt {
-  char pad[0x48];
-  void (*f48)(void *);
-};
-struct Unk005e86d0Obj {
-  Unk005e86d0Vt *vt;
-  char pad[0xfe];
-  u8 f102;
-};
-
 // FUNCTION: LEGOBATMAN 0x005e8430
-void FUN_005e8430(char *obj) {
-  i16 sfx = *(i16 *)(*(char **)obj + 0x62);
+void Bolt_PlayHitSfx(BOLT *bolt) {
+  i16 sfx = bolt->type->sfx_hit;
   if (sfx == (i16)0xfffe)
     return;
   if (sfx != (i16)0xffff) {
-    GameAudio_PlaySfxById(sfx, (nuvec_s *)(obj + 0x88), 0, 0);
+    GameAudio_PlaySfxById(sfx, &bolt->position, 0, 0);
     return;
   }
-  GameAudio_PlaySfx(0x3b, (nuvec_s *)(obj + 0x88), 0, 0);
+  GameAudio_PlaySfx(0x3b, &bolt->position, 0, 0);
 }
 
 struct BoltSlotFind {
@@ -397,76 +495,59 @@ struct BoltSlotFind {
 };
 extern f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
-struct BoltHitOwner {
-  char pad0[0x1fc];
-  u32 flags;
-  char pad200[0x24c - 0x200];
-  u8 f24c;
-  char pad24d[0x257 - 0x24d];
-  u8 f257;
-};
-struct BoltHitSlot {
-  char pad0[4];
-  BoltHitOwner *owner;
-  char pad8[0x88 - 8];
-  nuvec_s pos;
-  char pad94[0xac - 0x94];
-  nuvec_s dir;
-  char padb8[0xcc - 0xb8];
-  f32 radius;
-  char padd0[0x102 - 0xd0];
-  u8 active;
-  char pad103[0x138 - 0x103];
-};
-struct BoltHitTarget {
-  char pad0[0x80];
-  nuvec_s pos;
-  char pad8c[0x1dc - 0x8c];
-  f32 f1dc;
-  f32 f1e0;
-  char pad1e4[0x130c - 0x1e4];
-  u32 flags;
-};
-extern BoltHitSlot g_unk00ac75c0_hit[32];
 extern "C" i32 LineIntersectSphere(nuvec_s *origin, nuvec_s *direction,
                                    nuvec_s *center, f32 radius_squared,
                                    f32 *distance_squared);
 i32 LineIntersectCircle(nuvec_s *origin, nuvec_s *direction, nuvec_s *center,
                         f32 radius_squared);
 
-// STUB: LEGOBATMAN 0x005e8470
-BoltHitSlot *Bolt_FindHitSlot(BoltHitTarget *t, i32 flag) {
-  f32 m = (t->f1e0 > t->f1dc) ? t->f1e0 : t->f1dc;
-  f32 msq = m * m;
-  BoltHitSlot *found = 0;
-  f32 best = 100000000.0f;
-  BoltHitSlot *s = g_unk00ac75c0_hit;
-  i32 i;
-  for (i = 32; i != 0; i--, s++) {
-    if (s->active == 0)
+// FUNCTION: LEGOBATMAN 0x005e8470
+BOLT *FindIncomingBolt(BoltObj_s *object, i32 check_owner, i32 mark_hit) {
+  f32 radius;
+  f32 nearest;
+  BOLT *result;
+  BOLT *bolt;
+  f32 half_speed;
+  f32 limit;
+  f32 distance;
+  i32 index;
+  radius = object->bounds_half_height > object->bounds_radius
+               ? object->bounds_half_height
+               : object->bounds_radius;
+  result = NULL;
+  radius = radius * radius;
+  nearest = 100000000.0f;
+  bolt = g_unk00ac75c0;
+  for (index = 0; index < 32; ++index, ++bolt) {
+    if (bolt->active == 0) {
       continue;
-    if (flag && s->owner && (s->owner->flags & 1) &&
-        (s->owner->flags & 0x1000) && s->owner->f257 == 0 &&
-        s->owner->f24c != 0xff)
+    }
+    if (check_owner != 0 && bolt->owner != NULL &&
+        (bolt->owner->flags_1fc & 1) != 0 &&
+        (bolt->owner->flags_1fc & 0x1000) != 0 && bolt->owner->dead == 0 &&
+        bolt->owner->player_index != 0xff) {
       continue;
-    f32 r = s->radius * 0.5;
-    f32 d = NuVecDistSqr(&s->pos, &t->pos, 0);
-    f32 rr = r * r;
-    if (d < rr && LineIntersectSphere(&s->pos, &s->dir, &t->pos, msq, 0)) {
-      if (d < best) {
-        best = d;
-        found = s;
-      }
+    }
+    half_speed = (f32)((f64)bolt->speed * 0.5);
+    distance = NuVecDistSqr(&bolt->position, &object->collision_position, NULL);
+    limit = half_speed * half_speed;
+    if (distance < limit &&
+        LineIntersectSphere(&bolt->position, &bolt->direction,
+                            &object->collision_position, radius, NULL) &&
+        distance < nearest) {
+      nearest = distance;
+      result = bolt;
     }
   }
-  if (found && flag) {
-    f32 c = t->f1dc * 0.75;
-    f32 csq = c * c;
-    if (LineIntersectCircle(&found->pos, &found->dir, &t->pos, csq)) {
-      t->flags |= 0x4000;
+  if (result != NULL && mark_hit != 0) {
+    radius = (f32)((f64)object->bounds_radius * 0.75);
+    radius = radius * radius;
+    if (LineIntersectCircle(&result->position, &result->direction,
+                            &object->collision_position, radius)) {
+      object->flags_130c |= 0x4000;
     }
   }
-  return found;
+  return result;
 }
 
 // FUNCTION: LEGOBATMAN 0x005e8620
@@ -476,7 +557,7 @@ BoltSlotFind *FUN_005e8620(i32 type, nuvec_s *pos, void *owner) {
   BoltSlotFind *s;
   i32 i;
   i = 0;
-  s = (BoltSlotFind *)g_ac75c0;
+  s = (BoltSlotFind *)g_unk00ac75c0;
   found = 0;
   for (; i < 32; i++, s++) {
     if (s->active != 0 && (type == -1 || s->type == type) &&
@@ -495,10 +576,13 @@ BoltSlotFind *FUN_005e8620(i32 type, nuvec_s *pos, void *owner) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005e86d0
-void Unk_005e86d0(Unk005e86d0Obj *obj, i32 flag) {
-  obj->f102 = 0;
-  if (flag != 0 && obj->vt != 0 && obj->vt->f48 != 0) {
-    obj->vt->f48(obj);
+void Bolt_End(BOLT *bolt, i32 run_callback) {
+  bolt->active = 0;
+  if (run_callback != 0 && bolt->type != 0) {
+    void (*end_callback)(BOLT *) = bolt->type->fn[2];
+    if (end_callback != 0) {
+      end_callback(bolt);
+    }
   }
 }
 
@@ -605,56 +689,6 @@ void BoltSys_Init(BOLTSYS *system) {
         system->shoot_direction = Bolt_GetShootDirection_Default;
 }
 #endif
-
-typedef struct nufpar_s NUFPAR;
-f32 NuFParGetFloat(NUFPAR *parser);
-i32 NuFParGetInt(NUFPAR *parser);
-
-struct nufpar_s {
-  unsigned char pad0[0x910];
-  char *word_buf; // 0x910
-};
-struct nugscn_s;
-struct nuhspecial_s {
-  void *scene;
-  void *special;
-  void *display_special;
-};
-
-// The keyword parsers' view of a bolt type (PC layout).
-struct BoltTypeKw_s {
-  char name[16];              // 0x00
-  f32 speed;                  // 0x10
-  f32 duration;               // 0x14
-  f32 gravity;                // 0x18
-  f32 radius;                 // 0x1c
-  f32 scale;                  // 0x20
-  f32 scaletime;              // 0x24
-  i16 debris_shoot;           // 0x28
-  i16 debris_hit[3];          // 0x2a
-  i16 debris_moving[2];       // 0x30
-  i16 debris_moving_count[2]; // 0x34
-  i16 part_hit;               // 0x38
-  u8 damage;                  // 0x3a
-  u8 pad3b[0x3c - 0x3b];
-  i32 rand_angle; // 0x3c
-  void *fn[5];    // 0x40, callbacks (BoltSys_FixUpBoltTypes)
-  u8 pad54[0x58 - 0x54];
-  unsigned __int64 flags; // 0x58
-  i16 sfx_shoot;          // 0x60
-  i16 sfx_hit;            // 0x62
-  f32 target_dist_near;   // 0x64, squared
-  f32 target_dist_mid;    // 0x68, squared
-  u16 target_deg_near;    // 0x6c
-  u16 target_deg_mid;     // 0x6e
-  u16 target_deg_far;     // 0x70
-  u8 pad72[0x74 - 0x72];
-  nuhspecial_s obj;          // 0x74
-  nuhspecial_s glow_obj;     // 0x80
-  nuhspecial_s ref_obj;      // 0x8c
-  nuhspecial_s ref_glow_obj; // 0x98
-  nuhspecial_s shadow_obj;   // 0xa4
-};
 
 // GLOBAL: LEGOBATMAN 0x00ac7598
 static BoltTypeKw_s *BT_bolttype;
@@ -1005,15 +1039,22 @@ void BT_flags(NUFPAR *parser) {
 // The bolt system's view used by the BoltType lookups.
 // One BoltTypeFixUp_* entry: callbacks patched into a named bolt type.
 struct BTFixUp_s {
-  char *name;  // 0x00
-  i32 *id;     // 0x04, receives the type id
-  void *fn[5]; // 0x08, copied to the type at 0x40
+  char *name;                     // 0x00
+  i32 *id;                        // 0x04, receives the type id
+  void (*fn[5])(struct bolt_s *); // 0x08, copied to the type at 0x40
 };
 
 struct BTSys_s {
   BoltTypeKw_s *types; // 0x0
   BTFixUp_s *fixups;   // 0x4
   i32 count;           // 0x8
+  u8 pad0c[4];
+  void (*debris)(struct bolt_s *, NUVEC *, i32, NUVEC *, i32); // 0x10
+  void (*shoot_origin)(struct BoltObj_s *, NUVEC *);           // 0x14
+  i32 (*shoot_direction)(struct BoltObj_s *, NUVEC *,
+                         struct BoltTypeKw_s *);  // 0x18
+  i32 (*hit_part)(struct bolt_s *, void *);       // 0x1c
+  i32 (*alternate_fire)(struct BoltObj_s *, i32); // 0x20
 };
 
 // Raw view of the per-character runtime data (0x240 bytes).
@@ -1151,113 +1192,153 @@ f32 Bolt_ObjTargetPosYAdjust(BTObject_s *object) {
 void *NuMemCpy(void *dst, const void *src, u32 size);
 extern "C" void EdFileSwapEndianess16(void *data);
 
-struct Unk5e9a60Reader {
-  char *data;
-  u32 pos;
-  void ReadU16(void *dst);
+// One pooled network message buffer; `references` is the use count that
+// NETMESSAGE's constructor claims and destructor drops.
+struct NETMESSAGE_DATA {
+  u8 bytes[0x4b0];
+  u32 references; // 0x4b0
 };
+// GLOBAL: LEGOBATMAN 0x009cb360
+extern NETMESSAGE_DATA g_unk009cb360[4];
 
-struct Unk5e99e0Writer {
-  char *data;
-  u32 pad4;
-  u32 pos;
-  void WriteU16(void *src);
-  void WriteU32(void *src);
+struct NETMESSAGE {
+  char *data; // 0x0, NETMESSAGE_DATA *
+  u32 read;   // 0x4
+  u32 write;  // 0x8
+
+  NETMESSAGE(u32 offset);
+  ~NETMESSAGE();
+  __declspec(noinline) void Write16(void *src);
+  __declspec(noinline) void Write32(void *src);
+  void Read16(void *dst);
+  void Read32(void *dst);
+  void ReadS16(void *dst);
+  void Write(const void *src, i32 size, i32 count);
+  void Read(const void *dst, i32 size, i32 count);
 };
 
 // FUNCTION: LEGOBATMAN 0x005e99e0
-void Unk5e99e0Writer::WriteU16(void *src) {
+void NETMESSAGE::Write16(void *src) {
   if (data != 0) {
-    NuMemCpy(data + pos, src, 2);
-    EdFileSwapEndianess16(data + pos);
-    pos += 2;
+    NuMemCpy(data + write, src, 2);
+    EdFileSwapEndianess16(data + write);
+    write += 2;
   }
 }
 
 extern "C" void EdFileSwapEndianess32(void *data);
 
 // FUNCTION: LEGOBATMAN 0x005e9a20
-void Unk5e99e0Writer::WriteU32(void *src) {
+void NETMESSAGE::Write32(void *src) {
   if (data != 0) {
-    NuMemCpy(data + pos, src, 4);
-    EdFileSwapEndianess32(data + pos);
-    pos += 4;
+    NuMemCpy(data + write, src, 4);
+    EdFileSwapEndianess32(data + write);
+    write += 4;
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x005e9a60
-void Unk5e9a60Reader::ReadU16(void *dst) {
+void NETMESSAGE::Read16(void *dst) {
   if (data != 0) {
-    NuMemCpy(dst, data + pos, 2);
+    NuMemCpy(dst, data + read, 2);
     EdFileSwapEndianess16(dst);
-    pos += 2;
+    read += 2;
   }
 }
-
-extern "C" void EdFileSwapEndianess32(void *data);
-
-struct Unk5e9a90Reader {
-  char *data;
-  u32 pos;
-  void ReadU32(void *dst);
-};
 
 // FUNCTION: LEGOBATMAN 0x005e9a90
-void Unk5e9a90Reader::ReadU32(void *dst) {
+void NETMESSAGE::Read32(void *dst) {
   if (data != 0) {
-    NuMemCpy(dst, data + pos, 4);
+    NuMemCpy(dst, data + read, 4);
     EdFileSwapEndianess32(dst);
-    pos += 4;
+    read += 4;
   }
 }
-
-struct Unk5e9ac0Reader {
-  char *data;
-  u32 pos;
-  void ReadS16(void *dst);
-};
 
 // FUNCTION: LEGOBATMAN 0x005e9ac0
-void Unk5e9ac0Reader::ReadS16(void *dst) {
+void NETMESSAGE::ReadS16(void *dst) {
   if (data != 0) {
-    NuMemCpy(dst, data + pos, 2);
+    NuMemCpy(dst, data + read, 2);
     EdFileSwapEndianess16(dst);
-    pos += 2;
+    read += 2;
   }
 }
 
-extern i32 FUN_005dd5a0(char *obj, f32 *vec, i32 a, f32 f, char *p0, char *p1,
-                        i32 b, i32 c, i32 d);
-void NewRumble(void *pad, f32 strength, i32 frames);
+// FUNCTION: LEGOBATMAN 0x005e9b00
+void NETMESSAGE::Write(const void *src, i32 size, i32 count) {
+  if (data == 0)
+    return;
+  i32 total = size * count;
+  NuMemCpy(data + write, src, total);
+  if (size > 1) {
+    u8 *p = (u8 *)data + write;
+    for (i32 i = 0; i < count; i++) {
+      switch (size) {
+      case 2:
+        EdFileSwapEndianess16(p);
+        break;
+      case 4:
+        EdFileSwapEndianess32(p);
+        break;
+      }
+      p += size;
+    }
+  }
+  write += total;
+}
 
-// STUB: LEGOBATMAN 0x005e9e10
-static i32 BoltSlot_Fire(char *self, char *vec, i32 d, char *p0, char *p1,
-                         f32 f) {
-  i32 a;
-  char *v;
-  if (*(u32 *)(self + 0xf0) & 0x200) {
-    v = vec + 0xc;
-    a = 1;
-  } else {
-    v = vec;
-    a = 3;
+// FUNCTION: LEGOBATMAN 0x005e9b90
+void NETMESSAGE::Read(const void *dst, i32 size, i32 count) {
+  if (data == 0)
+    return;
+  i32 total = size * count;
+  NuMemCpy((void *)dst, data + read, total);
+  if (size > 1) {
+    u8 *p = (u8 *)dst;
+    for (i32 i = 0; i < count; i++) {
+      switch (size) {
+      case 2:
+        EdFileSwapEndianess16(p);
+        break;
+      case 4:
+        EdFileSwapEndianess32(p);
+        break;
+      }
+      p += size;
+    }
   }
-  if (!FUN_005dd5a0(*(char **)(self + 4), (f32 *)v, a, f, p0, p1, (i32)self, 1,
-                    d)) {
-    return 0;
+  read += total;
+}
+
+static NETMESSAGE_DATA *NetMessageAlloc() {
+  NETMESSAGE_DATA *p = g_unk009cb360;
+  do {
+    if (!(p->references > 0u)) {
+      p->references = 1;
+      return p;
+    }
+    p++;
+  } while (p != g_unk009cb360 + 4);
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x005eadb0
+NETMESSAGE::NETMESSAGE(u32 offset) {
+  data = (char *)NetMessageAlloc();
+  read = offset;
+  write = offset;
+}
+
+// FUNCTION: LEGOBATMAN 0x005eae20
+NETMESSAGE::~NETMESSAGE() {
+  NETMESSAGE_DATA *t = (NETMESSAGE_DATA *)data;
+  if (t) {
+    if (t->references > 1) {
+      t->references = t->references - 1;
+    } else {
+      t->references = 0;
+    }
   }
-  ((void (*)(char *, char *, i32, i32, i32))(
-      *(void **)((char *)BoltSys + 0x10)))(self, vec, -1, 0, 0);
-  if (*(char **)(self + 4)) {
-    NewRumble(**(void ***)(*(char **)(self + 4) + 0x112c), 0.6f, 0);
-  }
-  Unk005e86d0Obj *o = (Unk005e86d0Obj *)self;
-  o->f102 = 0;
-  if (o->vt && o->vt->f48) {
-    o->vt->f48(self);
-  }
-  FUN_005e8430(self);
-  return 1;
 }
 
 // STUB: LEGOBATMAN 0x005eabf0
@@ -1297,66 +1378,6 @@ void BoltTypes_Configure(BTWorld_s *world, char *config) {
   NuFParDestroy(parser);
 }
 
-void *NuMemCpy(void *dst, const void *src, u32 size);
-void Unk0059cb90(void *p); // swaps 2 bytes in place
-void Unk0059cba0(void *p); // swaps 4 bytes in place
-
-// Mac: NetMessage (only the buffer and the two cursors are evidenced).
-struct NetMessage {
-  void PopFront(const void *dst, i32 size, i32 count);
-  void PushBack(const void *src, i32 size, i32 count);
-
-  u8 *data;  // 0x0
-  i32 read;  // 0x4
-  i32 write; // 0x8
-};
-
-// FUNCTION: LEGOBATMAN 0x005e9b00
-void NetMessage::PushBack(const void *src, i32 size, i32 count) {
-  if (data == 0)
-    return;
-  i32 total = size * count;
-  NuMemCpy(data + write, src, total);
-  if (size > 1) {
-    u8 *p = data + write;
-    for (i32 i = 0; i < count; i++) {
-      switch (size) {
-      case 2:
-        Unk0059cb90(p);
-        break;
-      case 4:
-        Unk0059cba0(p);
-        break;
-      }
-      p += size;
-    }
-  }
-  write += total;
-}
-
-// FUNCTION: LEGOBATMAN 0x005e9b90
-void NetMessage::PopFront(const void *dst, i32 size, i32 count) {
-  if (data == 0)
-    return;
-  i32 total = size * count;
-  NuMemCpy((void *)dst, data + read, total);
-  if (size > 1) {
-    u8 *p = (u8 *)dst;
-    for (i32 i = 0; i < count; i++) {
-      switch (size) {
-      case 2:
-        Unk0059cb90(p);
-        break;
-      case 4:
-        Unk0059cba0(p);
-        break;
-      }
-      p += size;
-    }
-  }
-  read += total;
-}
-
 // Keeps the header-static copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_bolts_unk(f32 *v, f32 a, i32 i) {
@@ -1378,59 +1399,581 @@ void Unk_InlineUser_Hs_005e7d20(f32 *v, i32 i) {
   NuMtxRotateZInline(v + 16, i);
 }
 
-struct BoltSlot005eadb0 {
-  char pad0[0x4b0];
-  u32 used;
+struct BoltPart_s {
+  u8 pad0[0x30];
+  NUVEC position; // 0x30
+  u8 pad3c[0x80 - 0x3c];
+  NUVEC velocity;      // 0x80
+  NUVEC collision_min; // 0x8c
+  NUVEC collision_max; // 0x98
+  u8 padA4[0xe4 - 0xa4];
+  f32 collision_radius; // 0xe4
+  u8 pade8[0x10c - 0xe8];
+  u32 flags; // 0x10c
+  u8 pad110[0x148 - 0x110];
+  u8 active; // 0x148
+  u8 pad149[0x250 - 0x149];
 };
-extern BoltSlot005eadb0 g_boltSlots005eadb0[4];
 
-struct BoltHandle005eadb0 {
-  BoltSlot005eadb0 *slot;
-  u32 a;
-  u32 b;
+// GLOBAL: LEGOBATMAN 0x00a361b0
+extern BoltPart_s *Part;
+// GLOBAL: LEGOBATMAN 0x0095e148
+extern i32 MAXPARTS;
 
-  BoltHandle005eadb0 *Alloc(u32 v);
+struct nupad_s;
+struct BoltPad_s {
+  nupad_s *pad; // 0x00
 };
+struct BoltPlayerRef_s {
+  u8 pad0[0x112c];
+  BoltPad_s *pad112c; // 0x112c
+};
+void KillPart(BoltPart_s *part, i32 reason);
+void NewRumble(nupad_s *pad, f32 strength, i32 unused);
+i32 SphereSphereOverlapScaleY(nuvec_s *position_a, float radius_a,
+                              float scale_a, nuvec_s *position_b,
+                              float radius_b, float scale_b);
 
-// STUB: LEGOBATMAN 0x005eadb0
-BoltHandle005eadb0 *BoltHandle005eadb0::Alloc(u32 v) {
-  BoltSlot005eadb0 *p = g_boltSlots005eadb0;
-  do {
-    if (!(p->used > 0u)) {
-      p->used = 1;
-      slot = p;
-      b = v;
-      a = v;
-      return this;
+// FUNCTION: LEGOBATMAN 0x005e93a0
+BoltPart_s *Bolt_HitParts(BOLT *bolt, NUVEC *points, NUVEC *minimum,
+                          NUVEC *maximum, f32 radius, i32 reason) {
+  BoltPart_s *part = Part;
+  i32 i;
+  i32 point;
+
+  for (i = 0; i < MAXPARTS; ++i, ++part) {
+    if (!(part->active & 1)) {
+      continue;
     }
-    p++;
-  } while (p != g_boltSlots005eadb0 + 4);
-  p = 0;
-  slot = p;
-  u32 w = v;
-  b = w;
-  a = w;
-  return this;
-}
-
-struct BoltHandle005eae20Target {
-  char pad0[0x4b0];
-  u32 count;
-};
-
-struct BoltHandle005eae20 {
-  BoltHandle005eae20Target *target;
-  void Decrement();
-};
-
-// FUNCTION: LEGOBATMAN 0x005eae20
-void BoltHandle005eae20::Decrement() {
-  BoltHandle005eae20Target *t = target;
-  if (t) {
-    if (t->count > 1) {
-      t->count = t->count - 1;
-    } else {
-      t->count = 0;
+    if (!(part->flags & 0x08000000) && (part->flags & 0xa) != 0xa) {
+      continue;
+    }
+    if (part->collision_max.x < minimum->x ||
+        part->collision_min.x > maximum->x ||
+        part->collision_max.z < minimum->z ||
+        part->collision_min.z > maximum->z ||
+        part->collision_max.y < minimum->y ||
+        part->collision_min.y > maximum->y) {
+      continue;
+    }
+    for (point = 2; point >= 0; --point) {
+      if ((bolt->flags & 0x200) && point != 1) {
+        continue;
+      }
+      if (SphereSphereOverlapScaleY(&part->position, part->collision_radius,
+                                    part->collision_radius, &points[point],
+                                    radius, radius)) {
+        BoltSys->debris(bolt, points, point, &part->velocity, 0);
+        Bolt_PlayHitSfx(bolt);
+        if (bolt->owner && (bolt->owner->flags_1fc & 1)) {
+          NewRumble(*(nupad_s **)((BoltPlayerRef_s *)bolt->owner)->pad112c,
+                    0.7f, 0);
+        }
+        bolt->active = 0;
+        if (bolt->type) {
+          void (*end_callback)(BOLT *) = bolt->type->fn[2];
+          if (end_callback) {
+            end_callback(bolt);
+          }
+        }
+        if (BoltSys->hit_part && BoltSys->hit_part(bolt, part) == 1) {
+          return part;
+        }
+        KillPart(part, reason);
+        return part;
+      }
     }
   }
+  return NULL;
+}
+
+struct BoltTerSurface_s {
+  u32 pad0;
+  u32 flags; // 0x4
+  u32 pad8[5];
+};
+// GLOBAL: LEGOBATMAN 0x009623c8
+extern BoltTerSurface_s TerSurface[32];
+// GLOBAL: LEGOBATMAN 0x00aa0558
+extern i32 i_temp_xrot;
+// GLOBAL: LEGOBATMAN 0x00ab0568
+extern u16 temp_yrot;
+// GLOBAL: LEGOBATMAN 0x00ac9ccc
+extern i32 g_unk00ac9ccc;
+i32 qrand();
+BOLT *Bolt_Add(BoltObj_s *owner, NUVEC *position, NUMTX *matrix, i32 type_id,
+               u32 hit_flags);
+f32 NuVecNorm(NUVEC *out, NUVEC *v);
+
+// FUNCTION: LEGOBATMAN 0x005e8210
+void Bolt_AddDeflectedBolt(BOLT *bolt, NUVEC *incoming, NUVEC *normal,
+                           u8 *processed) {
+  BoltTypeKw_s *type = bolt->type;
+  NUVEC reflected;
+  NUVEC position;
+  NUMTX matrix;
+  i32 type_id;
+  f64 offset;
+  if (type->flags & 0x100000) {
+    return;
+  }
+  f32 twice_dot = (normal->x * incoming->x + normal->y * incoming->y +
+                   normal->z * incoming->z) *
+                  2.0f;
+  reflected.x = incoming->x - normal->x * twice_dot;
+  reflected.y = incoming->y - normal->y * twice_dot;
+  reflected.z = incoming->z - normal->z * twice_dot;
+  NuVecNorm(&reflected, &reflected);
+  FindAnglesXY(&reflected, NULL, NULL);
+  if (bolt->impact_surface < 0 || bolt->impact_surface >= 32 ||
+      !(TerSurface[bolt->impact_surface].flags & 0x800)) {
+    i_temp_xrot +=
+        (i32)((f64)qrand() * (f64)(1.0f / 65535.0f) * 10922.0 - 5461.0);
+    temp_yrot +=
+        (i16)(u16)((f64)qrand() * (f64)(1.0f / 65535.0f) * 10922.0 - 5461.0);
+  }
+  BoltsMtxSetRotationXY(&matrix, i_temp_xrot, (u16)temp_yrot);
+  if (type->reflect_type < 0 || type->reflect_type >= BoltSys->count) {
+    type_id = bolt->type_id;
+  } else {
+    type_id = type->reflect_type;
+  }
+  offset = (f64)1.01f * bolt->ray_radius;
+  position = bolt->position;
+  position.x = (f32)(position.x + reflected.x * offset);
+  position.y = (f32)(position.y + reflected.y * offset);
+  position.z = (f32)(position.z + reflected.z * offset);
+  g_unk00ac9ccc = 1;
+  BOLT *created = Bolt_Add(NULL, &position, &matrix, type_id, bolt->hit_flags);
+  if (created) {
+    created->flags |= 0x10000000;
+    if (processed) {
+      processed[created->index] = 1;
+    }
+  }
+}
+
+i32 GizmoBlowUp_Hit(BoltObj_s *owner, NUVEC *points, i32 count, f32 radius,
+                    NUVEC *minimum, NUVEC *maximum, BOLT *bolt, i32 as_bolt,
+                    u8 *hit_flags);
+
+// FUNCTION: LEGOBATMAN 0x005e9e10
+static i32 Bolt_HitBlowupPrivate(BOLT *bolt, NUVEC *points, NUVEC *minimum,
+                                 NUVEC *maximum, f32 radius, u8 *hit_flags) {
+  NUVEC *hit_points;
+  i32 count;
+  if (bolt->flags & 0x200) {
+    hit_points = &points[1];
+    count = 1;
+  } else {
+    hit_points = points;
+    count = 3;
+  }
+  if (GizmoBlowUp_Hit(bolt->owner, hit_points, count, radius, minimum, maximum,
+                      bolt, 1, hit_flags)) {
+    BoltSys->debris(bolt, points, -1, NULL, 0);
+    if (bolt->owner) {
+      NewRumble(*(nupad_s **)((BoltPlayerRef_s *)bolt->owner)->pad112c, 0.6f,
+                0);
+    }
+    Bolt_End(bolt, 1);
+    Bolt_PlayHitSfx(bolt);
+    return 1;
+  }
+  return 0;
+}
+
+struct BoltLevel_s {
+  u8 pad0[0xd0];
+  f32 reflection_y; // 0xd0
+};
+struct BoltWorld_s {
+  u8 pad0[0x12c];
+  BoltLevel_s *level; // 0x12c
+};
+
+int NuSpecialExistsFn(nuhspecial_s *sp);
+int NuSpecialDrawAt(nuhspecial_s *sp, NUMTX *mtx);
+void NuMtxPreScale(NUMTX *m, NUVEC *s);
+void NuMtxTranslate(NUMTX *m, NUVEC *v);
+void NuMtxSetScale(NUMTX *m, NUVEC *s);
+i32 MatrixReflectionVU0_AXISY(NUMTX *matrix, f32 plane, f32 reflect_y,
+                              NUMTX *out);
+// GLOBAL: LEGOBATMAN 0x00ab093c
+extern i32 Paused;
+
+// FUNCTION: LEGOBATMAN 0x005ea960
+void Bolts_Draw(BoltWorld_s *world) {
+  NUVEC scale = {0.0f, 0.0f, 0.0f};
+  for (BOLT *bolt = g_unk00ac75c0; bolt != g_unk00ac75c0 + 32; ++bolt) {
+    if (bolt->active == 0) {
+      continue;
+    }
+    BoltTypeKw_s *type = bolt->type;
+    f32 size = bolt->scale;
+    NUMTX matrix = bolt->effect_orientation;
+    if (bolt->time < type->scaletime) {
+      if ((type->flags & 0x2000000) != 0) {
+        scale.y = size;
+      } else {
+        scale.y = (bolt->time / type->scaletime) * size;
+      }
+      if ((bolt->flags & 0x200) != 0) {
+        scale.x = scale.z = scale.y;
+      } else {
+        scale.x = scale.z = size;
+      }
+      NuMtxPreScale(&matrix, &scale);
+    } else if (bolt->scale != 1.0f) {
+      scale.x = scale.y = scale.z = size;
+      NuMtxPreScale(&matrix, &scale);
+    }
+    NuMtxTranslate(&matrix, &bolt->position);
+    i32 drawn[2];
+    drawn[0] = NuSpecialExistsFn(&type->obj)
+                   ? NuSpecialDrawAt(&type->obj, &matrix)
+                   : 0;
+    drawn[1] = NuSpecialExistsFn(&type->glow_obj)
+                   ? NuSpecialDrawAt(&type->glow_obj, &matrix)
+                   : 0;
+    if ((f64)bolt->reflection_height != 2000000.0) {
+      NUMTX reflection;
+      if (MatrixReflectionVU0_AXISY(&matrix, bolt->reflection_height,
+                                    world->level->reflection_y, &reflection)) {
+        if (NuSpecialExistsFn(&type->ref_obj)) {
+          NuSpecialDrawAt(&type->ref_obj, &reflection);
+        }
+        if (NuSpecialExistsFn(&type->ref_glow_obj)) {
+          NuSpecialDrawAt(&type->ref_glow_obj, &reflection);
+        }
+      }
+    }
+    if ((f64)bolt->floor_height != 2000000.0) {
+      scale.x = scale.z = scale.y;
+      NuMtxSetScale(&matrix, &scale);
+      NuMtxRotateZInline((f32 *)&matrix, bolt->surface_z_rotation);
+      NuMtxRotateXInline((f32 *)&matrix, bolt->surface_x_rotation);
+      NUMTX *shadow_matrix = &matrix;
+      matrix.m30 = bolt->position.x;
+      matrix.m31 = (f32)((f64)bolt->floor_height + (f64)0.005f);
+      matrix.m32 = bolt->position.z;
+      NuSpecialDrawAt(&type->shadow_obj, shadow_matrix);
+    }
+    if (drawn[0] != 0 || drawn[1] != 0) {
+      bolt->drawn = 1;
+    } else if (Paused == 0 && bolt->drawn != 0 && (bolt->flags & 0x20) == 0) {
+      bolt->active = 0;
+    }
+  }
+}
+
+// GLOBAL: LEGOBATMAN 0x00960894
+extern BTWorld_s *WORLD;
+// GLOBAL: LEGOBATMAN 0x00ab364c
+extern BoltObj_s *Obj;
+void Bolt_Init(BOLT *bolt, NETMESSAGE &message);
+
+// STUB: LEGOBATMAN 0x005ebf50
+BOLT *Bolt_Add(BoltObj_s *owner, NUVEC *position, NUMTX *matrix, i32 type_id,
+               u32 hit_flags) {
+  BoltTypeKw_s *type = BoltType_FindByID(type_id, WORLD);
+  BOLT *bolt = NULL;
+  if (type != NULL && NuSpecialExistsFn(&type->obj) != 0) {
+    bolt = Bolt_Alloc();
+    if (bolt != NULL) {
+      u16 owner_index = owner != NULL ? (u16)(owner - Obj) : 0xffff;
+      NETMESSAGE message(32);
+      message.Write16(&owner_index);
+      if (message.data != NULL) {
+        char *d = message.data;
+        u32 w = message.write;
+        u8 *p = (u8 *)d + w;
+        NuMemCpy(p, position, 12);
+        for (i32 i = 0; i < 3; ++i, p += 4)
+          EdFileSwapEndianess32(p);
+        w += 12;
+        p = (u8 *)d + w;
+        NuMemCpy(p, matrix, 64);
+        for (i32 i = 0; i < 16; ++i, p += 4)
+          EdFileSwapEndianess32(p);
+        w += 64;
+        message.write = w;
+      }
+      message.Write32(&type_id);
+      message.Write32(&hit_flags);
+      Bolt_Init(bolt, message);
+    }
+  }
+  return bolt;
+}
+
+struct BoltCtxEntry_s {
+  u32 id;
+  u32 flags; // 0x4
+};
+// GLOBAL: LEGOBATMAN 0x00a94780
+extern BoltCtxEntry_s *g_unk00a94780;
+// GLOBAL: LEGOBATMAN 0x00962144
+extern i32 g_unk00962144;
+// GLOBAL: LEGOBATMAN 0x00aa0560
+extern u16 g_unk00aa0560;
+// GLOBAL: LEGOBATMAN 0x00961c5c
+extern f32 BoltShootParameter;
+// GLOBAL: LEGOBATMAN 0x00ac7594
+extern i32 g_unk00ac7594;
+// GLOBAL: LEGOBATMAN 0x00ac75b0
+extern NUVEC g_unk00ac75b0;
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 FRAMETIME;
+
+void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
+f32 NuVecDist(NUVEC *a, NUVEC *b, NUVEC *d);
+f32 NuVecXZDist(NUVEC *a, NUVEC *b, NUVEC *d);
+i32 NuAtan2D(f32 dx, f32 dz);
+void CalculateInterceptVector(NUVEC *origin, NUVEC *target, NUVEC *velocity,
+                              f32 speed, NUVEC *out, NUVEC *extra);
+void NuMtxPreRotateY(NUMTX *m, i32 a);
+
+// STUB: LEGOBATMAN 0x005ecdc0
+void Bolt_Shoot(BoltObj_s *object, i32 type_id, i32 fire_flags) {
+  i32 bolts[5];
+  i32 bolt_count;
+  i32 used_locator;
+  u32 used_locators;
+  i32 sound_count;
+  BoltTypeKw_s *type;
+  bolt_count = 0;
+  used_locator = 0;
+  used_locators = 0;
+  type = BoltType_FindByID(type_id, WORLD);
+  sound_count = 0;
+  unsigned __int64 flags = type->flags;
+  f32 speed = type->speed;
+  f32 duration = type->duration;
+  NUVEC aimed_position;
+  NUVEC adjusted_position;
+  NUVEC delta;
+  NUVEC target_velocity;
+  NUVEC origin;
+  NUVEC direction;
+  NUVEC *target_position;
+  NUVEC *intercept_position;
+  NUVEC *velocity;
+  f32 target_distance;
+  i16 sounds[8];
+  NUVEC sound_positions[8];
+  i32 index;
+  i32 heading;
+
+  if (object->flags_1fc & 0x80) {
+    flags |= 0x20;
+    if (object->player_index == 0)
+      flags |= 1;
+    else if (object->player_index == 1)
+      flags |= 2;
+  }
+  if (object->flags_1410 & 0x80)
+    flags |= 0x40;
+  aimed_position = object->attack_target_position;
+  BoltSys->shoot_origin(object, &origin);
+  heading = (u16)BoltSys->shoot_direction(object, &direction, type);
+  if ((i8)object->character_context != -1 &&
+      object->context_animation != 0xffff) {
+    u32 anim_flags = g_unk00a94780[(i16)object->context_animation].flags;
+    if (anim_flags & 0x4000)
+      heading += 0x4000;
+    else if (anim_flags & 0x2000)
+      heading += 0xc000;
+    else if (anim_flags & 0x8000)
+      heading += 0x8000;
+  }
+  if (object->flags_130c & 0x800) {
+    if ((object->portal_flags & 0x80000) == 0 && object->aim_target == NULL &&
+        object->player_index != 0xff &&
+        (object->attack_target_velocity.x != 0.0f ||
+         object->attack_target_velocity.y != 0.0f ||
+         object->attack_target_velocity.z != 0.0f)) {
+      target_distance = duration * speed;
+      NuVecSub(&adjusted_position, &aimed_position, &origin);
+      NuVecNorm(&adjusted_position, &adjusted_position);
+      NuVecScale(&adjusted_position, &adjusted_position, target_distance);
+      NuVecAdd(&aimed_position, &origin, &adjusted_position);
+    } else {
+      target_distance = NuVecDist(&origin, &aimed_position, NULL);
+    }
+  } else {
+    target_distance = 0.0f;
+  }
+  target_position = NULL;
+  intercept_position = NULL;
+  velocity = NULL;
+  if (object->portal_flags & 0x80000) {
+    target_position = intercept_position = &object->script_target_position;
+    if ((object->portal_flags & 0x100000) == 0 &&
+        (object->portal_flags & 0x200000)) {
+      NuVecSub(&target_velocity, &object->script_target_position,
+               &object->previous_script_target_position);
+      NuVecScale(&target_velocity, &target_velocity, 1.0f / FRAMETIME);
+      velocity = &target_velocity;
+    }
+  } else if (object->aim_target != NULL) {
+    BoltObj_s *target = object->aim_target;
+    intercept_position = &target->collision_position;
+    velocity = &target->velocity;
+    if ((object->char_data->model_flags & 0x2000) == 0 &&
+        (object->flags_1f8 & 1)) {
+      adjusted_position = target->collision_position;
+      adjusted_position.y += Bolt_ObjTargetPosYAdjust((BTObject_s *)target);
+      target_position = &adjusted_position;
+    } else {
+      target_position = &target->collision_position;
+    }
+  } else if (object->flags_130c & 0x800) {
+    target_position = intercept_position = &aimed_position;
+  }
+  for (index = 0; index < 5; ++index) {
+    NUVEC *shot_position;
+    NUMTX matrix;
+    BOLT *bolt;
+    i32 locator;
+    if ((fire_flags == 1 && index == 1) || (fire_flags == 2 && index == 0) ||
+        index == -1)
+      continue;
+    if (BoltSys->alternate_fire != NULL &&
+        BoltSys->alternate_fire(object, index) == 0)
+      continue;
+    locator = -1;
+    if (index == 4) {
+      if (used_locator != 0)
+        break;
+      shot_position = &origin;
+    } else {
+      if (object->model_draw_result == 0)
+        continue;
+      if (g_unk00962144 != 0 &&
+          (object->char_data->game_character->flags_148 & 0x80000000) !=
+              0x80000000 &&
+          (object->char_data->model_flags & 0x2000) == 0 &&
+          (object->char_data->game_character->flags_13c & 0x800) == 0) {
+        if (index != 0 && (fire_flags != 2 || used_locator != 0))
+          continue;
+        shot_position = &object->hand_position;
+      } else {
+        locator = object->char_data->game_character->weapon_shoot_joints[index];
+        if (locator == -1 || object->model->points_of_interest[locator] == NULL)
+          locator = object->char_data->game_character->weapon_joints[index];
+        if (locator == -1 || object->model->points_of_interest[locator] == NULL)
+          continue;
+        if (used_locators & (1 << locator))
+          continue;
+        used_locators |= 1 << locator;
+        shot_position = (NUVEC *)&object->locator_matrices[locator].m30;
+      }
+      used_locator = 1;
+      if (shot_position == NULL)
+        continue;
+    }
+    if ((flags & 0x600000) != 0) {
+      u16 pitch;
+      if ((flags & 0x40000000) != 0 && (object->flags_1fc & 0x80) == 0 &&
+          object->aim_target != NULL) {
+        f32 distance = NuVecXZDist(&object->aim_target->collision_position,
+                                   &object->collision_position, NULL);
+        f32 degrees;
+        if (distance > 2.0f)
+          distance = 2.0f;
+        degrees = (flags & 0x200000) != 0 ? -10.0f : -20.0f;
+        degrees = degrees * distance * 0.5;
+        pitch = (u16)(i32)(((f64)degrees * 65536.0) / 360.0);
+      } else {
+        pitch = (flags & 0x200000) != 0 ? 0xf8e4 : 0xf1c8;
+      }
+      if (target_position != NULL)
+        heading = (u16)NuAtan2D(target_position->x - shot_position->x,
+                                target_position->z - shot_position->z);
+      BoltsMtxSetRotationXY(&matrix, pitch, (u16)heading);
+    } else if (target_position != NULL) {
+      if (velocity != NULL && (object->portal_flags & 0x200000))
+        CalculateInterceptVector(shot_position, intercept_position, velocity,
+                                 speed, &delta, NULL);
+      else
+        NuVecSub(&delta, target_position, shot_position);
+      FindAnglesXY(&delta, NULL, NULL);
+      BoltsMtxSetRotationXY(&matrix, g_unk00aa0560, temp_yrot);
+    } else if (flags & 0x800000000ULL) {
+      locator = object->char_data->game_character->weapon_shoot_joints[index];
+      if (locator != -1 && object->model->points_of_interest[locator] != NULL) {
+        matrix = object->locator_matrices[locator];
+        NuMtxPreRotateY(&matrix, 0x8000);
+      } else {
+        NuMtxSetRotationYInline((f32 *)&matrix, heading);
+      }
+    } else if (object->movement_mode == 4) {
+      FindAnglesXY(&direction, NULL, NULL);
+      BoltsMtxSetRotationXY(&matrix, g_unk00aa0560, temp_yrot);
+    } else {
+      NuMtxSetRotationYInline((f32 *)&matrix, heading);
+    }
+    g_unk00ac9ccc = 1;
+    bolt = Bolt_Add(object, shot_position, &matrix, type_id, 0);
+    if (bolt != NULL)
+      bolts[bolt_count++] = bolt->index;
+    if (g_unk00ac7594 != -1 && sound_count < 8) {
+      sounds[sound_count] = (i16)g_unk00ac7594;
+      sound_positions[sound_count++] = g_unk00ac75b0;
+    }
+    if ((type->flags & 0x2000000000ULL) != 0 && locator != -1)
+      object->hit_cooldown[index] = BoltShootParameter;
+  }
+  object->shot_flags |= 1;
+  if (sound_count > 0) {
+    i32 sound = sound_count > 1 ? qrand() / (0xffff / sound_count + 1) : 0;
+    GameAudio_PlaySfxById(sounds[sound], &sound_positions[sound], 0, 0);
+  }
+  if ((object->flags_130c & 0x800) != 0 && bolt_count > 1) {
+    for (index = 0; index < bolt_count; ++index) {
+      BOLT *bolt = &g_unk00ac75c0[bolts[index]];
+      f32 distance = bolt->speed * bolt->lifetime;
+      f32 factor = NuFdiv(target_distance, distance);
+      f32 lifetime = factor * type->duration;
+      if (bolt->lifetime > lifetime)
+        bolt->lifetime = lifetime;
+    }
+  }
+}
+
+void Bolt_HitGameObjectRC(NETMESSAGE &message);
+
+// STUB: LEGOBATMAN 0x005eae50
+i32 Bolt_HitGameObject(BOLT *bolt, BoltObj_s *object, NUVEC *points,
+                       NUVEC *minimum, NUVEC *maximum, f32 radius,
+                       u8 *hit_flags) {
+  NUVEC center = object->collision_position;
+  for (i32 hit = 2; hit >= 0; --hit) {
+    NUVEC point;
+    if ((bolt->flags & 0x200) != 0 && hit != 1)
+      continue;
+    point = points[hit];
+    if ((bolt->flags & 0x8000000) != 0 && bolt->time >= bolt->type->scaletime) {
+      center.y = 0.0f;
+      point.y = 0.0f;
+    }
+    if (SphereSphereOverlapScaleY(&center, object->bounds_radius,
+                                  object->bounds_half_height, &point, radius,
+                                  radius)) {
+      u16 bolt_index = (u16)(bolt - g_unk00ac75c0);
+      u16 object_index = (u16)(object - Obj);
+      NETMESSAGE message(32);
+      message.Write16(&bolt_index);
+      message.Write16(&object_index);
+      message.Write(&points[0], 4, 3);
+      message.Write(&points[1], 4, 3);
+      message.Write(&points[2], 4, 3);
+      message.Write32(&hit);
+      message.Write32(&netclient);
+      Bolt_HitGameObjectRC(message);
+      return 1;
+    }
+  }
+  return 0;
 }
