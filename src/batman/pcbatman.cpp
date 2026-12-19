@@ -269,72 +269,43 @@ PC_CONTROL_SCREEN *PC_CONTROL_SCREEN::InitDefaults(void) {
   return this;
 }
 
-struct Unk004046a0Mtl {
+struct numtl_s {
   char pad0[0x40];
   u32 flags40;
 };
-struct Unk004046a0Src {
-  i32 f0, f4;
-  i32 *f8;
-  i32 fc;
-  const char *f10;
-};
-struct Unk004046a0 {
-  char pad0[0xa];
-  u8 b0a;
-  char pad0b[0x1c - 0xb];
-  i32 f1c;
-  char pad20[0x74 - 0x20];
-  i32 f74;
-  char pad78[0xa0 - 0x78];
-  i32 fa0;
-  char pada4[0xebc - 0xa4];
-  Unk004046a0Mtl *mtl;
-  i32 fec0;
-  void Init(Unk004046a0Src *src, i32 a, i32 b);
-};
 extern "C" void PcInputSetBlockedKeys(const char *keys);
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 plane);
-Unk004046a0Mtl *NuMtlCreate(i32 count);
-void NuMtlUpdate(Unk004046a0Mtl *mtl);
+numtl_s *NuMtlCreate(i32 count);
+void NuMtlUpdate(numtl_s *mtl);
 
-// STUB: LEGOBATMAN 0x004046a0
-void Unk004046a0::Init(Unk004046a0Src *src, i32 a, i32 b) {
-  i32 *list = src->f8;
-  f74 = src->f4;
-  fec0 = src->fc;
-  b0a = 1;
-  fa0 = src->f0;
-  PcInputSetBlockedKeys(src->f10);
-  i32 old = NuMtlSetCurrentRenderPlane(2);
-  mtl = NuMtlCreate(1);
-  mtl->flags40 = (mtl->flags40 & 0xfffffff1) | 1;
-  mtl->flags40 &= 0xffffcfff;
-  mtl->flags40 |= 0xc000;
-  NuMtlUpdate(mtl);
-  NuMtlSetCurrentRenderPlane(old);
-  f1c = 0;
-  if (list[0] != 0) {
-    i32 *e = (i32 *)list[0];
-    do {
-      *(i32 *)((char *)this + f1c * 12 + 0xac) = (i32)e;
-      struct Ent {
-        i16 a;
-        u8 b;
-        u8 c;
-        f32 f;
-      };
-      Ent *en = (Ent *)e;
-      i32 n = 0;
-      while (en[n].b != 0xff) {
-        en[n].f = 0.0f;
-        n++;
-      }
-      *(i32 *)((char *)this + f1c * 12 + 0xa4) = n;
-      *(i32 *)((char *)this + (f1c + 0xe) * 12) = 0;
-      f1c++;
-      e = (i32 *)list[f1c];
-    } while (e != 0);
+// FUNCTION: LEGOBATMAN 0x004046a0
+void PC_CONTROL_SCREEN::Register(PC_CONTROL_CONFIG *config, VARIPTR *,
+                                 VARIPTR *) {
+  PC_CONTROL_ITEM **list = config->rows;
+  draw_background = config->draw_background;
+  play_sound = config->play_sound;
+  initialized = 1;
+  font = config->font;
+  PcInputSetBlockedKeys(config->blocked_keys);
+  i32 plane = NuMtlSetCurrentRenderPlane(2);
+  material = NuMtlCreate(1);
+  material->flags40 = (material->flags40 & 0xfffffff1) | 1;
+  material->flags40 &= 0xffffcfff;
+  material->flags40 |= 0xc000;
+  NuMtlUpdate(material);
+  NuMtlSetCurrentRenderPlane(plane);
+  row_count = 0;
+  PC_CONTROL_ITEM *item;
+  while ((item = list[row_count]) != 0) {
+    rows[row_count].items = item;
+    i32 count = 0;
+    while (item[count].label != 255) {
+      item[count].pulse = 0.0f;
+      ++count;
+    }
+    rows[row_count].count = count;
+    rows[row_count].selected = 0;
+    ++row_count;
   }
 }
 
@@ -602,6 +573,120 @@ u32 PC_CONTROL_SCREEN::ScaleAlpha(f32 alpha, u32 colour) {
   return ((u32)scaled << 24) | (colour & 0xffffff);
 }
 
+void FUN_006f5b20(i32 a, i32 b, void *c);
+void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
+void NuPrimFlushCount(void);
+
+// STUB: LEGOBATMAN 0x00404f30
+void PC_CONTROL_SCREEN::DrawDeadzone(f32 x, f32 y, f32 z, f32 width, f32 height,
+                                     f32 brightness, f32 alpha,
+                                     f32 deadzone_value) {
+  f32 xmw, xpw, ymh, ypn;
+  u32 colour = ScaleAlpha(alpha * opacity, 0x40c88080);
+  FUN_006f5b20(13, 5, material);
+  NuPrim2DAddCLR(colour);
+  ymh = y - height;
+  xmw = x - width;
+  NuPrim2DAddXYZ(xmw, ymh, z);
+  NuPrim2DAddCLR(colour);
+  ypn = y + height;
+  NuPrim2DAddXYZ(xmw, ypn, z);
+  NuPrim2DAddCLR(colour);
+  xpw = x + width;
+  NuPrim2DAddXYZ(xpw, ymh, z);
+  NuPrim2DAddCLR(colour);
+  NuPrim2DAddXYZ(xpw, ypn, z);
+  NuPrimFlushCount();
+  f32 step = (f32)(width / 20.0);
+  f32 half_height = (f32)(height * 0.5);
+  f32 offset = 0.0f;
+  i32 a = (i32)(alpha * 96.0);
+  FUN_006f5b20(14, 5, material);
+  colour = ScaleAlpha(opacity, (a << 24) | 0xc8c8c8);
+  NuPrim2DAddCLR(colour);
+  NuPrim2DAddXYZ(x, y, z);
+  NuPrim2DAddCLR(colour);
+  NuPrim2DAddXYZ(x, y, z);
+  u32 major = ScaleAlpha(opacity, (a << 24) | 0xffc864);
+  u32 minor = ScaleAlpha(opacity, (a << 24) | 0xff9678);
+  height = (f32)(height * 0.800000011920929);
+  for (i32 i = 0; i < 20; ++i) {
+    f32 tick = height;
+    colour = major;
+    if (i & 3) {
+      tick = half_height;
+      colour = minor;
+    }
+    NuPrim2DAddCLR(colour);
+    NuPrim2DAddXYZ(x + offset, y + tick, z);
+    NuPrim2DAddCLR(colour);
+    NuPrim2DAddXYZ(x + offset, y - tick, z);
+    NuPrim2DAddCLR(colour);
+    NuPrim2DAddXYZ(x - offset, y + tick, z);
+    NuPrim2DAddCLR(colour);
+    NuPrim2DAddXYZ(x - offset, y - tick, z);
+    offset += step;
+  }
+  NuPrimFlushCount();
+  f32 radius = (f32)(width * deadzone_value / 100.0);
+  colour = ScaleColour(brightness, opacity, 0x400000c8);
+  FUN_006f5b20(13, 5, material);
+  NuPrim2DAddCLR(colour);
+  NuPrim2DAddXYZ(x - radius, y - half_height, z);
+  NuPrim2DAddCLR(colour);
+  NuPrim2DAddXYZ(x - radius, y + half_height, z);
+  NuPrim2DAddCLR(colour);
+  NuPrim2DAddXYZ(x + radius, y - half_height, z);
+  NuPrim2DAddCLR(colour);
+  NuPrim2DAddXYZ(x + radius, y + half_height, z);
+  NuPrimFlushCount();
+}
+
+void FUN_006f5b20(i32 a, i32 b, void *c);
+void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
+void NuPrimFlushCount(void);
+
+// FUNCTION: LEGOBATMAN 0x00405430
+void PC_CONTROL_SCREEN::DrawBarMeter(f32 x, f32 y, f32 z, f32 width, f32 height,
+                                     f32 brightness, f32 bars, f32 level) {
+  f32 base = height * 0.5f;
+  u32 colour = ScaleAlpha(opacity * brightness, 0x40c88080);
+  FUN_006f5b20(13, 5, material);
+  NuPrim2DAddCLR(colour);
+  NuPrim2DAddXYZ(x - width, y - base, z);
+  NuPrim2DAddCLR(colour);
+  NuPrim2DAddXYZ(x - width, y + base, z);
+  NuPrim2DAddCLR(colour);
+  NuPrim2DAddXYZ(x + width, y - height, z);
+  NuPrim2DAddCLR(colour);
+  NuPrim2DAddXYZ(x + width, y + height, z);
+  NuPrimFlushCount();
+  f32 step = (width + width) / bars;
+  i32 i = 0;
+  f32 rise = (f32)(height - base) / bars;
+  f32 left = x - width;
+  step += 0.20000000298023224 * step / bars;
+  i32 count = level;
+  for (; i < count; ++i) {
+    colour = ScaleColour((i * 0.05000000074505806 + brightness), opacity,
+                         0x804040c8);
+    FUN_006f5b20(13, 5, material);
+    NuPrim2DAddCLR(colour);
+    NuPrim2DAddXYZ(left, y - base, z);
+    NuPrim2DAddCLR(colour);
+    NuPrim2DAddXYZ(left, y + base, z);
+    NuPrim2DAddCLR(colour);
+    f32 right = left + step * 0.800000011920929;
+    f32 top = base + rise * 0.800000011920929;
+    NuPrim2DAddXYZ(right, y - top, z);
+    NuPrim2DAddCLR(colour);
+    NuPrim2DAddXYZ(right, y + top, z);
+    NuPrimFlushCount();
+    base += rise;
+    left += step;
+  }
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/control_setup.cpp
 // FUNCTION: LEGOBATMAN 0x004057c0
@@ -859,9 +944,525 @@ void PC_CONTROL_SCREEN::RefreshItems(void) {
   AdvanceSelection(row);
 }
 
+struct FRAME_PAD {
+  char pad0[0x70];
+  u32 digital_buttons; // 0x70
+  char pad74[0x92 - 0x74];
+  u8 analog_left_x; // 0x92
+  u8 analog_left_y; // 0x93
+};
+
+extern "C" {
+// GLOBAL: LEGOBATMAN 0x009be458
+extern u32 PcControlButtons;
+// GLOBAL: LEGOBATMAN 0x009be45c
+extern i32 PcControlPulseAngle;
+// GLOBAL: LEGOBATMAN 0x009be460
+extern f32 PcControlRepeat[2];
+// GLOBAL: LEGOBATMAN 0x009be46c
+extern u32 PcControlHeld[2];
+// GLOBAL: LEGOBATMAN 0x009be478
+extern u32 PcControlPressed[2];
+}
+extern "C" i32 PcInput_GetCtrlStringPlayer(void);
+extern "C" i32 NuKeyboard(i32 key);
+extern "C" i32 PcInput_RemapVirtualKeyboard(i32 port, i32 slot);
+void PcInput_SelectConfiguration(i32 a, i32 b, i32 c);
+i32 PcInput_BindingAvailable(i32 bank, i32 bank_count, i32 kind, i32 value);
+void PcInputForward521f40(i32 a, i32 b, i32 c, i32 d, i32 e, i32 f, i32 g,
+                          i32 h);
+extern "C" void FUN_005226d0(i32 bank, i32 bank_count);
+extern "C" void PcInputInstallConfig(void *config, i32 port, i32 key, i32 a,
+                                     i32 b);
+extern "C" i32 PcInputCapturedPort(void);
+extern "C" void PcInputSetCapturedPort(i32 port);
+extern "C" void PcInputSuppressKeyOne(u8 key);
+extern "C" void PcInputResetMouseMotion(void);
+extern "C" i32 NuPadGetDeadzoneByPortPS(i32 port);
+extern "C" i32 PcInputAlternateDeadzone(i32 port);
+void PcInput_Call520220(i32 a, i32 b);
+void NuPadMapPlayerToPort(i32 player, i32 port);
+
+// STUB: LEGOBATMAN 0x00406050
+i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
+  i32 device = PcInput_GetCtrlStringPlayer();
+  if (device < 0) {
+    device = 0;
+  }
+  elapsed = dt;
+  active = 1;
+  switch (phase) {
+  case 0:
+    active = 0;
+    return 0;
+  case 1:
+    fade = fade + dt;
+    if (fade > 1.0f) {
+      fade = 1.0f;
+      phase = 2;
+    }
+    opacity = fade;
+    break;
+  case 4:
+    phase = 3;
+    return 4;
+  case 3:
+    fade = fade - dt;
+    if (fade < 0.0f) {
+      PcInputSuppressKeyOne(0);
+      fade = 0.0f;
+      phase = 0;
+      active = 0;
+      for (i32 i = 0; i < player_count; ++i) {
+        saved_ports[i] = ports[i];
+      }
+      if (result == 3) {
+        if (config_hash != (u32)HashConfiguration()) {
+          SaveConfiguration();
+        }
+        for (i32 i = 0; i < player_count; ++i) {
+          if (original_ports[i] >= 0) {
+            NuPadMapPlayerToPort(i, ports[i]);
+          }
+        }
+      }
+      return result;
+    }
+    opacity = fade;
+    break;
+  case 2: {
+    FRAME_PAD *pads[2] = {first, second};
+    u32 buttons[2];
+    i32 escape = NuKeyboard(1);
+    for (i32 i = 0; i < player_count; ++i) {
+      FRAME_PAD *pad = pads[i];
+      PcControlPressed[i] = 0;
+      if (pad) {
+        buttons[i] = pad->digital_buttons;
+        if (pad->analog_left_y > 0xe0) {
+          buttons[i] |= 0x4000;
+        }
+        if (pad->analog_left_y < 0x20) {
+          buttons[i] |= 0x1000;
+        }
+        if (pad->analog_left_x > 0xe0) {
+          buttons[i] |= 0x2000;
+        }
+        if (pad->analog_left_x < 0x20) {
+          buttons[i] |= 0x8000;
+        }
+        if (buttons[i] == PcControlHeld[i] && buttons[i]) {
+          PcControlRepeat[i] = PcControlRepeat[i] - elapsed;
+          if (PcControlRepeat[i] <= 0.0f) {
+            PcControlPressed[i] = PcControlHeld[i];
+            PcControlRepeat[i] =
+                (f32)(PcControlRepeat[i] + 0.10000000149011612);
+          }
+        } else {
+          PcControlHeld[i] = buttons[i];
+          PcControlRepeat[i] = 0.5f;
+          PcControlPressed[i] = buttons[i];
+        }
+      }
+    }
+    PcControlPulseAngle += (i32)(elapsed * 65535.0);
+    pulse_level = (f32)((f32)(NuSinApprox(PcControlPulseAngle) + 1.0) * 0.5);
+    PcControlButtons = PcControlPressed[device];
+    if (!WaitForRelease()) {
+      return active;
+    }
+    PC_CONTROL_ROW *row = &rows[selected_row];
+    switch (capture_state) {
+    case 2:
+      if (escape) {
+        if (play_sound) {
+          play_sound(0);
+        }
+        capture_state = 0;
+        release_frames = release_reset = 3;
+        PcInputResetMouseMotion();
+      } else {
+        i32 kind;
+        i32 value;
+        i32 port = PcInput_ScanForAnyInput(0, 0x1a, &kind, &value, 1);
+        port = PcInput_RemapVirtualKeyboard(port, selected_player);
+        if (port >= 0) {
+          release_frames = release_reset = 3;
+          PcInputResetMouseMotion();
+          if (PortAllowed(selected_player, port, 1)) {
+            if (play_sound) {
+              play_sound(2);
+            }
+            ports[selected_player] = port;
+            PcInput_SelectConfiguration(port, selected_player, selected_player);
+            if (PcInput_PortIsKeyboard(port)) {
+              PcInput_Call520220(selected_player, player_count);
+            }
+            capture_state = 0;
+            if (!HasMissingBindings()) {
+              missing_binding = 0;
+            }
+            deadzone[selected_player] = (f32)NuPadGetDeadzoneByPortPS(port);
+            if (PcInput_PortIsKeyboard(port)) {
+              keyboard_deadzone = (f32)PcInputAlternateDeadzone(port);
+            }
+            RefreshItems();
+          } else if (play_sound) {
+            play_sound(6);
+          }
+        }
+      }
+      break;
+    case 1:
+      if (escape) {
+        if (play_sound) {
+          play_sound(0);
+        }
+        capture_state = 0;
+        release_frames = release_reset = 3;
+        PcInputResetMouseMotion();
+      } else {
+        i32 kind;
+        i32 value;
+        i32 port = PcInput_ScanForAnyInput(0, 0x13, &kind, &value, 1);
+        port = PcInput_RemapVirtualKeyboard(port, selected_player);
+        if (port >= 0 && port == ports[selected_player]) {
+          if (PcInput_BindingAvailable(selected_player, player_count, kind,
+                                       value)) {
+            PcInputForward521f40(row->items[row->selected].command, port, kind,
+                                 value, 1, 1, selected_player, 0);
+            PcInput_Call520220(selected_player, player_count);
+            FUN_005226d0(selected_player, player_count);
+          }
+          capture_state = 0;
+          release_frames = release_reset = 3;
+          PcInputResetMouseMotion();
+          if (!HasMissingBindings()) {
+            missing_binding = 0;
+          }
+        }
+      }
+      break;
+    case 4:
+      if (PcControlButtons & 0x3000) {
+        keyboard_deadzone = (f32)(keyboard_deadzone + 1.0);
+        i32 sound = 5;
+        if (keyboard_deadzone > 10.0f) {
+          keyboard_deadzone = 10.0f;
+          sound = 6;
+        }
+        if (play_sound) {
+          play_sound(sound);
+        }
+      }
+      if (PcControlButtons & 0xc000) {
+        keyboard_deadzone = (f32)(keyboard_deadzone - 1.0);
+        i32 sound = 5;
+        if (keyboard_deadzone < 1.0f) {
+          keyboard_deadzone = 1.0f;
+          sound = 6;
+        }
+        if (play_sound) {
+          play_sound(sound);
+        }
+      }
+      if (escape) {
+        if (play_sound) {
+          play_sound(0);
+        }
+        keyboard_deadzone = saved_keyboard_deadzone;
+        capture_state = 0;
+        release_frames = release_reset = 3;
+        PcInputResetMouseMotion();
+      }
+      if (PcControlButtons & 0x40) {
+        if (play_sound) {
+          play_sound(1);
+        }
+        capture_state = 0;
+        release_frames = release_reset = 3;
+        PcInputResetMouseMotion();
+      }
+      break;
+    case 3:
+      if (PcControlButtons & 0x3000) {
+        deadzone[selected_player] = (f32)(deadzone[selected_player] + 5.0);
+        i32 sound = 4;
+        if (deadzone[selected_player] > 100.0) {
+          deadzone[selected_player] = 100.0f;
+          sound = 6;
+        }
+        if (play_sound) {
+          play_sound(sound);
+        }
+      }
+      if (PcControlButtons & 0xc000) {
+        deadzone[selected_player] = (f32)(deadzone[selected_player] - 5.0);
+        i32 sound = 4;
+        if (deadzone[selected_player] < 16.0f) {
+          deadzone[selected_player] = 16.0f;
+          sound = 6;
+        }
+        if (play_sound) {
+          play_sound(sound);
+        }
+      }
+      if (escape) {
+        if (play_sound) {
+          play_sound(0);
+        }
+        deadzone[selected_player] = saved_deadzone[selected_player];
+        capture_state = 0;
+        release_frames = release_reset = 3;
+        PcInputResetMouseMotion();
+      }
+      if (PcControlButtons & 0x40) {
+        if (play_sound) {
+          play_sound(1);
+        }
+        capture_state = 0;
+        release_frames = release_reset = 3;
+        PcInputResetMouseMotion();
+      }
+      break;
+    case 0: {
+      if (!drop_in) {
+        if (PcControlButtons & 0x2000) {
+          if (play_sound) {
+            play_sound(3);
+          }
+          if (++selected_player >= player_count) {
+            selected_player = 0;
+          }
+          RefreshItems();
+          AdvanceSelection(row);
+        }
+        if (PcControlButtons & 0x8000) {
+          if (play_sound) {
+            play_sound(3);
+          }
+          if (--selected_player < 0) {
+            selected_player = player_count - 1;
+          }
+          RefreshItems();
+          AdvanceSelection(row);
+        }
+        if (PcControlButtons & 0x4000) {
+          if (play_sound) {
+            play_sound(3);
+          }
+          if (++row->selected >= row->count) {
+            row->selected = 0;
+          }
+          AdvanceSelection(row);
+        }
+        if (PcControlButtons & 0x1000) {
+          if (play_sound) {
+            play_sound(3);
+          }
+          do {
+            if (--row->selected < 0) {
+              row->selected = row->count - 1;
+            }
+          } while ((selected_player == 0 &&
+                    (row->items[row->selected].flags & 0x20)) ||
+                   (selected_player == 1 &&
+                    (row->items[row->selected].flags & 0x40)) ||
+                   (row->items[row->selected].flags & 0x80));
+        }
+      }
+      if ((PcControlButtons & 0x20) || escape) {
+        if (play_sound) {
+          play_sound(0);
+        }
+        phase = 3;
+        result = 2;
+      } else if (PcControlButtons & 0x40) {
+        PC_CONTROL_ITEM *item = &row->items[row->selected];
+        switch (item->kind) {
+        case 4:
+          if (play_sound) {
+            play_sound(2);
+          }
+          switch (item->label) {
+          case 43: {
+            i32 player = PcInputCapturedPort();
+            if (player >= 0 && PcInputIsMouseDevice(ports[player])) {
+              ++ports[player];
+              PcInput_SelectConfiguration(ports[player], player, player);
+            }
+            ++player;
+            if (player >= player_count) {
+              player = -1;
+            } else {
+              i32 found = 1;
+              if (!PcInput_PortIsKeyboard(ports[player])) {
+                ++player;
+                if (player >= player_count) {
+                  player = -1;
+                  found = 0;
+                } else if (!PcInput_PortIsKeyboard(ports[player])) {
+                  found = 0;
+                }
+              }
+              if (found) {
+                if (!PcInputIsMouseDevice(ports[player])) {
+                  --ports[player];
+                }
+                PcInput_SelectConfiguration(ports[player], player, player);
+              }
+            }
+            PcInputSetCapturedPort(player);
+            RefreshItems();
+            break;
+          }
+          case 40: {
+            i32 key = selected_player;
+            for (i32 attempt = 0; attempt < 2; ++attempt) {
+              void *config = PcInput_FindConfig(1, ports[selected_player], key);
+              if (config) {
+                PcInputInstallConfig(config, ports[selected_player],
+                                     selected_player, 1, selected_player);
+                PcInput_Call520220(selected_player, player_count);
+                deadzone[selected_player] =
+                    (f32)NuPadGetDeadzoneByPortPS(ports[selected_player]);
+                break;
+              }
+              if (++key == 2) {
+                key = 0;
+              }
+            }
+            break;
+          }
+          case 3:
+            release_frames = release_reset = 3;
+            PcInputResetMouseMotion();
+            capture_state = 2;
+            break;
+          case 1:
+            if (play_sound) {
+              play_sound(0);
+            }
+            phase = 3;
+            result = 2;
+            break;
+          case 0:
+            if (ports[selected_player] == -1) {
+              if (play_sound) {
+                play_sound(1);
+              }
+              phase = 3;
+            }
+            missing_binding = HasMissingBindings();
+            if (!missing_binding) {
+              result = 3;
+              phase = 3;
+              if (play_sound) {
+                play_sound(1);
+              }
+            } else if (play_sound) {
+              play_sound(6);
+            }
+            break;
+          }
+          break;
+        case 2:
+          if (!ItemAllowsBinding(row, row->selected, selected_player)) {
+            if (play_sound) {
+              play_sound(6);
+            }
+            break;
+          }
+          if (play_sound) {
+            play_sound(2);
+          }
+          release_frames = release_reset = 3;
+          PcInputResetMouseMotion();
+          if (PcInput_PortIsKeyboard(ports[selected_player])) {
+            capture_state = 4;
+            saved_keyboard_deadzone = keyboard_deadzone;
+          } else {
+            saved_deadzone[selected_player] = deadzone[selected_player];
+            capture_state = 3;
+          }
+          break;
+        case 0:
+          if (!ItemAllowsBinding(row, row->selected, selected_player)) {
+            if (play_sound) {
+              play_sound(6);
+            }
+            break;
+          }
+          if (play_sound) {
+            play_sound(2);
+          }
+          release_frames = release_reset = 3;
+          PcInputResetMouseMotion();
+          capture_state = 1;
+          break;
+        }
+      }
+      break;
+    }
+    }
+    break;
+  }
+  }
+  for (i32 r = 0; r < row_count; ++r) {
+    for (i32 i = 0; i < rows[r].count; ++i) {
+      PC_CONTROL_ITEM *item = &rows[r].items[i];
+      if (r == selected_row && i == rows[r].selected) {
+        item->pulse = (f32)(item->pulse + elapsed * 8.0);
+        if (item->pulse > 1.0f) {
+          item->pulse = 1.0f;
+        }
+      } else if (item->pulse > 0.0f) {
+        item->pulse = (f32)(item->pulse - elapsed * 8.0);
+        if (item->pulse < 0.0f) {
+          item->pulse = 0.0f;
+        }
+      }
+    }
+  }
+  return active;
+}
+
 extern "C" void NuQFntSetPointSize(struct vufnt_s *font, f32 w, f32 h);
 extern "C" f32 NuQFntHeight(struct vufnt_s *font);
-i32 FUN_00406f60(char *text, f32 width);
+extern "C" void NuQFntSet(struct vufnt_s *font);
+extern "C" void NuQFntSetScale(struct vufnt_s *font, f32 x, f32 y);
+extern "C" void NuQFntSetScale2d(struct vufnt_s *font, f32 x, f32 y);
+extern "C" f32 NuQFntBaseline(struct vufnt_s *font);
+f32 FUN_007106b0(struct vufnt_s *font, char *string);
+void FUN_006c2fd0(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
+                  u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
+extern "C" i32 PcControlWrapText(char *string, f32 max_width);
+
+// FUNCTION: LEGOBATMAN 0x00406f60
+f32 PC_CONTROL_SCREEN::DrawText(char *string, f32 x, f32 y, f32 z,
+                                i32 alignment, f32 sx, f32 sy, u32 colour,
+                                i32 mode, f32 wrap) {
+  f32 scale_x;
+  f32 scale_y;
+  NuQFntSet(font);
+  PcControlFontScale((VUFNT *)font, x_scale * sx, y_scale * sy, &scale_x,
+                     &scale_y);
+  NuQFntSetScale(font, scale_x, scale_y);
+  NuQFntSetScale2d(font, scale_x, scale_y);
+  f32 height = NuQFntHeight(font);
+  f32 baseline = NuQFntBaseline(font);
+  y += baseline;
+  if (wrap != 0.0f) {
+    f32 length = FUN_007106b0(font, string);
+    if (length > wrap) {
+      scale_x = wrap * scale_x / length;
+    }
+  }
+  colour = ScaleAlpha(opacity, colour);
+  FUN_006c2fd0(string, x, y, z, scale_x, scale_y, 1.0f, alignment, colour,
+               colour >> 8, colour >> 16, colour >> 24);
+  return height;
+}
 extern "C" char *NuStrChr(char *s, char c);
 
 // FUNCTION: LEGOBATMAN 0x00407130
@@ -896,7 +1497,7 @@ void PC_CONTROL_SCREEN::DrawQueuedText(f32 delta) {
     if (entry->wrap_width > 0.0f) {
       NuQFntSetPointSize(font, x_scale * sx, y_scale * sy);
       f32 spacing = (f32)(NuQFntHeight(font) * 0.800000011920929);
-      i32 lines = FUN_00406f60(entry->text, entry->wrap_width);
+      i32 lines = PcControlWrapText(entry->text, entry->wrap_width);
       f32 line_y = (f32)(y - lines * spacing * 0.5);
       char *line = entry->text;
       for (i32 j = 0; j < lines; ++j) {
@@ -915,6 +1516,305 @@ void PC_CONTROL_SCREEN::DrawQueuedText(f32 delta) {
       DrawText(entry->text, x, y, 0.0f, alignment, sx, sy, colour, 1, 0.0f);
     }
   }
+}
+
+extern "C" void NuQFntPushPrintMode(u32 mode);
+extern "C" void NuQFntPopPrintMode(void);
+extern "C" void NuQFntPushCoordinateSystem(i32 mode);
+extern "C" void NuQFntPopCoordinateSystem(void);
+void SetUnk00ad7470(i32 v);
+// GLOBAL: LEGOBATMAN 0x0099efe4
+extern f32 TextScaleX;
+// GLOBAL: LEGOBATMAN 0x0099efe8
+extern f32 TextScaleY;
+extern "C" char *PcInputDeviceName(i32 port);
+extern "C" void PcInputSetMouseField(i32 value);
+extern "C" i32 PcInputCapturedPort(void);
+extern "C" i32 PcInputForward5219d0(i32 port, i32 command, char *buffer, i32 a,
+                                    i32 b, i32 c, i32 d, i32 e);
+extern "C" i32 NuSPrintf(char *buf, char *fmt, ...);
+
+// STUB: LEGOBATMAN 0x00407430
+// from saga-pc legoapi/control_setup.cpp
+void PC_CONTROL_SCREEN::Draw(void) {
+  u32 missing_colour = 0;
+  if (!active) {
+    return;
+  }
+  f32 left = 0.0f;
+  f32 right = 0.0f;
+  f32 old_x = TextScaleX;
+  f32 old_y = TextScaleY;
+  TextScaleX = TextScaleY = 1.0f;
+  SetUnk00ad7470(2);
+  if (draw_background) {
+    draw_background(0.0f, 0.0f, fade);
+  }
+  f32 label_x = 0.0f;
+  f32 brightness = 1.0f;
+  if (player_count > 1) {
+    left = (f32)(label_x - 0.6499999761581421);
+    right = (f32)(label_x + 0.6499999761581421);
+  }
+  f32 primary;
+  f32 secondary;
+  if (selected_player == 0) {
+    primary = -0.65f;
+    secondary = 0.65f;
+  } else {
+    primary = 0.65f;
+    secondary = -0.65f;
+  }
+  NuQFntPushPrintMode(2);
+  NuQFntPushCoordinateSystem(3);
+  NuPrimPushCoordSystemInline(1);
+  i32 port0 = ports[0];
+  i32 port1 = ports[1];
+  if (player_count == 1) {
+    label_x = 0.3f;
+  }
+  DrawText((char *)PcControlText[2], 0.0f, 0.97f, 0.0f, 0x40, 2.0f, 2.0f,
+           0x80ff2080, 2, 0.0f);
+  f32 pulse = (f32)(pulse_level * 0.5 + 0.5);
+  if (missing_binding) {
+    missing_colour = ScaleColour(pulse, pulse, 0x800000ff);
+  }
+  u32 selected_colour = ScaleColour(pulse, pulse, 0x80c0c0c0);
+  u32 capture_colour = ScaleColour(pulse, pulse, 0x80c0c000);
+  for (i32 r = 0; r < row_count; ++r) {
+    PC_CONTROL_ROW *row = &rows[r];
+    PC_CONTROL_ITEM *item = row->items;
+    i32 previous_kind = -1;
+    u32 player0_colour;
+    u32 player1_colour;
+    if (selected_player == 0) {
+      player0_colour = 0x80a0a0a0;
+      player1_colour = 0x80303030;
+    } else {
+      player0_colour = 0x80303030;
+      player1_colour = 0x80a0a0a0;
+    }
+    if (drop_in) {
+      player0_colour = player1_colour = 0x80a0a0a0;
+    }
+    if (capture_state == 2) {
+      if (selected_player == 0) {
+        player0_colour = capture_colour;
+      } else {
+        player1_colour = capture_colour;
+      }
+    }
+    u32 heading0 = 0x80808020;
+    u32 heading1 = 0x80808020;
+    if (!drop_in) {
+      if (selected_player == 0) {
+        heading0 = ScaleColour(pulse, pulse, heading0);
+      } else {
+        heading1 = ScaleColour(pulse, pulse, heading1);
+      }
+    }
+    f32 sx;
+    f32 sy;
+    PcControlFontScale((VUFNT *)font, x_scale, y_scale, &sx, &sy);
+    NuQFntSetScale((struct vufnt_s *)font, sx, sy);
+    NuQFntSetScale2d((struct vufnt_s *)font, sx, sy);
+    f32 line_height = NuQFntHeight((struct vufnt_s *)font);
+    f32 y =
+        (f32)(0.10000000149011612 - CountPlayerRows(row) * line_height * 0.5);
+    f32 device_y = (f32)(y - line_height * 0.699999988079071);
+    if (port0 >= 0 || port1 >= 0) {
+      if (port0 >= 0) {
+        QueueText(PcInputDeviceName(port0), left, device_y, 0.0f, 0x40, 1.4f,
+                  0.8f, 0x80208020, 1.0f, 0.6f, 0);
+      }
+      if (port1 >= 0 && player_count > 1) {
+        QueueText(PcInputDeviceName(port1), label_x + 0.65f, device_y, 0.0f,
+                  0x40, 1.4f, 0.8f, 0x80208020, 1.0f, 0.6f, 0);
+      }
+      device_y -= line_height * 2.299999952316284;
+    }
+    if (player_count > 1) {
+      DrawText((char *)PcControlText[23], left, device_y, 0.0f, 0x40, 2.0f,
+               1.5f, heading0, 2, 0.0f);
+      DrawText((char *)PcControlText[24], label_x + 0.65f, device_y, 0.0f, 0x40,
+               2.0f, 1.5f, heading1, 2, 0.0f);
+    }
+    PcInputSetMouseField(1);
+    i32 show_empty0 = 1;
+    i32 show_empty1 = 1;
+    for (i32 index = 0; index < row->count; ++index, ++item) {
+      if ((((item->flags >> 6) & 1) & ((item->flags >> 5) & 1)) != 0) {
+        continue;
+      }
+      u32 binding0 = player0_colour;
+      u32 binding1 = player1_colour;
+      u32 label_colour = item->kind == 4 ? 0x80408040 : 0x80408080;
+      i32 capturing = 0;
+      if (capture_state != 2) {
+        brightness = (f32)(1.0 + item->pulse * 0.5);
+        if (r == selected_row && index == row->selected) {
+          if (selected_player == 0) {
+            binding0 = selected_colour;
+          } else {
+            binding1 = selected_colour;
+          }
+          label_colour = selected_colour;
+          if (capture_state == 1) {
+            binding0 = player0_colour;
+            binding1 = player1_colour;
+            if (selected_player == 0) {
+              binding0 = capture_colour;
+            } else {
+              binding1 = capture_colour;
+            }
+            label_colour = capture_colour;
+            capturing = 1;
+          }
+        }
+      }
+      if (item->kind == 2) {
+        if (capture_state == 3 || capture_state == 4) {
+          label_colour = capture_colour;
+        }
+        for (i32 p = 0; p < player_count; ++p) {
+          i32 excluded =
+              p == 0 ? (item->flags >> 5) & 1 : (item->flags >> 6) & 1;
+          if (ports[p] < 0 || excluded) {
+            continue;
+          }
+          f32 intensity = 1.0f;
+          if (p == selected_player && r == selected_row &&
+              index == row->selected) {
+            intensity = pulse;
+          }
+          if ((item->flags & 0x80) || p != selected_player) {
+            intensity = (f32)(intensity * 0.4000000059604645);
+          }
+          f32 x = player_count == 2 ? (p == 0 ? left : right)
+                                    : (f32)(label_x - 0.6499999761581421);
+          if (!PcInput_PortIsKeyboard(ports[p])) {
+            DrawDeadzone(
+                x, (f32)(y + line_height * 0.699999988079071 * brightness),
+                0.0f, 0.25f, (f32)(brightness * 0.019999999552965164),
+                intensity, intensity, deadzone[p]);
+          }
+        }
+      }
+      if (item->kind == 0) {
+        if (missing_binding && !capturing) {
+          if (!PcInputBindingPresent(0, item->command, 1, 0)) {
+            binding0 = missing_colour;
+          }
+          if (!PcInputBindingPresent(0, item->command, 1, 1)) {
+            binding1 = missing_colour;
+          }
+        }
+        char button[0x40];
+        if (port0 >= 0) {
+          if (!(item->flags & 0x20)) {
+            PcInputForward5219d0(port0, item->command, button, 1, 0, 1, 0, 0);
+            DrawText(button, (f32)(label_x - 0.6499999761581421), y, 0.0f, 0x40,
+                     2.5f, brightness, binding0, 1, 0.45f);
+          }
+        } else if (show_empty0) {
+          show_empty0 = 0;
+          DrawText((char *)PcControlText[6],
+                   (f32)(label_x - 0.6499999761581421), 0.0f, 0.0f, 0x40, 2.5f,
+                   1.0f, player0_colour, 1, 0.45f);
+        }
+        if (player_count == 2) {
+          if (port1 >= 0) {
+            if (!(item->flags & 0x40)) {
+              PcInputForward5219d0(port1, item->command, button, 1, 1, 1, 0, 0);
+              DrawText(button, (f32)(label_x + 0.6499999761581421), y, 0.0f,
+                       0x40, 2.5f, brightness, binding1, 1, 0.45f);
+            }
+          } else if (show_empty1) {
+            show_empty1 = 0;
+            DrawText((char *)PcControlText[6],
+                     (f32)(label_x + 0.6499999761581421), 0.0f, 0.0f, 0x40,
+                     2.5f, 1.0f, player1_colour, 1, 0.45f);
+          }
+        }
+      }
+      if (previous_kind != 4 && item->kind == 4) {
+        label_x = 0.0f;
+        y = -0.65f;
+      }
+      char formatted[0x70];
+      char *label = (char *)PcControlText[item->label];
+      f32 width = 0.7f;
+      if (item->label == 43) {
+        i32 player = PcInputCapturedPort();
+        char *who = (char *)PcControlText[44];
+        if (player == 0) {
+          who = (char *)PcControlText[23];
+        } else if (player == 1) {
+          who = (char *)PcControlText[24];
+        }
+        NuSPrintf(formatted, "%s (%s)", label, who);
+        label = formatted;
+        width = 0.6f;
+      }
+      if (item->flags & 0x80) {
+        label_colour = ScaleAlpha(0.4f, label_colour);
+      }
+      y += DrawText(label, label_x, y, 0.0f, 0x40, 2.5f, brightness,
+                    label_colour, 1, width);
+      previous_kind = item->kind;
+    }
+    PcInputSetMouseField(0);
+    char *prompt_left = 0;
+    char *prompt_right = 0;
+    switch (capture_state) {
+    case 0:
+      if (!drop_in) {
+        prompt_right = (char *)PcControlText[33];
+      }
+      if (ports[selected_player] >= 0) {
+        PC_CONTROL_ITEM *sel = &row->items[row->selected];
+        if (sel->kind == 0) {
+          if (ItemAllowsBinding(row, row->selected, selected_player)) {
+            prompt_left = (char *)PcControlText[25];
+          }
+        } else if (sel->kind == 2) {
+          prompt_left = (char *)PcControlText[32];
+        } else {
+          prompt_left = (char *)PcControlText[26];
+        }
+      }
+      break;
+    case 1:
+      prompt_left = (char *)PcControlText[4];
+      break;
+    case 2:
+      prompt_left = (char *)PcControlText[5];
+      break;
+    case 3:
+      prompt_left = (char *)PcControlText[28];
+      prompt_right = (char *)PcControlText[29];
+      break;
+    case 4:
+      prompt_left = (char *)PcControlText[30];
+      prompt_right = (char *)PcControlText[31];
+      break;
+    }
+    if (prompt_left) {
+      QueueText(prompt_left, primary, -0.8f, 0.0f, 0x40, 2.0f, 1.0f, 0x80c0c0c0,
+                1.0f, 0.6f, 0);
+    }
+    if (prompt_right) {
+      QueueText(prompt_right, secondary, -0.8f, 0.0f, 0x40, 2.0f, 1.0f,
+                0x80c0c0c0, 1.0f, 0.6f, 0);
+    }
+  }
+  DrawQueuedText(elapsed);
+  SetUnk00ad7470(0);
+  NuPrimPopCoordSystemInline();
+  NuQFntPopCoordinateSystem();
+  NuQFntPopPrintMode();
+  TextScaleX = old_x;
+  TextScaleY = old_y;
 }
 
 // FUNCTION: LEGOBATMAN 0x004084c0
