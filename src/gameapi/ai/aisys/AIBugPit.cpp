@@ -8,6 +8,7 @@
 #include "../ai_types.h"
 #include "../aisys_unk.h"
 #include <float.h>
+extern "C" void *memset(void *, int, unsigned int);
 
 // Local views of the AI runtime structs (tag names follow saga-pc so that
 // mangled names agree across files; layouts are LB1's, verified per function).
@@ -311,20 +312,20 @@ struct AIBugNode_c240 {
 };
 
 // STUB: LEGOBATMAN 0x006ac240
-i32 AIBugSearchLinks(AIBugCtx_c240 *ctx, AIBugNode_c240 *node, int *target) {
-  i32 i;
-  for (i = 0; i < node->count; i++) {
-    AIBugEntry_c240 *e = ctx->table->entries + node->links[i][1];
-    i32 r = 0;
-    if (e->count > (unsigned char)r) {
-      do {
-        if (*e->list == target)
-          return 1;
-        r = AIBugSearchLinks(ctx, node, target);
-        if (r)
-          return 1;
-        i++;
-      } while (e->count > (unsigned char)r);
+i32 AIBugSearchLinks(AIBugCtx_c240 *system, AIBugNode_c240 *path, int *target) {
+  i32 index;
+  i32 route_index;
+  AIBugEntry_c240 *route;
+  for (index = 0; index < path->count; ++index) {
+    route_index = path->links[index][1];
+    route = &system->table->entries[route_index];
+    for (route_index = 0; route_index < route->count; ++index) {
+      if (route->list[route_index] == target) {
+        return 1;
+      }
+      if (AIBugSearchLinks(system, path, target)) {
+        return 1;
+      }
     }
   }
   return 0;
@@ -387,11 +388,12 @@ struct Unk6ac2b0Obj {
   u32 f1f4;
 };
 
-// STUB: LEGOBATMAN 0x006ac2b0
+// FUNCTION: LEGOBATMAN 0x006ac2b0
 static void AIBugNearestNode(Unk6ac2b0Obj *o, Unk6ac2b0Node *n, nuvec_s *pos) {
   f32 best = 3.402823466e+38f;
+  f32 d;
   i32 count = 4;
-  if (n->b7a != 0 && (o->f1f4 & 4)) {
+  if (n->b7a > 0 && (o->f1f4 & 4)) {
     u8(*links)[4] = n->p8c;
     if (o->b143 >= n->b10)
       o->b143 = 0xff;
@@ -402,9 +404,9 @@ static void AIBugNearestNode(Unk6ac2b0Obj *o, Unk6ac2b0Node *n, nuvec_s *pos) {
     i32 start = o->b142;
     do {
       if (o->b143 != o->b142) {
-        f32 d = NuVecDistSqr((nuvec_s *)(n->p7c + links[o->b142][0] * 0x5c + 4),
-                             pos, 0);
-        if (best > d) {
+        d = NuVecDistSqr((nuvec_s *)(n->p7c + links[o->b142][0] * 0x5c + 4),
+                         pos, 0);
+        if (d < best) {
           best = d;
           o->b143 = links[o->b142][0];
         }
@@ -423,8 +425,8 @@ static void AIBugNearestNode(Unk6ac2b0Obj *o, Unk6ac2b0Node *n, nuvec_s *pos) {
     if (o->b143 < n->b10)
       best = NuVecDistSqr((nuvec_s *)(n->p7c + o->b143 * 0x5c + 4), pos, 0);
     do {
-      f32 d = NuVecDistSqr((nuvec_s *)(n->p7c + o->b142 * 0x5c + 4), pos, 0);
-      if (best > d) {
+      d = NuVecDistSqr((nuvec_s *)(n->p7c + o->b142 * 0x5c + 4), pos, 0);
+      if (d < best) {
         best = d;
         o->b143 = o->b142;
       }
@@ -436,32 +438,25 @@ static void AIBugNearestNode(Unk6ac2b0Obj *o, Unk6ac2b0Node *n, nuvec_s *pos) {
   }
 }
 
-// STUB: LEGOBATMAN 0x006ac4a0
+// FUNCTION: LEGOBATMAN 0x006ac4a0
 i32 Unk6ac4a0::Init() {
   Unk6ac4a0Entry *e = &ctx->entries[b143];
-  if (e->count == 0)
-    return 0;
-  i1b8 = e->i4;
-  i1bc = e->i8;
-  i1c0 = e->ic;
-  f1c4 = 0.0f;
-  f32 x = e->f10 - 1.0f;
-  f1c8 = (1.0f < x) ? x : 1.0f;
-  i1d0 = 0;
-  p1d4 = 0;
-  b1d8 = 0;
-  i1dc = 0;
-  f1e0 = 0;
-  i1e4 = 0;
-  i1e8 = 0;
-  i1d0 = (i32)ctx;
-  p1d4 = e->ptrs[0];
-  b1d8 = e->ptrs[0]->b10 == b143;
-  f1e0 = (e->ptrs[0]->b10 == b143) ? 0.0f : 1.0f;
-  return 1;
+  if (e->count != 0) {
+    i1b8 = e->i4;
+    i1bc = e->i8;
+    i1c0 = e->ic;
+    f1c4 = 0.0f;
+    f1c8 = e->f10 - 1.0f > 1.0f ? e->f10 - 1.0f : 1.0f;
+    memset(&i1d0, 0, 0x1c);
+    i1d0 = (i32)ctx;
+    p1d4 = e->ptrs[0];
+    b1d8 = e->ptrs[0]->b10 == b143;
+    f1e0 = e->ptrs[0]->b10 == b143 ? 0.0f : 1.0f;
+    return 1;
+  }
+  return 0;
 }
 
-void FUN_006ac2b0(i32 *p);
 struct Unk6ac700Ctx {
   char pad0[0x10];
   u8 b10;
@@ -537,8 +532,8 @@ i32 FUN_006ac580(BugRouteCtx6ac580 *ctx, BugRouteObj6ac580 *o) {
       (BugRouteNode6ac580 *)(o->graph->nodes + o->pair->a * 0x5c);
   BugRouteNode6ac580 *b =
       (BugRouteNode6ac580 *)(o->graph->nodes + o->pair->b * 0x5c);
-  i32 i = 0;
   i32 *node = 0;
+  i32 i;
   f32 da = NuVecDistSqr(&o->inner->pos, &a->pos, 0) - a->f14;
   f64 dd = da;
   f32 db = NuVecDistSqr(&o->inner->pos, &b->pos, 0) - b->f14;
@@ -548,8 +543,8 @@ i32 FUN_006ac580(BugRouteCtx6ac580 *ctx, BugRouteObj6ac580 *o) {
   if (a->b30 < o->graph->count) {
     BugRouteLink6ac580 *l = &ctx->map->links[o->graph->table[a->b30].link];
     i32 n = l->count;
-    for (i32 k = 0; k < n; k++) {
-      if (l->list[k] == o->i1d0) {
+    for (i = 0; i < n; i++) {
+      if (l->list[i] == o->i1d0) {
         FUN_006a9670(o, o->i1d0);
         return 1;
       }
@@ -572,13 +567,13 @@ i32 FUN_006ac580(BugRouteCtx6ac580 *ctx, BugRouteObj6ac580 *o) {
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x006ac700
-i32 FUN_006ac700(Unk6ac700 *o) {
-  Unk6ac700Ctx *c = o->ctx;
-  if (c == o->i1d0 && o->i1d4 != 0) {
+// FUNCTION: LEGOBATMAN 0x006ac700
+static i32 FUN_006ac700(Unk6ac700 *o) {
+  if (o->ctx == o->i1d0 && o->i1d4 != 0) {
     return 0;
   }
-  FUN_006ac2b0(&o->i1b8);
+  AIBugNearestNode((Unk6ac2b0Obj *)o, (Unk6ac2b0Node *)o->ctx,
+                   (nuvec_s *)&o->i1b8);
   if (o->b143 < o->ctx->b10 && ((Unk6ac4a0 *)o)->Init()) {
     return 1;
   }
@@ -851,7 +846,6 @@ i32 NuAngSub(i32 a, i32 b);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
-extern "C" void *memset(void *, int, unsigned int);
 struct Unk6acb00Hdr {
   i32 a;
   i32 b;
@@ -2624,8 +2618,150 @@ void xRefScript(struct nufpar_s *parser) {
 }
 
 void *AIStateFind(char *name, void *script);
-void FUN_006b3020(void *out, void *pak, void *a1, char *path, void *a2,
-                  void *a3);
+
+// In-TU statics so VC8 emits the register conventions of the original: bodies
+// copied from aiscript_unk.cpp (0x6a1a90, 0x6a2540) and saga (0x6a21a0).
+struct nufpar_s *NuFParCreate(char *filename);
+void NuFParDestroy(struct nufpar_s *parser);
+i32 NuFParPushCom(struct nufpar_s *parser, void *commands);
+i32 NuFParInterpretWord(struct nufpar_s *parser);
+extern char g_unk0099dce0[];
+// GLOBAL: LEGOBATMAN 0x00ad4520
+extern i32 aiscript_const_curr;
+
+static struct nufpar_s *PBOpenParser(void *pak, char *filename, char *path) {
+  char script_name[64];
+  char filepath[128];
+  char *extension;
+  i32 item;
+  i32 size;
+  void *data;
+  i32 file;
+  NuStrCpy(script_name, filename);
+  extension = NuStrIStr(script_name, ".scp");
+  if (extension != 0) {
+    *extension = 0;
+    sprintf(filepath, "%s\\%s", path, filename);
+    if (pak != 0) {
+      item = NuFilePakGetItem(pak, filename);
+      if (item != 0) {
+        NuFilePakGetItemInfo(pak, item, &data, &size);
+        file = NuMemFileOpen(data, size, 0);
+        if (file != 0) {
+          return (struct nufpar_s *)NuFParOpen(file);
+        }
+        FUN_006a10c0(filename);
+      } else if (g_unk00ad4524 == 1) {
+        FUN_006a10c0(filename);
+      } else {
+        FUN_006a10a0(filename);
+      }
+      if (ai_onlyusepackfile != 0) {
+        if (g_unk00ad4524 == 1) {
+          FUN_006a10b0(filename);
+        } else {
+          FUN_006a10a0(filename);
+        }
+      }
+    }
+    return NuFParCreate(filepath);
+  }
+  return 0;
+}
+
+static void PBLoadBody(VARIPTR *buff, VARIPTR *endbuff, struct nufpar_s *parser,
+                       AISCRIPT_s *script) {
+  char *cur;
+  if (script == 0) {
+    return;
+  }
+  load_buff = buff;
+  load_endbuff = endbuff;
+  load_aiscript = script;
+  aiscript_const_curr = 0;
+  NuFParPushCom(parser, g_unk0099dce0);
+  if (NuFParGetLine(parser) != 0) {
+    cur = (char *)script + 0x44;
+    do {
+      NuFParGetWord(parser);
+      g_unk00ad4508 = (NULISTHDR *)cur;
+      NuFParInterpretWord(parser);
+    } while (NuFParGetLine(parser) != 0);
+  }
+  load_buff = 0;
+  load_endbuff = 0;
+  load_aiscript = 0;
+  g_unk00ad4508 = 0;
+}
+
+static char *PBCopyString(char *str, VARIPTR *buf, VARIPTR *buf_end) {
+  char *dst = 0;
+  if (str != 0) {
+    u32 len = NuStrLen(str);
+    if (len != 0) {
+      void *ret = 0;
+      u32 size = len + 1;
+      if (buf != 0 && buf_end != 0) {
+        if (buf->addr + size < buf_end->addr) {
+          ret = (void *)((buf->addr + 15) & ~15);
+          buf->addr = ((buf->addr + 15) & ~15) + size;
+          memset(ret, 0, size);
+        } else {
+          FUN_006a10a0();
+        }
+      } else {
+        FUN_006a10a0();
+      }
+      dst = (char *)ret;
+      NuStrCpy(dst, str);
+    }
+  }
+  return dst;
+}
+
+// STUB: LEGOBATMAN 0x006b3020
+void AIScriptOpenPakFileParse(AISCRIPT_s **script_ref, void *pak,
+                              char *filename, char *path, VARIPTR *buffer,
+                              VARIPTR *end) {
+  struct nufpar_s *parser = PBOpenParser(pak, filename, path);
+  VARIPTR *final_end = end;
+  char script_name[64];
+  char *extension;
+  AISCRIPT_s *script;
+  if (parser != 0) {
+    if (*script_ref == 0) {
+      void *ret = 0;
+      if (buffer != 0 && final_end != 0) {
+        if (buffer->addr + 0x5c < final_end->addr) {
+          ret = (void *)((buffer->addr + 15) & ~15);
+          buffer->addr = ((buffer->addr + 15) & ~15) + 0x5c;
+          memset(ret, 0, 0x5c);
+        } else {
+          FUN_006a10a0();
+        }
+      } else {
+        FUN_006a10a0();
+      }
+      script = (AISCRIPT_s *)ret;
+      *script_ref = script;
+      if (script != 0) {
+        memset(script, 0, 0x5c);
+        NuStrCpy(script_name, filename);
+        extension = NuStrIStr(script_name, ".scp");
+        if (extension != 0) {
+          *extension = 0;
+        }
+        (*script_ref)->name = PBCopyString(script_name, buffer, final_end);
+      }
+    }
+    PBLoadBody(buffer, final_end, parser, *script_ref);
+    NuFParDestroy(parser);
+  } else if (g_unk00ad4524 == 1) {
+    FUN_006a10b0(filename);
+  } else {
+    FUN_006a10a0(filename);
+  }
+}
 struct BPInner {
   char pad0[0x20];
   char *name;
@@ -2637,7 +2773,8 @@ char *FUN_006b3690(char *path, void *pak, void *a1, void *a2, void *a3) {
   char *script = 0;
   load_path = path;
   load_pakfile = pak;
-  FUN_006b3020(&script, pak, a1, path, a2, a3);
+  AIScriptOpenPakFileParse((AISCRIPT_s **)&script, pak, (char *)a1, path,
+                           (VARIPTR *)a2, (VARIPTR *)a3);
   load_path = 0;
   load_pakfile = 0;
   if (script != 0) {
@@ -5331,6 +5468,15 @@ void AIFormationFollow(AIPACKET_s *packet) {
     NuVecRotateY(look, look, row->y_rot);
     NuVecAdd(look, look, &row->pos);
     packet->look_target = look;
+  }
+}
+
+// STUB: LEGOBATMAN 0x006b7360
+// partial body: only the region around the call to 0x6ac700 (in-TU caller that
+// makes its `this` argument travel in eax); the rest is not ported.
+void FUN_006b7360(Unk6ac700 *packet) {
+  if (FUN_006ac700(packet) < 0) {
+    return;
   }
 }
 
